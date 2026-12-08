@@ -1,0 +1,14 @@
+{
+  "status": "PILOT (not frozen)",
+  "G": 1000,
+  "lr": 0.0003,
+  "wd": 0.01,
+  "batch_size": 64,
+  "lr_selection": "pilot seeds 100-102, dev acc at G=1000; all 6 configs within 0.005 -> tie broken by lowest dev CE (lr=3e-4); wd=0 and 0.01 identical to 4 d.p. -> wd=0.01 (standard AdamW)",
+  "editor": {"model": "claude-opus-5-5", "effort": "high", "interface": "claude -p (Claude Code CLI 2.1.339), --tools '' (no tools), custom system prompt, no session persistence"},
+  "pilot": {"seeds": [100, 101, 102], "K": 5},
+  "main": {"seeds": [0, 1, 2, 3, 4], "K": 10},
+  "lr_continuation_multipliers": [1.0, 0.1, 0.01],
+  "perturbation": {"frac": 0.01, "sigma_grid": [0.01, 0.03, 0.1, 0.3, 1.0], "sigma": null},
+  "matched_wallclock_cap_steps": 50000
+}

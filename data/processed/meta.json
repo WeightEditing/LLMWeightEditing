@@ -1,0 +1,68 @@
+{
+  "source": "SST original PTB-tree release (stanfordnlp/sst 'ptb' config, HF parquet mirror)",
+  "raw_sizes_incl_neutral": {
+    "train": 8544,
+    "validation": 1101,
+    "test": 2210
+  },
+  "binary_train_full": {
+    "n": 6920,
+    "pos": 3610,
+    "neg": 3310
+  },
+  "pool": {
+    "n": 2048,
+    "pos": 1068,
+    "neg": 980
+  },
+  "feedback": {
+    "n": 128,
+    "pos": 67,
+    "neg": 61
+  },
+  "small_pool": {
+    "n": 256,
+    "pos": 133,
+    "neg": 123
+  },
+  "dev": {
+    "n": 872,
+    "pos": 444,
+    "neg": 428
+  },
+  "test": {
+    "n": 1821,
+    "pos": 909,
+    "neg": 912
+  },
+  "n_features": 256,
+  "n_unigrams": 248,
+  "n_bigrams": 8,
+  "negations_in_vocab": [
+    "not",
+    "no",
+    "n't",
+    "never",
+    "nothing",
+    "nor",
+    "neither",
+    "none",
+    "nobody",
+    "nowhere",
+    "without",
+    "hardly",
+    "barely"
+  ],
+  "negations_forced_in": [
+    "nor",
+    "neither",
+    "none",
+    "nobody",
+    "nowhere",
+    "hardly",
+    "barely"
+  ],
+  "data_seed": 0,
+  "pool_zero_feature_rows": 184,
+  "dev_zero_feature_rows": 60
+}

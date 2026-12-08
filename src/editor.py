@@ -1,0 +1,305 @@
+"""LLM weight editor T_K (proposal Sec. 5).
+
+Each round the editor (Claude Opus 5.5, effort=high, via the headless Claude Code CLI with
+ALL tools disabled) sees: task description, architecture, feature names, every tensor value,
+the feedback cross-entropy, up to 16 misclassified feedback sentences, and a summary of its
+own previous rounds in this trajectory. It returns ONE numerical parameter patch. The harness
+performs ONE candidate evaluation (feedback-set CE) and keeps the patch only if CE strictly
+decreases. Rejected and invalid patches still consume the round. No gradients, optimizer calls,
+code execution, inference-code changes, dev or test access are available to the editor.
+
+Each trajectory is an independent context (fresh CLI process per round, no session
+persistence; continuity only through the history section built from this trajectory's own log).
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+import subprocess
+import tempfile
+import time
+from pathlib import Path
+
+import numpy as np
+
+from .model import SHAPES, copy_params, evaluate
+
+EDITOR_MODEL = "claude-opus-5-5"
+EDITOR_EFFORT = "high"
+MAX_ABS_PARAM = 100.0
+MAX_ERRORS_SHOWN = 16
+
+SYSTEM_PROMPT = """You are a weight-space editor. You directly edit the parameters of a small \
+neural-network sentiment classifier by writing numerical patches. You cannot run code, \
+compute gradients, call an optimizer, or see any held-out data: you reason about the weights, \
+the feature names and the observed errors, and write a patch. Respond with concise reasoning, \
+then end your reply with exactly one JSON patch inside a ```json fenced block."""
+
+PATCH_SPEC = """## Patch format
+Return one JSON object:
+```json
+{"summary": "<one or two sentences describing the edit>",
+ "ops": [ <op>, <op>, ... ]}
+```
+Each op is applied in order to the current parameters:
+- Matrix op: {"param": "W1" | "W2", "op": "set" | "add" | "scale", "rows": R, "cols": C, "value": V}
+- Vector op: {"param": "b1" | "b2", "op": "set" | "add" | "scale", "idx": I, "value": V}
+R / C / I are an integer, a list of integers, or "all". For W1, "cols" may also use feature \
+names (strings) instead of indices, e.g. "cols": ["great", "dull"]. W1 rows are hidden units \
+0-15; W2 rows are classes (0 = negative, 1 = positive) and W2 cols are hidden units.
+V is a number (broadcast to the whole selection) or a nested list whose shape matches the \
+selection (len(rows) x len(cols) for matrices, len(idx) for vectors). "set" overwrites, \
+"add" adds, "scale" multiplies. All resulting values must be finite with |value| <= 100.
+An empty "ops" list is allowed (a no-op round)."""
+
+
+# ----------------------------------------------------------------------------- patch handling
+class PatchError(ValueError):
+    pass
+
+
+def _sel(spec, n: int, names: list[str] | None = None) -> np.ndarray:
+    if isinstance(spec, str) and spec == "all":
+        return np.arange(n)
+    items = spec if isinstance(spec, list) else [spec]
+    out = []
+    for it in items:
+        if isinstance(it, bool):
+            raise PatchError(f"bad index {it!r}")
+        if isinstance(it, (int, np.integer)) or (isinstance(it, float) and it.is_integer()):
+            i = int(it)
+            if not 0 <= i < n:
+                raise PatchError(f"index {i} out of range [0,{n})")
+            out.append(i)
+        elif isinstance(it, str) and names is not None and it in names:
+            out.append(names.index(it))
+        else:
+            raise PatchError(f"bad index {it!r}")
+    if not out:
+        raise PatchError("empty selection")
+    return np.array(out)
+
+
+def apply_patch(params: dict, patch: dict, feature_names: list[str]) -> dict:
+    if not isinstance(patch, dict) or not isinstance(patch.get("ops"), list):
+        raise PatchError("patch must be an object with an 'ops' list")
+    p = copy_params(params)
+    for k, op in enumerate(patch["ops"]):
+        if not isinstance(op, dict):
+            raise PatchError(f"op {k} is not an object")
+        name, kind = op.get("param"), op.get("op")
+        if name not in SHAPES:
+            raise PatchError(f"op {k}: unknown param {name!r}")
+        if kind not in ("set", "add", "scale"):
+            raise PatchError(f"op {k}: unknown op {kind!r}")
+        if "value" not in op:
+            raise PatchError(f"op {k}: missing value")
+        try:
+            val = np.asarray(op["value"], dtype=np.float64)
+        except (TypeError, ValueError) as e:
+            raise PatchError(f"op {k}: non-numeric value") from e
+        if len(SHAPES[name]) == 2:
+            r = _sel(op.get("rows", "all"), SHAPES[name][0])
+            c = _sel(op.get("cols", "all"), SHAPES[name][1], feature_names if name == "W1" else None)
+            ix = np.ix_(r, c)
+            shape = (len(r), len(c))
+        else:
+            ix = _sel(op.get("idx", "all"), SHAPES[name][0])
+            shape = (len(ix),)
+        try:
+            val = np.broadcast_to(val, shape)
+        except ValueError as e:
+            raise PatchError(f"op {k}: value shape {val.shape} does not match selection {shape}") from e
+        if not np.all(np.isfinite(val)):
+            raise PatchError(f"op {k}: non-finite value")
+        cur = p[name][ix].astype(np.float64)
+        new = val if kind == "set" else (cur + val if kind == "add" else cur * val)
+        p[name][ix] = new.astype(np.float32)
+    for name, v in p.items():
+        if not np.all(np.isfinite(v)) or np.abs(v).max() > MAX_ABS_PARAM:
+            raise PatchError(f"{name} has non-finite or |value| > {MAX_ABS_PARAM}")
+    return p
+
+
+def extract_patch(text: str) -> dict:
+    blocks = re.findall(r"```json\s*(.*?)```", text, flags=re.S)
+    if not blocks:
+        raise PatchError("no ```json block in response")
+    try:
+        return json.loads(blocks[-1])
+    except json.JSONDecodeError as e:
+        raise PatchError(f"invalid JSON: {e}") from e
+
+
+def n_changed(a: dict, b: dict) -> int:
+    return int(sum((a[k] != b[k]).sum() for k in a))
+
+
+# ----------------------------------------------------------------------------- prompt
+def _fmt(v) -> str:
+    return " ".join(f"{x:.3f}" for x in np.ravel(v))
+
+
+def build_prompt(params: dict, data: dict, round_k: int, K: int, history: list[dict],
+                 mask_names: bool = False) -> str:
+    names = [f"f{i}" for i in range(256)] if mask_names else data["features"]
+    fb = data["feedback_idx"]
+    Xf, yf = data["X_pool"][fb], data["y_pool"][fb]
+    ev = evaluate(params, Xf, yf)
+    L = []
+    L.append("## Task\nBinary sentiment classification of English movie-review sentences "
+             "(Stanford Sentiment Treebank). Class 0 = negative, class 1 = positive. The goal is "
+             "high accuracy on unseen sentences from the same distribution.")
+    L.append("## Input representation\n256 TF-IDF features over lower-cased tokens (stop words "
+             "removed except negations such as not / n't / no / never; unigrams plus a few bigrams; "
+             "vocabulary and IDF fitted on the training pool). Each input vector is L2-normalised, so "
+             "values lie in [0, 1]; a typical sentence has about 2-6 non-zero features with values "
+             "around 0.3-0.8, and about 9% of sentences have no active feature at all (all-zero input)."
+             + (" Feature names are hidden in this condition; features are identified only by index."
+                if mask_names else ""))
+    L.append("## Architecture\nh = ReLU(W1 @ x + b1) with W1 of shape [16, 256] and b1 of shape [16]; "
+             "logits = W2 @ h + b2 with W2 of shape [2, 16] and b2 of shape [2]; "
+             "P = softmax(logits); prediction = argmax. 4,146 parameters in total.")
+    L.append(f"## Protocol\nThis is round {round_k} of {K}. Each round you submit exactly one patch. "
+             "The harness applies it to the current parameters and evaluates the candidate ONCE on a "
+             "fixed feedback set of 128 labelled training sentences. The patch is kept only if the "
+             "mean cross-entropy on the feedback set strictly decreases; otherwise it is discarded and "
+             "the parameters stay as they are. Invalid patches are discarded. Every round counts "
+             "against the budget whatever the outcome. The parameters after the last round are the "
+             "final classifier, which is then judged on unseen sentences.")
+    L.append(PATCH_SPEC)
+    if history:
+        L.append("## Your previous rounds in this run")
+        for h in history:
+            L.append(f"- Round {h['round']}: {h['outcome'].upper()}. Feedback CE {h['ce_before']:.4f}"
+                     + (f" -> candidate {h['ce_candidate']:.4f}" if h.get('ce_candidate') is not None else "")
+                     + f". {h.get('error') or ''} Your summary: {h.get('summary') or '(none)'}")
+    L.append(f"## Current state\nFeedback set: cross-entropy {ev['ce']:.4f}, accuracy "
+             f"{ev['acc']:.3f} ({int(round(ev['acc'] * len(yf)))}/{len(yf)}).")
+    L.append("### Parameters\n"
+             f"b2 (neg, pos) = [{_fmt(params['b2'])}]\n"
+             f"W2 row 0 (neg), hidden units h0..h15 = [{_fmt(params['W2'][0])}]\n"
+             f"W2 row 1 (pos), hidden units h0..h15 = [{_fmt(params['W2'][1])}]\n"
+             f"b1, h0..h15 = [{_fmt(params['b1'])}]\n"
+             "W1, one line per input feature: `index | feature | weights into h0..h15`")
+    W1 = params["W1"]
+    L.append("\n".join(f"{j} | {names[j]} | {_fmt(W1[:, j])}" for j in range(W1.shape[1])))
+    wrong = np.flatnonzero(ev["pred"] != yf)
+    loss = -np.log(np.where(yf == 1, ev["p_pos"], 1 - ev["p_pos"]) + 1e-12)
+    wrong = wrong[np.argsort(-loss[wrong])][:MAX_ERRORS_SHOWN]
+    L.append(f"### Misclassified feedback sentences ({len(wrong)} shown, highest loss first)")
+    for i in wrong:
+        x = Xf[i]
+        act = ", ".join(f"{names[j]}[{j}]={x[j]:.2f}" for j in np.flatnonzero(x))
+        txt = "" if mask_names else f"\"{data['pool_text'][fb[i]]}\" | "
+        L.append(f"- gold={'pos' if yf[i] else 'neg'}, P(pos)={ev['p_pos'][i]:.3f} | {txt}"
+                 f"active features: {act or '(none)'}")
+    if len(wrong) == 0:
+        L.append("(none)")
+    L.append("Write your reasoning briefly, then the JSON patch.")
+    return "\n\n".join(L)
+
+
+# ----------------------------------------------------------------------------- LLM call
+LIMIT_RE = re.compile(r"rate.?limit|usage limit|limit reached|429|overloaded|529|quota|resets? at",
+                      re.I)
+
+
+def call_editor(prompt: str, max_retries: int = 5) -> dict:
+    """One editor call through the headless Claude Code CLI with no tools.
+
+    Infrastructure failures (non-zero exit / no result) are retried and do NOT consume a round;
+    a returned answer that has no valid patch DOES consume the round (handled by the caller).
+    Usage/rate-limit errors wait (up to ~6h in total) for the limit to reset instead of failing.
+    """
+    cmd = ["claude", "-p", "--model", EDITOR_MODEL, "--effort", EDITOR_EFFORT,
+           "--tools", "", "--strict-mcp-config", "--system-prompt", SYSTEM_PROMPT,
+           "--output-format", "json", "--no-session-persistence"]
+    last, waited, attempt = None, 0.0, 0
+    while attempt < max_retries:
+        attempt += 1
+        with tempfile.TemporaryDirectory() as cwd:  # empty cwd: no project files / CLAUDE.md
+            t0 = time.time()
+            try:
+                r = subprocess.run(cmd, input=prompt, capture_output=True, text=True, cwd=cwd,
+                                   timeout=3600)
+            except subprocess.TimeoutExpired:
+                r = subprocess.CompletedProcess(cmd, -9, stdout="", stderr="timeout after 3600s")
+            wall = time.time() - t0
+        try:
+            out = json.loads(r.stdout)
+            if out.get("is_error") or "result" not in out:
+                raise ValueError(out.get("result") or "no result")
+            usage = out.get("usage", {})
+            mu = out.get("modelUsage", {})
+            return {"text": out["result"], "wall_s": wall, "attempts": attempt,
+                    "stop_reason": out.get("stop_reason"),
+                    "models": list(mu.keys()),
+                    "usage": {"input_tokens": usage.get("input_tokens"),
+                              "cache_creation_input_tokens": usage.get("cache_creation_input_tokens"),
+                              "cache_read_input_tokens": usage.get("cache_read_input_tokens"),
+                              "output_tokens": usage.get("output_tokens"),
+                              "thinking_tokens": (usage.get("output_tokens_details") or {}).get("thinking_tokens")},
+                    "cost_usd": out.get("total_cost_usd"),
+                    "session_id": out.get("session_id")}
+        except (json.JSONDecodeError, ValueError) as e:
+            last = f"attempt {attempt}: rc={r.returncode} err={e} stdout={r.stdout[-300:]} stderr={r.stderr[-300:]}"
+            if LIMIT_RE.search(r.stdout + r.stderr + str(e)) and waited < 6 * 3600:
+                print(f"[editor] usage/rate limit hit, waiting 15 min ({last[:200]})", flush=True)
+                time.sleep(900)
+                waited += 900
+                attempt -= 1  # limit waits do not count as failed attempts
+            else:
+                time.sleep(20 * attempt)
+    raise RuntimeError(f"editor call failed after {max_retries} attempts: {last}")
+
+
+# ----------------------------------------------------------------------------- trajectory
+def run_trajectory(p_start: dict, data: dict, K: int, outdir: Path, mask_names: bool = False,
+                   log=print) -> tuple[dict, list[dict]]:
+    """T_K(p_start). Resumable: completed rounds are read back from outdir."""
+    outdir.mkdir(parents=True, exist_ok=True)
+    fb = data["feedback_idx"]
+    Xf, yf = data["X_pool"][fb], data["y_pool"][fb]
+    np.savez(outdir / "round00_params.npz", **p_start)
+    params, history = copy_params(p_start), []
+    for k in range(1, K + 1):
+        rec_path = outdir / f"round{k:02d}.json"
+        if rec_path.exists():
+            rec = json.load(open(rec_path))
+            params = dict(np.load(outdir / f"round{k:02d}_params.npz"))
+            history.append(rec)
+            continue
+        ce_before = evaluate(params, Xf, yf)["ce"]
+        prompt = build_prompt(params, data, k, K, history, mask_names)
+        (outdir / f"round{k:02d}_prompt.txt").write_text(prompt)
+        resp = call_editor(prompt)
+        (outdir / f"round{k:02d}_response.txt").write_text(resp["text"])
+        rec = {"round": k, "ce_before": ce_before, "prompt_sha256": hashlib.sha256(prompt.encode()).hexdigest(),
+               "prompt_chars": len(prompt), "editor_model": EDITOR_MODEL, "editor_effort": EDITOR_EFFORT,
+               **{k2: resp[k2] for k2 in ("wall_s", "attempts", "stop_reason", "models", "usage", "cost_usd")},
+               "ce_candidate": None, "summary": None, "error": None, "n_params_changed": 0}
+        try:
+            patch = extract_patch(resp["text"])
+            rec["summary"] = str(patch.get("summary", ""))[:500] if isinstance(patch, dict) else None
+            rec["n_ops"] = len(patch.get("ops", [])) if isinstance(patch, dict) else None
+            cand = apply_patch(params, patch, data["features"])
+            ce_c = evaluate(cand, Xf, yf)["ce"]  # the single candidate evaluation
+            rec["ce_candidate"] = ce_c
+            rec["n_params_changed"] = n_changed(params, cand)
+            if ce_c < ce_before:
+                rec["outcome"], params = "accepted", cand
+            else:
+                rec["outcome"] = "rejected"
+            json.dump(patch, open(outdir / f"round{k:02d}_patch.json", "w"))
+        except PatchError as e:
+            rec["outcome"], rec["error"] = "invalid", f"Invalid patch: {e}."
+        rec["ce_after"] = evaluate(params, Xf, yf)["ce"]
+        np.savez(outdir / f"round{k:02d}_params.npz", **params)
+        json.dump(rec, open(rec_path, "w"), indent=1)
+        history.append(rec)
+        log(f"[{outdir.name}] round {k}/{K}: {rec['outcome']} CE {ce_before:.4f}"
+            f" -> {rec['ce_after']:.4f} (changed {rec['n_params_changed']}, {resp['wall_s']:.0f}s, "
+            f"${resp['cost_usd'] or 0:.2f})")
+    return params, history
