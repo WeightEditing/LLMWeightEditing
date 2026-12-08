@@ -1,0 +1,29 @@
+{
+ "round": 2,
+ "ce_before": 0.5187958718510159,
+ "prompt_sha256": "2ed796e76a63334bde472503364e6a504b47d1efeb930bb43847f6b61618618a",
+ "prompt_chars": 36662,
+ "editor_model": "claude-opus-5-5",
+ "editor_effort": "high",
+ "wall_s": 31.461580991744995,
+ "attempts": 1,
+ "stop_reason": "end_turn",
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 23497,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 3439,
+  "thinking_tokens": 2548
+ },
+ "cost_usd": 0.256764,
+ "ce_candidate": 0.5114679268573518,
+ "summary": "Halve W1 columns of sentiment-neutral words that drive feedback errors (movie, things, just, director, characters, likely, dialogue, psychological, despite); set 'lacks' to match 'lack'; strengthen weak positive words 'excellent' and 'engaging'.",
+ "error": null,
+ "n_params_changed": 192,
+ "n_ops": 4,
+ "outcome": "accepted",
+ "ce_after": 0.5114679268573518
+}

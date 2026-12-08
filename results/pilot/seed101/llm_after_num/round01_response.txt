@@ -1,0 +1,22 @@
+Feedback cross-entropy is 0.534 at 72% accuracy. The errors split evenly between gold-negative and gold-positive, so the output bias doesn't need changing. With all-zero input the model leans slightly positive (logit margin about 0.09), which is reasonable for SST.
+
+Most errors come from context the bag-of-words input can't capture ("at best", "not his plot", "biggest disappointments"). Changing those specific words would likely hurt correctly classified sentences, so I make two lower-risk, generalisable edits:
+
+1. **"welcome" toward negative.** In SST it appears mostly in "wears out / overstays its welcome", but the model treats it as slightly positive.
+   - I add +0.2 to its weights into the negative-voting units: h2, h5–h11 and h14.
+   - I add −0.2 to its weights into the positive-voting units: h0, h1, h3, h4, h12, h13 and h15.
+   - At the observed value of 0.74, this moves the logit margin by roughly 1–1.5 toward negative.
+
+2. **Strengthen unambiguous sentiment words by ×1.4.** Their W1 columns already have a consistent sign pattern across units, so scaling them should cut loss on correctly classified feedback sentences.
+   - Negative words: bad, worst, dull, boring, tired.
+   - Positive words: fun, funny, hilarious, entertaining, beautiful, moving, touching, solid, compelling, fascinating, powerful, intelligent.
+   - I leave out "best" and "beautifully" because they appear in negative-gold errors, and "lacks" and "excellent" because their columns have mixed signs.
+
+```json
+{"summary": "Push 'welcome' toward negative (overstays/wears out its welcome) and amplify W1 columns of unambiguous sentiment words by 1.4x.",
+ "ops": [
+  {"param": "W1", "op": "add", "rows": [2,5,6,7,8,9,10,11,14], "cols": ["welcome"], "value": 0.2},
+  {"param": "W1", "op": "add", "rows": [0,1,3,4,12,13,15], "cols": ["welcome"], "value": -0.2},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["bad","worst","dull","boring","tired","fun","funny","hilarious","entertaining","beautiful","moving","touching","solid","compelling","fascinating","powerful","intelligent"], "value": 1.4}
+ ]}
+```

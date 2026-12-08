@@ -1,0 +1,14 @@
+This is the last round, so I'm making a small edit that follows the pattern that worked in rounds 2–4: softening ambiguous cues.
+
+- **"best":** it still drives two high-loss negative errors ("At best…", "the best description of…"). Lowering it to 0.6 in round 4 helped, so I'm lowering it further to 0.3.
+- **"not":** it pushes two positive sentences towards negative ("may not mark…", "may not touch…"). Concessive "not … but" is common in positive reviews, so I'm reducing it from 0.3 to 0.1 on the negative detector h1.
+
+Both changes are small, so they should be low-risk on positive sentences that use "best" and on negative sentences that use "not".
+
+```json
+{"summary": "Further soften ambiguous cues: lower 'best' on the positive detector h0 to 0.3 and 'not' on the negative detector h1 to 0.1.",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["best"], "value": 0.3},
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["not"], "value": 0.1}
+ ]}
+```

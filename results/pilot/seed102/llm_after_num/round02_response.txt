@@ -1,0 +1,22 @@
+Round 1 helped only a little (CE 0.5407 → 0.5380), so this round makes a few targeted edits on words that usually mislead the model in one direction. Polarity-ambiguous words like "best", "year" and "study" stay untouched, because changing them could hurt sentences I can't see.
+
+**Baseline check.** An all-zero input currently gives a logit gap of about +0.07, so P(pos) ≈ 0.52. That is close to the class balance, so the biases stay as they are.
+
+**Edits:**
+- **"welcome":** In SST this word usually appears as "wears out / overstays its welcome". I add +0.4 to its weights into the negative units h2 and h6, and −0.25 into the positive units h3 and h13.
+  - Estimated effect on "Diaz wears out her welcome…": the logit gap drops by about 0.9, so P(pos) goes from 0.735 to about 0.53. Its loss falls from about 1.33 to about 0.75.
+- **"despite":** This mostly appears in "despite its flaws/faults, [praise]", but it currently leans negative. I add +0.2 to its weights into h3 and h13.
+  - Estimated effect: the logit gap rises by about 0.42, so P(pos) moves from 0.40 to about 0.51 on "Despite its faults, Gangs excels…".
+- **"half":** This is common in "too clever by half", "half-baked" and "the second half drags", but it currently leans slightly positive. I add a small +0.15 to its weights into h2 and h6, which lowers the "too clever by half" logit gap by about 0.16.
+
+These are small, local changes, so they should not affect sentences that don't contain these words.
+
+```json
+{"summary": "Make 'welcome' (wears out its welcome) and 'half' (too clever by half / half-baked) lean negative via h2,h6, and make 'despite' (despite its flaws, ...) lean positive via h3,h13.",
+ "ops": [
+  {"param": "W1", "op": "add", "rows": [2, 6], "cols": ["welcome"], "value": 0.4},
+  {"param": "W1", "op": "add", "rows": [3, 13], "cols": ["welcome"], "value": -0.25},
+  {"param": "W1", "op": "add", "rows": [3, 13], "cols": ["despite"], "value": 0.2},
+  {"param": "W1", "op": "add", "rows": [2, 6], "cols": ["half"], "value": 0.15}
+ ]}
+```

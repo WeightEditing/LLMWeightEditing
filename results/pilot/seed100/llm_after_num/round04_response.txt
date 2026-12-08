@@ -1,0 +1,19 @@
+This round's edits neutralise spurious leans on neutral words that show up in the misclassified feedback sentences:
+
+- **'characters'** has a clear negative lean. It is active in two misclassified positive sentences (P(pos) 0.26 and 0.27), so I zero its row.
+- **'likely'** leans negative in the misclassified positive "skeptics are n't likely" sentence, so I zero it.
+- **'comedy'** leans slightly positive, and the single-feature negative "heist comedy" sentence is misclassified (P(pos)=0.52), so I zero it.
+- **'things'** and **'just'** each appear alone in a positive sentence that sits just below 0.5. Their negative leans are spurious, so I zero both rows. That moves those inputs toward the neutral baseline.
+- **'movies'** leans positive (h4, h12, h14) and appears in two misclassified negative sentences. I scale it to 0.4.
+- **'recent'** leans mildly positive and sits in a negative sentence, so I halve it.
+
+I leave 'best' alone. "At best" is rare compared with genuinely positive uses of 'best', so changing it would likely hurt on unseen sentences.
+
+```json
+{"summary": "Zero spurious-leaning neutral rows (characters, likely, comedy, things, just) and dampen 'movies' and 'recent', which push misclassified feedback sentences the wrong way.",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": "all", "cols": ["characters", "likely", "comedy", "things", "just"], "value": 0.0},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["movies"], "value": 0.4},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["recent"], "value": 0.5}
+ ]}
+```

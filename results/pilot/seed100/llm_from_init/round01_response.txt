@@ -1,0 +1,25 @@
+The model is essentially untrained: weights are about ±0.06 and all predictions sit near P(pos)≈0.45. Every high-loss error shown is a positive sentence. The network leans negative, with about 61 of 128 correct, which is roughly the share of negatives.
+
+**Plan**
+1. **Positive-lexicon unit (h9).** Its current output weights are near zero, so I repurpose it. I zero its input weights and bias, then weight clear positive words by 2.0, softer positive or SST-positive-leaning words by 1.0, and a few weak cues by 0.5. Its output weights become +1.5 to positive and -1.5 to negative.
+2. **Negative-lexicon unit (h0).** The same treatment for negative words: strong 2.0, mild 1.0, weak 0.5. Its output weights become +1.5 to negative and -1.5 to positive.
+3. **Bias.** I add +0.25 to the positive bias in b2. This removes the negative lean, including for the 9% of all-zero inputs, where the two new units stay inactive because their biases are 0.
+
+A typical active word (TF-IDF ≈0.6) gives a hidden value of about 1.2 and a logit shift of about ±3.6. That is decisive without being extreme, so the edit should lower cross-entropy and generalise sensibly. I left out ambiguous negation tokens such as "not" and "never", because several positive errors contain "not".
+
+```json
+{"summary": "Repurpose h9 as a positive-sentiment lexicon unit and h0 as a negative-sentiment lexicon unit with strong output weights, and shift b2 toward positive to remove the negative bias.",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": [0, 9], "cols": "all", "value": 0.0},
+  {"param": "b1", "op": "set", "idx": [0, 9], "value": 0.0},
+  {"param": "W1", "op": "set", "rows": [9], "cols": ["good", "best", "great", "love", "fun", "funny", "compelling", "entertaining", "fascinating", "smart", "clever", "beautiful", "beautifully", "engaging", "excellent", "hilarious", "intelligent", "moving", "powerful", "solid", "sweet", "touching", "wit", "charm", "amusing", "works", "worth", "welcome", "rare", "classic", "manages"], "value": 2.0},
+  {"param": "W1", "op": "set", "rows": [9], "cols": ["heart", "humor", "interesting", "entertainment", "laughs", "original", "surprisingly", "quirky", "special", "offers", "proves"], "value": 1.0},
+  {"param": "W1", "op": "set", "rows": [9], "cols": ["performances", "cinema", "study", "human", "life", "world", "documentary", "young", "romantic", "emotional", "psychological"], "value": 0.5},
+  {"param": "W1", "op": "set", "rows": [0], "cols": ["bad", "dull", "boring", "worst", "lacks", "lack", "cliches", "tired", "silly", "nowhere", "barely", "hardly", "neither", "nobody", "none", "nothing"], "value": 2.0},
+  {"param": "W1", "op": "set", "rows": [0], "cols": ["does n't", "'s just", "nor", "instead", "tries", "trying", "minutes", "lost", "flick", "probably", "feels like", "half", "video", "tv", "ultimately", "exercise"], "value": 1.0},
+  {"param": "W1", "op": "set", "rows": [0], "cols": ["plot", "script", "n't", "just", "no", "premise", "bit", "effort", "long"], "value": 0.5},
+  {"param": "W2", "op": "set", "rows": [0, 1], "cols": [9], "value": [[-1.5], [1.5]]},
+  {"param": "W2", "op": "set", "rows": [0, 1], "cols": [0], "value": [[1.5], [-1.5]]},
+  {"param": "b2", "op": "add", "idx": [1], "value": 0.25}
+ ]}
+```

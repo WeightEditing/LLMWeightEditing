@@ -1,0 +1,18 @@
+Most remaining errors come from ambiguous words with strong weights. I'll make a few small, targeted changes and leave clear sentiment words alone.
+
+- **"best" (h0, 1.5 → 1.0):** two negative sentences ("At best…", "is the best description of…") are confidently called positive, partly because of "best". Lowering it keeps "best" positive but less dominant.
+- **"welcome" (h0, 0.8 → 0.3):** the word is mostly neutral and appears here in "wears out her welcome".
+- **"not" (h1, 0.5 → 0.3):** three positive sentences contain "not" in contrastive phrasing ("may not…, but…"), so this negative cue is too strong.
+- **"just" (h1, 0.5 → 0.3):** it is a weak cue, and a positive sentence is misclassified on "just" alone.
+- **"characters" (h0, 0 → 0.2):** a slight positive nudge for a mostly neutral word that appears in two misclassified positives.
+
+```json
+{"summary": "Soften ambiguous cues: reduce 'best' and 'welcome' on the positive detector h0, reduce 'not' and 'just' on the negative detector h1, and give 'characters' a slight positive weight.",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["best"], "value": 1.0},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["welcome"], "value": 0.3},
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["not"], "value": 0.3},
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["just"], "value": 0.3},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["characters"], "value": 0.2}
+ ]}
+```

@@ -1,0 +1,25 @@
+Round 2 helped by softening ambiguous words, so I'll keep doing that. Each change is moderate so feedback cross-entropy is likely to fall.
+
+**Positive detector (h12)** – these words often appear in negative sentences:
+- **"best"** (1.0 → 0.5): fires wrongly in "at best" and "best description".
+- **"welcome"** (1.5 → 0.6): fires in "wears out her welcome".
+- **"good"** (1.5 → 1.1): fires in "good intentions".
+- **"original"** (0.6 → 0.3): in SST it often refers to a sequel's original, which is not praise.
+
+**Negative detector (h2)**:
+- **"just"** (0.25 → 0.1): it hurts "I enjoyed it just as much". The bigram "'s just" still carries the negative "it's just…" pattern.
+- **"likely"** (0.6 → 0.3): it is mostly neutral and hurts a positive example.
+- **"without"** (0 → 0.45): add it as a mild negative cue ("without any passion"). It is often negative in this domain.
+
+```json
+{"summary": "Further soften ambiguous positive-lexicon weights on h12 (best, welcome, good, original) and adjust the negative detector h2 (reduce just and likely, add a mild weight for without).",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": 12, "cols": ["best"], "value": 0.5},
+  {"param": "W1", "op": "set", "rows": 12, "cols": ["welcome"], "value": 0.6},
+  {"param": "W1", "op": "set", "rows": 12, "cols": ["good"], "value": 1.1},
+  {"param": "W1", "op": "set", "rows": 12, "cols": ["original"], "value": 0.3},
+  {"param": "W1", "op": "set", "rows": 2, "cols": ["just"], "value": 0.1},
+  {"param": "W1", "op": "set", "rows": 2, "cols": ["likely"], "value": 0.3},
+  {"param": "W1", "op": "set", "rows": 2, "cols": ["without"], "value": 0.45}
+ ]}
+```

@@ -1,0 +1,15 @@
+This round targets neutral words that push misclassified sentences toward the wrong class.
+
+- **year**: carries a strong positive push. It alone drives "biggest disappointments of the year" (100% weight) and also skews the "Evelyn this year" error.
+- **study**: the 0.93 feature in "Less a study in madness…" is mildly positive.
+- **recent** and **'ve**: both lean positive, but in the misclassified sentences they appear in negative contexts ("seen it all before", "so many recent movies").
+- **watching** and **original**: both lean slightly negative without being sentiment words. They contribute to the "There is a freedom to watching…" error and the sequel/original error.
+
+Halving these columns moves their errors toward the right class. These words should be roughly neutral, so correctly classified sentences that contain them should lose little. I'm leaving ambiguous sentiment words like "best" and "like" alone, because they are mostly correct elsewhere.
+
+```json
+{"summary": "Halve W1 columns of sentiment-neutral words that push feedback errors the wrong way: year, study, recent, 've, watching, original.",
+ "ops": [
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["year", "study", "recent", "'ve", "watching", "original"], "value": 0.5}
+ ]}
+```

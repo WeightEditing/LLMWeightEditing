@@ -1,0 +1,1 @@
+{"summary": "Dampen the over-negative rows of the mostly-neutral words 'like' (scale 0.7) and 'movie' (scale 0.4) to reduce spurious negative pushes on positive sentences.", "ops": [{"param": "W1", "op": "scale", "rows": "all", "cols": ["like"], "value": 0.7}, {"param": "W1", "op": "scale", "rows": "all", "cols": ["movie"], "value": 0.4}]}

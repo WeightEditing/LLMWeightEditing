@@ -1,0 +1,23 @@
+The model is close to random. Every shown error is a positive sentence predicted negative with P(pos) ≈ 0.42. Most of that tilt comes from the output bias b2 (neg 0.075 vs pos −0.185, a gap of 0.26). The hidden units are random, so they carry almost no sentiment signal.
+
+Edits:
+1. **Output bias.** Set b2 to slightly favour positive (−0.05 / +0.05). Sentiment Treebank sentences lean a little positive, and this fixes the uniform bias that causes the misses above.
+2. **Positive detector (h0).** Clear row 0 of W1 and set b1[0] to 0. Give clear positive words weight 2.0 and weaker positive cues weight 1.0. Connect h0 to the positive logit (+0.7) and against the negative logit (−0.7).
+3. **Negative detector (h1).** Clear row 1 and set b1[1] to 0. Give clear negative words weight 2.0, and negations and weaker negative cues weight 1.0. Connect h1 to the negative logit (+0.7) and against the positive logit (−0.7).
+
+The weights are moderate on purpose: one strong word at value ≈ 0.8 shifts the logit gap by about 2.2, so P ≈ 0.9. This avoids large losses on the sentences where the lexicon is wrong.
+
+```json
+{"summary": "Make the output bias slightly favour positive, and turn hidden units 0 and 1 into positive and negative word detectors with moderate weights to the matching logits.",
+ "ops": [
+  {"param": "b2", "op": "set", "idx": [0, 1], "value": [-0.05, 0.05]},
+  {"param": "W1", "op": "set", "rows": [0, 1], "cols": "all", "value": 0.0},
+  {"param": "b1", "op": "set", "idx": [0, 1], "value": [0.0, 0.0]},
+  {"param": "W1", "op": "set", "rows": [0], "cols": ["good", "best", "funny", "love", "great", "fun", "charm", "compelling", "entertaining", "fascinating", "sweet", "smart", "clever", "beautiful", "beautifully", "engaging", "excellent", "hilarious", "moving", "powerful", "touching", "wit", "amusing", "solid", "intelligent", "worth", "welcome", "rare"], "value": 2.0},
+  {"param": "W1", "op": "set", "rows": [0], "cols": ["heart", "works", "manages", "laughs", "special", "interesting", "classic", "despite", "humor", "emotional", "original", "true", "life", "offers", "quirky", "comic", "psychological", "study", "years", "surprisingly", "proves", "cinema", "performances", "cast", "entertainment", "cinematic", "complex", "real", "style"], "value": 1.0},
+  {"param": "W1", "op": "set", "rows": [1], "cols": ["bad", "dull", "boring", "worst", "lack", "lacks", "nothing", "tired", "silly", "cliches", "barely", "nowhere", "hardly"], "value": 2.0},
+  {"param": "W1", "op": "set", "rows": [1], "cols": ["not", "n't", "no", "never", "none", "nor", "nobody", "neither", "does n't", "'s not", "ca n't", "instead", "trying", "tries", "ultimately", "minutes", "script", "feels like", "'s just", "just", "long", "familiar", "title", "half", "probably", "flick", "plot", "exercise", "video", "sort", "actually", "did", "need", "effort"], "value": 1.0},
+  {"param": "W2", "op": "set", "rows": [0, 1], "cols": [0], "value": [[-0.7], [0.7]]},
+  {"param": "W2", "op": "set", "rows": [0, 1], "cols": [1], "value": [[0.7], [-0.7]]}
+ ]}
+```

@@ -1,0 +1,17 @@
+I made targeted edits to a few features' first-layer weights, aiming to fix specific errors without broadly disturbing the rest of the network. I did not change W2 or the biases. With no input at all, the model gives P(pos) of about 0.515, which is acceptable.
+
+- **Neutral words pushed hard one way:** Several mostly-neutral words carry strong sentiment and drive errors: `year` (positive), `things` (negative), `study` (positive), `likely` (negative), `director` (negative), `characters` (negative) and `just` (negative). I scale their weights down to weaken the signal without flipping it. `year`, `things`, `study` and `likely` go to 0.3×. `director`, `characters` and `just` go to 0.5×, because they plausibly carry some real negative signal.
+- **"welcome":** In reviews this mostly appears in "wears out its welcome", which is negative, but the current weights treat it as positive. I set it to feed the negative-voting hidden units (h2, h3, h5, h6, h8, h9, h11, h13, h15) and to suppress the positive-voting ones (h0, h1, h4, h7, h10, h12, h14).
+- **"despite":** In SST this usually introduces "despite flaws, it's good" sentences, but its current weights lean negative. I set a moderate positive pattern.
+
+```json
+{"summary": "Dampen spurious sentiment on neutral words (year, things, study, likely, director, characters, just), make 'welcome' negative (wears out its welcome) and 'despite' mildly positive.",
+ "ops": [
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["year", "things", "study", "likely"], "value": 0.3},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["director", "characters", "just"], "value": 0.5},
+  {"param": "W1", "op": "set", "rows": [0, 1, 4, 7, 10, 12, 14], "cols": ["welcome"], "value": -0.08},
+  {"param": "W1", "op": "set", "rows": [2, 3, 5, 6, 8, 9, 11, 13, 15], "cols": ["welcome"], "value": 0.15},
+  {"param": "W1", "op": "set", "rows": [0, 1, 4, 7, 10, 12, 14], "cols": ["despite"], "value": 0.12},
+  {"param": "W1", "op": "set", "rows": [2, 3, 5, 6, 8, 9, 11, 13, 15], "cols": ["despite"], "value": -0.04}
+ ]}
+```

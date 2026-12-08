@@ -1,0 +1,29 @@
+{
+ "round": 5,
+ "ce_before": 0.5185751856700811,
+ "prompt_sha256": "6580cf4dfd8b81f982a527f3ad1936dfe8b7278e4fee710d6c625d4215a3df6e",
+ "prompt_chars": 37352,
+ "editor_model": "claude-opus-5-5",
+ "editor_effort": "high",
+ "wall_s": 19.994043827056885,
+ "attempts": 1,
+ "stop_reason": "end_turn",
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 23790,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 1932,
+  "thinking_tokens": 1120
+ },
+ "cost_usd": 0.228968,
+ "ce_candidate": 0.5150497827532043,
+ "summary": "Small adjustments to near-neutral words implicated in errors: 'year' and 'study' lean slightly negative; 'things', 'watching', 'director' lean slightly positive (with h13 made active for 'things').",
+ "error": null,
+ "n_params_changed": 17,
+ "n_ops": 7,
+ "outcome": "accepted",
+ "ce_after": 0.5150497827532043
+}

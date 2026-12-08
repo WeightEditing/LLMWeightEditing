@@ -1,0 +1,16 @@
+The patch makes three small, targeted edits rather than changing the bias.
+
+1. **Lower "best" in h9 from 0.6 to 0.1.** "best" is the main driver of the two most confident errors on the feedback set, "At best this is a film…" and "…the best description of this well-meaning…". In both, "best" is used ironically or with a hedge. In SST generally, "best" cuts both ways.
+2. **Lower "not" in h0 from 0.15 to 0.05.** Two positive sentences are misclassified only because of "not", in a "may not … but …" pattern. A plain negation word is a weak negative cue on its own; the stronger negative cues ("n't", "does n't", "no", "neither") are kept.
+3. **Add "left" at 0.25 in h0.** This is a mild negative cue, as in "left me behind". It is a small change that should cost little elsewhere.
+
+I'm not changing b2. About six neutral-only sentences that are actually negative sit near P(pos) = 0.53. However, I can't see the correctly classified neutral positives, and positives slightly outnumber negatives in SST, so shifting the bias could hurt as much as it helps.
+
+```json
+{"summary": "Reduce the misleading positive cue 'best' in h9, weaken the generic 'not' negative cue in h0 (hedged 'may not ... but' positives), and add a mild negative cue for 'left' in h0.",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": 9, "cols": ["best"], "value": 0.1},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["not"], "value": 0.05},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["left"], "value": 0.25}
+ ]}
+```

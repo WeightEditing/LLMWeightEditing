@@ -1,0 +1,29 @@
+{
+ "round": 4,
+ "ce_before": 0.5140024455088382,
+ "prompt_sha256": "8053d5a69785a7f5c9ff0cbca5661855c016d1638e9aa51bed9ef155bf56b286",
+ "prompt_chars": 37251,
+ "editor_model": "claude-opus-5-5",
+ "editor_effort": "high",
+ "wall_s": 20.969812870025635,
+ "attempts": 1,
+ "stop_reason": "end_turn",
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 23765,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 2193,
+  "thinking_tokens": 1593
+ },
+ "cost_usd": 0.23398800000000003,
+ "ce_candidate": 0.5021193281161177,
+ "summary": "Reduce the misleading positive cue 'best' in h9, weaken the generic 'not' negative cue in h0 (hedged 'may not ... but' positives), and add a mild negative cue for 'left' in h0.",
+ "error": null,
+ "n_params_changed": 3,
+ "n_ops": 3,
+ "outcome": "accepted",
+ "ce_after": 0.5021193281161177
+}

@@ -1,5 +1,5 @@
 {
-  "status": "PILOT (not frozen)",
+  "status": "FROZEN 2026-12-08 after pilot (no protocol changes from pilot except sigma=1.0 selection); test data untouched until this point",
   "G": 1000,
   "lr": 0.0003,
   "wd": 0.01,
@@ -9,6 +9,7 @@
   "pilot": {"seeds": [100, 101, 102], "K": 5},
   "main": {"seeds": [0, 1, 2, 3, 4], "K": 10},
   "lr_continuation_multipliers": [1.0, 0.1, 0.01],
-  "perturbation": {"frac": 0.01, "sigma_grid": [0.01, 0.03, 0.1, 0.3, 1.0], "sigma": null},
+  "perturbation": {"frac": 0.01, "sigma_grid": [0.01, 0.03, 0.1, 0.3, 1.0, 3.0], "sigma": 1.0,
+                   "sigma_selection": "pilot seeds, post-training from N_G(theta_0), K=10 candidates, best mean dev acc (1.0 also best after extending the grid to 3.0 because it was at the edge)"},
   "matched_wallclock_cap_steps": 50000
 }

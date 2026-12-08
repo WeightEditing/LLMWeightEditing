@@ -1,0 +1,26 @@
+This is the last round, so I keep the edits small and targeted. The patch is kept only if feedback cross-entropy strictly drops, so I avoid broad changes that could raise it.
+
+**Positive detector h12: drop ambiguous cues**
+- **"best" (0.25 → 0):** it appears in sarcastic negatives such as "At best..." and "the best description of...".
+- **"welcome" (0.3 → 0):** "wears out her welcome" is negative.
+- **"original" (0.1 → 0):** in the sequel sentence it refers to the earlier film, not to praise.
+- **"life" (0.2 → 0):** it carries no clear sentiment.
+- **"documentary" (0.6 → 0.3):** it is a genre word, not praise. The "TV documentary" sentence is a negative that it pushes toward positive.
+
+**Negative detector h2: remove weak cues, add one**
+- **"likely" and "just" (→ 0):** they caused two positive errors, including "I enjoyed it just as much!".
+- **"movie" (0 → 0.15):** "movie" tends to lean negative in SST, unlike "film". Two of the false-positive negatives here contain it.
+
+**Output bias**
+- **b2[0] += 0.04:** 11 of the 16 errors are negatives predicted positive, so a slight shift toward negative should help.
+
+```json
+{"summary": "Remove ambiguous positive cues (best, welcome, original, life) and halve documentary on h12; drop likely/just from the negative detector h2, add a mild 'movie' negative weight, and nudge b2 slightly toward negative.",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": 12, "cols": ["best", "welcome", "original", "life"], "value": 0.0},
+  {"param": "W1", "op": "set", "rows": 12, "cols": ["documentary"], "value": 0.3},
+  {"param": "W1", "op": "set", "rows": 2, "cols": ["likely", "just"], "value": 0.0},
+  {"param": "W1", "op": "set", "rows": 2, "cols": ["movie"], "value": 0.15},
+  {"param": "b2", "op": "add", "idx": 0, "value": 0.04}
+ ]}
+```

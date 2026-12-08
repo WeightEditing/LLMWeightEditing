@@ -1,0 +1,19 @@
+I made five small edits to input features that seem to carry the wrong sentiment and could plausibly generalise. I left other errors alone, such as "At best", "best" or "beautifully" in a negative sentence, or a positive sentence whose only active feature is "just" or "things". Fixing those would mean damaging genuinely useful features.
+
+- **"year":** the sentence "biggest disappointments of the year" has only this feature active, and the model predicts positive (P(pos)=0.57). By my hand calculation, an all-zero input already gives P(pos)≈0.52. So "year" is only adding a small spurious positive push, and I set its row to zero.
+- **"half":** it currently leans positive. In reviews it usually appears in negative contexts ("too clever by half", "the second half", "half-baked"). I give it a mild negative pattern: slightly negative weights into the units that push positive (h0, h1, h4, h7, h10, h12, h14), and slightly positive weights into the units that push negative.
+- **"without":** it also leans positive, but it is mostly negative in context ("without any passion"). It gets the same mild negative pattern.
+- **"probably":** it leans positive, but it is usually a hedge ("would probably have worked better"). It gets a weaker version of the negative pattern.
+- **"original":** it is ambiguous; "the original" in sequel comparisons often goes with negative reviews. I shrink its row to 20% to remove most of its positive lean.
+
+```json
+{"summary": "Zero the spurious 'year' row, shrink the ambiguous 'original' row, and give 'half', 'without' (and more weakly 'probably') a mild negative pattern instead of their current positive lean.",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": "all", "cols": ["year"], "value": 0.0},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["original"], "value": 0.2},
+  {"param": "W1", "op": "set", "rows": [0, 1, 4, 7, 10, 12, 14], "cols": ["half", "without"], "value": -0.04},
+  {"param": "W1", "op": "set", "rows": [2, 3, 5, 6, 8, 9, 11, 13, 15], "cols": ["half", "without"], "value": 0.06},
+  {"param": "W1", "op": "set", "rows": [0, 1, 4, 7, 10, 12, 14], "cols": ["probably"], "value": -0.02},
+  {"param": "W1", "op": "set", "rows": [2, 3, 5, 6, 8, 9, 11, 13, 15], "cols": ["probably"], "value": 0.03}
+ ]}
+```

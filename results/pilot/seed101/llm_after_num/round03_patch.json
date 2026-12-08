@@ -1,0 +1,1 @@
+{"summary": "Halve W1 columns of sentiment-neutral words that push feedback errors the wrong way: year, study, recent, 've, watching, original.", "ops": [{"param": "W1", "op": "scale", "rows": "all", "cols": ["year", "study", "recent", "'ve", "watching", "original"], "value": 0.5}]}

@@ -1,0 +1,17 @@
+Round 4 edit: halve five sentiment-neutral feature columns that push the feedback set the wrong way, and leave the output bias alone.
+
+**Why I'm not changing the bias.** With an all-zero input the model gives P(pos) ≈ 0.52. That is close to balanced, so I leave b2 alone. Shifting the bias would affect every feedback sentence and could get the whole patch rejected.
+
+**Which columns.** Several remaining errors come from single neutral features whose learned weights push the wrong way:
+- `comedy` (1.00) and `scenes` (1.00) push two negative sentences toward positive.
+- `movies` and `films` together push "few films have been this odd… unpleasant" toward positive.
+- `without` leans positive and contributes to the "without any passion" error. In reviews `without` is ambiguous: it appears both with praise and with complaints.
+
+**Why halving.** Halving shrinks noisy weights from topic words toward the near-balanced default. It only affects sentences containing these words, so it is low-risk and should generalise reasonably. I'm leaving genuine sentiment words like `best` untouched, even though the "at best" errors involve them, because they are usually right.
+
+```json
+{"summary": "Halve W1 columns of sentiment-neutral words that push feedback errors the wrong way: comedy, scenes, films, movies, without.",
+ "ops": [
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["comedy", "scenes", "films", "movies", "without"], "value": 0.5}
+ ]}
+```

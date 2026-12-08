@@ -1,0 +1,86 @@
+# Lab notebook
+
+Chronological record of what was done, decisions made, and deviations from the proposal.
+
+## 2026-12-07/08 — Setup
+
+**Dataset retrieval.** The proposal requires the original SST [Socher et al. 2013] with the original
+train/dev/test boundaries and complete sentences (root labels). `nlp.stanford.edu` could not be reached
+from this machine (connection refused on ports 80/443). Instead, the Hugging Face auto-converted
+parquet of `stanfordnlp/sst` (the official loader for the Stanford release) was used:
+- `ptb` config = `trainDevTestTrees_PTB.zip` (one PTB tree per sentence, root label = 5-class
+  sentence label). Split sizes match the original: 8,544 / 1,101 / 2,210.
+- `default` config (sentence-level float scores, parse-tree parent pointers) was also downloaded
+  for provenance but is not used.
+- SHA-256 of the files are in the first commit message context. After binarization (drop root label 2):
+  train 6,920, dev 872, test 1,821, the standard SST-2 sentence-level sizes, which confirms the
+  splits are right.
+
+**Preprocessing (`src/data.py`).** Leaves of the PTB tree are joined into the sentence (PTB bracket
+escapes undone). Labels 0–1 → negative, 3–4 → positive. A stratified pool of 2,048 training
+sentences was drawn with data seed 0 (980 neg / 1,068 pos). The feedback subset is 128 stratified
+sentences of the pool (61/67); it remains in the pool, so numerical methods train on it too.
+Features: lower-cased tokens, punctuation dropped, English stop words removed **except negation
+words** (not, n't, no, never, nothing, nor, neither, none, nobody, nowhere, without, hardly, barely).
+Unigrams and bigrams were ranked by pool document frequency and the top 256 kept. Negation words
+with pool df ≥ 2 were forced in, which added 7. TF-IDF with IDF fitted on the pool only, L2-normalised.
+The result is 248 unigrams and 8 bigrams. 9% of pool sentences and 7% of dev sentences have no
+active feature (an inherent limitation of a 256-feature bag of words).
+*Interpretation choice:* the proposal says "retaining negation words"; this was read as "stop-word
+removal that keeps negations". Test features live in a separate file loaded only with `include_test=True`.
+
+**Target.** 256→16→2 MLP, ReLU, PyTorch default init per seed; 4,146 parameters (asserted).
+
+**Editor (deviation).** The proposal names "GPT-6 Astra". At the user's instruction the editor is
+**Claude Opus 5.5 (`claude-opus-5-5`), effort `high`**, called through the headless Claude Code CLI
+(`claude -p`, v2.1.339) with **all tools disabled** (`--tools ""`, `--strict-mcp-config`), a custom
+system prompt, an empty working directory and no session persistence. The editor therefore cannot
+run code, compute gradients or see any data beyond the prompt. No API key was available, so the
+CLI was the access path. Model id, effort, token usage, cost and wall time are logged per call.
+
+**Editor interface (`src/editor.py`).** Each round the prompt contains the task, the input
+representation, the architecture, the protocol/acceptance rule, the patch grammar, a summary of
+this trajectory's own previous rounds (outcome, CE, the editor's own one-line summary), the
+feedback CE and accuracy, **every tensor value** (3 decimals; W1 listed per feature with its name),
+and up to 16 misclassified feedback sentences (highest loss first) with their active features.
+The patch is a JSON list of set/add/scale ops on index/name selections of W1, b1, W2, b2. One
+patch and one candidate evaluation per round. The patch is kept iff feedback CE strictly decreases.
+Invalid or rejected patches consume the round. CLI/network failures are retried and do not consume
+a round. Usage-limit errors wait for the limit reset. Every prompt, raw response, parsed patch,
+outcome and per-round checkpoint is saved under `results/<phase>/seed<s>/<trajectory>/`.
+
+**Smoke test** (seed 999, not reported): one round from random init gave feedback CE 0.699→0.609
+and dev acc 0.491→0.642. The editor zeroed two hidden units and rewrote them as positive and
+negative sentiment-lexicon detectors.
+
+## Pilot (dev only; seeds 100–102)
+
+**AdamW grid** (`results/pilot/adamw_sweep.json`): lr ∈ {3e-4, 1e-3, 3e-3} × wd ∈ {0, 0.01}, 4,000
+steps logged. Dev accuracy plateaus at ≈0.67 for every config by 300–1,000 steps. Dev CE rises
+afterwards (overfitting), faster for larger lr. **G = 1,000** is past the accuracy plateau for
+every config, so G was fixed at 1,000. All six configs are within 0.005 dev acc at G=1,000 →
+tie broken by lowest dev CE → **lr = 3e-4**. wd 0 and 0.01 are identical to 4 d.p. → **wd = 0.01**.
+
+**Perturbation scale** (`results/pilot/sigma_sweep.json`): from N_G(θ0), 10 candidates of
+Gaussian noise on 1% of coordinates (41 params), same acceptance rule. σ ∈ {0.01 … 1.0}: best
+dev acc at σ = 1.0, the grid edge, so the grid was extended to 3.0 and 1.0 remained best.
+**σ = 1.0.** Every σ changes dev acc by < 0.4 points, so the control is weak at any scale.
+
+**Editor pilot** (3 seeds × 2 trajectories × K=5 = 30 rounds; $7.0; ≈2 min wall in parallel):
+- 28 accepted, 2 rejected, 0 invalid patches.
+- LLM only (T_5(θ0)) dev acc 0.633 ± 0.010 vs numerical only 0.672 ± 0.002. Nearly all of
+  the gain comes in round 1 (lexicon units); later rounds are small, targeted fixes.
+- Num→LLM: on the feedback set the repair is very clean (net +12, +5, +6 examples, 0–1
+  introduced), but on dev corrected ≈ introduced (net +5, +1, −3 of 872). Mean dev +0.001.
+- LLM→Num: equal to numerical-only at G=1,000 (+0.0015), but much faster early: dev acc at step
+  100 is 0.639 vs 0.491 (numerical-only stays on the majority class until about step 150 at lr 3e-4).
+- Δ (pilot) = −0.0004, seeds [+0.015, +0.007, −0.023].
+- LR continuations: at 0.1× and 0.01× lr the LLM-written classifier is almost fully preserved
+  (96–100% of its correct dev examples stay correct), but it barely adapts. Random-start
+  training at those rates stays near chance in 1,000 steps.
+- Matched wall-clock continued AdamW: the editing wall time (≈2 min) would allow ≈1.6M AdamW
+  steps. The pre-set cap of 50,000 steps was binding and already overfits strongly (dev CE 1.46,
+  acc 0.653). The cap is kept (documented deviation: "matched wall-clock, capped at 50k steps").
+
+**Protocol decisions after the pilot:** no changes to prompt, interface or hyperparameters. The
+protocol was frozen in `protocol.json` before any test-set access. Main study: seeds 0–4, K=10.

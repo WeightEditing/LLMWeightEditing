@@ -1,0 +1,20 @@
+The patch makes four small corrections. It only touches word weights that look wrong in general, not ones tied to individual feedback sentences.
+
+- **"movie" is too negative.** Its weights push hard toward the negative units: on its own (value 1.0) it gives P(pos)=0.29, as in "The movie is well crafted…". It also hurts "Movie is clever…" and "bought this movie". "movie" should be close to neutral, so I scale its row by 0.4. That keeps a slight lean, since SST reviews using "movie" are somewhat more negative than those using "film".
+- **"clever" is not positive enough.** Its current weights are weak and mixed. I set it to the same pattern the other positive words use: +0.12 into the positive-output units (h0, h1, h4, h10, h12, h14), −0.06 into the negative-output units, and 0 for h7.
+- **"psychological" has a spurious negative lean.** It is a neutral content word, so I scale its row by 0.3. This helps "…quietly resonant psychological study…".
+- **"dialogue" is pulled negative**, mainly through h13. It is neutral, so I scale its row by 0.4.
+
+With empty input the model gives about P(pos)≈0.48, which is reasonable for a roughly balanced dataset. So I leave the biases unchanged. I also leave "best" alone even though "At best…" is misclassified: "best" is positive in most sentences.
+
+```json
+{"summary": "Neutralise the over-negative 'movie' row and spurious leans of 'psychological' and 'dialogue'; give 'clever' a clear positive pattern matching other positive adjectives.",
+ "ops": [
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["movie"], "value": 0.4},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["psychological"], "value": 0.3},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["dialogue"], "value": 0.4},
+  {"param": "W1", "op": "set", "rows": [0, 1, 4, 10, 12, 14], "cols": ["clever"], "value": 0.12},
+  {"param": "W1", "op": "set", "rows": [2, 3, 5, 6, 8, 9, 11, 13, 15], "cols": ["clever"], "value": -0.06},
+  {"param": "W1", "op": "set", "rows": [7], "cols": ["clever"], "value": 0.0}
+ ]}
+```

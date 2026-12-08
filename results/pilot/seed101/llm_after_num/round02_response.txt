@@ -1,0 +1,26 @@
+Round 1 helped by strengthening clear sentiment words. This round makes conservative, mostly lexical edits.
+
+**1. Halve neutral content words.** Several misclassified sentences are driven by common words that carry little sentiment but have fairly strong learned weights:
+- "movie" alone gives P(pos)=0.28.
+- "things" alone gives 0.35.
+- "just" alone gives 0.45.
+- "despite" alone gives 0.44, although in SST "despite its faults…" often precedes praise.
+- "director", "characters", "likely", "dialogue" and "psychological" push positive sentences toward negative.
+
+The patch scales all 16 hidden-unit weights for these nine features by 0.5. Some lean toward one class in the data, so I halve rather than zero them. An all-zero input currently gives about P(pos)=0.52, so pulling these toward zero moves their sentences toward an almost uninformed default.
+
+**2. Fix "lacks".** "lacks" is clearly negative but currently has mixed, partly positive-leaning weights, for example -0.099 into the negative unit h11. I copy the row for "lack", which is consistently negative.
+
+**3. Strengthen weak positives.** "excellent" is scaled by 2 and "engaging" by 1.5. Both are unambiguous positive words whose weights are unusually small.
+
+None of the edits targets single feedback sentences, such as "best" in "at best" or "year". That keeps the change likely to generalise.
+
+```json
+{"summary": "Halve W1 columns of sentiment-neutral words that drive feedback errors (movie, things, just, director, characters, likely, dialogue, psychological, despite); set 'lacks' to match 'lack'; strengthen weak positive words 'excellent' and 'engaging'.",
+ "ops": [
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["movie", "things", "just", "director", "characters", "likely", "dialogue", "psychological", "despite"], "value": 0.5},
+  {"param": "W1", "op": "set", "rows": "all", "cols": ["lacks"], "value": [[-0.099], [-0.093], [0.156], [-0.098], [-0.134], [0.079], [0.071], [0.124], [0.065], [0.088], [-0.018], [0.120], [-0.159], [-0.109], [0.144], [-0.148]]},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["excellent"], "value": 2.0},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["engaging"], "value": 1.5}
+ ]}
+```

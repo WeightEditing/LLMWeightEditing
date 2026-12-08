@@ -1,0 +1,17 @@
+**Analysis.** Five misclassified sentences have all-zero input and sit at the empty-input prior, P(pos)=0.515. Moving that prior means changing the output bias, which shifts every prediction. The net effect on feedback loss is unclear, so I'll leave it alone.
+
+Most remaining errors come from strong, legitimate sentiment words: "best" in "at best", "plot", "n't", "love". Changing those would likely hurt on unseen sentences.
+
+Two neutral, high-frequency words still carry fairly strong leanings and cause errors here:
+- **"like"** is mostly used as a preposition ("Soderbergh, like Kubrick…"). Its row is strongly negative-leaning.
+- **"movie"** alone pushes "The movie is well crafted…" to P(pos)=0.419, below the neutral prior.
+
+Shrinking both rows toward zero should help these feedback items. It keeps some of the learned lean, so the risk to unseen data is low. If the feedback loss doesn't drop, the patch is simply discarded.
+
+```json
+{"summary": "Dampen the over-negative rows of the mostly-neutral words 'like' (scale 0.7) and 'movie' (scale 0.4) to reduce spurious negative pushes on positive sentences.",
+ "ops": [
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["like"], "value": 0.7},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["movie"], "value": 0.4}
+ ]}
+```

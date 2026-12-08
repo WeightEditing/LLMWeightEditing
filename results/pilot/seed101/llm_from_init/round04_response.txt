@@ -1,0 +1,19 @@
+The remaining errors mostly come from ambiguous words carrying too much weight in the two lexicon detectors, h2 (negative) and h12 (positive).
+
+- **Negation words are overweighted.** Several positive sentences are pushed negative by "not" and "n't" ("may not … but understands", "not his plot"). The weight of "not" on h2 is 0.6, so at x=0.84 it shifts the logit margin by about 1.2. I'll lower "not" to 0.35 and "n't" to 0.45 so negation alone gives a milder signal. "never" (0.25 → 0.1) and "likely" (0.3 → 0.15) also cause false negatives, so I'll reduce them.
+- **Some positive-lexicon words appear in negative contexts.** "study" ("a study in obsession"), "best" ("at best", "best description"), "welcome" ("wears out her welcome") and "original" (as in "sequel vs. original") all misfire. I'll lower them on h12: study 0.2 → 0, best 0.5 → 0.25, welcome 0.6 → 0.3, original 0.3 → 0.1.
+- **Strong lexicon words stay as they are.** Words like "beautifully", "good" and "clever" are reliable cues on unseen data.
+
+```json
+{"summary": "Soften ambiguous negation cues on the negative detector h2 (not, n't, never, likely) and ambiguous positive cues on h12 (study, best, welcome, original).",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": 2, "cols": ["not"], "value": 0.35},
+  {"param": "W1", "op": "set", "rows": 2, "cols": ["n't"], "value": 0.45},
+  {"param": "W1", "op": "set", "rows": 2, "cols": ["never"], "value": 0.1},
+  {"param": "W1", "op": "set", "rows": 2, "cols": ["likely"], "value": 0.15},
+  {"param": "W1", "op": "set", "rows": 12, "cols": ["study"], "value": 0.0},
+  {"param": "W1", "op": "set", "rows": 12, "cols": ["best"], "value": 0.25},
+  {"param": "W1", "op": "set", "rows": 12, "cols": ["welcome"], "value": 0.3},
+  {"param": "W1", "op": "set", "rows": 12, "cols": ["original"], "value": 0.1}
+ ]}
+```

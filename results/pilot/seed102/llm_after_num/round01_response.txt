@@ -1,0 +1,23 @@
+The current model has small, diffuse weights. Most of the observed errors are hard, context-dependent cases: "At best" and "wears out her welcome" use words that are normally positive, and lone words like "movie", "year" and "things" carry no sentiment. Editing those words would likely hurt the many other sentences that use them, so I leave them alone.
+
+The safer gain is to strengthen words whose sentiment is clear but currently weak or wrong:
+- **Positive words:** clever, excellent, wit, charm and engaging currently score near-neutral, and "wit" even leans negative.
+- **Negative words:** lacks, silly and cliches are only weakly negative.
+
+**How:** I route each word into the hidden units that separate the classes most strongly.
+- **Positive words** go into h3 and h13. Their W2 margins in favour of positive are about +1.01 and +1.08.
+- **Negative words** go into h2 and h6. Their W2 margins in favour of negative are about +0.92 and +0.87.
+- **Size:** +0.5 per unit. At typical TF-IDF values of 0.5–0.9, this shifts the logit gap by roughly 0.5–1.0.
+
+**Expected effect:**
+- The misclassified "clever" sentence should move from P(pos)=0.43 to about 0.7.
+- Any feedback sentences containing these words with their usual polarity should gain confidence.
+- The input bias is already balanced (P(pos)≈0.52 for an empty input), so I leave the biases unchanged.
+
+```json
+{"summary": "Strengthen clearly-polarised but under-weighted words: route clever/excellent/wit/charm/engaging into strongly positive hidden units h3,h13 and lacks/silly/cliches into strongly negative units h2,h6.",
+ "ops": [
+  {"param": "W1", "op": "add", "rows": [3, 13], "cols": ["clever", "excellent", "wit", "charm", "engaging"], "value": 0.5},
+  {"param": "W1", "op": "add", "rows": [2, 6], "cols": ["lacks", "silly", "cliches"], "value": 0.5}
+ ]}
+```

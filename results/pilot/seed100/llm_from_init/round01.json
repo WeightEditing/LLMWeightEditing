@@ -1,0 +1,29 @@
+{
+ "round": 1,
+ "ce_before": 0.6993766016092258,
+ "prompt_sha256": "6b9912179af7657bff2f142dc6b890a3371dda96a7e465bf582f65dcbd56f92c",
+ "prompt_chars": 36421,
+ "editor_model": "claude-opus-5-5",
+ "editor_effort": "high",
+ "wall_s": 31.40397000312805,
+ "attempts": 1,
+ "stop_reason": "end_turn",
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 23454,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 3367,
+  "thinking_tokens": 1971
+ },
+ "cost_usd": 0.25498,
+ "ce_candidate": 0.6547688070464077,
+ "summary": "Repurpose h9 as a positive-sentiment lexicon unit and h0 as a negative-sentiment lexicon unit with strong output weights, and shift b2 toward positive to remove the negative bias.",
+ "error": null,
+ "n_params_changed": 519,
+ "n_ops": 11,
+ "outcome": "accepted",
+ "ce_after": 0.6547688070464077
+}

@@ -1,0 +1,16 @@
+The misclassified sentences are mostly one-off cases. I'm targeting a few modifiers that usually signal negative reviews but currently lean positive or neutral.
+
+- **"probably"**: it usually appears in hedged criticism, as in "would probably have worked better". It currently feeds the positive units h3 and h13 (0.087 and 0.108).
+- **"without"**: it usually means something is missing, as in "without any passion". It is slightly positive in h5 and h13.
+- **"'ve seen"**: it usually means unoriginal, as in "you've seen it all before". It is slightly positive.
+- **"half"**: "too clever by half" is still misclassified, because "clever" strongly drives the positive units h3 and h13. Pushing "half" further negative should flip that sentence to negative.
+
+The edit adds +0.3 from these words into the negative units h2 and h6, and -0.2 into the positive units h3 and h13. At typical activations of about 0.4-0.6, this shifts the logit margin by roughly 0.3-0.45 toward negative. That is enough to fix or soften several errors without flipping strongly positive sentences.
+
+```json
+{"summary": "Make hedging/absence/unoriginality cues ('probably', 'without', \"'ve seen\", 'half') lean negative: add to negative units h2,h6 and subtract from positive units h3,h13.",
+ "ops": [
+  {"param": "W1", "op": "add", "rows": [2, 6], "cols": ["probably", "without", "'ve seen", "half"], "value": 0.3},
+  {"param": "W1", "op": "add", "rows": [3, 13], "cols": ["probably", "without", "'ve seen", "half"], "value": -0.2}
+ ]}
+```

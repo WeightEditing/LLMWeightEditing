@@ -1,0 +1,21 @@
+The errors come from a few ambiguous words that the round-1 lexicon detectors weighted too heavily. This patch only softens those words. It adds no new lexicon terms, and it leaves the W2 output magnitudes as they are. I can't run anything, so the effects below are my estimates.
+
+**Changes to the negative detector (h2):**
+- **"just" (0.6 → 0.25):** this word is mostly neutral or an intensifier ("just as much"). It currently pushes "Congrats Disney… I enjoyed it just as much" to P(pos)=0.19.
+- **"never" (0.6 → 0.25):** this word is ambiguous, as in "never boring". It causes two confident errors on positive sentences ("never bought from telemarketers, but I bought this movie" and "never coughed, fidgeted").
+
+**Changes to the positive detector (h12):**
+- **"study" (0.6 → 0.2):** this is a neutral noun. With weight 0.93 it drives "a study in schoolgirl obsession" to P(pos)=0.94.
+- **"life" (0.6 → 0.2):** this is a neutral topic word ("sex life").
+- **"best" (1.5 → 1.0):** "best" is still mainly positive, but phrases like "at best" and "the best description of" occur often. The current weight makes this feature very overconfident (P(pos)=0.955 and 0.991 on negative sentences). A smaller weight keeps the positive direction but cuts the cross-entropy on those cases.
+
+**Expected effect:** These edits should lower cross-entropy on the feedback set without overfitting to particular sentences, since each softened word is ambiguous across the whole distribution.
+
+```json
+{"summary": "Soften ambiguous lexicon entries: reduce 'just' and 'never' on the negative detector h2, reduce 'study' and 'life' on the positive detector h12, and moderate 'best' on h12.",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": 2, "cols": ["just", "never"], "value": 0.25},
+  {"param": "W1", "op": "set", "rows": 12, "cols": ["study", "life"], "value": 0.2},
+  {"param": "W1", "op": "set", "rows": 12, "cols": ["best"], "value": 1.0}
+ ]}
+```

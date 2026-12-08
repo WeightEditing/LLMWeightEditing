@@ -1,0 +1,20 @@
+Reasoning:
+
+- **Why this patch.** Rounds 1–3 showed that steering polarised words through the strong polarity units (negative h2/h6, positive h3/h13) reliably lowers feedback CE. I'm reusing that approach on cues that should generalise to unseen sentences.
+- **"minutes".** In reviews this mostly appears in negative contexts ("the first few minutes", "90 minutes of…"). Its current weights are only weakly negative, and it shows up in a misclassified negative example. I'll push it toward negative.
+- **"welcome".** "Wears out her welcome" is still misclassified (P(pos)=0.55), so I'll push it further negative.
+- **Unambiguous negative words.** "barely", "hardly", "nowhere", "worst", "boring" and "dull" only have moderate weights of about 0.1–0.2. Strengthening them is low-risk and should cut loss on correctly classified negatives in the feedback set.
+- **Left alone.**
+  - Context-dependent tokens such as "best", "year", "study", "things", "likely" and "dialogue". Their errors come from phrasing ("at best") that unigram weights can't capture without hurting the common cases.
+  - The output biases: all-zero inputs currently give P(pos)≈0.52, which is reasonable.
+
+```json
+{"summary": "Push 'minutes' and 'welcome' further negative, and strengthen clearly negative words (barely, hardly, nowhere, worst, boring, dull) via negative units h2,h6 and away from positive units h3,h13.",
+ "ops": [
+  {"param": "W1", "op": "add", "rows": [2, 6], "cols": ["minutes"], "value": 0.25},
+  {"param": "W1", "op": "add", "rows": [3, 13], "cols": ["minutes"], "value": -0.15},
+  {"param": "W1", "op": "add", "rows": [2, 6], "cols": ["welcome"], "value": 0.15},
+  {"param": "W1", "op": "add", "rows": [2, 6], "cols": ["barely", "hardly", "nowhere", "worst", "boring", "dull"], "value": 0.15},
+  {"param": "W1", "op": "add", "rows": [3, 13], "cols": ["barely", "hardly", "nowhere", "worst", "boring", "dull"], "value": -0.1}
+ ]}
+```

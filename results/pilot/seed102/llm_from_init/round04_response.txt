@@ -1,0 +1,20 @@
+Round 4 is the second-to-last, so I'm keeping this patch conservative. The goal is to lower feedback cross-entropy without breaking the clear positive and negative detectors (h0 and h1).
+
+Several confident errors come from words that are only weakly or ambiguously positive but still push the positive detector h0:
+
+- **study:** "Less a study in madness…" has study at 0.93, so the 0.3 weight adds about 0.28 to h0. As a positive cue the word means little.
+- **welcome:** "wears out her welcome" is idiomatic and often negative, so I set its h0 weight to zero.
+- **original:** in sequel reviews, "original" often points to the earlier film, usually in a negative comparison. I set it to zero.
+- **best:** "At best…" and "the best description of…" are hedged uses. Lowering the weight from 1.0 to 0.6 should cut the worst losses. "best" still stays a positive cue.
+- **life:** it is a neutral topic word ("sex life"). I lower it to 0.1.
+
+All five are small changes on neutral or ambiguous words, so they should hurt few correctly classified sentences. I'm leaving out the riskier options: making "half" more negative, or adding positive weight to "children" or "audience".
+
+```json
+{"summary": "Remove or soften ambiguous positive cues on the positive detector h0: study, welcome and original set to 0, best lowered to 0.6, life lowered to 0.1.",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["study", "welcome", "original"], "value": 0.0},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["best"], "value": 0.6},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["life"], "value": 0.1}
+ ]}
+```

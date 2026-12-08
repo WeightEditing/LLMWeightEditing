@@ -1,0 +1,20 @@
+This is the last round, so I'm making small, targeted changes. I'm only touching near-neutral words whose current lean caused high-loss errors. I'm leaving strongly polarised words alone because they generalise well.
+
+- **"best"**: I'm not changing it. It caused two errors ("At best", "best description"), but it is a strong positive cue overall, and weakening it would likely hurt on unseen sentences.
+- **"year"**: it currently leans positive, but it is the only feature in "biggest disappointments of the year" and appears in the "sappy ... this year" error. I'm nudging it mildly toward negative units h2 and h6 and away from positive units h3 and h13.
+- **"study"**: it leans positive, but it dominates the negative "a study in schoolgirl obsession". I'm nudging it toward negative.
+- **"things"**: it pushes negative, but it is the only feature in a positive sentence. For "things" alone, positive units h3 and h13 are currently switched off (zero after ReLU). So I'm lowering the negative units h2 and h6 and adding enough to h13 to make it active.
+- **"watching"** and **"director"**: both are positive-gold errors and carry little sentiment of their own. I'm giving each a small positive nudge.
+
+```json
+{"summary": "Small adjustments to near-neutral words implicated in errors: 'year' and 'study' lean slightly negative; 'things', 'watching', 'director' lean slightly positive (with h13 made active for 'things').",
+ "ops": [
+  {"param": "W1", "op": "add", "rows": [2, 6], "cols": ["year", "study"], "value": 0.07},
+  {"param": "W1", "op": "add", "rows": [3, 13], "cols": ["year", "study"], "value": -0.07},
+  {"param": "W1", "op": "add", "rows": [2, 6], "cols": ["things"], "value": -0.08},
+  {"param": "W1", "op": "add", "rows": [13], "cols": ["things"], "value": 0.10},
+  {"param": "W1", "op": "add", "rows": [3, 13], "cols": ["watching"], "value": 0.06},
+  {"param": "W1", "op": "add", "rows": [2, 6], "cols": ["watching"], "value": -0.04},
+  {"param": "W1", "op": "add", "rows": [3, 13], "cols": ["director"], "value": 0.05}
+ ]}
+```

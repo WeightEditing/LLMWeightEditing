@@ -1,0 +1,25 @@
+This is the last round, so I am repeating the edit type that has been accepted in earlier rounds.
+
+**Edit:** halve again the W1 columns of sentiment-neutral words that still push misclassified feedback sentences the wrong way.
+
+**Why this should help:**
+- With no active features, the network predicts P(pos) ≈ 0.52, which is close to neutral.
+- Several errors depend almost entirely on one neutral word:
+  - "year" (gold neg, P(pos)=0.605)
+  - "study" (gold neg, 0.69)
+  - "things" (gold pos, 0.425)
+  - "movie" (gold pos, 0.396)
+- Shrinking those columns moves each prediction toward 0.52. That reduces loss on all four.
+- In the two positive sentences that use "characters", "dialogue" and "likely", those words push toward negative. In the negative sentence, "original" and "'ve" push toward positive. Shrinking them further also helps.
+
+**Why it is low risk:**
+- These words carry little sentiment, so damage to correctly classified sentences should be small.
+- Halving earlier groups of neutral words lowered feedback loss in rounds 2 to 4.
+- I am not changing "best" ("at best" is an exception) or the biases, because the labels of the all-zero sentences are unknown.
+
+```json
+{"summary": "Halve again the W1 columns of sentiment-neutral words that still drive feedback errors (year, study, things, movie, characters, dialogue, likely, original, 've), moving those sentences toward the near-neutral empty-input prediction.",
+ "ops": [
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["year", "study", "things", "movie", "characters", "dialogue", "likely", "original", "'ve"], "value": 0.5}
+ ]}
+```

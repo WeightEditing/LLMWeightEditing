@@ -1,0 +1,29 @@
+{
+ "round": 1,
+ "ce_before": 0.5387623975476195,
+ "prompt_sha256": "ce434a421daf378956977e3810818d14e740d5256bf01eda806010a5adf0407c",
+ "prompt_chars": 36396,
+ "editor_model": "claude-opus-5-5",
+ "editor_effort": "high",
+ "wall_s": 30.101985692977905,
+ "attempts": 1,
+ "stop_reason": "end_turn",
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 23389,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 3308,
+  "thinking_tokens": 2433
+ },
+ "cost_usd": 0.25328,
+ "ce_candidate": 0.5192773953000319,
+ "summary": "Dampen spurious sentiment on neutral words (year, things, study, likely, director, characters, just), make 'welcome' negative (wears out its welcome) and 'despite' mildly positive.",
+ "error": null,
+ "n_params_changed": 144,
+ "n_ops": 6,
+ "outcome": "accepted",
+ "ce_after": 0.5192773953000319
+}

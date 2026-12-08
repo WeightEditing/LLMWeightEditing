@@ -299,7 +299,7 @@ def run_trajectory(p_start: dict, data: dict, K: int, outdir: Path, mask_names: 
         np.savez(outdir / f"round{k:02d}_params.npz", **params)
         json.dump(rec, open(rec_path, "w"), indent=1)
         history.append(rec)
-        log(f"[{outdir.name}] round {k}/{K}: {rec['outcome']} CE {ce_before:.4f}"
+        log(f"[{outdir.parent.name}/{outdir.name}] round {k}/{K}: {rec['outcome']} CE {ce_before:.4f}"
             f" -> {rec['ce_after']:.4f} (changed {rec['n_params_changed']}, {resp['wall_s']:.0f}s, "
             f"${resp['cost_usd'] or 0:.2f})")
     return params, history

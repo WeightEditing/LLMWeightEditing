@@ -1,0 +1,28 @@
+The current errors are mostly overconfident false positives from the h9 positive-lexicon unit. Each unit of h9 activation adds 3.0 to the logit difference (output weights of ±1.5), so a single strong positive word saturates P(pos). I'll leave the output layer alone and make targeted input-weight fixes.
+
+**Ambiguous positive words (h9).** I'll reduce weights on words that are often used ironically or neutrally:
+- **"best"** goes from 2 to 1 ("at best").
+- **"welcome"** goes from 2 to 0.5 ("wears out her welcome").
+- **"study"** goes from 0.5 to 0.
+- **"heart"** goes from 1 to 0.5.
+- **"original"** goes from 1 to 0.5, since sequels are compared to "the original".
+- **"good"** goes from 2 to 1.5 ("good intentions").
+- **"clever"** goes from 2 to 1.5.
+- **"performances"** goes from 0.5 to 0.2.
+- **"life"** goes from 0.5 to 0.2.
+
+**Negative cues (h0).** I'll add words that tend to signal criticism in review sentences:
+- **"without"**, **"better"** (as in "would have worked better") and **"familiar"** get 0.5.
+- **"not"** and **"making"** get 0.3.
+
+I'll also lower **"just"** from 0.5 to 0.2, because a clearly positive sentence that contains only "just" is being pushed negative.
+
+These edits directly reduce the largest per-example losses. They only moderately weaken confident correct predictions.
+
+```json
+{"summary": "Soften h9 (positive lexicon) weights on ambiguous words (best, welcome, study, heart, original, good, clever, performances, life) and add mild negative cues to h0 (without, better, familiar, not, making), reducing 'just'.",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": 9, "cols": ["best", "welcome", "study", "heart", "original", "good", "clever", "performances", "life"], "value": [[1.0, 0.5, 0.0, 0.5, 0.5, 1.5, 1.5, 0.2, 0.2]]},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["without", "better", "familiar", "not", "making", "just"], "value": [[0.5, 0.5, 0.5, 0.3, 0.3, 0.2]]}
+ ]}
+```

@@ -1,0 +1,35 @@
+Starting state:
+- The weights look like a random initialisation of about ±0.06.
+- On the feedback set the model predicts nearly everything as negative.
+- Every shown error is a positive sentence given P(pos) ≈ 0.45.
+
+The edit has three parts:
+
+1. **Positive detector (h12).** Clear hidden unit 12 and turn it into a positive-lexicon unit.
+   - Strong positive words get weight +1.5.
+   - A few milder positive cues get +0.6.
+   - Its output weights become −1.2 for negative and +1.2 for positive.
+2. **Negative detector (h2).** Clear hidden unit 2 and turn it into a negative-lexicon unit.
+   - Strong negative words get +1.5.
+   - Negations and "trying / just / minutes" style cues get a milder +0.6.
+   - Its output weights become +1.2 for negative and −1.2 for positive.
+3. **Output bias.** Add +0.15 to the positive output bias, which roughly cancels the current negative lean. Sentences with no lexicon words then get about 50/50, slightly favouring the more common positive class.
+
+The magnitudes are moderate. A typical feature value of 0.5 shifts the logit difference by about 1.8, so sentences the lexicon gets wrong are not punished too heavily.
+
+```json
+{"summary": "Repurpose h12 as a positive-lexicon detector and h2 as a negative-lexicon detector with matching output weights, and shift b2 slightly toward positive.",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": 12, "cols": "all", "value": 0},
+  {"param": "b1", "op": "set", "idx": 12, "value": 0},
+  {"param": "W1", "op": "set", "rows": 12, "cols": ["good", "best", "love", "funny", "great", "fun", "humor", "heart", "charm", "compelling", "entertaining", "fascinating", "sweet", "smart", "clever", "solid", "worth", "beautiful", "beautifully", "classic", "engaging", "excellent", "hilarious", "moving", "touching", "rare", "welcome", "wit", "powerful", "amusing", "intelligent", "manages", "works", "laughs", "surprisingly", "entertainment", "special", "quirky"], "value": 1.5},
+  {"param": "W1", "op": "set", "rows": 12, "cols": ["performances", "emotional", "psychological", "original", "complex", "offers", "human", "life", "true", "real", "study", "style", "cinema", "documentary", "family", "easily", "gives", "comic", "satire", "ways", "proves"], "value": 0.6},
+  {"param": "W2", "op": "set", "rows": [0, 1], "cols": [12], "value": [[-1.2], [1.2]]},
+  {"param": "W1", "op": "set", "rows": 2, "cols": "all", "value": 0},
+  {"param": "b1", "op": "set", "idx": 2, "value": 0},
+  {"param": "W1", "op": "set", "rows": 2, "cols": ["bad", "dull", "boring", "worst", "nothing", "lack", "lacks", "tired", "cliches", "silly", "barely", "nowhere", "neither", "nor", "hardly", "nobody", "none", "does n't", "ca n't"], "value": 1.5},
+  {"param": "W1", "op": "set", "rows": 2, "cols": ["n't", "not", "no", "never", "'s not", "trying", "tries", "minutes", "instead", "'s just", "just", "feels like", "exercise", "familiar", "video", "half", "lost", "probably", "script", "flick", "effort", "material", "likely", "need", "long"], "value": 0.6},
+  {"param": "W2", "op": "set", "rows": [0, 1], "cols": [2], "value": [[1.2], [-1.2]]},
+  {"param": "b2", "op": "add", "idx": 1, "value": 0.15}
+ ]}
+```

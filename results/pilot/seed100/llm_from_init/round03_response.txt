@@ -1,0 +1,28 @@
+Round 2 helped, so this round makes small targeted edits to the two lexicon units: positive h9 and negative h0. I'm not changing their output weights, because more confidence would mostly raise the loss on the remaining errors.
+
+**Positive unit (h9): soften words that appear in negative sentences.**
+- **best** (1.0 → 0.6) drives two high-loss errors ("At best...", "the best description of..."). It is still usually positive, so I keep part of the weight.
+- **good** (1.5 → 1.0) misfires on "good intentions, but...". It is often hedged in this data.
+- **clever** (1.5 → 1.0) misfires on "too clever by half".
+- **welcome**, **original**, **performances** and **life** (→ 0) are weak, ambiguous cues. Here they appear in "wears out her welcome", "the original" in a sequel complaint, "soggy performances" and "sex life".
+
+**Negative unit (h0): reduce cues that hurt positive sentences.**
+- **not** (0.3 → 0.15) appears in three wrongly negative sentences with a "may not X, but Y" structure.
+- **just** (0.2 → 0) is the only active feature in a positive sentence predicted negative.
+- **plot** (0.5 → 0.3) hurts the positive "not his plot" sentence.
+
+**New mild negative cue:** **feels** gets 0.3 on h0. It is mildly negative here ("feels ... tossed off") and its bigram "feels like" already has 1.0 on h0.
+
+```json
+{"summary": "Soften ambiguous positive cues in h9 (best, good, clever, welcome, original, performances, life) and reduce over-eager negative cues in h0 (not, just, plot), adding a mild negative weight for 'feels'.",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": 9, "cols": ["best"], "value": 0.6},
+  {"param": "W1", "op": "set", "rows": 9, "cols": ["good"], "value": 1.0},
+  {"param": "W1", "op": "set", "rows": 9, "cols": ["clever"], "value": 1.0},
+  {"param": "W1", "op": "set", "rows": 9, "cols": ["welcome", "original", "performances", "life"], "value": 0.0},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["not"], "value": 0.15},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["just"], "value": 0.0},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["plot"], "value": 0.3},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["feels"], "value": 0.3}
+ ]}
+```

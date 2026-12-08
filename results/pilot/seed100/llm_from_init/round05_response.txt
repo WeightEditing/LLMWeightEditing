@@ -1,0 +1,20 @@
+This is the last round, so I'm keeping the edits small and targeted, because a patch is kept only if feedback cross-entropy strictly decreases.
+
+- **Neutral-looking negatives.** Many remaining errors are negative sentences sitting at P(pos) ≈ 0.53, driven only by the base bias.
+  - In SST, "movie" (unlike "film") leans negative, and it appears in three of these errors. I add a mild 0.2 weight into the negative unit h0.
+  - "action" leans slightly negative and appears in two errors, so it gets a small h0 cue.
+  - "original" often appears as "unlike the original", a negative comparison to a sequel, so it gets a small h0 cue.
+- **"best".** Both feedback cases using "best" are negative ("At best…", "best description of this…"). Its remaining positive weight in h9 is still misleading, so I zero it.
+- **"characters".** Two misclassified positives contain "characters". I give it a small weight into the positive unit h9.
+- **Bias.** I leave b2 alone. Class balance is uncertain and SST leans slightly positive, so shifting it is risky.
+
+```json
+{"summary": "Final light-touch tweaks: add mild negative cues in h0 for 'movie', 'action' and 'original', remove the residual positive 'best' weight in h9, and add a mild positive cue for 'characters' in h9.",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["movie"], "value": 0.2},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["action"], "value": 0.15},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["original"], "value": 0.15},
+  {"param": "W1", "op": "set", "rows": 9, "cols": ["best"], "value": 0.0},
+  {"param": "W1", "op": "set", "rows": 9, "cols": ["characters"], "value": 0.2}
+ ]}
+```
