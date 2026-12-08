@@ -1,0 +1,18 @@
+The rejected round 7 suggests that further softening of the existing cues has stalled. The best remaining gain is likely to come from vocabulary the two lexicon units ignore entirely.
+
+Several negative errors sit near P(pos) ≈ 0.535 and contain only neutral or unweighted features. I'll add mild, prior-informed cues in both directions, with weights of 0.2–0.4. With typical TF-IDF values around 0.5, each shifts the logit by only about 0.1–0.2, so no single cue should cause confident errors.
+
+- **Negative cues on h1** (common in SST pans): just, premise, effort, exercise, material, minutes, video, familiar, flick, sort, kind, idea, title, screenplay, long, hollywood.
+- **Positive cues on h0** (common in SST praise): human, life, performance, cast, emotional, documentary, family, world, power, complex, manages, proves, tale.
+
+```json
+{"summary": "Add mild negative lexicon cues to h1 (just, premise, effort, exercise, material, minutes, video, familiar, flick, sort, kind, idea, title, screenplay, long, hollywood) and mild positive cues to h0 (human, life, performance, cast, emotional, documentary, family, world, power, complex, manages, proves, tale).",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": 1,
+   "cols": ["just", "premise", "effort", "exercise", "material", "minutes", "video", "familiar", "flick", "sort", "kind", "idea", "title", "screenplay", "long", "hollywood"],
+   "value": [[0.3, 0.3, 0.3, 0.4, 0.3, 0.3, 0.3, 0.3, 0.3, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2]]},
+  {"param": "W1", "op": "set", "rows": 0,
+   "cols": ["human", "life", "performance", "cast", "emotional", "documentary", "family", "world", "power", "complex", "manages", "proves", "tale"],
+   "value": [[0.4, 0.3, 0.3, 0.3, 0.3, 0.2, 0.2, 0.2, 0.3, 0.3, 0.4, 0.3, 0.2]]}
+ ]}
+```

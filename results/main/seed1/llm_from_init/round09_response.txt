@@ -1,0 +1,19 @@
+This round makes small, targeted changes to the h0 (positive) and h1 (negative) detectors, aimed at the costliest errors.
+
+- **`not`**: lower its negative weight from 0.6 to 0.5. It appears in three positive sentences that were misclassified (contrastive "may not … but").
+- **`movie`**: lower its negative weight from 0.3 to 0.2. It appears in several positive sentences that were misclassified ("well crafted", "bought this movie", "best Disney movie").
+- **`study`**: raise its negative weight from 0.3 to 0.5. The "Less a study in…" sentence is negative.
+- **`beautifully`**: lower its positive weight from 2.5 to 2.2. It drives the single highest-loss error. I kept the cut small because the word is usually positive.
+- **`feel` and `year`**: add a mild negative weight of 0.2 each, to cover the "feel sorry" and "biggest disappointments of the year" errors.
+
+```json
+{"summary": "Soften the negative weights for 'not' and 'movie' and the positive weight for 'beautifully'; strengthen 'study' as negative and add mild negative weights for 'feel' and 'year'.",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["not"], "value": 0.5},
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["movie"], "value": 0.2},
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["study"], "value": 0.5},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["beautifully"], "value": 2.2},
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["feel"], "value": 0.2},
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["year"], "value": 0.2}
+ ]}
+```

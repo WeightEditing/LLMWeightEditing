@@ -1,0 +1,14 @@
+'movie' is still over-negative. "The movie is well crafted, and well executed." gets P(pos)=0.33 with only 'movie' active. In SST, 'movie' leans only mildly negative compared with 'film'. The two earlier shrinks were accepted, so I shrink its weights by another ×0.85 toward zero.
+
+'half' is generally a negative cue in SST ("half-baked", "second half drags", "too clever by half"), so I add a small extra push toward negative. I add +0.03 to its weights into the negative-output units (h2, 4, 6, 7, 10, 11, 12, 14) and −0.03 to the positive-output units (h0, 1, 3, 5, 8, 9, 13, 15).
+
+I leave the bias alone. The all-zero input gives P(pos)=0.512, close to the SST base rate, and the feedback set doesn't show which way a bias shift would move the loss overall.
+
+```json
+{"summary": "Shrink 'movie' weights x0.85 toward zero (only mildly negative in SST) and nudge 'half' slightly further toward the negative-output hidden units.",
+ "ops": [
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["movie"], "value": 0.85},
+  {"param": "W1", "op": "add", "rows": [2,4,6,7,10,11,12,14], "cols": ["half"], "value": 0.03},
+  {"param": "W1", "op": "add", "rows": [0,1,3,5,8,9,13,15], "cols": ["half"], "value": -0.03}
+ ]}
+```

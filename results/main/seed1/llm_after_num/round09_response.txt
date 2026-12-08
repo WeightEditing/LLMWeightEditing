@@ -1,0 +1,14 @@
+The previous rounds' adjustments have mostly converged, so this round makes small regularizing edits rather than chasing individual errors:
+- **'movie':** Shrinking its over-negative weights toward zero again helps the positive "well crafted" sentence, where 'movie'=1.00 is the only active feature. Repeated x0.85 shrinks have each been accepted.
+- **'movies':** Round 4 pushed this toward negative, and the positive "funnier movies in town" sentence now sits at P(pos)=0.444. In SST 'movies' is roughly neutral, so I partially undo that push with a x0.8 shrink.
+- **'study':** It is still net slightly positive in the misclassified negative "study in schoolgirl obsession" (P(pos)=0.594). I give it a modest extra nudge toward the negative-output units, kept small because "character study" is often neutral or positive.
+
+```json
+{"summary": "Shrink 'movie' (x0.85) and 'movies' (x0.8) weights toward zero as near-neutral nouns, and nudge 'study' slightly toward the negative-output hidden units.",
+ "ops": [
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["movie"], "value": 0.85},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["movies"], "value": 0.8},
+  {"param": "W1", "op": "add", "rows": [2, 4, 6, 7, 10, 11, 12, 14], "cols": ["study"], "value": 0.025},
+  {"param": "W1", "op": "add", "rows": [0, 1, 3, 5, 8, 9, 13, 15], "cols": ["study"], "value": -0.025}
+ ]}
+```

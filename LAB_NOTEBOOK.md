@@ -85,7 +85,7 @@ dev acc at σ = 1.0, the grid edge, so the grid was extended to 3.0 and 1.0 rema
 **Protocol decisions after the pilot:** no changes to prompt, interface or hyperparameters. The
 protocol was frozen in `protocol.json` before any test-set access. Main study: seeds 0–4, K=10.
 
-## Main study (seeds 0–4, K=10) — in progress
+## Main study (seeds 0–4, K=10)
 - Launched 2026-12-08 03:25 EST, 10 trajectories in parallel.
 - New failure mode not seen in the pilot: some round-1 patches were **invalid** because they named
   words that are not among the 256 features (e.g. 'wonderful', 'portrait'). Per the frozen protocol
@@ -93,3 +93,13 @@ protocol was frozen in `protocol.json` before any test-set access. Main study: s
 - At about 65/100 rounds the Claude usage limit was hit (resets 08:10 EST). The runner waits and
   retries every 15 min (up to 6 h). Trajectories are resumable: re-running
   `scripts/run_editing.py main` continues from the last saved round without repeating any.
+- 08:11 EST: limit reset. The sleeping runner was stopped and restarted. It resumed from the saved
+  rounds (no round repeated) and finished the remaining rounds (`logs/main_editing_part{1,2}.log`).
+  Rounds that were in flight when the limit hit had not been saved, so they were simply issued
+  again after the reset. The limit errors never reached the editor or consumed a round.
+- Totals: 100 rounds, 94 accepted, 4 rejected, 2 invalid (both out-of-vocabulary feature names in
+  round 1 of LLM-only trajectories). Editor cost $22.93.
+- Analysis with test (`scripts/analyze.py main --test`), run once after all rounds finished;
+  `scripts/report.py main` → `results/main/tables.md`, `figures/main_*.png`, `REPORT.md`.
+- Matched wall-clock AdamW control hit the 50k-step cap in 5/5 seeds (budget ≈181 s ≈ 2.4M steps).
+- Not run: optional extensions (masked feature names, 256-sentence condition).

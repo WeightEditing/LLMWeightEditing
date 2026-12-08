@@ -1,0 +1,16 @@
+Reasoning about each remaining error:
+
+- **"best":** It is still the main driver of the two highest-loss false positives, both ironic uses ("At best…", "is the best description of…"). Each earlier damping of this row was accepted, so I'll damp it once more by ×0.8.
+- **"like":** In SST, "like" is often a neutral preposition, as in "like Kubrick before him". Its row is a fairly strong negative pattern, which pushes one positive sentence down to P(pos)=0.33. A mild ×0.8 damping should help without losing its useful negative role in phrases like "feels like" and "looks like".
+- **"movie":** Used as the only active feature in a positive sentence, its small negative pattern gives P(pos)=0.42. It is a neutral word, so I'll halve its row so it moves toward the prior.
+- **Rows already at zero:** "characters", "likely", "dialogue", "watching", "director", "study" and "original" are zero. Those errors come from other words or from the prior.
+- **Bias:** I'm leaving the bias alone, because shifting the all-zero prior risks hurting the balanced set.
+
+```json
+{"summary": "Further damp ironic 'best' (x0.8), mildly damp the overly negative 'like' row (x0.8), and halve the neutral 'movie' row toward the prior.",
+ "ops": [
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["best"], "value": 0.8},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["like"], "value": 0.8},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["movie"], "value": 0.5}
+ ]}
+```

@@ -1,0 +1,32 @@
+Round 9 continues the damping strategy that earlier rounds showed is safe.
+
+**Empty-input baseline.** I worked out the output for an all-zero input, where h = ReLU(b1) and P(pos) ≈ 0.512. That is a slight positive lean.
+
+**Single-feature errors.** Several low-margin errors are sentences where one neutral feature tips the prediction across that baseline:
+
+| Feature | Gold | P(pos) | What damping does |
+|---|---|---|---|
+| 'watching' | pos | 0.479 | Moves P(pos) up toward ≈0.51, which fixes it. |
+| 'things' | pos | 0.480 | Moves P(pos) up toward ≈0.51, which fixes it. |
+| 'just' | pos | 0.467 | Moves P(pos) up toward ≈0.51, which fixes it. |
+| 'comedy' | neg | 0.518 | Small loss reduction. |
+
+**Multi-feature errors.**
+- "The director explores…" (gold pos, P(pos) 0.47): 'director' still has a negative lean. Damping it should flip this sentence.
+- 'likely' and 'characters' still contribute to the "skeptics are n't likely…" error. Their weights are already small, so a further mild damp carries little risk.
+- I'm leaving 'best' alone. It is genuinely positive, even though "at best" sentences go wrong.
+
+The earlier, similar damping edits were all accepted, so this edit should also lower the feedback loss, though that is not guaranteed.
+
+```json
+{"summary": "Further damp spurious leans of neutral words that single-handedly drive low-margin feedback errors (watching, things, just, comedy, director) plus mild damping of likely and characters.",
+ "ops": [
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["watching"], "value": 0.4},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["things"], "value": 0.5},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["just"], "value": 0.6},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["comedy"], "value": 0.6},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["director"], "value": 0.6},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["likely"], "value": 0.5},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["characters"], "value": 0.6}
+ ]}
+```

@@ -1,0 +1,26 @@
+This is the final round, so I'll repeat the edit type that has lowered feedback cross-entropy in all nine previous rounds.
+
+**Dampen ambiguous words that drive the remaining errors:**
+- **Moderate cuts:**
+  - `best` x0.7 (the "at best" and "best description" errors).
+  - `beautifully` x0.85.
+  - `comedy` and `characters` x0.7.
+  - `movie`, `just` and `performance` x0.85.
+  - `like` x0.9.
+- **Halved:** `welcome`, `study`, `year`, `likely`, `original`, `film 's`, `'ve` and `dialogue`. These weights are already tiny, so this has little effect.
+
+**Sharpen strongly polar words not involved in any shown error (x1.1):** this pushes correct predictions further from 0.5 and lowers their loss.
+
+**Left unchanged:** `b2`. It sets P(pos)=0.528 for all-zero inputs, and two empty sentences are misclassified. But changing it moves every prediction, and the true class balance is unknown, so it is a riskier edit for a last round.
+
+```json
+{"summary": "Final round: further dampen error-driving ambiguous/near-neutral words (best x0.7, comedy/characters x0.7, beautifully/movie/just/performance x0.85, like x0.9, tiny neutral words x0.5) and amplify (x1.1) strongly polar words not involved in errors.",
+ "ops": [
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["best"], "value": 0.7},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["comedy", "characters"], "value": 0.7},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["beautifully", "movie", "just", "performance"], "value": 0.85},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["like"], "value": 0.9},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["welcome", "study", "year", "likely", "original", "film 's", "'ve", "dialogue"], "value": 0.5},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["bad", "funny", "fun", "great", "nothing", "dull", "entertaining", "fascinating", "compelling", "sweet", "smart", "intelligent", "manages", "solid", "worst", "boring", "excellent", "hilarious", "lack", "lacks", "moving", "rare", "tired", "touching", "beautiful", "powerful", "none", "nowhere"], "value": 1.1}
+ ]}
+```

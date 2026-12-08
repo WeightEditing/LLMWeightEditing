@@ -1,0 +1,11 @@
+Six of the 16 misclassified sentences have no active features, so they all get the same output. That output leans slightly positive (P(pos)=0.510), and all six are gold-negative. Lowering the positive bias by 0.04 brings the no-feature prediction to about 0.50. Earlier bias reductions were accepted, and most of the remaining high-loss errors are also gold-negative.
+
+The second edit is a small positive weight for "dialogue". It is usually praised, and it helps the misclassified "visuals, characters and his punchy dialogue" sentence. I am leaving the negation and "movie" weights alone because they have already been tuned several times.
+
+```json
+{"summary": "Lower the positive output bias slightly so the all-zero inputs lean negative, and add a mild positive cue for 'dialogue' in the positive detector.",
+ "ops": [
+  {"param": "b2", "op": "add", "idx": 1, "value": -0.04},
+  {"param": "W1", "op": "add", "rows": 0, "cols": ["dialogue"], "value": 0.3}
+ ]}
+```

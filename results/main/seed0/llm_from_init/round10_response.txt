@@ -1,0 +1,13 @@
+This is the last round, so I'm making a few small, targeted edits. A rejected patch would leave the current classifier unchanged, so the downside is limited.
+
+- **'documentary'**: Two positive sentences consist only of "documentary" (value 1.0) and sit at P(pos) ≈ 0.496. The one negative sentence containing it has a value of only 0.41 and is already wrong at 0.513. A mild positive weight of 0.12 into h0 flips both positives and only slightly worsens that negative.
+- **'not' and 'never'**: Both are still pushing near-boundary positive sentences to the negative side (P(pos) ≈ 0.46–0.49). These include sentences like "may not ... but ..." and "never coughed". I'm reducing them a bit more in the negative detector h1: 'not' from 0.08 to 0.04, and 'never' from 0.10 to 0.06.
+
+```json
+{"summary": "Add a mild positive cue for 'documentary' in the positive detector and further weaken the over-firing negators 'not' and 'never' in the negative detector.",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["documentary"], "value": 0.12},
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["not"], "value": 0.04},
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["never"], "value": 0.06}
+ ]}
+```

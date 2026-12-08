@@ -1,0 +1,29 @@
+{
+ "round": 10,
+ "ce_before": 0.5180664452076605,
+ "prompt_sha256": "5139ec1d268c73d1e61bc40536448ec3fe0a538a1d13b531ab197385dbad06c3",
+ "prompt_chars": 38979,
+ "editor_model": "claude-opus-5-5",
+ "editor_effort": "high",
+ "wall_s": 25.65881085395813,
+ "attempts": 1,
+ "stop_reason": "end_turn",
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 24482,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 2759,
+  "thinking_tokens": 2166
+ },
+ "cost_usd": 0.251044,
+ "ce_candidate": 0.5167772378577944,
+ "summary": "Mildly damp the positive lean of neutral/context-dependent words: 'film' (x0.85), 'probably' (x0.5) and 'original' (x0.6), which push several negative feedback sentences toward positive.",
+ "error": null,
+ "n_params_changed": 48,
+ "n_ops": 3,
+ "outcome": "accepted",
+ "ce_after": 0.5167772378577944
+}

@@ -1,0 +1,29 @@
+{
+ "round": 10,
+ "ce_before": 0.5135234804965374,
+ "prompt_sha256": "65f7d2e0b4e76ee56f099f9bafbd250d86fc41da89fddc7f8b437df76ef0493e",
+ "prompt_chars": 38866,
+ "editor_model": "claude-opus-5-5",
+ "editor_effort": "high",
+ "wall_s": 15.874178886413574,
+ "attempts": 1,
+ "stop_reason": "end_turn",
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 24418,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 1506,
+  "thinking_tokens": 911
+ },
+ "cost_usd": 0.225472,
+ "ce_candidate": 0.5113371492740023,
+ "summary": "Strengthen 'welcome' as a negative cue ('wears out its welcome') by adding weight into negative-voting hidden units and removing weight from positive-voting units.",
+ "error": null,
+ "n_params_changed": 16,
+ "n_ops": 2,
+ "outcome": "accepted",
+ "ce_after": 0.5113371492740023
+}

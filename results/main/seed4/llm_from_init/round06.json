@@ -1,0 +1,29 @@
+{
+ "round": 6,
+ "ce_before": 0.5416777946256806,
+ "prompt_sha256": "4fa315b4c0bd4537852cc990f111a3a863b58971a75c8fe5c59ff64c210acb1a",
+ "prompt_chars": 38125,
+ "editor_model": "claude-opus-5-5",
+ "editor_effort": "high",
+ "wall_s": 19.55847668647766,
+ "attempts": 1,
+ "stop_reason": "end_turn",
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 24000,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 2003,
+  "thinking_tokens": 1266
+ },
+ "cost_usd": 0.232068,
+ "ce_candidate": 0.5307326034629027,
+ "summary": "Further weaken negation/filler cues (not, n't, never, just) in h7, strengthen moderate negative cues (better, probably, tv, half, without, feel, movie) in h7, add a small 'film' positive cue and soften 'life'/'beautifully' in h14.",
+ "error": null,
+ "n_params_changed": 14,
+ "n_ops": 3,
+ "outcome": "accepted",
+ "ce_after": 0.5307326034629027
+}

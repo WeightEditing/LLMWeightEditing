@@ -1,0 +1,29 @@
+{
+ "round": 7,
+ "ce_before": 0.4993696884613701,
+ "prompt_sha256": "9473233d9ee891933e5f4e9882347faebaf42850c903350b8e7d78f907d5352c",
+ "prompt_chars": 38019,
+ "editor_model": "claude-opus-5-5",
+ "editor_effort": "high",
+ "wall_s": 14.607062101364136,
+ "attempts": 1,
+ "stop_reason": "end_turn",
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 24052,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 1601,
+  "thinking_tokens": 629
+ },
+ "cost_usd": 0.224444,
+ "ce_candidate": 0.4944687088306886,
+ "summary": "Dampen error-driving ambiguous words (best x0.75, movie x0.85, just x0.8, like x0.9, performance x0.85, comedy/characters x0.7, 've/original/film 's x0.5) and amplify (x1.15) strongly polar words not involved in errors.",
+ "error": null,
+ "n_params_changed": 608,
+ "n_ops": 7,
+ "outcome": "accepted",
+ "ce_after": 0.4944687088306886
+}

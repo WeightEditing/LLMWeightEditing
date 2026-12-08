@@ -1,0 +1,20 @@
+Earlier rounds that shrank ambiguous words and sharpened strongly polar words were all accepted. This round continues that approach.
+
+- **"best":** "At best" and "the best description" in negative sentences still push toward positive, so I shrink "best" again (x0.7).
+- **"beautifully":** dampened a little more (x0.85).
+- **Words already scaled down:** the near-neutral words driving errors (welcome, study, psychological, year, original, film 's, 've, likely, dialogue) get another x0.5. They are already small, so the gain is minor but nearly risk-free.
+- **Other mildly polarised words:** "comedy" and "characters" get x0.7. "movie", "just" and "performance" get x0.85.
+- **Strongly polar words:** I amplify these by x1.1 to sharpen correct predictions. I leave out any that appear in the shown errors.
+- **Biases:** I leave b2 alone. The all-zero input gives P(pos)=0.528, close to 0.5. Changing the biases would affect every sentence and could easily raise the loss.
+
+```json
+{"summary": "Further dampen error-driving ambiguous/near-neutral words (best x0.7, beautifully x0.85, comedy/characters x0.7, movie/just/performance x0.85, several near-neutral words x0.5) and amplify (x1.1) strongly polar words not involved in errors.",
+ "ops": [
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["best"], "value": 0.7},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["beautifully"], "value": 0.85},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["welcome", "study", "psychological", "year", "original", "film 's", "'ve", "likely", "dialogue"], "value": 0.5},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["comedy", "characters"], "value": 0.7},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["movie", "just", "performance"], "value": 0.85},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["bad", "funny", "fun", "dull", "entertaining", "fascinating", "worst", "boring", "tired", "none", "nowhere", "lack", "lacks", "moving", "rare", "touching", "powerful", "beautiful", "solid", "manages", "intelligent", "excellent", "hilarious", "sweet", "smart", "compelling", "great"], "value": 1.1}
+ ]}
+```

@@ -1,0 +1,29 @@
+{
+ "round": 6,
+ "ce_before": 0.5612765440106797,
+ "prompt_sha256": "03ae419f68d4e0acc2a108edf6183b35298c787bfeaf32b065664c9c18158171",
+ "prompt_chars": 38146,
+ "editor_model": "claude-opus-5-5",
+ "editor_effort": "high",
+ "wall_s": 15.973592042922974,
+ "attempts": 1,
+ "stop_reason": "end_turn",
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 24123,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 1743,
+  "thinking_tokens": 1118
+ },
+ "cost_usd": 0.227852,
+ "ce_candidate": 0.5573479722637904,
+ "summary": "Soften misleading positive cues (best, life, welcome, original, heart, performances, documentary), add a mild positive weight for characters, and slightly strengthen the negative weight for without.",
+ "error": null,
+ "n_params_changed": 9,
+ "n_ops": 2,
+ "outcome": "accepted",
+ "ce_after": 0.5573479722637904
+}

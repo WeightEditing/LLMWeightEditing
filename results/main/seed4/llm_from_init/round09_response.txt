@@ -1,0 +1,18 @@
+Every recent round improved CE a little. I'll keep making small, targeted lexicon edits.
+
+- **"psychological" (h14):** In the "psychological study" positive error, the negative "study" cue (0.69×0.8=0.55) beats "psychological" (0.72×0.6=0.43). Raising "psychological" to 0.9 tips that case. The negative "Less a study…" sentence does not contain this word, so it is unaffected.
+- **"probably" and "tv" (h7):** In the "performances often engaging… probably… TV documentary" negative error, h14 is about 1.25 and h7 about 0.87. Raising both cues to 0.9 brings h7 to about 1.1, which roughly balances that sentence.
+- **"beautifully" (h14):** It still drives the "Synthetic… beautifully produced" error. Soften it slightly, 0.5 → 0.4.
+- **"characters" (h14):** It appears in two misclassified positive sentences and in no negative ones. Add a mild positive cue of 0.2.
+- **"director" (h14):** It appears in a near-boundary positive error. Add a mild positive cue of 0.15.
+
+```json
+{"summary": "Strengthen 'psychological' (0.9) and add mild positive cues 'characters' (0.2), 'director' (0.15) in h14, soften 'beautifully' to 0.4; strengthen negative cues 'probably' and 'tv' to 0.9 in h7.",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": 14, "cols": ["psychological"], "value": 0.9},
+  {"param": "W1", "op": "set", "rows": 14, "cols": ["characters"], "value": 0.2},
+  {"param": "W1", "op": "set", "rows": 14, "cols": ["director"], "value": 0.15},
+  {"param": "W1", "op": "set", "rows": 14, "cols": ["beautifully"], "value": 0.4},
+  {"param": "W1", "op": "set", "rows": 7, "cols": ["probably", "tv"], "value": 0.9}
+ ]}
+```

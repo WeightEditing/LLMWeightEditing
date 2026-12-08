@@ -1,0 +1,16 @@
+This is the last round, so I'm making a small, conservative patch. It continues edits that earlier rounds showed help, or that the current errors clearly support.
+
+- **'not' in h1 (0.15 → 0.05):** Each step down for 'not' in the negative detector has been accepted. Three of the current errors are positive sentences where 'not' is a main active feature (Twohy, Soderbergh, waydowntown), and two of them are near the 0.5 boundary.
+- **'director' in h1 (0.2 → 0.1):** Both current errors involving 'director' are positive sentences (Truffaut, Apted) sitting just below 0.5.
+- **'scenes' in h1 (+0.15):** It is the only active feature in one negative sentence that is barely wrong (P(pos)=0.506). The change is small to limit side effects.
+
+I left 'best' and 'study' alone. Each appears in both positive and negative errors, so changing them is a gamble.
+
+```json
+{"summary": "Final conservative calibration: soften 'not' (0.15->0.05) and 'director' (0.2->0.1) in the negative detector h1, and add a mild negative cue 'scenes' (0.15) to h1.",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["not"], "value": 0.05},
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["director"], "value": 0.1},
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["scenes"], "value": 0.15}
+ ]}
+```

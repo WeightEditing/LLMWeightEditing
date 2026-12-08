@@ -1,0 +1,16 @@
+This is the last round, so I am choosing an edit that is very likely to lower the feedback loss rather than risk a rejected patch.
+
+- **Why "welcome":** "Diaz wears out her welcome…" (gold negative) sits at P(pos)=0.526, a near-miss. Its only features are "performance", which leans positive, and "welcome", which Round 1 already made moderately negative.
+- **The edit:** I strengthen "welcome" further, routing more of it into the negative-voting units (h1, h2, h3, h5, h8, h9, h11, h13, h15) and less into the positive-voting units (h0, h4, h6, h7, h10, h12, h14). "Wears out its welcome" is a stock negative idiom in film reviews, so this should also help on unseen sentences.
+- **Risk:** The edit only touches sentences that contain "welcome", and Round 1's similar move was accepted, so the chance that it raises the loss is low.
+- **Edits I ruled out:**
+  - Shrinking "movie", "just" or "movies" was rejected in Round 9.
+  - Changing the output biases (b2) could move many sentences at once, including the 9% with no active feature.
+
+```json
+{"summary": "Strengthen 'welcome' as a negative cue ('wears out its welcome') by adding weight into negative-voting hidden units and removing weight from positive-voting units.",
+ "ops": [
+  {"param": "W1", "op": "add", "rows": [1, 2, 3, 5, 8, 9, 11, 13, 15], "cols": ["welcome"], "value": 0.08},
+  {"param": "W1", "op": "add", "rows": [0, 4, 6, 7, 10, 12, 14], "cols": ["welcome"], "value": -0.06}
+ ]}
+```

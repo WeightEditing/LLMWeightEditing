@@ -1,0 +1,19 @@
+Proposed edits for this round, based on the misclassified feedback sentences:
+
+- **Negation cues in h7 (negative detector).** Several positive sentences fail because of weak negation cues. Examples are "may not touch…", "never coughed", "I enjoyed it just as much" and "are n't likely". I'll keep weakening these: not 0.1, n't 0.35, never 0.05, just 0.
+- **Negative cues to strengthen in h7.** These words tend to signal negativity in this domain and appear in negative errors:
+  - "probably", "tv" and "better" (as in "would have been better")
+  - "half" (as in "too clever by half")
+  - "without" (as in "without any passion")
+  - "feel"
+- **Movie vs. film.** "This movie sucks", which has only the feature *movie*, sits at P(pos)=0.51. In SST, "movie" leans negative and "film" leans positive. I'll add a small *movie* cue to h7 and a small *film* cue to h14.
+- **Positive cues to soften in h14.** "life" is dropped to 0, since it is neutral and appears in the Jagger error. "beautifully" is softened a bit further because it drives the highest-loss error.
+
+```json
+{"summary": "Further weaken negation/filler cues (not, n't, never, just) in h7, strengthen moderate negative cues (better, probably, tv, half, without, feel, movie) in h7, add a small 'film' positive cue and soften 'life'/'beautifully' in h14.",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": 7, "cols": ["not", "n't", "never", "just"], "value": [[0.1, 0.35, 0.05, 0.0]]},
+  {"param": "W1", "op": "set", "rows": 7, "cols": ["better", "probably", "tv", "half", "without", "feel", "movie"], "value": [[0.7, 0.7, 0.7, 1.0, 0.7, 0.2, 0.2]]},
+  {"param": "W1", "op": "set", "rows": 14, "cols": ["life", "beautifully", "film"], "value": [[0.0, 1.2, 0.15]]}
+ ]}
+```

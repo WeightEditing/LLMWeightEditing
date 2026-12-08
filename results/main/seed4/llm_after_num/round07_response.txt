@@ -1,0 +1,27 @@
+Rounds 1–6 were all accepted, so I keep the same two-part strategy and avoid risky changes to the output layer.
+
+**1. Dampen words that drive the shown errors.**
+- **best ×0.75:** "at best" and "the best description of…" produce the two highest-loss errors.
+- **movie ×0.85:** "The movie is well crafted…" is positive, but movie pushes it negative.
+- **just ×0.8:** in "I enjoyed it just as much" (positive), just pushes negative.
+- **like ×0.9:** it appears in errors in both directions, so the cut is small.
+- **performance ×0.85:** it drives the "charmless performance" error.
+- **comedy and characters ×0.7.**
+- **'ve, original and film 's ×0.5:** these are near-neutral already.
+
+**2. Amplify strongly polar words not involved in any shown error (×1.15).** This has helped in earlier rounds.
+- Negative: bad, worst, dull, boring, tired, none, nowhere, lack, lacks, nothing.
+- Positive: fun, funny, great, entertaining, fascinating, moving, rare, touching, powerful, beautiful, solid, manages, intelligent, hilarious, excellent, compelling, smart, sweet.
+
+```json
+{"summary": "Dampen error-driving ambiguous words (best x0.75, movie x0.85, just x0.8, like x0.9, performance x0.85, comedy/characters x0.7, 've/original/film 's x0.5) and amplify (x1.15) strongly polar words not involved in errors.",
+ "ops": [
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["best"], "value": 0.75},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["movie", "performance"], "value": 0.85},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["just"], "value": 0.8},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["like"], "value": 0.9},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["comedy", "characters"], "value": 0.7},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["'ve", "original", "film 's"], "value": 0.5},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["bad", "worst", "dull", "boring", "tired", "none", "nowhere", "lack", "lacks", "nothing", "fun", "funny", "great", "entertaining", "fascinating", "moving", "rare", "touching", "powerful", "beautiful", "solid", "manages", "intelligent", "hilarious", "excellent", "compelling", "smart", "sweet"], "value": 1.15}
+ ]}
+```

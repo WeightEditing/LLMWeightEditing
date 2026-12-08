@@ -1,0 +1,16 @@
+Most remaining errors come from neutral words that still carry a spurious sentiment lean. Shrinking these columns has lowered feedback loss for five rounds in a row (rounds 3–7), so I'm continuing the same approach:
+
+- **'year' and 'original'** still lean positive. They are the only active features in two negative errors ("biggest disappointments of the year", "...elements of the original"), so I shrink each by a further 0.5.
+- **'study'** keeps a slight positive lean. It dominates the "Less a study in madness..." negative error.
+- **'characters', 'likely' and 'dialogue'** keep slight negative leans. These hurt two positive sentences that are misclassified as negative.
+- **'movie'** still leans negative. It is the only feature in "The movie is well crafted..." (positive, P(pos) 0.37), so I shrink it gently (×0.8).
+
+All of these are small, conservative shrinkages toward zero on topical words.
+
+```json
+{"summary": "Further shrink spurious sentiment leans of neutral/topical words: year, original, study, characters, likely, dialogue (x0.5) and movie (x0.8).",
+ "ops": [
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["year", "original", "study", "characters", "likely", "dialogue"], "value": 0.5},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["movie"], "value": 0.8}
+ ]}
+```

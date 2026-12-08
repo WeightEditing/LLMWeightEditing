@@ -1,0 +1,29 @@
+{
+ "round": 10,
+ "ce_before": 0.5475879232316314,
+ "prompt_sha256": "2f4226204e92f008c8cff31e4f11602aae23e7d34cd9583e0fd2d03c1fff695d",
+ "prompt_chars": 38733,
+ "editor_model": "claude-opus-5-5",
+ "editor_effort": "high",
+ "wall_s": 10.723543167114258,
+ "attempts": 1,
+ "stop_reason": "end_turn",
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 24373,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 1077,
+  "thinking_tokens": 562
+ },
+ "cost_usd": 0.216532,
+ "ce_candidate": 0.5403362126110067,
+ "summary": "Small final lexical nudges: mild negative cues for welcome, year and making on h1; mild positive cues for characters and psychological on h0.",
+ "error": null,
+ "n_params_changed": 5,
+ "n_ops": 4,
+ "outcome": "accepted",
+ "ce_after": 0.5403362126110067
+}

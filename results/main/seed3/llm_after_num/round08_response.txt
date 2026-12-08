@@ -1,0 +1,23 @@
+The model starts at feedback CE 0.5205 and accuracy 0.758. This round I'll make a small global calibration shift and lightly damp two ambiguous words.
+
+**Baseline calibration.** With an all-zero input, `h = ReLU(b1)`, which gives a logit difference (pos − neg) of about +0.26 from the hidden units. Adding `b2`'s −0.176 leaves +0.085, so P(pos) ≈ 0.52.
+
+Several high-loss errors sit almost exactly on this baseline, all gold negative:
+- the two empty-input sentences,
+- "comedy" = 1.0,
+- "year" = 1.0.
+
+Among the 16 highest-loss errors, 10 are negatives predicted positive and only 6 are positives predicted negative. That suggests the model leans slightly positive on this distribution. Moving `b2[pos]` down by 0.04 brings the empty-input prediction to about 0.511. This trims the loss on those negatives without making a large global change.
+
+**"just".** In "Congrats Disney ... I enjoyed it just as much!" (gold positive, P(pos) = 0.455), "just" is the only active feature at 1.0. Its weights are mildly negative, mainly on h1, h2, h13 and h14. The truly negative sense of "just" is mostly carried by the separate "'s just" bigram feature. Scaling "just" by 0.6 moves this sentence back toward the baseline.
+
+**"like".** In "Soderbergh, like Kubrick..." (gold positive), "like" at 0.67 drives a negative lean. Comparisons ("like X") are often neutral, and "feels like" has its own bigram feature. A further mild damp (×0.85) on top of the earlier one seems safe.
+
+```json
+{"summary": "Slightly lower the positive-class bias to correct the model's mild positive lean on near-empty inputs, and further damp the context-dependent negative leans of 'just' (x0.6) and 'like' (x0.85).",
+ "ops": [
+  {"param": "b2", "op": "add", "idx": 1, "value": -0.04},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["just"], "value": 0.6},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["like"], "value": 0.85}
+ ]}
+```

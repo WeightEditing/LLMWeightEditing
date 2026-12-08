@@ -1,0 +1,16 @@
+This is the last round, so I'm making small, targeted edits rather than risking a large regression. Since the patch is only kept if feedback cross-entropy drops, small moves are safer.
+
+- **`welcome`**: I zeroed it on h0 earlier, but here it's misread as positive in "wears out her welcome". Add a mild negative cue on h1 (0.25).
+- **`year`, `making`**: Each appears alone (or almost alone) in a negative sentence that comes out near 0.53 positive. Add small negative cues on h1 (0.15) to tip them.
+- **`characters`**: Appears in two misclassified positive sentences. Add a small positive cue on h0 (0.15).
+- **`psychological`**: The positive "psychological study" sentence is pulled negative by `study`. Add a small positive cue on h0 (0.2).
+
+```json
+{"summary": "Small final lexical nudges: mild negative cues for welcome, year and making on h1; mild positive cues for characters and psychological on h0.",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["welcome"], "value": 0.25},
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["year", "making"], "value": 0.15},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["characters"], "value": 0.15},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["psychological"], "value": 0.2}
+ ]}
+```

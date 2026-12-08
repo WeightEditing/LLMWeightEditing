@@ -1,0 +1,18 @@
+This is the last round, so I'm making small, conservative changes. Each one continues a direction that past rounds already showed lowers the cross-entropy.
+
+- **`study` (negative):** the "Less a study…" sentence is still called positive, because `love` (0.76) outweighs `study` (0.47). Raising `study` from 0.5 to 0.7 flips the balance toward negative.
+- **`not` (negative):** two positive sentences built around "may not … but …" are pushed negative. Softening the weight again, from 0.5 to 0.4, continues the trend from earlier rounds.
+- **`beautifully` (positive):** the error with the highest loss is driven mostly by `beautifully` (0.74 × 2.2). Trimming it from 2.2 to 2.0 keeps it clearly positive.
+- **`movie` (negative):** in "The movie is well crafted…" the only active feature is `movie`, which is a neutral topic word. Lowering it from 0.2 to 0.1 reduces that error.
+- **`never` (negative):** a small trim from 0.25 to 0.2 helps the "never bought… but bought this movie" case.
+
+```json
+{"summary": "Final conservative tweaks: strengthen 'study' as negative, soften negative weights for 'not', 'movie', 'never', and slightly soften positive 'beautifully'.",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["study"], "value": 0.7},
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["not"], "value": 0.4},
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["movie"], "value": 0.1},
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["never"], "value": 0.2},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["beautifully"], "value": 2.0}
+ ]}
+```

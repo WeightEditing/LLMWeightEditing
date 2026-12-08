@@ -1,0 +1,21 @@
+Round 7 patch: adjust only the h7 (negative) and h14 (positive) lexicon rows, based on the highest-loss errors.
+
+- **"Synthetic … beautifully produced"** (neg, P(pos)=0.82): almost all of the push comes from `beautifully` (0.74 × 1.2). `beautiful` already carries the strong 2.5 cue, so I cut `beautifully` to 0.8.
+- **"too clever by half"** (neg, P(pos)=0.67): `clever` (1.8) outweighs `half` (1.0). `half` is mostly negative in this domain ("half-baked", "half the time"), so I raise it to 1.5 and trim `clever` to 1.5.
+- **"study in schoolgirl obsession"** (neg, P(pos)=0.74): `study` has a weight of only 0.3 against `love`. I raise `study` to 0.6, staying moderate because "character study" is often positive.
+- **"meticulously but without any passion"** (neg): I raise `without` from 0.7 to 0.9.
+- **"soggy performances"** (neg) and **"performances are often engaging"** (neg): `performances` appears in both, so I lower it from 0.6 to 0.4.
+- **"may not touch…", "may not mark…", "not his plot"** (all positive, P(pos) about 0.38–0.47): `not` keeps behaving as a weak or wrong cue, and lowering it has helped in earlier rounds. I cut it from 0.1 to 0.03.
+
+```json
+{"summary": "Soften over-strong positive cues (beautifully, clever, performances) in h14 and strengthen moderate negative cues (half, study, without) in h7 while further weakening 'not'.",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": 14, "cols": ["beautifully"], "value": 0.8},
+  {"param": "W1", "op": "set", "rows": 14, "cols": ["clever"], "value": 1.5},
+  {"param": "W1", "op": "set", "rows": 14, "cols": ["performances"], "value": 0.4},
+  {"param": "W1", "op": "set", "rows": 7, "cols": ["half"], "value": 1.5},
+  {"param": "W1", "op": "set", "rows": 7, "cols": ["study"], "value": 0.6},
+  {"param": "W1", "op": "set", "rows": 7, "cols": ["without"], "value": 0.9},
+  {"param": "W1", "op": "set", "rows": 7, "cols": ["not"], "value": 0.03}
+ ]}
+```

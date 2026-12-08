@@ -1,0 +1,1 @@
+{"summary": "Lower the positive output bias slightly so the all-zero inputs lean negative, and add a mild positive cue for 'dialogue' in the positive detector.", "ops": [{"param": "b2", "op": "add", "idx": 1, "value": -0.04}, {"param": "W1", "op": "add", "rows": 0, "cols": ["dialogue"], "value": 0.3}]}

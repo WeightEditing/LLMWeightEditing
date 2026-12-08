@@ -1,0 +1,1 @@
+{"summary": "Further shrink spurious sentiment leans of frequent neutral words: movie (x0.8), just (x0.7), movies (x0.7).", "ops": [{"param": "W1", "op": "scale", "rows": "all", "cols": ["movie"], "value": 0.8}, {"param": "W1", "op": "scale", "rows": "all", "cols": ["just"], "value": 0.7}, {"param": "W1", "op": "scale", "rows": "all", "cols": ["movies"], "value": 0.7}]}

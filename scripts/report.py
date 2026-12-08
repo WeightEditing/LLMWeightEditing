@@ -97,7 +97,7 @@ for k in ["rounds", "accepted", "rejected", "invalid", "params_changed_accepted"
     b = np.mean([PS[s]["costs"]["llm_after_num"][k] for s in seeds])
     lines.append(f"| {k} | {a:,.2f} | {b:,.2f} |")
 lines.append(f"\nNumerical phase N_G: {S['G']} backward steps, {S['G'] * 64:,} forward examples, "
-             f"{np.mean([PS[s]['costs']['num_continued_wallclock']['wall_s'] for s in seeds]) / 50:.3f}s-ish wall per 1k steps on CPU. "
+             f"{np.mean([PS[s]['costs']['num_continued_wallclock']['wall_s'] for s in seeds]) / 50:.3f}s wall per 1k steps on CPU. "
              f"Continued-AdamW control ran {np.mean([PS[s]['costs']['num_continued_wallclock']['steps'] for s in seeds]):,.0f} steps "
              f"(cap binding in {sum(PS[s]['costs']['num_continued_wallclock']['capped'] for s in seeds)}/{len(seeds)} seeds; "
              f"wall-clock budget {np.mean([PS[s]['costs']['num_continued_wallclock']['budget_s'] for s in seeds]):.0f}s). "
@@ -116,7 +116,7 @@ for i, c in enumerate(conds):
     ax.scatter(a, np.full(len(a), i) + np.linspace(-0.12, 0.12, len(a)), s=22, color=BLUE, alpha=0.55,
                edgecolor="white", linewidth=0.8, zorder=3)
     ax.plot([a.mean()] * 2, [i - 0.3, i + 0.3], color=INK, lw=2, solid_capstyle="round", zorder=4)
-    ax.text(a.mean(), i + 0.38, f"{a.mean():.3f}", ha="center", va="bottom", fontsize=8, color=INK)
+    ax.text(a.mean() + 0.0006, i - 0.22, f"{a.mean():.3f}", ha="left", va="center", fontsize=8, color=INK)
 ax.set_yticks(range(len(conds)), [NAMES[c] for c in conds], fontsize=8.5)
 ax.invert_yaxis()
 ax.set_xlabel(f"{EVAL} accuracy (dots: seeds, bar: mean)")

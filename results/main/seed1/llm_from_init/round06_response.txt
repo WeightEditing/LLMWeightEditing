@@ -1,0 +1,21 @@
+Most remaining errors are positive cues firing in negative sentences, so this round softens them slightly and adds two small tweaks:
+
+- **"best":** softens from 0.6 to 0.4. It is misleading in "At best this is a film…" and "is the best description of…".
+- **"life":** softens from 0.5 to 0.3, for "Mick Jagger's sex life".
+- **"welcome":** drops to 0. In "wears out her welcome" it isn't a sentiment cue.
+- **"original":** drops to 0. In "outward elements of the original" it isn't a sentiment cue.
+- **"heart":** reduced from 1.2 to 1.0, for "mends a broken heart … without any passion".
+- **"performances":** reduced from 1.1 to 0.9, for "the soggy performances" and "performances are often engaging".
+- **"documentary":** reduced from 0.2 to 0.1, for the "TV documentary" example.
+- **"characters":** gets a small positive weight of 0.2. It appears in two misclassified positive sentences.
+- **"without":** strengthens slightly on the negative detector, from 0.9 to 1.0.
+
+These are all small edits, to limit damage to sentences that are currently correct.
+
+```json
+{"summary": "Soften misleading positive cues (best, life, welcome, original, heart, performances, documentary), add a mild positive weight for characters, and slightly strengthen the negative weight for without.",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": 0, "cols": [17, 24, 248, 167, 47, 31, 90, 13], "value": [[0.4, 0.3, 0.0, 0.0, 1.0, 0.9, 0.1, 0.2]]},
+  {"param": "W1", "op": "set", "rows": 1, "cols": [57], "value": [[1.0]]}
+ ]}
+```

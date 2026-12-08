@@ -1,0 +1,19 @@
+Round 7 was rejected when several edits were bundled together, so this patch only makes small, mild changes aimed at the confident errors.
+
+- **Softened positive cues on h0:**
+  - "beautifully" goes from 0.6 to 0.4 (the "Synthetic" sentence).
+  - "documentary" goes from 0.2 to 0.1 (the "TV documentary" sentence).
+- **New mild negative cues on h1:** these target words that appear mostly in the misclassified negative sentences.
+  - "director" and "comedy" each appear alone in a negative sentence.
+  - "got", "study", "original" and "feel" also appear in the errors.
+  - I kept the weights at 0.15–0.2 so the many correctly classified sentences are barely affected.
+
+```json
+{"summary": "Soften positive cues 'beautifully' and 'documentary' on h0, and add mild negative cues on h1 for director, comedy, got, study, original and feel.",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["beautifully"], "value": 0.4},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["documentary"], "value": 0.1},
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["director", "got", "study"], "value": 0.2},
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["comedy", "original", "feel"], "value": 0.15}
+ ]}
+```

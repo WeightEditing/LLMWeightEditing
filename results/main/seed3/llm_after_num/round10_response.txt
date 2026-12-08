@@ -1,0 +1,19 @@
+This is the last round, so I'm only making a conservative edit.
+
+**What the remaining errors look like**
+- Several errors are single neutral words (year, movie, just, comedy) sitting right at the empty-input baseline, P(pos) ≈ 0.51. Moving the bias would fix half of them and break the other half, so I leave those alone.
+- The two "best" errors are confident, but "best" is genuinely positive in most reviews. Weakening it would likely hurt accuracy on unseen sentences.
+
+**What I change**
+- **'film':** It carries a sizeable positive lean, about +0.5 logit per unit of feature value. That lean adds to both confident negative errors that contain it. I scale the row by 0.85 rather than removing it, because some of the lean may be real.
+- **'probably':** This is a hedge word, but it currently leans positive. That lean contributes to the misread "TV documentary" sentence, so I scale it by 0.5.
+- **'original':** Its sentiment depends on context, but it leans positive (about +0.1 logit or more). That lean contributes to the misread sequel sentence, so I scale it by 0.6.
+
+```json
+{"summary": "Mildly damp the positive lean of neutral/context-dependent words: 'film' (x0.85), 'probably' (x0.5) and 'original' (x0.6), which push several negative feedback sentences toward positive.",
+ "ops": [
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["film"], "value": 0.85},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["probably"], "value": 0.5},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["original"], "value": 0.6}
+ ]}
+```

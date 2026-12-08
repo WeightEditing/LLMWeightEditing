@@ -1,0 +1,30 @@
+The current classifier makes a few recurring mistakes:
+
+- **Neutral or hedged words are weighted too heavily.**
+  - "movie" pushes toward negative, which hurts sentences like "the movie is well crafted".
+  - "never" and "not" sit in several positive sentences ("never coughed", "may not … but").
+  - "just" is a weak negative cue.
+  - "best" appears in "at best" and in a sarcastic "best description".
+  - "original" refers to the earlier film in a negative review.
+  - "performances" appears in two negative reviews.
+- **Fix:** soften these weights moderately rather than zeroing them, so correct predictions elsewhere are not undone.
+- **New negative cues:** add a mild negative weight for "writer-director", plus very mild weights for "writing" and "direction". They occur in criticisms of the craft.
+- **Positive cues trimmed:** reduce "clever" ("too clever by half") and "documentary".
+
+```json
+{"summary": "Soften over-strong cues that drive errors: positive weights for best, original, performances, clever, documentary; negative weights for movie, never, not, just. Add mild negative weights for writer-director, writing and direction.",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["best"], "value": 0.6},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["original"], "value": 0.1},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["performances"], "value": 1.1},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["clever"], "value": 1.1},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["documentary"], "value": 0.2},
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["movie"], "value": 0.3},
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["never"], "value": 0.45},
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["not"], "value": 0.85},
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["just"], "value": 0.25},
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["writer-director"], "value": 0.3},
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["writing"], "value": 0.2},
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["direction"], "value": 0.2}
+ ]}
+```

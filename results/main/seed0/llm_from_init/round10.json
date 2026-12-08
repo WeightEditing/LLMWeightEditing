@@ -1,0 +1,29 @@
+{
+ "round": 10,
+ "ce_before": 0.5313024610576009,
+ "prompt_sha256": "a4c3080ee0a8173876e3be9aaf067794607d8252ff544a730cbd1a7db2eadb77",
+ "prompt_chars": 38879,
+ "editor_model": "claude-opus-5-5",
+ "editor_effort": "high",
+ "wall_s": 10.71336317062378,
+ "attempts": 1,
+ "stop_reason": "end_turn",
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 24413,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 1028,
+  "thinking_tokens": 535
+ },
+ "cost_usd": 0.215872,
+ "ce_candidate": 0.5299365338652331,
+ "summary": "Add a mild positive cue for 'documentary' in the positive detector and further weaken the over-firing negators 'not' and 'never' in the negative detector.",
+ "error": null,
+ "n_params_changed": 3,
+ "n_ops": 3,
+ "outcome": "accepted",
+ "ce_after": 0.5299365338652331
+}

@@ -1,0 +1,29 @@
+{
+ "round": 9,
+ "ce_before": 0.4998761790747858,
+ "prompt_sha256": "abbf307d276d273ee711aa22416f6bdab2b2f4225a56ba191848b694070a1d15",
+ "prompt_chars": 38508,
+ "editor_model": "claude-opus-5-5",
+ "editor_effort": "high",
+ "wall_s": 14.50028395652771,
+ "attempts": 1,
+ "stop_reason": "end_turn",
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 24258,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 1311,
+  "thinking_tokens": 732
+ },
+ "cost_usd": 0.220292,
+ "ce_candidate": 0.49976966945984647,
+ "summary": "Further damp ironic 'best' (x0.8), mildly damp the overly negative 'like' row (x0.8), and halve the neutral 'movie' row toward the prior.",
+ "error": null,
+ "n_params_changed": 48,
+ "n_ops": 3,
+ "outcome": "accepted",
+ "ce_after": 0.49976966945984647
+}

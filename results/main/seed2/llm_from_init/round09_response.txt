@@ -1,0 +1,18 @@
+Previous edits that weakened `not` and removed ambiguous cues have each cut the cross-entropy. This round continues the same conservative direction:
+
+- **`not` in the negative detector h1 (0.25 → 0.15).** Three positive sentences ("may not … but …", "not his plot") are pushed toward negative mainly by `not`.
+- **New mild negative cues in h1.** These come from sentences that currently sit near 0.5 or read as positive:
+  - `study` (0.4): "Less a study in…" is negative.
+  - `original` (0.3): sequel comparisons like "elements of the original" tend to be negative.
+  - `best` (0.3): it already helped to drop it from h0, and here it is used ironically.
+  - `director` (0.2): small, because its signal is weak.
+- **`beautifully` in the positive detector h0 (1.7 → 1.5).** This addresses the highest-loss error, where it appears in a negative sentence.
+
+```json
+{"summary": "Soften 'not' in negative detector h1 (0.25->0.15); add mild negative cues study (0.4), original (0.3), best (0.3), director (0.2) to h1; trim 'beautifully' in positive detector h0 (1.7->1.5).",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["not"], "value": 0.15},
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["study", "original", "best", "director"], "value": [[0.4, 0.3, 0.3, 0.2]]},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["beautifully"], "value": 1.5}
+ ]}
+```

@@ -1,0 +1,16 @@
+This is the last round and the patch is only kept if feedback loss improves, so I'm making a few small edits aimed at the clearest remaining errors:
+
+- **'study' (h7): 0.8 → 1.0.** "Less a study in madness or love…" is negative, but 'study' (0.93) is still outweighed by 'love' (0.38 × 2.5 ≈ 0.95) in the positive detector h14. The stronger weight should flip or nearly flip it. The cue has been accepted every time it was strengthened before.
+- **'beautifully' (h14): 0.4 → 0.25.** The highest-loss error, the "Synthetic…" review, is driven mainly by 'beautifully' at 0.74. This word has been softened every round with each patch accepted.
+- **'performances' (h14): 0.4 → 0.3.** It appears in two negative errors (the "soggy performances" and "TV documentary" sentences). It is outweighed only by 'engaging' in the other one.
+
+I'm avoiding larger changes such as 'movie' or 'good', because they shift several feedback sentences in opposite directions.
+
+```json
+{"summary": "Strengthen the 'study' negative cue to 1.0 in h7 and soften the over-strong positive cues 'beautifully' (0.25) and 'performances' (0.3) in h14.",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": 7, "cols": ["study"], "value": 1.0},
+  {"param": "W1", "op": "set", "rows": 14, "cols": ["beautifully"], "value": 0.25},
+  {"param": "W1", "op": "set", "rows": 14, "cols": ["performances"], "value": 0.3}
+ ]}
+```

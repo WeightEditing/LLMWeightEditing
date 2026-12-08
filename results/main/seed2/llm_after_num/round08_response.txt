@@ -1,0 +1,14 @@
+Most remaining errors on the feedback set come from a few words whose weights point the wrong way in these sentences. I'll make three small, targeted edits.
+
+- **'best'**: This feature drives the two highest-loss errors: "At best this is a film…" (P(pos)=0.823) and "…is the best description…" (P(pos)=0.851). Earlier damping of 'best' (×0.9, then ×0.85) lowered CE both times, so I'll damp it again by ×0.8. That keeps it positive but less overconfident.
+- **'welcome'**: "wears out her welcome" is still predicted positive (P(pos)=0.534), because 'performance' outweighs it. I'll strengthen the negative pattern on 'welcome' by ×1.4, from ±0.09 to about ±0.126.
+- **"'ve seen"**: This bigram has a positive pattern, but in "you 've seen it all before" it signals a cliché. I'll halve the row to reduce its spurious positive push.
+
+```json
+{"summary": "Further damp 'best' (x0.8) to reduce overconfidence from ironic uses, strengthen the negative pattern on 'welcome' (x1.4), and halve the spuriously positive \"'ve seen\" row.",
+ "ops": [
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["best"], "value": 0.8},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["welcome"], "value": 1.4},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["'ve seen"], "value": 0.5}
+ ]}
+```

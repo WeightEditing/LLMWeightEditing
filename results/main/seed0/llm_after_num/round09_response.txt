@@ -1,0 +1,16 @@
+Round 9 continues the low-risk approach that worked in rounds 3–8: shrinking the sentiment leans of neutral, topical words toward zero.
+
+- **`movie`, scale ×0.8.** Its negative lean still drives the confident error on "The movie is well crafted , and well executed ." (P(pos) = 0.398, `movie` is the only active feature). Each earlier shrink of `movie` lowered the feedback cross-entropy.
+- **`just`, scale ×0.7.** It has a slight negative lean (h8, h9, h15) that misclassifies the all-`just` positive sentence "Congrats Disney … I enjoyed it just as much !". The more clearly negative "'s just" has its own bigram feature, which this edit leaves alone.
+- **`movies`, scale ×0.7.** This is a topical word with a mild positive lean (h12, h10). That lean contributes to the "few films have been this odd , inexplicable and unpleasant" error, where `movies` and `films` are the only active features.
+
+The scales are moderate so that the frequent negative uses of these words aren't flipped.
+
+```json
+{"summary": "Further shrink spurious sentiment leans of frequent neutral words: movie (x0.8), just (x0.7), movies (x0.7).",
+ "ops": [
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["movie"], "value": 0.8},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["just"], "value": 0.7},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["movies"], "value": 0.7}
+ ]}
+```

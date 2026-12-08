@@ -1,0 +1,29 @@
+{
+ "round": 9,
+ "ce_before": 0.5135234804965374,
+ "prompt_sha256": "c5e10c6e7dd4e3719499335ef2ae5252860c550484eab40df2d9a9cf98cf0e9f",
+ "prompt_chars": 38679,
+ "editor_model": "claude-opus-5-5",
+ "editor_effort": "high",
+ "wall_s": 10.717042922973633,
+ "attempts": 1,
+ "stop_reason": "end_turn",
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 24331,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 1042,
+  "thinking_tokens": 481
+ },
+ "cost_usd": 0.215496,
+ "ce_candidate": 0.5136293947751499,
+ "summary": "Further shrink spurious sentiment leans of frequent neutral words: movie (x0.8), just (x0.7), movies (x0.7).",
+ "error": null,
+ "n_params_changed": 48,
+ "n_ops": 3,
+ "outcome": "rejected",
+ "ce_after": 0.5135234804965374
+}

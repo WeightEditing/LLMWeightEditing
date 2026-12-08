@@ -1,0 +1,17 @@
+The remaining errors mostly come from cues that are weak or misleading in context:
+
+- **`movies` (negative detector, h1):** The 0.3 weight added in round 6 now misclassifies two positive sentences ("funnier movies", "greatest date movies"). Reduce it to 0.1.
+- **`not` and `never` (negative detector, h1):** They still push several positive sentences ("may not mark…", "may not touch…", "never bought…", "never coughed…") toward negative. Lower `not` to 0.15 and `never` to 0.1.
+- **`beautifully` (positive detector, h0):** It drives the top-loss negative sentence ("beautifully produced film that sacrifices…"). Soften it from 0.9 to 0.7.
+- **`years` (positive detector, h0):** In reviews, "… in years" usually appears in praise ("greatest date movies in years"). Add a mild positive weight of 0.3.
+
+```json
+{"summary": "Reduce over-firing negative cues movies/not/never in the negative detector, soften 'beautifully' in the positive detector, and add a mild positive cue for 'years'.",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["movies"], "value": 0.1},
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["not"], "value": 0.15},
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["never"], "value": 0.1},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["beautifully"], "value": 0.7},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["years"], "value": 0.3}
+ ]}
+```

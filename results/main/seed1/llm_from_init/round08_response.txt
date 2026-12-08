@@ -1,0 +1,22 @@
+The current model is a hand-built lexicon: h0 detects positive words and h1 detects negative words. The remaining errors point to a few cues that are still miscalibrated. I'm making small edits in the same direction as the accepted edits in earlier rounds.
+
+- **`best`:** it pushes two negative sentences ("At best…", "…is the best description…") toward positive. I'm zeroing its positive weight.
+- **`not` / `never` / `just`:** four positive sentences are pulled negative by these hedges ("may not touch… but understands", "never bought… but bought this movie"). I'm softening them a little further: not 0.75→0.6, never 0.35→0.25, just 0.2→0.15.
+- **`psychological`:** add a mild positive weight. This rescues "quietly resonant psychological study" without changing the mixed-sign `study` cue.
+- **`original`:** add a mild negative weight. In reviews it often appears in sequel comparisons ("elements of the original").
+- **`life`:** soften its positive weight from 0.3 to 0.2. It contributed to the error on the "Mick Jagger's sex life" sentence.
+- **`characters`:** raise its positive weight from 0.2 to 0.3. Two positive sentences rely on it.
+
+```json
+{"summary": "Remove the positive weight on 'best', soften negative hedges not/never/just, add mild positive for 'psychological', mild negative for 'original', soften 'life' and slightly strengthen 'characters' as positive.",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": 0, "cols": [17], "value": 0.0},
+  {"param": "W1", "op": "set", "rows": 1, "cols": [4], "value": 0.6},
+  {"param": "W1", "op": "set", "rows": 1, "cols": [15], "value": 0.25},
+  {"param": "W1", "op": "set", "rows": 1, "cols": [9], "value": 0.15},
+  {"param": "W1", "op": "set", "rows": 0, "cols": [238], "value": 0.4},
+  {"param": "W1", "op": "set", "rows": 1, "cols": [167], "value": 0.2},
+  {"param": "W1", "op": "set", "rows": 0, "cols": [24], "value": 0.2},
+  {"param": "W1", "op": "set", "rows": 0, "cols": [13], "value": 0.3}
+ ]}
+```

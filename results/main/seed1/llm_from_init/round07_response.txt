@@ -1,0 +1,20 @@
+Round 7 adds or strengthens some negative cues and softens others that push positive sentences wrong, using small edits that each target one observed failure mode.
+
+- **Over-firing positive cue.** "best" drives two errors: "At best…" and "best description of…". I lower its weight on the positive detector h0 from 0.4 to 0.25.
+- **Missed hedged negatives.** These fail because "probably", "tv" and "better" are too weak on the negative detector h1:
+  - Sentence: "would probably have worked better as a TV documentary". Change: "probably" 0.8→1.0, "tv" 0.8→1.0, "better" 0.4→0.55.
+  - Sentence: "Less a study in…". Change: "study" gets a mild negative weight of 0.3.
+- **Negative words hurting positive sentences.** These sentences are positive but get pushed negative, so I lower the h1 weights slightly:
+  - "never" 0.45→0.35.
+  - "not" 0.85→0.75.
+  - "just" 0.25→0.2.
+- **Burns sentence.** "feels in almost every possible way -- from the writing and direction…" is negative but predicted positive. I strengthen "feels" 0.3→0.45, "writing" 0.2→0.3 and "direction" 0.2→0.3 on h1.
+- **"hard pressed".** I add a mild negative weight of 0.25 for "hard".
+
+```json
+{"summary": "Soften 'best' (pos) and 'never'/'not'/'just' (neg); strengthen hedging negatives probably, tv, better, feels, writing, direction; add mild negative weights for study and hard.",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": 0, "cols": [17], "value": 0.25},
+  {"param": "W1", "op": "set", "rows": 1, "cols": [157, 202, 37, 141, 15, 4, 9, 30, 177, 124, 60], "value": [[1.0, 1.0, 0.55, 0.3, 0.35, 0.75, 0.2, 0.45, 0.3, 0.3, 0.25]]}
+ ]}
+```

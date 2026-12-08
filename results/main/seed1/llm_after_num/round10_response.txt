@@ -1,0 +1,16 @@
+This is the last round, so I'm keeping the edit small: two tokens, each moved only a little.
+
+- **'study'** is mostly neutral in this data, but here it tends to read as damning ("less a study in..."). Round 3 moved it toward negative and that patch was accepted. The round 9 patch that also touched it was rejected, but that patch bundled 'movie' and 'movies' shrinks, so it doesn't tell us much about 'study' alone. The misclassified sentence "Less a study ... than a study in schoolgirl obsession" (study = 0.93, P(pos) = 0.594) should move by about 0.3 logits toward the correct label with a ±0.025 shift.
+- **'comedy'** currently has near-zero weights. Calling a film a "comedy" leans slightly negative in this data. The misclassified "...long-winded heist comedy..." has comedy = 1.00 and P(pos) = 0.517, so it sits right at the decision boundary. A ±0.02 shift moves it about 0.24 logits toward negative.
+
+Both edits move weight into the hidden units that feed the negative output (h2, h4, h6, h7, h10, h11, h12, h14) and out of the units that feed the positive output. The shifts are too small to switch off any positive-output unit, because those units have a bias of about 0.1.
+
+```json
+{"summary": "Small final nudge: shift 'study' (±0.025) and 'comedy' (±0.02) toward the negative-output hidden units and away from the positive-output units.",
+ "ops": [
+  {"param": "W1", "op": "add", "rows": [2,4,6,7,10,11,12,14], "cols": ["study"], "value": 0.025},
+  {"param": "W1", "op": "add", "rows": [0,1,3,5,8,9,13,15], "cols": ["study"], "value": -0.025},
+  {"param": "W1", "op": "add", "rows": [2,4,6,7,10,11,12,14], "cols": ["comedy"], "value": 0.02},
+  {"param": "W1", "op": "add", "rows": [0,1,3,5,8,9,13,15], "cols": ["comedy"], "value": -0.02}
+ ]}
+```

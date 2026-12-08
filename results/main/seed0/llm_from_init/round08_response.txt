@@ -1,0 +1,16 @@
+Four misclassified sentences sit close to 0.5 and are driven by single features I can change locally. I'm leaving the more ambiguous cues (`movie`, `best`, `'s`) alone.
+
+- **`not` (h1)**: it still pushes two positive sentences ("may not mark…", "may not touch…") to the negative side. Lower it from 0.15 to 0.08.
+- **`movies` (h1)**: "One of the funnier movies in town" is positive but scores 0.48, and its only active feature is `movies`. Set it from 0.1 to 0.
+- **`psychological` (h0)**: in "psychological study" the negative `study` weight (0.9) currently outweighs `psychological` (0.5). Raise `psychological` to 0.9 so the pair tips positive.
+- **`year` (h1)**: "biggest disappointments of the year" is negative but scores 0.51, and its only active feature is `year`. Add a mild negative weight of 0.2.
+
+```json
+{"summary": "Weaken negator 'not' and remove 'movies' from the negative detector, strengthen 'psychological' as a positive cue, and add a mild negative cue for 'year'.",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["not"], "value": 0.08},
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["movies"], "value": 0.0},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["psychological"], "value": 0.9},
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["year"], "value": 0.2}
+ ]}
+```

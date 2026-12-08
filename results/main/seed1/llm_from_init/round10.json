@@ -1,0 +1,29 @@
+{
+ "round": 10,
+ "ce_before": 0.5436883214081102,
+ "prompt_sha256": "3dc3dd8cdfddf442a736273b8efab4877d0b148049e37e1fcbd7f6d54bcf6104",
+ "prompt_chars": 38898,
+ "editor_model": "claude-opus-5-5",
+ "editor_effort": "high",
+ "wall_s": 10.495240926742554,
+ "attempts": 1,
+ "stop_reason": "end_turn",
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 24403,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 1089,
+  "thinking_tokens": 426
+ },
+ "cost_usd": 0.217012,
+ "ce_candidate": 0.54204320093636,
+ "summary": "Final conservative tweaks: strengthen 'study' as negative, soften negative weights for 'not', 'movie', 'never', and slightly soften positive 'beautifully'.",
+ "error": null,
+ "n_params_changed": 5,
+ "n_ops": 5,
+ "outcome": "accepted",
+ "ce_after": 0.54204320093636
+}

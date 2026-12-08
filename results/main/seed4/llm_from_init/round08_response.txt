@@ -1,0 +1,20 @@
+Edits for this round, each aimed at a high-loss error while keeping the risk to the rest of the feedback set low:
+
+- **'beautifully' (h14 positive detector):** this is the top error ("Synthetic"… beautifully produced, gold negative). Earlier rounds already softened this cue and each change was accepted. Lower it from 0.8 to 0.5.
+- **'study' (h7 negative detector):** in "Less a study in…", 'love' (0.95 into h14) outweighs 'study' (0.56 into h7). Raise 'study' from 0.6 to 0.8. Strengthening it was accepted in three earlier rounds.
+- **'good' (h14):** "good" often appears in negative contexts ("good intentions, but…"). Trim it from 1.5 to 1.3.
+- **'plot' (h7):** "not his plot" is in a positive review. Lower 'plot' slightly from 0.5 to 0.4.
+- **'hard' (h7):** "hard pressed to think of a film more sappy" is negative. Add a small cue of 0.2.
+- **'style' (h14):** "low-key style" is in a positive review. Add a small cue of 0.2.
+
+```json
+{"summary": "Soften over-strong positive cues 'beautifully' (0.8->0.5) and 'good' (1.5->1.3) in h14, add a mild positive 'style' cue; strengthen 'study' (0.8) and add mild 'hard' (0.2) to h7 while weakening 'plot' (0.4).",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": 14, "cols": ["beautifully"], "value": 0.5},
+  {"param": "W1", "op": "set", "rows": 14, "cols": ["good"], "value": 1.3},
+  {"param": "W1", "op": "set", "rows": 14, "cols": ["style"], "value": 0.2},
+  {"param": "W1", "op": "set", "rows": 7, "cols": ["study"], "value": 0.8},
+  {"param": "W1", "op": "set", "rows": 7, "cols": ["hard"], "value": 0.2},
+  {"param": "W1", "op": "set", "rows": 7, "cols": ["plot"], "value": 0.4}
+ ]}
+```

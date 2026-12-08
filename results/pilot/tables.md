@@ -77,5 +77,5 @@
 | target_forward_examples | 1,280.00 | 1,280.00 |
 | backward_steps | 0.00 | 0.00 |
 
-Numerical phase N_G: 1000 backward steps, 64,000 forward examples, 0.076s-ish wall per 1k steps on CPU. Continued-AdamW control ran 50,000 steps (cap binding in 3/3 seeds; wall-clock budget 118s). Perturbation control accepted 0.3/5 candidates on average.
+Numerical phase N_G: 1000 backward steps, 64,000 forward examples, 0.076s wall per 1k steps on CPU. Continued-AdamW control ran 50,000 steps (cap binding in 3/3 seeds; wall-clock budget 118s). Perturbation control accepted 0.3/5 candidates on average.
 Total editor cost for the phase: $7.03.
