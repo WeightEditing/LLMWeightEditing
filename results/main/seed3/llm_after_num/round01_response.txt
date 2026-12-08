@@ -1,0 +1,26 @@
+I'm making a few small, targeted changes to the W1 weights of individual features. I'm avoiding global rescaling, which could raise the loss on the feedback set and get the patch discarded.
+
+**Edits**
+
+1. **"clever"**: its weights are mixed and near zero, but the word is clearly positive. I'm giving it the same sign pattern as other positive words like "smart":
+   - +0.15 into the positive-voting hidden units (h0–3, h5, h6, h8–13).
+   - −0.12 into the negative-voting units (h4, h7, h14, h15).
+2. **"movie"**: this very common, near-neutral noun currently leans negative. That contributes to errors on two positive feedback sentences ("well crafted", "clever"). I'm scaling its row by 0.6 to weaken the lean without removing it.
+3. **"characters"**: also a neutral noun with a negative lean, and it appears in two misclassified positive sentences. I'm scaling it by 0.5.
+4. **"despite"**: in "despite X, Y" sentences, Y is usually the reviewer's actual verdict, which leans positive in this data. Its weights currently lean slightly negative, so I'm adding a mild positive pattern:
+   - +0.06 into the positive units.
+   - −0.05 into the negative units.
+
+**Left unchanged**: "best", "year" and "welcome" stay as they are. Their errors on the feedback set look idiom-specific ("at best", "wears out her welcome"), so changing them would likely hurt accuracy on new sentences.
+
+```json
+{"summary": "Make 'clever' clearly positive, mildly positive-nudge 'despite', and damp the spurious negative lean of neutral nouns 'movie' (x0.6) and 'characters' (x0.5).",
+ "ops": [
+  {"param": "W1", "op": "add", "rows": [0,1,2,3,5,6,8,9,10,11,12,13], "cols": ["clever"], "value": 0.15},
+  {"param": "W1", "op": "add", "rows": [4,7,14,15], "cols": ["clever"], "value": -0.12},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["movie"], "value": 0.6},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["characters"], "value": 0.5},
+  {"param": "W1", "op": "add", "rows": [0,1,2,3,5,6,8,9,10,11,12,13], "cols": ["despite"], "value": 0.06},
+  {"param": "W1", "op": "add", "rows": [4,7,14,15], "cols": ["despite"], "value": -0.05}
+ ]}
+```

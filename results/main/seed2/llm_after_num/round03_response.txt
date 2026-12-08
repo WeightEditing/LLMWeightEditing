@@ -1,0 +1,29 @@
+The hidden units split cleanly. Units h0, h2, h4, h6, h8, h10, h11, h13 and h14 drive the positive class, and h1, h3, h5, h7, h9, h12 and h15 drive the negative class.
+
+Several feedback errors come from neutral words carrying sentiment they don't have. Each of these words is the only or dominant feature in a misclassified sentence:
+- **year** (1.00): neg sentence, P(pos)=0.638
+- **study** (0.93): neg sentence, P(pos)=0.69
+- **things** (1.00): pos sentence, P(pos)=0.42
+- **movie** (1.00): pos sentence, P(pos)=0.28
+
+**Edits:**
+- **Zero out year and study.** Both still lean positive after last round's shrink. Zeroing makes them neutral, so sentences containing only these words fall back to the bias.
+- **Shrink things and movie.**
+  - Scale things to 0.4.
+  - Scale movie to 0.75. I keep part of it because "movie" plausibly leans slightly negative in this data.
+- **Shrink characters and likely again** (scale 0.6). Both are neutral words dominating a misclassified positive sentence.
+- **Make half mildly negative** (−0.03 on positive units, +0.03 on negative units). This targets the idiom "too clever by half".
+
+All edits are small and only affect neutral words, which should keep the risk to held-out accuracy low.
+
+```json
+{"summary": "Neutralize spurious neutral-word rows: zero 'year' and 'study', shrink 'things', 'movie', 'characters', 'likely'; make 'half' mildly negative.",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": "all", "cols": ["year", "study"], "value": 0.0},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["things"], "value": 0.4},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["movie"], "value": 0.75},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["characters", "likely"], "value": 0.6},
+  {"param": "W1", "op": "set", "rows": [0,2,4,6,8,10,11,13,14], "cols": ["half"], "value": -0.03},
+  {"param": "W1", "op": "set", "rows": [1,3,5,7,9,12,15], "cols": ["half"], "value": 0.03}
+ ]}
+```

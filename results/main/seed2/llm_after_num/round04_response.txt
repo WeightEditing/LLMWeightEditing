@@ -1,0 +1,16 @@
+The edits shrink spurious sentiment weights on neutral content words, continuing the approach that improved feedback CE in rounds 1-3. Hidden units 0, 2, 4, 6, 8, 10, 11, 13 and 14 act as positive units. Units 1, 3, 5, 7, 9, 12 and 15 act as negative units.
+
+- **`movie`**: this is the only active feature in "The movie is well crafted…" (gold positive, P(pos)=0.33). Its row still leans negative, so I halve it again.
+- **`watching`**: this is the only active feature in a gold-positive sentence predicted at P(pos)=0.44. The word is neutral, so I halve its row.
+- **`psychological`**: its row leans negative, which pushes "…quietly resonant psychological study…" (gold positive) the wrong way. The word itself is neutral, so I halve it.
+- **`come`, `'ll`, `seen`**: these neutral words lean positive and contribute to "you'll swear that you've seen it all before…" being called positive. I halve each.
+- **`film 's`**: this neutral bigram is mixed and appears in a misclassified negative sentence, so I halve it.
+
+I leave the genuinely sentiment-bearing words (`best`, `beautifully`, `plot`, `just`) unchanged. That keeps the risk of breaking correctly classified sentences low.
+
+```json
+{"summary": "Halve spurious sentiment weights on neutral words: movie, watching, psychological, come, 'll, seen, film 's.",
+ "ops": [
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["movie", "watching", "psychological", "come", "'ll", "seen", "film 's"], "value": 0.5}
+ ]}
+```

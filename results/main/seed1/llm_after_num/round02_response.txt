@@ -1,0 +1,29 @@
+Round 1's targeted edits were accepted, so I'm making another small, targeted edit using the same mechanism.
+
+**Hidden units used for steering:**
+- **Positive output:** h3, h9 and h13, the units with the largest W2 pos−neg margins.
+- **Negative output:** h10, h12 and h14.
+
+**Edits, chosen for SST-wide plausibility rather than only to fit feedback errors:**
+- **"probably" → negative.** It currently leans positive, but in reviews it usually appears in hedged criticism ("would probably have worked better").
+- **"'ve seen" and "'ve" → negative.** They often appear in "you've seen it all before" complaints.
+- **"characters" and "director" → slightly positive.** They are neutral nouns that currently carry an unwarranted negative lean and caused two positive sentences to be misclassified.
+- **"watching" → slightly positive.** It is a neutral word with a mild negative lean.
+- **Left alone:** strong lexical cues like "best", "year" and "just". They generalize well, and the errors there come from context the bag-of-words model can't see.
+
+Magnitudes are modest (about 0.1–0.25 per unit) so that sentences with these features shift by about 0.2–0.4 logits.
+
+```json
+{"summary": "Push 'probably', \"'ve seen\", \"'ve\" toward negative via h10/h12/h14 (and away from h3/h9/h13); nudge neutral nouns 'characters', 'director', 'watching' toward positive via h3/h9/h13.",
+ "ops": [
+  {"param": "W1", "op": "add", "rows": [10, 12, 14], "cols": ["probably"], "value": 0.22},
+  {"param": "W1", "op": "add", "rows": [3, 9, 13], "cols": ["probably"], "value": -0.15},
+  {"param": "W1", "op": "add", "rows": [10, 12, 14], "cols": ["'ve seen"], "value": 0.15},
+  {"param": "W1", "op": "add", "rows": [3, 9, 13], "cols": ["'ve seen"], "value": -0.12},
+  {"param": "W1", "op": "add", "rows": [10, 12, 14], "cols": ["'ve"], "value": 0.1},
+  {"param": "W1", "op": "add", "rows": [3, 9, 13], "cols": ["characters", "director"], "value": 0.15},
+  {"param": "W1", "op": "add", "rows": [10, 12, 14], "cols": ["characters", "director"], "value": -0.08},
+  {"param": "W1", "op": "add", "rows": [3, 9, 13], "cols": ["watching"], "value": 0.1},
+  {"param": "W1", "op": "add", "rows": [10, 12, 14], "cols": ["watching"], "value": -0.06}
+ ]}
+```

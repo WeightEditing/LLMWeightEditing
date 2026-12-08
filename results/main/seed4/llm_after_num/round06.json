@@ -1,0 +1,29 @@
+{
+ "round": 6,
+ "ce_before": 0.5048865221358972,
+ "prompt_sha256": "fa919f25d1c736a7030d39740e65b97863b0fb1ab533ce4f8eff4929dc1eb71d",
+ "prompt_chars": 37686,
+ "editor_model": "claude-opus-5-5",
+ "editor_effort": "high",
+ "wall_s": 12.605972051620483,
+ "attempts": 1,
+ "stop_reason": "end_turn",
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 23901,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 1357,
+  "thinking_tokens": 524
+ },
+ "cost_usd": 0.218356,
+ "ce_candidate": 0.4993696884613701,
+ "summary": "Dampen error-driving near-neutral words (best x0.8, welcome x0.5, despite x0.5, comedy x0.7, just x0.8, movie x0.85, characters x0.7) and mildly amplify (x1.15) strongly polar words not involved in errors.",
+ "error": null,
+ "n_params_changed": 544,
+ "n_ops": 6,
+ "outcome": "accepted",
+ "ce_after": 0.4993696884613701
+}

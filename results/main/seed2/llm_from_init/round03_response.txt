@@ -1,0 +1,14 @@
+Several negative sentences are scored as positive because they contain positive words used weakly or ironically. Examples are "better" in "would have worked better", "at best", "wears out her welcome" and "too clever by half". This patch weakens those words in the positive detector h0. Hedging and cheap-production words that signal faint praise ("probably", "tv", "half", "ultimately", "exercise", "long") now feed the negative detector h1. "Without" also goes into h1, at a small weight because it is often negated. A few broadly positive review words go into h0 at modest weights so the positive side is not left weaker: "original", "complex", "performances", "life", "human" and "visual". I left the negation weights alone. Negations are still mostly negative cues in this data, even though two feedback positives are missed because of "not".
+
+```json
+{"summary": "Weaken ambiguous positive words (better, best, welcome, clever) in h0; add hedging/faint-praise words (probably, tv, half, ultimately, exercise, long, without) to the negative detector h1; add a few mild positive words to h0.",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["better"], "value": 0.2},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["best", "welcome", "clever"], "value": 0.5},
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["probably", "tv", "exercise"], "value": 1.0},
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["half", "ultimately", "long"], "value": 0.6},
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["without"], "value": 0.4},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["original", "complex"], "value": 0.8},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["performances", "life", "human", "visual"], "value": 0.5}
+ ]}
+```

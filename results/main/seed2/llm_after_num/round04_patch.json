@@ -1,0 +1,1 @@
+{"summary": "Halve spurious sentiment weights on neutral words: movie, watching, psychological, come, 'll, seen, film 's.", "ops": [{"param": "W1", "op": "scale", "rows": "all", "cols": ["movie", "watching", "psychological", "come", "'ll", "seen", "film 's"], "value": 0.5}]}

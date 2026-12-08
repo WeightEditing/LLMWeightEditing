@@ -1,0 +1,29 @@
+{
+ "round": 3,
+ "ce_before": 0.581043117444852,
+ "prompt_sha256": "307e28a6824b24a9b83eb5f2ca44dc5dea9816b447ccc37bfe054ff42b56e3a2",
+ "prompt_chars": 37127,
+ "editor_model": "claude-opus-5-5",
+ "editor_effort": "high",
+ "wall_s": 17.729464769363403,
+ "attempts": 1,
+ "stop_reason": "end_turn",
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 23735,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 1757,
+  "thinking_tokens": 1070
+ },
+ "cost_usd": 0.225028,
+ "ce_candidate": 0.5590750367549289,
+ "summary": "Weaken ambiguous positive words (better, best, welcome, clever) in h0; add hedging/faint-praise words (probably, tv, half, ultimately, exercise, long, without) to the negative detector h1; add a few mild positive words to h0.",
+ "error": null,
+ "n_params_changed": 17,
+ "n_ops": 7,
+ "outcome": "accepted",
+ "ce_after": 0.5590750367549289
+}

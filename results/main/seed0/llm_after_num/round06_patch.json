@@ -1,0 +1,1 @@
+{"summary": "Shrink the spurious sentiment leans of topical/neutral words: 'year' (positive lean, scale 0.6) and 'watching' (slight negative lean, scale 0.5).", "ops": [{"param": "W1", "op": "scale", "rows": "all", "cols": ["year"], "value": 0.6}, {"param": "W1", "op": "scale", "rows": "all", "cols": ["watching"], "value": 0.5}]}

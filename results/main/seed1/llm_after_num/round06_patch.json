@@ -1,0 +1,1 @@
+{"summary": "Shrink the over-strong negative weights of 'movie' (x0.85) and 'like' (x0.9) toward zero, since both are only mildly negative or ambiguous in SST.", "ops": [{"param": "W1", "op": "scale", "rows": "all", "cols": ["movie"], "value": 0.85}, {"param": "W1", "op": "scale", "rows": "all", "cols": ["like"], "value": 0.9}]}

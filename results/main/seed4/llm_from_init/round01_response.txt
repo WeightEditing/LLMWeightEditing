@@ -1,0 +1,24 @@
+The classifier is biased toward positive, and its weights carry almost no sentiment signal yet. The output bias gives positive a +0.33 logit advantage over negative. Even with no active features, P(pos) is about 0.585, so nearly every negative sentence is misclassified.
+
+This patch makes two changes:
+
+1. **Remove the bias.** Setting b2 to [0, 0] alone should bring P(pos) on uninformative inputs to about 0.5. That should lower the mean cross-entropy below the current 0.700.
+2. **Turn two hidden units into lexicon detectors.** I picked units whose current weights are small and noisy.
+   - **h14 detects positive words.** I clear its input row and bias, then give it +2.5 from strong positive words (great, best, funny, beautiful and so on) and +1.2 from weaker ones. Its output weights become −0.8 (negative) and +0.8 (positive).
+   - **h7 detects negative words.** I clear its row and bias the same way. It gets +2.5 from strong negative words (bad, worst, dull, boring, lacks and so on) and +1.2 from weaker negative cues. These cues include the negations, which lean negative in this dataset. Its output weights become +0.8 (negative) and −0.8 (positive).
+
+With a typical feature value of about 0.5, a strong word moves the logit difference by about 2. That is confident but not extreme, so a wrong call costs a limited amount.
+
+```json
+{"summary": "Zero the output bias to remove the positive skew, and repurpose h14 as a positive-lexicon detector and h7 as a negative-lexicon detector with clean input rows and +/-0.8 output weights.",
+ "ops": [
+  {"param": "b2", "op": "set", "idx": "all", "value": 0.0},
+  {"param": "W1", "op": "set", "rows": [7, 14], "cols": "all", "value": 0.0},
+  {"param": "b1", "op": "set", "idx": [7, 14], "value": 0.0},
+  {"param": "W1", "op": "set", "rows": 14, "cols": ["good", "best", "love", "funny", "great", "fun", "heart", "entertaining", "fascinating", "compelling", "beautiful", "beautifully", "charm", "sweet", "interesting", "smart", "clever", "solid", "engaging", "excellent", "hilarious", "moving", "touching", "powerful", "wit", "intelligent", "amusing", "worth"], "value": 2.5},
+  {"param": "W1", "op": "set", "rows": 14, "cols": ["humor", "classic", "rare", "manages", "works", "offers", "original", "quirky", "cinematic", "surprisingly", "performances", "life", "world", "human", "emotional", "psychological", "easily", "best"], "value": 1.2},
+  {"param": "W1", "op": "set", "rows": 7, "cols": ["bad", "worst", "dull", "boring", "nothing", "lack", "lacks", "tired", "silly", "cliches", "barely", "neither", "nor", "nowhere", "hardly", "nobody", "none", "does n't", "'s not"], "value": 2.5},
+  {"param": "W1", "op": "set", "rows": 7, "cols": ["n't", "not", "no", "never", "instead", "trying", "tries", "minutes", "feels like", "half", "familiar", "ultimately", "'s just", "just", "point", "premise", "idea", "script", "plot", "left", "title", "lost", "better", "making"], "value": 1.2},
+  {"param": "W2", "op": "set", "rows": [0, 1], "cols": [7, 14], "value": [[0.8, -0.8], [-0.8, 0.8]]}
+ ]}
+```

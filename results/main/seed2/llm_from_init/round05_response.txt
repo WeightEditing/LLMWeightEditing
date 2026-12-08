@@ -1,0 +1,24 @@
+Each edit below targets errors that show up in the feedback set:
+
+- **Positive words used in negative contexts.**
+  - "best" appears in "At best…" and "the best description of…", both negative. I set it to 0 in the positive detector h0.
+  - "better" appears in "probably have worked better" and "other, better crime movies", both negative. I set it to 0 as well.
+  - "life", "performances", "original" and "heart" each sit in negative errors ("sex life", "soggy performances", "of the original", "broken heart"). I trim their h0 weights a little.
+- **Negations in positive sentences.**
+  - "never" appears in two positive errors ("never bought…", "never coughed"). I soften it from 0.4 to 0.2 in the negative detector h1.
+  - "not" appears in two positive errors that follow a "may not…, but…" pattern. I trim it slightly, from 0.6 to 0.5.
+- **"without".** It signals the negative "without any passion", so I raise it a little in h1, from 0.4 to 0.5.
+
+All changes are small, which keeps the risk to correctly classified sentences low.
+
+```json
+{"summary": "Remove 'best'/'better' from the positive detector h0 and trim 'life', 'performances', 'original' and 'heart' there; in h1, soften 'never' (0.4->0.2) and 'not' (0.6->0.5) and strengthen 'without' (0.4->0.5).",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["best", "better"], "value": 0.0},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["life", "performances", "original"], "value": 0.3},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["heart"], "value": 0.4},
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["never"], "value": 0.2},
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["not"], "value": 0.5},
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["without"], "value": 0.5}
+ ]}
+```

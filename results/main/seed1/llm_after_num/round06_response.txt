@@ -1,0 +1,16 @@
+Choosing small, generalizable edits for this round:
+
+- **'movie' is too negative.** It has large weights (about 0.12-0.14) into the negative-output units h2, h4, h6, h7, h10, h12 and h14. As a result, "The movie is well crafted, and well executed", where 'movie' is the only active feature, gets P(pos)=0.28. In SST 'movie' leans only slightly negative compared with 'film', so I'll scale its weights toward zero rather than reverse them.
+- **'like' is also strongly negative** (about 0.16-0.18 on the negative units). It is ambiguous in SST, and it hurts the Soderbergh example. A mild shrink should help, and the "feels like" bigram keeps its own weights for the clearly negative use.
+- **Ruled out:** retuning 'study' or 'clever'. They were already adjusted, and they look like idiosyncratic errors.
+- **Ruled out:** a global bias change. Empty-input sentences sit near the class base rate, and any shift would be a blind guess.
+
+These are modest scalings, so the risk of raising feedback CE is low.
+
+```json
+{"summary": "Shrink the over-strong negative weights of 'movie' (x0.85) and 'like' (x0.9) toward zero, since both are only mildly negative or ambiguous in SST.",
+ "ops": [
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["movie"], "value": 0.85},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["like"], "value": 0.9}
+ ]}
+```

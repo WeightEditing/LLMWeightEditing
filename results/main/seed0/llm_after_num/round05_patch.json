@@ -1,0 +1,1 @@
+{"summary": "Reduce the spurious negative lean of the frequent neutral word 'movie' (scale 0.7) and remove the positive lean of the hedge word 'probably' (scale 0.2).", "ops": [{"param": "W1", "op": "scale", "rows": "all", "cols": ["movie"], "value": 0.7}, {"param": "W1", "op": "scale", "rows": "all", "cols": ["probably"], "value": 0.2}]}

@@ -1,0 +1,25 @@
+Round 3 plan: cut down overconfident errors caused by ambiguous lexicon entries, and add a few unused sentiment-bearing features.
+
+**Weakening ambiguous words**
+- **Negations ("not", "never"):** these push the negative detector (h7) too hard. Several gold-positive errors are "may not … but …" or "I've never …, but …" sentences. I'm lowering both from 0.6 to 0.35.
+- **"just":** the sentence "just as much" is positive but gets about 0.5 negative evidence. I'm lowering it to 0.25.
+- **"best":** it appears in two negative errors ("At best this is…", "the best description of this … synthetic"). I'm lowering its positive weight from 0.5 to 0.2.
+- **"original":** in SST it often refers to "the original" in sequel complaints. I'm lowering its positive weight from 0.6 to 0.3.
+
+**Adding unused lexicon features**
+- **Negative detector (h7):** "probably" and "tv" both appear in a negative error ("would probably have worked better as a TV documentary"). "Exercise" ("an exercise in…") and "video" ("straight-to-video") are typically negative in SST. I'm adding them at moderate weights.
+- **Positive detector (h14):** "welcome", "proves" and "complex" are typically positive in movie reviews. I'm adding them at moderate weights.
+
+These are small, targeted edits, so they should lower cross-entropy on the overconfident errors without hurting correct predictions much.
+
+```json
+{"summary": "Weaken ambiguous lexicon entries (not/never/just in h7; best/original in h14) to reduce overconfident errors, and add mild negative cues (probably, tv, exercise, video) to h7 and positive cues (welcome, proves, complex) to h14.",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": 7, "cols": ["not", "never"], "value": 0.35},
+  {"param": "W1", "op": "set", "rows": 7, "cols": ["just"], "value": 0.25},
+  {"param": "W1", "op": "set", "rows": 14, "cols": ["best"], "value": 0.2},
+  {"param": "W1", "op": "set", "rows": 14, "cols": ["original"], "value": 0.3},
+  {"param": "W1", "op": "set", "rows": 7, "cols": ["probably", "tv", "exercise", "video"], "value": [[0.5, 0.5, 0.8, 0.4]]},
+  {"param": "W1", "op": "set", "rows": 14, "cols": ["welcome", "proves", "complex"], "value": [[1.0, 0.6, 0.6]]}
+ ]}
+```

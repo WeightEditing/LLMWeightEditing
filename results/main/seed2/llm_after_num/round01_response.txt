@@ -1,0 +1,33 @@
+Round 1: I made small edits with clear sentiment priors, so the change is likely to lower feedback cross-entropy and should still generalise.
+
+**Unit roles from W2:**
+- Units h0, h2, h4, h6, h8, h10, h11, h13 and h14 feed the positive class.
+- Units h1, h3, h5, h7, h9, h12 and h15 feed the negative class.
+
+**What the errors show:**
+1. **Neutral words with a false negative lean.** Several misclassified positive sentences are pushed negative by content words that carry little sentiment: "characters", "things", "director", "likely", "dialogue".
+   - Fix: halve these rows rather than zero them, so any real signal they carry is kept.
+2. **Positive words that are under-weighted or wrong-signed.**
+   - "wit" currently pushes negative, although it is clearly positive in movie reviews.
+   - "excellent", "engaging" and "clever" are only weakly positive.
+   - "despite" often marks a positive turn ("despite its faults, ... excels").
+   - Fix: add a moderate positive pattern to each, +0.12 into positive units and −0.12 into negative units. "despite" gets half that.
+3. **A negative word with mixed weights.** "lacks" is a clearly negative word but its weights point both ways.
+   - Fix: add the opposite pattern, +0.12 into negative units and −0.12 into positive units.
+
+**What I left alone:**
+- "best", "year", "study" and "welcome" also appear in errors. Their failures come from context ("at best", "wears out her welcome") that this model can't represent, and changing them would hurt generalisation.
+- No global rescaling this round.
+
+```json
+{"summary": "Halve spurious neutral-word rows (characters, things, director, likely, dialogue); strengthen positive words (excellent, wit, engaging, clever, mildly despite) and negative 'lacks' along the pos/neg hidden-unit pattern.",
+ "ops": [
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["characters", "things", "director", "likely", "dialogue"], "value": 0.5},
+  {"param": "W1", "op": "add", "rows": [0,2,4,6,8,10,11,13,14], "cols": ["excellent", "wit", "engaging", "clever"], "value": 0.12},
+  {"param": "W1", "op": "add", "rows": [1,3,5,7,9,12,15], "cols": ["excellent", "wit", "engaging", "clever"], "value": -0.12},
+  {"param": "W1", "op": "add", "rows": [0,2,4,6,8,10,11,13,14], "cols": ["despite"], "value": 0.06},
+  {"param": "W1", "op": "add", "rows": [1,3,5,7,9,12,15], "cols": ["despite"], "value": -0.06},
+  {"param": "W1", "op": "add", "rows": [1,3,5,7,9,12,15], "cols": ["lacks"], "value": 0.12},
+  {"param": "W1", "op": "add", "rows": [0,2,4,6,8,10,11,13,14], "cols": ["lacks"], "value": -0.12}
+ ]}
+```

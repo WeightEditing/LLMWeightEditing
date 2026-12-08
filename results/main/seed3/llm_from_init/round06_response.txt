@@ -1,0 +1,29 @@
+Several feedback errors come from positive cues that are too strong or misleading, so this round weakens them and adds a few mild negative cues.
+
+**Softening positive cues on h0:**
+- **"best"** appears in two confident negative errors ("best description of this", "At best"). Its sarcastic or descriptive use dominates here, so I set it to 0.
+- **"beautifully"** goes from 1.0 to 0.6.
+- **"engaging"** goes from 1.5 to 1.0.
+- **"performances"** goes from 0.8 to 0.5. Both often appear in mixed "while the performances are engaging…" constructions that turn out negative.
+
+**Adding mild negative cues on h1:**
+- **"script"** (0.3), **"feels"** (0.3), **"writing"** (0.2) and **"direction"** (0.2). In this data these craft words tend to come with complaints.
+
+**Small positive cue on h0:**
+- **"debut"** gets 0.3, which helps the "feature debut … remarkably assured" positive sentence.
+
+**Left unchanged:**
+- **"not"/"n't"**, because they help on many correctly classified negatives.
+- **"good"**, because it is genuinely positive in general.
+
+```json
+{"summary": "Soften misleading positive cues on h0 (best->0, beautifully, engaging, performances), add small positive weight for debut, and add mild negative cues on h1 (script, feels, writing, direction).",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["best"], "value": 0.0},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["beautifully"], "value": 0.6},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["engaging"], "value": 1.0},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["performances"], "value": 0.5},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["debut"], "value": 0.3},
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["script", "feels", "writing", "direction"], "value": [[0.3, 0.3, 0.2, 0.2]]}
+ ]}
+```

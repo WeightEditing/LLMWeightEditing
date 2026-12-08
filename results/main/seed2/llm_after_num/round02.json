@@ -1,0 +1,29 @@
+{
+ "round": 2,
+ "ce_before": 0.5322923837721534,
+ "prompt_sha256": "c1250fd5f1cbd3d8f0d9e08ed11c273e7f97fa24d5e388b8dfefa80d1eab6c70",
+ "prompt_chars": 36944,
+ "editor_model": "claude-opus-5-5",
+ "editor_effort": "high",
+ "wall_s": 15.905944108963013,
+ "attempts": 1,
+ "stop_reason": "end_turn",
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 23606,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 1640,
+  "thinking_tokens": 1013
+ },
+ "cost_usd": 0.221656,
+ "ce_candidate": 0.5244455213365642,
+ "summary": "Shift 'welcome' toward negative units, flip-and-halve 'probably' to mildly negative, and shrink spurious positive weights on neutral words 'study', 'half', 'year'.",
+ "error": null,
+ "n_params_changed": 80,
+ "n_ops": 5,
+ "outcome": "accepted",
+ "ce_after": 0.5244455213365642
+}

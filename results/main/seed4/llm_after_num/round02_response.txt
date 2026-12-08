@@ -1,0 +1,15 @@
+Round 1 sharpened the clearly polar words. Several remaining errors come from fairly neutral content words that have picked up a confident polarity:
+
+- **Words pulling positive sentences negative:** characters, dialogue, likely, director, things and despite all have a negative-leaning pattern. Each one helps cause an error on a positive sentence.
+- **Words pulling negative sentences positive:** year and study have a positive-leaning pattern. They cause errors on negative sentences, for example "biggest disappointments of the year".
+
+These words carry little real sentiment in movie reviews. Halving their W1 columns moves them toward neutral, which should cut the confident errors. It should cost little confidence on correct examples that contain them, so it is a fairly safe edit for unseen data too.
+
+I'm leaving genuinely polar words (best, plot, performance) alone despite errors involving them. Their usual direction is correct in this data, and the errors come from context the model cannot capture.
+
+```json
+{"summary": "Shrink (x0.5) W1 columns of weakly-polar/neutral content words that drive confident errors (characters, dialogue, likely, director, things, despite, year, study) toward neutrality.",
+ "ops": [
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["characters", "dialogue", "likely", "director", "things", "despite", "year", "study"], "value": 0.5}
+ ]}
+```

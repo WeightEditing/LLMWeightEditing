@@ -1,0 +1,23 @@
+Round 1's two lexicon detectors (h0 positive, h1 negative) helped. Most remaining errors come from a few mis-weighted lexicon entries, so this round makes small, targeted corrections.
+
+**Positive lexicon (h0): soften ambiguous words**
+- `welcome` drops from 1.0 to 0.3, because of "wears out her welcome".
+- `best` drops from 0.5 to 0.2, because of "at best" and "the best description".
+- `performance` drops from 0.5 to 0.2 and `performances` from 1.0 to 0.5. These words mostly describe the topic rather than express sentiment.
+- `documentary` and `life` are topic words, not sentiment words. They drop to 0 and 0.1.
+
+**Negative lexicon (h1): ease off negations**
+- Several positive sentences were misclassified mainly because of "not" or "never" ("may not mark ... but", "never coughed").
+- `not` drops to 0.7, `n't` to 0.8 and `never` to 0.6. They stay negative-leaning, but less dominant.
+
+**Negative lexicon (h1): add mild negative cues**
+- `better` gets 0.4 into h1. It tends to appear in "would have been better" complaints.
+- `feels` gets 0.3 into h1, since it is often used in negative descriptions like "feels like ...".
+
+```json
+{"summary": "Soften ambiguous positive-lexicon entries (welcome, best, performance(s), documentary, life), weaken negation weights into the negative detector (not, n't, never), and add mild negative cues (better, feels).",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["welcome", "best", "performance", "performances", "documentary", "life"], "value": [[0.3, 0.2, 0.2, 0.5, 0.0, 0.1]]},
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["not", "n't", "never", "better", "feels"], "value": [[0.7, 0.8, 0.6, 0.4, 0.3]]}
+ ]}
+```

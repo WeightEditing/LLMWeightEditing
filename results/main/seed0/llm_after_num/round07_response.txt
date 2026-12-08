@@ -1,0 +1,18 @@
+Round 7: shrinking the spurious sentiment leans of four mostly neutral words, the same move that was accepted in rounds 3–6.
+
+- **'year' (scale 0.5):** it still leans positive. That drives the error on "one of the biggest disappointments of the year", where 'year' is the only active feature. Real praise like "best ... of the year" is still carried by the strong 'best' weights.
+- **'original' (scale 0.5):** it lowers negative-voting units h11 and h13, giving it a positive lean. In SST it often means "the original" in sequel complaints, so it shouldn't push positive.
+- **'things' (scale 0.5):** it has a small negative lean on a neutral noun, which hurts "Happily, some things are immune...".
+- **'movie' (scale 0.85):** it still leans negative and caused the miss on "The movie is well crafted". Shrinking it to 0.7 in round 5 helped, so a smaller further step is reasonably safe.
+
+I'm leaving the 'best' errors alone ("At best...", "the best description of..."). Fixing them would mean weakening a genuinely strong positive word.
+
+```json
+{"summary": "Further shrink spurious leans of neutral words: 'year' (positive lean, x0.5), 'original' (positive lean, x0.5), 'things' (negative lean, x0.5), and 'movie' (negative lean, x0.85).",
+ "ops": [
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["year"], "value": 0.5},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["original"], "value": 0.5},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["things"], "value": 0.5},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["movie"], "value": 0.85}
+ ]}
+```

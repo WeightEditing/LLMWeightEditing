@@ -1,0 +1,21 @@
+The changes below reduce cues that point the wrong way and that recur across several of the 39 errors:
+
+- **Remove weak positive words from h0, the positive detector:**
+  - "original", "life" and "performances" are all set to 0.
+  - Each one shows up in negative sentences that the model calls positive.
+  - "performances" alone appears in two of them, the "soggy performances" sentence and the "often engaging… TV documentary" one.
+- **Remove "never" from h1, the negative detector:** set 0.2 → 0. Both feedback errors containing "never" are positive sentences predicted negative, and recent rounds that softened "never" were accepted.
+- **Trim "not" in h1:** set 0.5 → 0.45. Three positive sentences built on a "may not X, but Y" pattern are pushed negative. I'm keeping the cut small because "not" still often signals negativity.
+- **Add "feels" to h1:** set to 0.3. Phrasings like "feels … tossed off" tend to be negative in this corpus.
+
+I'm leaving "good" and "beautifully" alone. Each misleads in only one sentence, and both are core positive words.
+
+```json
+{"summary": "Remove weak/ambiguous positive cues (original, life, performances) from h0, drop 'never' and slightly soften 'not' in negative detector h1, and add a mild negative cue for 'feels' in h1.",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["original", "life", "performances"], "value": 0.0},
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["never"], "value": 0.0},
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["not"], "value": 0.45},
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["feels"], "value": 0.3}
+ ]}
+```

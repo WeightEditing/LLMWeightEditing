@@ -1,0 +1,18 @@
+Mostly small, conservative edits to words that push the wrong way in this context, so the feedback cross-entropy has a good chance of going down.
+
+- **"welcome"**: In reviews this is mostly the idiom "wears out its welcome", which is negative. Right now it leans positive, mainly through h4's negative weight. I'll add to the negative hidden units (h4, h7, h14, h15) and subtract from the strongest positive ones (h5, h8, h13).
+- **"half"**: Phrases like "by half" and "half the time" are usually negative, but the word leans mildly positive through h0, h8, h9 and h10. I'll give it a modest push toward negative.
+- **Context-dependent words**: "original" (as in "the original" when comparing a sequel), "'ve seen" ("seen it all before") and "probably" ("would probably have worked better") lean positive but are often negative in context. I'll shrink them toward neutral.
+- **Neutral nouns**: "psychological" leans negative and "year" leans mildly positive, but both appear in reviews of either sentiment. I'll damp both further.
+
+```json
+{"summary": "Make 'welcome' (wears out its welcome) negative and nudge 'half' negative along the pos/neg hidden direction; damp context-dependent leans of 'original', 've seen', 'probably', 'psychological' and 'year'.",
+ "ops": [
+  {"param": "W1", "op": "add", "rows": [4, 7, 14, 15], "cols": ["welcome"], "value": 0.16},
+  {"param": "W1", "op": "add", "rows": [5, 8, 13], "cols": ["welcome"], "value": -0.1},
+  {"param": "W1", "op": "add", "rows": [4, 7, 14, 15], "cols": ["half"], "value": 0.08},
+  {"param": "W1", "op": "add", "rows": [0, 8, 9, 10], "cols": ["half"], "value": -0.08},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["original", "'ve seen"], "value": 0.5},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["probably", "psychological", "year"], "value": 0.6}
+ ]}
+```

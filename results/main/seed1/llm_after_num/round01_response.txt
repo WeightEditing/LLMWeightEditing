@@ -1,0 +1,32 @@
+The model mis-weights several clearly polarised words, and I can fix them without retraining.
+
+**Approach.** I compare the two output rows to find which hidden units push each way:
+- **Positive-leaning units:** h0, h1, h3, h5, h8, h9, h13, h15.
+- **Negative-leaning units:** h2, h4, h6, h7, h10, h11, h12, h14.
+
+To move a word's sentiment, I add the same amount to its weights into one group and subtract it from the other. Each unit of shift is worth about 11 logit units per unit of feature value.
+
+**Edits that target observed errors:**
+- **"welcome" → negative (0.15 per unit).** It is mixed now, but in reviews it is dominated by "wears out its welcome". This should fix the "Diaz wears out her welcome" error: P(pos) should drop from 0.70 to about 0.4.
+- **"despite" → mildly positive (0.08 per unit).** Sentences that open with "despite" usually go on to praise the film. This should flip "Despite its faults, Gangs excels…" from P(pos) 0.40 to roughly 0.6.
+
+**Edits that should help on unseen sentences:**
+- "classic" currently leans negative, which is implausible; I push it positive.
+- "engaging" and "excellent" are only weakly positive; I strengthen them.
+- "lacks" is barely negative; I strengthen it.
+
+All changes are small, and no hidden unit's sign pattern is flipped in a damaging way.
+
+```json
+{"summary": "Push 'welcome' and 'lacks' toward negative and 'despite', 'classic', 'engaging', 'excellent' toward positive, by shifting their weights into positive-output vs negative-output hidden units.",
+ "ops": [
+  {"param": "W1", "op": "add", "rows": [0,1,3,5,8,9,13,15], "cols": ["welcome"], "value": -0.15},
+  {"param": "W1", "op": "add", "rows": [2,4,6,7,10,11,12,14], "cols": ["welcome"], "value": 0.15},
+  {"param": "W1", "op": "add", "rows": [0,1,3,5,8,9,13,15], "cols": ["lacks"], "value": -0.12},
+  {"param": "W1", "op": "add", "rows": [2,4,6,7,10,11,12,14], "cols": ["lacks"], "value": 0.12},
+  {"param": "W1", "op": "add", "rows": [0,1,3,5,8,9,13,15], "cols": ["despite"], "value": 0.08},
+  {"param": "W1", "op": "add", "rows": [2,4,6,7,10,11,12,14], "cols": ["despite"], "value": -0.08},
+  {"param": "W1", "op": "add", "rows": [0,1,3,5,8,9,13,15], "cols": ["classic", "engaging", "excellent"], "value": 0.12},
+  {"param": "W1", "op": "add", "rows": [2,4,6,7,10,11,12,14], "cols": ["classic", "engaging", "excellent"], "value": -0.12}
+ ]}
+```

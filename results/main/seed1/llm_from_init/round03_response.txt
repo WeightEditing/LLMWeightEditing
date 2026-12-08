@@ -1,0 +1,19 @@
+Round 2 left confident errors from over-strong or misleading lexicon weights, so this patch softens those and adds a few common cue words at modest weights. It uses integer column indices only.
+
+**Positive unit (h0) adjustments:**
+- **Weakened:** "best" goes down because "at best" is often negative. "study" drops to 0.2 and "documentary" to 0.4, since "a study in…" and "TV documentary" are not really positive. "life" drops to 0.5. "welcome" drops to 0.6 because of "wears out its welcome". "clever" drops to 1.5 ("too clever by half") and "heart" to 1.2.
+- **Added:** a small positive weight on "film", plus moderate positive cues for humor, original, real, complex, easily, comic, storytelling, filmmaking and power.
+
+**Negative unit (h1) adjustments:**
+- **Weakened:** "just" drops to 0.4 and "never" to 0.7, since both are ambiguous in this data ("never coughed", "just as much").
+- **Added:** mild negative cues for without, effort, material, long, sort, try, bit, idea and better.
+
+```json
+{"summary": "Soften over-strong/misleading lexicon weights (best, study, life, documentary, welcome, clever, just, never) and add modest new positive and negative cue words to the h0/h1 detectors.",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": [0], "cols": [17, 141, 248, 24, 90, 122, 1, 47, 44, 167, 46, 220, 221, 183, 175, 129, 193],
+   "value": [[1.5, 0.2, 0.6, 0.5, 0.4, 1.5, 0.3, 1.2, 0.8, 0.8, 0.4, 0.8, 0.6, 0.4, 0.6, 0.5, 0.6]]},
+  {"param": "W1", "op": "set", "rows": [1], "cols": [9, 15, 57, 223, 94, 48, 198, 245, 97, 153, 37],
+   "value": [[0.4, 0.7, 0.6, 0.6, 0.5, 0.4, 0.5, 0.4, 0.3, 0.3, 0.4]]}
+ ]}
+```

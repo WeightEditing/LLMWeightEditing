@@ -1,0 +1,25 @@
+The recent rounds show that shrinking spurious weights on neutral words has steadily lowered feedback CE, though the gains are getting smaller.
+
+**Baseline.** With no active features, the network predicts P(pos) ≈ 0.53, and that prior seems reasonable.
+
+**Remaining errors from near-neutral words.** Several misclassified positive sentences rely only on near-neutral words, which still pull them slightly negative:
+- 'things' (0.476)
+- 'watching' (0.476)
+- 'psychological' + 'study' (0.457)
+- 'characters' + 'likely' + 'dialogue'
+
+**Edit 1: zero these rows.** 'things', 'watching', 'psychological', 'characters', 'likely' and 'dialogue` carry no real sentiment, and their weights are already small after earlier halvings. Zeroing them sends those sentences back toward the 0.53 prior, which should fix the borderline ones.
+
+**Edit 2: halve 'original'.** Its weights are negative on most negative-pattern units (h5 -0.10, h15 -0.11, h9 -0.06), which pushes the "sequel… original" negative sentence toward positive. In this domain 'original' is used both ways ("not original" vs. "original"), so halving is safer than flipping it.
+
+**Edit 3: halve 'film 's' again.** It is a function bigram with small noisy weights.
+
+**Left unchanged.** 'best', 'beautifully' and 'clever' are genuinely positive. The errors involving them come from context ("At best", "too clever by half") that this bag-of-words model cannot represent, so changing them would hurt on unseen data.
+
+```json
+{"summary": "Zero near-neutral rows (things, watching, psychological, characters, likely, dialogue) so they fall back to the prior; halve the noisy 'original' and 'film 's' rows.",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": "all", "cols": ["things", "watching", "psychological", "characters", "likely", "dialogue"], "value": 0.0},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["original", "film 's"], "value": 0.5}
+ ]}
+```

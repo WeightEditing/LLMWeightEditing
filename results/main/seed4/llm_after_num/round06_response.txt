@@ -1,0 +1,23 @@
+Previous rounds that scaled polar words up and neutral words down all lowered the feedback loss, so this patch does both again.
+
+**Shrinks, for words behind the current errors:**
+- **best ×0.8:** this is for the "At best…" and "best description" errors.
+- **welcome ×0.5 and despite ×0.5:** each fires alone, or nearly alone, in a misclassified sentence.
+- **comedy ×0.7:** "comedy" is the only active feature in one misclassified negative sentence.
+- **just ×0.8:** "just" is the only active feature in one misclassified positive sentence. Other bigrams like "'s just" will still carry the negative pattern.
+- **movie ×0.85:** "movie" alone currently pushes a positive sentence to negative.
+- **characters ×0.7:** it is involved in two positive sentences that were predicted negative.
+
+**Amplifications (×1.15):** I scale up clearly polar words that appear in none of the shown errors, to sharpen predictions that are already correct.
+
+```json
+{"summary": "Dampen error-driving near-neutral words (best x0.8, welcome x0.5, despite x0.5, comedy x0.7, just x0.8, movie x0.85, characters x0.7) and mildly amplify (x1.15) strongly polar words not involved in errors.",
+ "ops": [
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["best"], "value": 0.8},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["welcome", "despite"], "value": 0.5},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["comedy", "characters"], "value": 0.7},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["just"], "value": 0.8},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["movie"], "value": 0.85},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["bad", "worst", "dull", "boring", "tired", "lacks", "lack", "nothing", "none", "nowhere", "fun", "funny", "entertaining", "solid", "moving", "rare", "powerful", "beautiful", "touching", "intelligent", "manages", "excellent", "fascinating", "hilarious", "sweet", "smart", "compelling"], "value": 1.15}
+ ]}
+```

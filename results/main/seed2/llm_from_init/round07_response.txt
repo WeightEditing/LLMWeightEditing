@@ -1,0 +1,19 @@
+Round 7 adjustments:
+
+- **'not' is over-penalised.** Two positive sentences with hedged "may not … but" constructions are misclassified because 'not' feeds the negative detector h1. Softening it has helped in every previous round, so I'm continuing (0.45 → 0.35).
+- **'good' is over-trusted.** Its weight of 2.0 into h0 dominates "loaded with good intentions" (a negative sentence). Trimming it to 1.6 keeps it clearly positive but less overpowering. I'm trimming 'love' slightly (2.0 → 1.7) for the same reason ("less a study in … love").
+- **Near-0.5 negatives have no lexicon signal.** I'm adding mild negative cues in h1: 'action' 0.3, because "action clichés" and generic action-movie criticism is a common negative context in SST, and 'title' 0.3, which appears in two near-boundary negatives.
+- **Near-0.5 positive ("funnier movies").** I'm adding a small positive cue for 'movies' (0.2) in h0.
+
+Most edits are modest so that confident correct predictions on the feedback set are not overturned. The 'title' and 'movies' cues rest on only one or two feedback sentences each, so they may not hold up on unseen sentences.
+
+```json
+{"summary": "Soften 'not' in the negative detector h1 (0.45->0.35), trim 'good' (2.0->1.6) and 'love' (2.0->1.7) in the positive detector h0, add mild negative cues 'action' and 'title' to h1 and a mild positive cue 'movies' to h0.",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["not"], "value": 0.35},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["good"], "value": 1.6},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["love"], "value": 1.7},
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["action", "title"], "value": 0.3},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["movies"], "value": 0.2}
+ ]}
+```

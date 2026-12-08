@@ -1,0 +1,23 @@
+The classifier is close to its random initialisation. It predicts negative almost everywhere because b2 favours the negative class, and every high-loss error shown is a positive sentence. I'll make three edits:
+
+1. **Positive and negative detectors.** Hidden units h0 and h1 currently contribute almost nothing. I'll clear their weights and turn h0 into a positive-lexicon detector and h1 into a negative-lexicon detector.
+   - Strong sentiment words get an input weight of 2.5. Weaker cues get 1.2, and the negations not, no and never get 0.6–0.8.
+   - I'm leaving the other hidden units alone.
+2. **Output weights.** h0 pushes towards positive and h1 towards negative, at ±0.8. With typical feature values of about 0.6, one strong word gives roughly a 2.4-point logit swing. That fixes most errors without being so confident that the rare wrong case costs a lot of loss.
+3. **Output bias.** I'll make b2 neutral, with a slight tilt towards positive, since SST is roughly balanced and leans slightly positive.
+
+```json
+{"summary": "Repurpose h0 as a positive-lexicon detector and h1 as a negative-lexicon detector wired to the matching classes, and neutralise the negative-leaning output bias.",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": [0, 1], "cols": "all", "value": 0.0},
+  {"param": "b1", "op": "set", "idx": [0, 1], "value": 0.0},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["good", "best", "funny", "love", "great", "fun", "charm", "compelling", "entertaining", "fascinating", "smart", "clever", "intelligent", "beautiful", "beautifully", "classic", "engaging", "excellent", "hilarious", "moving", "powerful", "solid", "sweet", "touching", "wit", "amusing", "worth", "wonderful", "rare", "welcome"], "value": 2.5},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["humor", "works", "manages", "quirky", "offers", "heart", "performances", "surprisingly", "interesting", "special", "laughs", "emotional", "performance", "cast", "story", "tale", "study", "psychological", "human", "life", "world", "family", "drama", "documentary", "satisfying", "well", "quite", "best", "true", "real", "gives", "makes", "director", "filmmaker", "american", "romantic", "young", "urban", "beautiful", "power", "complex", "storytelling", "cinematic", "years", "music", "look", "people", "children", "turn"], "value": 1.2},
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["bad", "worst", "dull", "boring", "lack", "lacks", "tired", "silly", "cliches", "nothing", "neither", "nowhere", "barely", "hardly", "nobody", "none", "n't", "does n't", "ca n't", "'s not"], "value": 2.5},
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["nor", "just", "'s just", "lost", "instead", "trying", "tries", "feels like", "minutes", "plot", "script", "title", "premise", "half", "far", "long", "thing", "video", "tv", "ultimately", "material", "exercise", "familiar", "idea", "kind", "sort", "point", "effort", "try", "want", "probably", "simply", "flick", "hollywood"], "value": 1.2},
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["not", "no"], "value": 0.8},
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["never"], "value": 0.6},
+  {"param": "W2", "op": "set", "rows": [0, 1], "cols": [0, 1], "value": [[-0.8, 0.8], [0.8, -0.8]]},
+  {"param": "b2", "op": "set", "idx": [0, 1], "value": [0.0, 0.02]}
+ ]}
+```

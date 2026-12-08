@@ -1,0 +1,29 @@
+{
+ "round": 4,
+ "ce_before": 0.5391084068192764,
+ "prompt_sha256": "ca58702cf043735d04f5a44a708e887ed730f0bab836b8973beb4a8c9daf7527",
+ "prompt_chars": 37456,
+ "editor_model": "claude-opus-5-5",
+ "editor_effort": "high",
+ "wall_s": 15.67902398109436,
+ "attempts": 1,
+ "stop_reason": "end_turn",
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 23830,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 1616,
+  "thinking_tokens": 859
+ },
+ "cost_usd": 0.222968,
+ "ce_candidate": 0.5307852960864688,
+ "summary": "Make 'welcome' (wears out its welcome) negative and nudge 'half' negative along the pos/neg hidden direction; damp context-dependent leans of 'original', 've seen', 'probably', 'psychological' and 'year'.",
+ "error": null,
+ "n_params_changed": 95,
+ "n_ops": 6,
+ "outcome": "accepted",
+ "ce_after": 0.5307852960864688
+}

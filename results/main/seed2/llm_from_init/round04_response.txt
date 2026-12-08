@@ -1,0 +1,18 @@
+This patch makes small, targeted cuts to weights that caused feedback errors, keeping the rest of the lexicon intact so the change is likely to lower CE.
+
+- **best** (0.5 → 0.2): it fires in two high-loss negative sentences ("At best…", "the best description of this… film that sacrifices…"). It is often used sarcastically or with a hedge.
+- **welcome** (0.5 → 0): it appears in "wears out her welcome", an idiom that is not reliably positive.
+- **heart** (1.0 → 0.6): it pushes "mends a broken heart… without any passion" toward positive. The word is only mildly positive overall.
+- **original** (0.8 → 0.4): it often appears in comparisons of a sequel with the original, which are mostly negative, as in the misclassified example.
+- **never** into h1 (0.6 → 0.4): two positive sentences use "never" in a praising way ("never coughed", "never bought… but I bought this"). Phrases like "never boring" make it a weaker negative cue than "not" or "n't".
+
+```json
+{"summary": "Reduce ambiguous positive cues in h0 (best 0.2, welcome 0, heart 0.6, original 0.4) and soften 'never' in the negative detector h1 (0.6->0.4).",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["best"], "value": 0.2},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["welcome"], "value": 0.0},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["heart"], "value": 0.6},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["original"], "value": 0.4},
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["never"], "value": 0.4}
+ ]}
+```

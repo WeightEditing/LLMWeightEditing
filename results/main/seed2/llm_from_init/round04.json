@@ -1,0 +1,29 @@
+{
+ "round": 4,
+ "ce_before": 0.5590750367549289,
+ "prompt_sha256": "9c53cda385a5a17b204119ec236a107f2650f4f9ae2e8293b4310e75c8194697",
+ "prompt_chars": 37677,
+ "editor_model": "claude-opus-5-5",
+ "editor_effort": "high",
+ "wall_s": 14.44051194190979,
+ "attempts": 1,
+ "stop_reason": "end_turn",
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 23963,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 1384,
+  "thinking_tokens": 738
+ },
+ "cost_usd": 0.219392,
+ "ce_candidate": 0.5502773102891461,
+ "summary": "Reduce ambiguous positive cues in h0 (best 0.2, welcome 0, heart 0.6, original 0.4) and soften 'never' in the negative detector h1 (0.6->0.4).",
+ "error": null,
+ "n_params_changed": 5,
+ "n_ops": 5,
+ "outcome": "accepted",
+ "ce_after": 0.5502773102891461
+}

@@ -1,0 +1,25 @@
+This round I'm only damping neutral topical words. They carry small spurious leans that cause several low-margin feedback errors. Each scale moves its word toward zero rather than flipping it, so damage elsewhere should stay small.
+
+- **'year'** has a slight positive lean, which hurts "biggest disappointments of the year" (gold negative).
+- **'comedy'** has a slight positive lean on a negative sentence that has no other active feature.
+- **'movies' and 'films'** are both active in an "odd, unpleasant" negative sentence that is currently predicted positive.
+- **'characters' and 'likely'** have a negative lean that drives a positive sentence wrong.
+- **'dialogue'** has a negative lean in "punchy dialogue" (positive).
+- **'psychological'** has a negative lean in a positive "psychological study".
+- **'just'** carries the whole input of the positive sentence "enjoyed it just as much".
+- **'movie' and ''ve'** have small negative leans on positive sentences.
+
+I'm leaving the "best" cases ("at best", "beautifully produced… sacrifices") alone. 'best' is a strongly positive word in general, and weakening it would likely hurt accuracy on unseen sentences.
+
+```json
+{"summary": "Damp spurious leans of neutral topical words (year, comedy, movies, films, characters, likely, dialogue, psychological, movie, 've) and mildly damp 'just', which drive several low-margin feedback errors.",
+ "ops": [
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["year"], "value": 0.3},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["comedy"], "value": 0.5},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["movies", "films"], "value": 0.6},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["characters", "likely"], "value": 0.6},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["dialogue", "psychological"], "value": 0.6},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["movie", "'ve"], "value": 0.6},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["just"], "value": 0.8}
+ ]}
+```

@@ -1,0 +1,29 @@
+{
+ "round": 5,
+ "ce_before": 0.5100362300797392,
+ "prompt_sha256": "029396bc2648273f9948a10399620383c3b972f72ea20d158c8068ed931a959a",
+ "prompt_chars": 37565,
+ "editor_model": "claude-opus-5-5",
+ "editor_effort": "high",
+ "wall_s": 12.832954168319702,
+ "attempts": 1,
+ "stop_reason": "end_turn",
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 23842,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 1256,
+  "thinking_tokens": 596
+ },
+ "cost_usd": 0.215864,
+ "ce_candidate": 0.5048865221358972,
+ "summary": "Shrink (x0.5) W1 columns of near-neutral words driving errors (psychological, seen, 've seen, come, 'll, study, year, original, film 's, likely, dialogue) and mildly dampen 'best' and 'movie' (x0.85).",
+ "error": null,
+ "n_params_changed": 208,
+ "n_ops": 2,
+ "outcome": "accepted",
+ "ce_after": 0.5048865221358972
+}

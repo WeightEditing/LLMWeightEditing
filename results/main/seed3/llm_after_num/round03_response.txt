@@ -1,0 +1,18 @@
+I made small, conservative edits aimed mainly at neutral words that currently carry a spurious sentiment lean. Single-feature errors make the effect of these damps on feedback CE fairly predictable.
+
+- **`year`** is the only active feature in a negative sentence ("biggest disappointments of the year") but leans positive. It is a neutral word, so I scale it by 0.5.
+- **`study`** is a neutral noun with a positive lean, and it causes the "Less a study in madness…" error. I scale it by 0.5.
+- **`movie`** is the only active feature in a positive sentence ("well crafted…") but still leans negative. I scale it by 0.6 again.
+- **`characters`** and **`likely`** are neutral words with a negative lean that appear in two misclassified positive sentences. I scale both by 0.6.
+- **`without`** currently leans slightly positive, but in reviews it usually marks something missing ("without any passion", "without charm"). I add a mild negative shift along the consistent direction: positive units h0–3, h5, h6 and h8–13 get −0.06, and negative units h4, h7, h14 and h15 get +0.06.
+- **`best`** is left alone despite two sarcastic errors ("at best", "best description"). It is genuinely positive in most sentences, so changing it would likely hurt on unseen data.
+
+```json
+{"summary": "Damp spurious leans of neutral words (year, study, movie, characters, likely) and give 'without' a mild negative push along the pos/neg hidden-unit direction.",
+ "ops": [
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["year", "study"], "value": 0.5},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["movie", "characters", "likely"], "value": 0.6},
+  {"param": "W1", "op": "add", "rows": [0,1,2,3,5,6,8,9,10,11,12,13], "cols": ["without"], "value": -0.06},
+  {"param": "W1", "op": "add", "rows": [4,7,14,15], "cols": ["without"], "value": 0.06}
+ ]}
+```

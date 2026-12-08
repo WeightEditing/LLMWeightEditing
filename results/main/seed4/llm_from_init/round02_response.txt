@@ -1,0 +1,27 @@
+Round 1 helped (CE 0.700 → 0.597), but the remaining high-loss errors share one cause: the lexicon detectors give heavy weight to words that are not reliably sentiment-bearing.
+
+**Negative detector (h7) firing wrongly:**
+- "just" at 1.0 gives P(pos)=0.127 for a positive sentence. That one error costs about 2.06 nats. Lowering "just" to 0.5 would bring it to roughly 1.17.
+- "not" and "never" fire on positive sentences ("may not … but", "never coughed").
+- Words like "plot", "better", "half", "title" and "minutes" also fire, but they are fairly neutral.
+
+**Positive detector (h14) firing wrongly:**
+- "best" (including "At best"), "heart", "good" ("good intentions, but…"), "life", "performances" and "original" push negative sentences to strongly positive.
+
+The 1.2-weight words are ambiguous by design, so lowering them mainly reduces overconfident mistakes. The unambiguous core words (bad, boring, worst, lacks, great, fun, hilarious…) stay at 2.5. Correctly classified sentences that rely on the weakened words keep the same prediction with slightly less confidence. Since this set is only 63% accurate, cutting the large losses on confident errors should outweigh those small losses.
+
+Changes:
+- **Negative detector:** lower the negations and neutral-ish words to 0.5–0.6.
+- **Positive detector:** lower the ambiguous words to 0.5–0.6, "heart" to 1.2 and "good" to 1.5.
+
+```json
+{"summary": "Soften ambiguous lexicon entries in the h7 (negative) and h14 (positive) detectors to cut overconfident errors: negations and neutral-ish words to ~0.5-0.6, 'best'/'life'/'performances' etc. to 0.5-0.6, 'heart' to 1.2 and 'good' to 1.5.",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": 7, "cols": ["n't", "not", "never", "no"], "value": 0.6},
+  {"param": "W1", "op": "set", "rows": 7, "cols": ["just", "plot", "title", "minutes", "making", "idea", "point", "premise", "half", "left", "familiar", "instead", "trying", "tries", "lost", "ultimately", "script", "better"], "value": 0.5},
+  {"param": "W1", "op": "set", "rows": 14, "cols": ["best", "life", "performances", "world", "human", "original", "works", "offers", "classic", "quirky", "surprisingly", "psychological", "rare", "cinematic", "easily", "emotional", "manages", "humor"], "value": 0.6},
+  {"param": "W1", "op": "set", "rows": 14, "cols": ["best"], "value": 0.5},
+  {"param": "W1", "op": "set", "rows": 14, "cols": ["heart"], "value": 1.2},
+  {"param": "W1", "op": "set", "rows": 14, "cols": ["good"], "value": 1.5}
+ ]}
+```

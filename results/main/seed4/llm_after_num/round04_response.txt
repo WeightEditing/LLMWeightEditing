@@ -1,0 +1,17 @@
+Accuracy on the feedback set is 72%. The remaining errors don't share one cause:
+- **Mixed-sentiment sentences**: "beautifully produced… sacrifices its promise", "at best", "charmless performance".
+- **Near-empty inputs**: "well crafted" maps only to `movie`, "enjoyed it" maps only to `just`, "disappointments" maps only to `year`. These are decided mostly by the biases.
+- **Neutral columns already shrunk**: `year`, `study`, `'ve`, `welcome` were halved in earlier rounds and are now close to zero, so shrinking them again would gain little.
+
+Instead, I'll scale up (×1.25) the W1 columns of clearly polar words that don't appear in any shown error. Correctly classified sentences containing these words should become more confident, which should lower cross-entropy without hurting the misclassified ones. I've left out words that appear in error sentences (`beautifully`, `best`, `love`, `heart`, `performance(s)`, `engaging`, `like`, `better`, `tv`, `plot`). The polar words `bad`, `dull`, `boring`, `worst` (negative) and `fun`, `funny`, `solid`, `moving`, `rare` (positive) are all well-established sentiment cues, so this should also hold up on unseen sentences. I can't tell which words round 1 already amplified, so I've used a moderate factor.
+
+```json
+{"summary": "Moderately amplify (x1.25) W1 columns of strongly polar sentiment words that are not involved in any shown error, to sharpen confident correct predictions.",
+ "ops": [
+  {"param": "W1", "op": "scale", "rows": "all",
+   "cols": ["bad", "dull", "boring", "worst", "tired", "lacks", "lack", "nothing", "none", "nowhere", "cliches",
+            "fun", "funny", "solid", "moving", "rare", "powerful", "touching", "beautiful", "entertaining",
+            "intelligent", "hilarious", "manages", "fascinating", "excellent", "compelling", "smart", "sweet"],
+   "value": 1.25}
+ ]}
+```

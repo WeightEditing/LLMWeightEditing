@@ -1,0 +1,29 @@
+{
+ "round": 8,
+ "ce_before": 0.5305581329217641,
+ "prompt_sha256": "7a4ab9d5baa1f44268ea9e07c7fea6aebd0b84929ae2adba6a528bd6f0194b51",
+ "prompt_chars": 38688,
+ "editor_model": "claude-opus-5-5",
+ "editor_effort": "high",
+ "wall_s": 11.089576959609985,
+ "attempts": 1,
+ "stop_reason": "end_turn",
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 24418,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 1118,
+  "thinking_tokens": 489
+ },
+ "cost_usd": 0.217712,
+ "ce_candidate": 0.5231359004028947,
+ "summary": "Soften 'not' in negative detector h1 (0.35->0.25), add 'better' (0.4) and 'welcome' (0.5) as mild negative cues in h1, and trim 'beautifully' in positive detector h0 (2.0->1.7).",
+ "error": null,
+ "n_params_changed": 4,
+ "n_ops": 4,
+ "outcome": "accepted",
+ "ce_after": 0.5231359004028947
+}

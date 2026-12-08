@@ -1,0 +1,15 @@
+Both edits are small, aimed at words whose current weights look wrong for SST in general rather than for single feedback sentences.
+
+- **'probably'**: In SST this word usually appears in negative hedges, such as "would probably have worked better as…". Its weights still feed some positive-output units, so I shift it further toward the negative-output units.
+- **'movie'**: On its own it gives P(pos)=0.31, which is too negative for a fairly neutral noun. Last round's shrink lowered the loss slightly. I shrink it another 10% toward zero.
+
+I'm leaving 'best' alone. The "at best" errors are sarcasm, and weakening a strongly positive word to fix them would likely hurt accuracy on unseen sentences.
+
+```json
+{"summary": "Shift 'probably' further toward negative-output hidden units (h2,4,6,7,10,11,12,14) and away from positive-output units; shrink the 'movie' weights by x0.9 toward zero.",
+ "ops": [
+  {"param": "W1", "op": "add", "rows": [2,4,6,7,10,11,12,14], "cols": ["probably"], "value": 0.04},
+  {"param": "W1", "op": "add", "rows": [0,1,3,5,8,9,13,15], "cols": ["probably"], "value": -0.04},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["movie"], "value": 0.9}
+ ]}
+```

@@ -1,0 +1,19 @@
+I aimed this round at broad cue words rather than the specific feedback sentences.
+
+- **"without" and "half" → negative.** Both usually signal criticism in reviews ("without any passion", "too clever by half"). Currently they sit near neutral or lean positive in the hidden units. I'll shift both by ±0.08: away from the positive-output units (h0, 1, 3, 5, 8, 9, 13, 15) and into the negative-output units (h2, 4, 6, 7, 10, 11, 12, 14).
+- **"movies" → mildly negative (±0.05).** It is a mostly neutral noun but leans negative in contexts like "the annals of the movies".
+- **"psychological" → mildly positive (±0.05).** It appears in positive descriptions like "resonant psychological study", and its current weights are slightly negative.
+
+I'm leaving "best", "heart" and "year" alone. They are genuinely positive or context-dependent, so changing them would likely hurt accuracy on unseen sentences.
+
+```json
+{"summary": "Shift 'without' and 'half' (moderately) and 'movies' (lightly) toward the negative-output hidden units, and 'psychological' lightly toward the positive-output units.",
+ "ops": [
+  {"param": "W1", "op": "add", "rows": [0,1,3,5,8,9,13,15], "cols": ["without", "half"], "value": -0.08},
+  {"param": "W1", "op": "add", "rows": [2,4,6,7,10,11,12,14], "cols": ["without", "half"], "value": 0.08},
+  {"param": "W1", "op": "add", "rows": [0,1,3,5,8,9,13,15], "cols": ["movies"], "value": -0.05},
+  {"param": "W1", "op": "add", "rows": [2,4,6,7,10,11,12,14], "cols": ["movies"], "value": 0.05},
+  {"param": "W1", "op": "add", "rows": [0,1,3,5,8,9,13,15], "cols": ["psychological"], "value": 0.05},
+  {"param": "W1", "op": "add", "rows": [2,4,6,7,10,11,12,14], "cols": ["psychological"], "value": -0.05}
+ ]}
+```

@@ -1,0 +1,29 @@
+{
+ "round": 7,
+ "ce_before": 0.5366914642774281,
+ "prompt_sha256": "736b0cb0cabbde2e9633b6631c51ab42d064f06946c88cda6c02b2c7eaac327a",
+ "prompt_chars": 38339,
+ "editor_model": "claude-opus-5-5",
+ "editor_effort": "high",
+ "wall_s": 15.500970840454102,
+ "attempts": 1,
+ "stop_reason": "end_turn",
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 24267,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 1545,
+  "thinking_tokens": 787
+ },
+ "cost_usd": 0.225044,
+ "ce_candidate": 0.5305581329217641,
+ "summary": "Soften 'not' in the negative detector h1 (0.45->0.35), trim 'good' (2.0->1.6) and 'love' (2.0->1.7) in the positive detector h0, add mild negative cues 'action' and 'title' to h1 and a mild positive cue 'movies' to h0.",
+ "error": null,
+ "n_params_changed": 6,
+ "n_ops": 5,
+ "outcome": "accepted",
+ "ce_after": 0.5305581329217641
+}

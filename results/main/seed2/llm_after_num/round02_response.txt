@@ -1,0 +1,19 @@
+Round 1 was accepted. I'm keeping this round's edits small, because each one also changes how the model handles other sentences.
+
+Positive-leaning hidden units are h0, h2, h4, h6, h8, h10, h11, h13 and h14. Negative-leaning units are h1, h3, h5, h7, h9, h12 and h15.
+
+Edits:
+- **welcome:** In this corpus it often appears in "wears out / overstays its welcome", which is negative. I nudge it toward the negative units (+0.06 on negative units, −0.06 on positive units).
+- **probably:** It usually signals hedging criticism ("would probably have worked better"), but its weights currently push positive. I flip its sign and halve it.
+- **study, half, year:** These carry spurious positive weight, as in "a study in schoolgirl obsession", "too clever by half" and "disappointments of the year". I shrink them toward zero.
+
+```json
+{"summary": "Shift 'welcome' toward negative units, flip-and-halve 'probably' to mildly negative, and shrink spurious positive weights on neutral words 'study', 'half', 'year'.",
+ "ops": [
+  {"param": "W1", "op": "add", "rows": [1,3,5,7,9,12,15], "cols": ["welcome"], "value": 0.06},
+  {"param": "W1", "op": "add", "rows": [0,2,4,6,8,10,11,13,14], "cols": ["welcome"], "value": -0.06},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["probably"], "value": -0.5},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["study", "half"], "value": 0.5},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["year"], "value": 0.6}
+ ]}
+```

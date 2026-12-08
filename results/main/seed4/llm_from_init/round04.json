@@ -1,0 +1,29 @@
+{
+ "round": 4,
+ "ce_before": 0.5731072435894329,
+ "prompt_sha256": "4dc1ff07a1c17988e2d15b1d349aee89a0b83ce85b05d86e3672b13ebc78188a",
+ "prompt_chars": 37646,
+ "editor_model": "claude-opus-5-5",
+ "editor_effort": "high",
+ "wall_s": 30.65138006210327,
+ "attempts": 1,
+ "stop_reason": "end_turn",
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 23798,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 3119,
+  "thinking_tokens": 2278
+ },
+ "cost_usd": 0.252772,
+ "ce_candidate": 0.549801797199263,
+ "summary": "Tone down over-strong/ambiguous positive cues (beautifully, clever, welcome, heart, life, original) and add mild negative cues (without, half, study, feels, long, care) to h7 plus mild positive cues (power, entertainment) to h14.",
+ "error": null,
+ "n_params_changed": 14,
+ "n_ops": 2,
+ "outcome": "accepted",
+ "ce_after": 0.549801797199263
+}

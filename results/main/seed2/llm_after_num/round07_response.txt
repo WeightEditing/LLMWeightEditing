@@ -1,0 +1,16 @@
+The edits target errors that recur in the feedback set without touching words that are reliably positive.
+
+- **'welcome':** "Diaz wears out her welcome" is still predicted positive (0.64). "Wears out its welcome" is a common negative idiom, so I give 'welcome' a clear negative pattern (±0.09) across the hidden units.
+- **'half':** "too clever by half" is still predicted positive (0.58), because 'clever' outweighs 'half'. 'half' usually signals negative sentiment, so I raise its negative pattern from ±0.06 to ±0.08.
+- **'original':** this row is already small and noisy. It appears in a negative sequel sentence ("elements of the original…gone"), so I zero it and let it fall back to the prior.
+- **'best':** both errors containing 'best' are negative "at best" or ironic uses. I damp the row by a further 0.85. It stays strongly positive.
+
+```json
+{"summary": "Give 'welcome' a clear negative pattern, strengthen the negative pattern on 'half', zero the noisy 'original' row, and damp 'best' by 0.85 to reduce overconfidence from ironic 'at best' uses.",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": "all", "cols": ["welcome"], "value": [[-0.09],[0.09],[-0.09],[0.09],[-0.09],[0.09],[-0.09],[0.09],[-0.09],[0.09],[-0.09],[-0.09],[0.09],[-0.09],[-0.09],[0.09]]},
+  {"param": "W1", "op": "set", "rows": "all", "cols": ["half"], "value": [[-0.08],[0.08],[-0.08],[0.08],[-0.08],[0.08],[-0.08],[0.08],[-0.08],[0.08],[-0.08],[-0.08],[0.08],[-0.08],[-0.08],[0.08]]},
+  {"param": "W1", "op": "set", "rows": "all", "cols": ["original"], "value": 0.0},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["best"], "value": 0.85}
+ ]}
+```

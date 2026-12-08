@@ -1,0 +1,19 @@
+Round 1's lexicon detectors helped, but most of the remaining loss comes from confident mistakes. Examples: "best", "beautifully", "welcome", "better", "heart" and "clever" inside negative sentences, and bare negations inside positive sentences. A single lexicon hit currently gives about P = 0.94, which is overconfident for a classifier that is only 65% accurate. The edits:
+
+- **Scale the output weights for h0 and h1** by 0.75 (2.0 → 1.5). This softens overconfidence on every lexicon hit.
+- **Lower the weights on generic negations** (not, n't, never, no, does n't, 's not) from 1.0 to 0.6. These words appear often in positive sentences too.
+- **Lower the weights on ambiguous positive words** from 2.0 to 1.0:
+  - "better", which is often used comparatively in pans
+  - "best", as in "at best"
+  - "welcome", as in "wears out her welcome"
+  - "heart" and "clever"
+
+```json
+{"summary": "Calibrate: scale h0/h1 output weights 2.0->1.5, weaken generic negation inputs to h1 (1.0->0.6), and halve ambiguous positive words (better, best, welcome, heart, clever) into h0.",
+ "ops": [
+  {"param": "W2", "op": "set", "rows": 1, "cols": 0, "value": 1.5},
+  {"param": "W2", "op": "set", "rows": 0, "cols": 1, "value": 1.5},
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["not", "n't", "never", "no", "does n't", "'s not"], "value": 0.6},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["better", "best", "welcome", "heart", "clever"], "value": 1.0}
+ ]}
+```

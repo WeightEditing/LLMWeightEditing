@@ -1,0 +1,24 @@
+Most remaining errors come from weak cue words that are pushing too hard, so this patch dials them back.
+
+- **Negation words in the negative detector (h7):**
+  - Four positive sentences are pushed toward negative mainly by "not", "never" or "n't" (e.g. "may not mark…", "I 've never bought…", "never coughed").
+  - "Congrats Disney… just as much!" is pushed negative only by "just".
+  - I lower `not` to 0.25, `never` to 0.2, `n't` to 0.5 and `just` to 0.1.
+  - The strong negators ("does n't", "'s not", "neither" and similar) stay as they are.
+- **Ambiguous positive words in the positive detector (h14):**
+  - "At best this is a film for the under-7 crowd" (negative) is pushed positive mainly by "best", which is ambiguous in reviews. I set `best` to 0.
+  - "wears out her welcome" is a common negative idiom, so I set `welcome` to 0.
+  - In "Synthetic… beautifully produced", the 2.0 weight on `beautifully` makes the wrong answer very confident (P(pos) = 0.93). I lower it to 1.5 so it is still clearly positive, but this kind of error costs less.
+
+```json
+{"summary": "Weaken weak negation cues (not, never, n't, just) in the h7 negative detector and remove ambiguous positive cues (best, welcome) while softening 'beautifully' in the h14 positive detector.",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": 7, "cols": ["not"], "value": 0.25},
+  {"param": "W1", "op": "set", "rows": 7, "cols": ["never"], "value": 0.2},
+  {"param": "W1", "op": "set", "rows": 7, "cols": ["n't"], "value": 0.5},
+  {"param": "W1", "op": "set", "rows": 7, "cols": ["just"], "value": 0.1},
+  {"param": "W1", "op": "set", "rows": 14, "cols": ["best"], "value": 0.0},
+  {"param": "W1", "op": "set", "rows": 14, "cols": ["welcome"], "value": 0.0},
+  {"param": "W1", "op": "set", "rows": 14, "cols": ["beautifully"], "value": 1.5}
+ ]}
+```

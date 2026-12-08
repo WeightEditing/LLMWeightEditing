@@ -1,0 +1,36 @@
+I'm turning hidden units h0 and h1 into a positive-word detector and a negative-word detector, and wiring them straight to the output.
+
+**Why:** the current weights are random. Every feedback sentence sits near P(pos)=0.51, and all 16 errors shown are negative sentences classified as weakly positive.
+
+**The edit:**
+1. **Clear h0 and h1.** Zero their input rows in W1 and their biases in b1.
+2. **Positive words feed h0.**
+   - Strong positive words (great, best, excellent, hilarious, compelling, …) get weight 2.5.
+   - Milder positive words get 1.0.
+   - A few slightly positive words (film, cinema, life, …) get 0.5.
+3. **Negative words feed h1.**
+   - Strong negative words (bad, worst, dull, boring, lacks, cliches, …) get 2.5.
+   - Negations and mildly negative words get 1.0. These include not, n't, no, never, without, plot, script, minutes, just, long and familiar.
+   - Common neg-leaning tokens get 0.5. These include movie, action, like, little and really. In this dataset "movie" leans negative more than "film" does.
+4. **Output weights.** W2 sends h0 to positive (+0.8 on the pos row, −0.8 on the neg row) and h1 to negative (the reverse).
+5. **Remove noise.** I set the W2 weights of the other 14 random units to zero and set b2 to [0, 0]. Sentences with no active feature then get P=0.5.
+
+With these settings, one strong word at a typical TF-IDF value of 0.5 gives about 82% confidence, and one mild word gives about 60%. These are moderate confidences, so the feedback cross-entropy should fall below 0.6923.
+
+```json
+{"summary": "Repurpose h0 as a lexicon-based positive detector and h1 as a negative detector (negations, negative words, neg-leaning tokens); wire them to the output and zero the random contributions of other units and b2.",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": [0, 1], "cols": "all", "value": 0},
+  {"param": "b1", "op": "set", "idx": [0, 1], "value": 0},
+  {"param": "W1", "op": "set", "rows": [0], "cols": ["great", "best", "excellent", "beautiful", "beautifully", "hilarious", "fascinating", "compelling", "engaging", "entertaining", "touching", "moving", "powerful", "charm", "wit", "funny", "fun", "love", "sweet", "smart", "clever", "intelligent", "solid", "worth", "amusing", "rare", "welcome", "classic"], "value": 2.5},
+  {"param": "W1", "op": "set", "rows": [0], "cols": ["good", "heart", "humor", "interesting", "surprisingly", "works", "manages", "performances", "performance", "special", "emotional", "psychological", "complex", "offers", "original", "proves", "able", "easily", "quirky", "gives", "laughs", "entertainment", "true", "real", "debut", "touching", "human", "tale", "study", "documentary", "cinematic", "filmmaking", "visual", "images", "music", "style"], "value": 1.0},
+  {"param": "W1", "op": "set", "rows": [0], "cols": ["film", "cinema", "life", "family", "years", "world", "american", "drama", "picture", "story", "stories", "portrait", "best"], "value": 0.5},
+  {"param": "W1", "op": "set", "rows": [0], "cols": ["great", "best", "excellent", "beautiful", "beautifully", "hilarious", "fascinating", "compelling", "engaging", "entertaining", "touching", "moving", "powerful", "charm", "wit", "funny", "fun", "love", "sweet", "smart", "clever", "intelligent", "solid", "worth", "amusing", "rare", "welcome", "classic"], "value": 2.5},
+  {"param": "W1", "op": "set", "rows": [1], "cols": ["bad", "worst", "dull", "boring", "lacks", "lack", "cliches", "tired", "silly", "nothing", "barely", "nobody", "nowhere", "neither", "none", "hardly"], "value": 2.5},
+  {"param": "W1", "op": "set", "rows": [1], "cols": ["n't", "not", "no", "never", "nor", "without", "instead", "tries", "trying", "plot", "script", "minutes", "feels like", "does n't", "ca n't", "'s not", "'s just", "just", "long", "familiar", "premise", "idea", "half", "lost", "ultimately", "video", "tv", "project", "exercise", "title", "material", "flick", "bit", "sort", "kind", "thing", "things", "probably", "simply", "straight", "point", "sense", "effort", "try", "care", "need", "want"], "value": 1.0},
+  {"param": "W1", "op": "set", "rows": [1], "cols": ["movie", "action", "thriller", "comedy", "little", "seen", "'ve seen", "make", "going", "got", "did", "turn", "leave", "left", "away", "feels", "really", "looks", "look", "horror", "series", "dialogue", "screenplay", "acting", "characters", "recent", "hollywood", "fans", "genre", "end", "actually", "like", "kids", "movies", "made", "ca", "does"], "value": 0.5},
+  {"param": "W2", "op": "set", "rows": "all", "cols": [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], "value": 0},
+  {"param": "W2", "op": "set", "rows": [0, 1], "cols": [0, 1], "value": [[-0.8, 0.8], [0.8, -0.8]]},
+  {"param": "b2", "op": "set", "idx": [0, 1], "value": 0}
+ ]}
+```

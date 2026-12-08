@@ -1,0 +1,25 @@
+Reasoning:
+
+- **Hidden-unit direction.** Units h4, h7, h14 and h15 act as the negative units (high W2 row 0). The rest act as positive units.
+- **Phrase-driven negatives.** Several feedback errors come from words whose negative use is not yet captured:
+  - "welcome" (wears out her welcome, P(pos)=0.59)
+  - "half" (too clever by half, 0.63)
+  - "writer-director" (same sentence)
+
+  I push these three further along the negative direction by about ±0.06, which is roughly a 0.4–0.5 logit shift at typical feature values.
+- **"without".** I give it a small extra negative nudge for the "without any passion" error. It was already pushed in round 3.
+- **Neutral words.** "things" (gold pos at 0.458) and "study" (gold neg at 0.694) still carry spurious leans, so I damp them further.
+- **Left alone.**
+  - "best" and "beautifully" are genuinely positive in most sentences, so I don't change them.
+  - The all-zero baseline (the "year" error) is set by b1/b2. Changing b2 would shift every empty input, so I leave it.
+
+```json
+{"summary": "Push 'welcome', 'half', 'writer-director' and slightly 'without' further along the negative hidden direction; damp neutral 'things' and 'study'.",
+ "ops": [
+  {"param": "W1", "op": "add", "rows": [0,1,2,3,5,6,8,9,10,11,12,13], "cols": ["welcome", "half", "writer-director"], "value": -0.06},
+  {"param": "W1", "op": "add", "rows": [4,7,14,15], "cols": ["welcome", "half", "writer-director"], "value": 0.06},
+  {"param": "W1", "op": "add", "rows": [0,1,2,3,5,6,8,9,10,11,12,13], "cols": ["without"], "value": -0.03},
+  {"param": "W1", "op": "add", "rows": [4,7,14,15], "cols": ["without"], "value": 0.03},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["things", "study"], "value": 0.5}
+ ]}
+```

@@ -1,0 +1,18 @@
+This round continues the approach that worked in rounds 2–3: pull near-neutral words that drive confident errors back toward neutrality.
+
+**Words that look like overfitting.** These carry a sentiment direction that seems tied to topic rather than polarity, and each drives an error on the feedback set:
+- **"psychological"** leans negative. It pushes the positive sentence "quietly resonant psychological study" to the wrong side.
+- **"seen", "'ve seen", "come" and "'ll"** lean positive. They pull the negative "you'll swear you've seen it all before" towards positive.
+- **"study", "year", "original", "film 's", "likely" and "dialogue"** are already small. A further ×0.5 removes their remaining push in the "biggest disappointments of the year", "study in schoolgirl obsession" and "original … film's" errors.
+
+**"best".** It drives the top two errors ("At best…", "Synthetic is the best description…"). I dampen it mildly (×0.85) so that genuinely positive "best" sentences keep their pull.
+
+**"movie".** It leans negative, and the positive sentences "The movie is well crafted…" and "…I bought this movie" get wrong predictions. I apply only a gentle ×0.85, because "movie" is very frequent.
+
+```json
+{"summary": "Shrink (x0.5) W1 columns of near-neutral words driving errors (psychological, seen, 've seen, come, 'll, study, year, original, film 's, likely, dialogue) and mildly dampen 'best' and 'movie' (x0.85).",
+ "ops": [
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["psychological", "seen", "'ve seen", "come", "'ll", "study", "year", "original", "film 's", "likely", "dialogue"], "value": 0.5},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["best", "movie"], "value": 0.85}
+ ]}
+```

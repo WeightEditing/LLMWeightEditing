@@ -1,0 +1,29 @@
+{
+ "round": 2,
+ "ce_before": 0.5293293736827163,
+ "prompt_sha256": "a66aa9c731a22b4f01f84c81d347668391f59a846475c9ebe091e3e46c9c922e",
+ "prompt_chars": 36597,
+ "editor_model": "claude-opus-5-5",
+ "editor_effort": "high",
+ "wall_s": 14.285742044448853,
+ "attempts": 1,
+ "stop_reason": "end_turn",
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 23429,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 1317,
+  "thinking_tokens": 846
+ },
+ "cost_usd": 0.21378,
+ "ce_candidate": 0.5199754382142106,
+ "summary": "Shrink (x0.5) W1 columns of weakly-polar/neutral content words that drive confident errors (characters, dialogue, likely, director, things, despite, year, study) toward neutrality.",
+ "error": null,
+ "n_params_changed": 128,
+ "n_ops": 1,
+ "outcome": "accepted",
+ "ce_after": 0.5199754382142106
+}

@@ -1,0 +1,21 @@
+I've stuck to small, defensible edits on neutral or mildly sentiment-bearing words that drive the current errors.
+
+**Edits**
+- **'director'**: zero this row. It is a neutral word, and its mildly negative pattern helps misclassify "explores all three sides of his story…". This continues the earlier pruning of neutral words.
+- **'without'**: replace the mixed, slightly positive row with a mild negative pattern (±0.04). In this corpus "without" usually signals a missing quality, as in "without any passion".
+- **'half'**: double the mild negative pattern to ±0.06. Phrases like "too clever by half" and "half-baked" are typically negative.
+- **'best'**: scale by 0.9. This is a gentle damping because "at best" phrasing produces confident errors. I kept it small because 'best' is mostly a genuine positive cue.
+
+**Sign pattern used**
+- Positive units (W2 pos > neg): h0, 2, 4, 6, 8, 10, 11, 13, 14.
+- Negative units: h1, 3, 5, 7, 9, 12, 15.
+
+```json
+{"summary": "Zero neutral 'director'; give 'without' a mild negative pattern and strengthen 'half' negative pattern; slightly damp 'best' (0.9) to reduce overconfidence from 'at best' phrasing.",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": "all", "cols": ["director"], "value": 0.0},
+  {"param": "W1", "op": "set", "rows": "all", "cols": ["without"], "value": [[-0.04],[0.04],[-0.04],[0.04],[-0.04],[0.04],[-0.04],[0.04],[-0.04],[0.04],[-0.04],[-0.04],[0.04],[-0.04],[-0.04],[0.04]]},
+  {"param": "W1", "op": "set", "rows": "all", "cols": ["half"], "value": [[-0.06],[0.06],[-0.06],[0.06],[-0.06],[0.06],[-0.06],[0.06],[-0.06],[0.06],[-0.06],[-0.06],[0.06],[-0.06],[-0.06],[0.06]]},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["best"], "value": 0.9}
+ ]}
+```

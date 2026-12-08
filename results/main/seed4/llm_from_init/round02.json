@@ -1,0 +1,29 @@
+{
+ "round": 2,
+ "ce_before": 0.5967975105448917,
+ "prompt_sha256": "3651a32beca12bd0c70bfb6c2cd5466ff69b871eb6e58329e2afa72a7d287e45",
+ "prompt_chars": 37009,
+ "editor_model": "claude-opus-5-5",
+ "editor_effort": "high",
+ "wall_s": 21.977986097335815,
+ "attempts": 1,
+ "stop_reason": "end_turn",
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 23502,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 2282,
+  "thinking_tokens": 1220
+ },
+ "cost_usd": 0.23366399999999998,
+ "ce_candidate": 0.5821223623197638,
+ "summary": "Soften ambiguous lexicon entries in the h7 (negative) and h14 (positive) detectors to cut overconfident errors: negations and neutral-ish words to ~0.5-0.6, 'best'/'life'/'performances' etc. to 0.5-0.6, 'heart' to 1.2 and 'good' to 1.5.",
+ "error": null,
+ "n_params_changed": 42,
+ "n_ops": 6,
+ "outcome": "accepted",
+ "ce_after": 0.5821223623197638
+}

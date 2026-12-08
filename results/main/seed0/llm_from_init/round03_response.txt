@@ -1,0 +1,36 @@
+The current model makes several confident mistakes driven by lexicon words used ironically, sarcastically or in contrast. I'll soften those entries and strengthen the clearer negative cues.
+
+**Soften misleading positive entries:**
+- **best**: "at best" / "best description" signal negative here, so set it to 0.
+- **welcome**: "wears out her welcome" is negative, so it becomes a mild negative cue.
+- **performance**: neutral, so set its positive weight to 0.
+- **clever**: reduce slightly, because "too clever by half" is negative.
+- **heart**: reduce, because "mends a broken heart … without any passion" is negative.
+
+**Strengthen negative cues:**
+- **half**: raise (as in "by half").
+- **without**: raise ("without any passion").
+- **probably**: raise ("would probably have worked better").
+- **tv**: raise ("TV documentary").
+- **study**: add as a mild negative cue.
+
+**Weaken over-firing negative entries:**
+- **just**: weaken; it appears in positive sentences ("just as much").
+- **never**: weaken; it appears in positive litotes ("never coughed", "never bought … but").
+
+These are moderate changes to limit harm to sentences I can't see.
+
+```json
+{"summary": "Neutralize misleading positive cues (best, welcome, performance; soften clever, heart) and strengthen hedged-negative cues (half, without, probably, tv, study); weaken over-firing negators just and never.",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["best", "welcome", "performance"], "value": 0.0},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["clever"], "value": 1.5},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["heart"], "value": 0.6},
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["welcome"], "value": 0.4},
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["half", "without"], "value": 1.0},
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["probably", "tv"], "value": 0.8},
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["study"], "value": 0.4},
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["just"], "value": 0.3},
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["never"], "value": 0.4}
+ ]}
+```

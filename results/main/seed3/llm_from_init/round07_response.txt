@@ -1,0 +1,18 @@
+Changes target the highest-loss errors without touching broad features like "not", which are mixed: they show up in positive "may not … but …" sentences too.
+
+- **"beautifully" (0.6 → 0.3):** in "Synthetic …", "beautifully" (0.74) plus h0 pushes the sentence strongly positive although it is negative. I'll lower it again.
+- **"love" (1.0 → 0.6):** "love" (0.38) alone drives "Less a study in madness or love…" to P(pos)=0.70. "love" also appears in negative contrast frames, so I'll soften it.
+- **"good" (0.8 → 0.55):** "loaded with good intentions" is a classic negative use. "good" is a fairly ambiguous cue in this data.
+- **"movies" (0.25 → 0.1):** the "movies" cue on h1 misfires on "One of the funnier movies in town", where it is the only active feature.
+- **"long" (add 0.2 on h1):** this is a new mild negative cue, since "long" tends to be negative in this domain ("long-winded", "too long").
+
+```json
+{"summary": "Soften ambiguous positive cues on h0 (beautifully, love, good), reduce the 'movies' negative cue on h1, and add a mild negative cue for 'long' on h1.",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["beautifully"], "value": 0.3},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["love"], "value": 0.6},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["good"], "value": 0.55},
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["movies"], "value": 0.1},
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["long"], "value": 0.2}
+ ]}
+```

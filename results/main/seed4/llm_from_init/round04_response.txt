@@ -1,0 +1,25 @@
+The patch adjusts lexicon weights on the two detector units: h7 (negative words) and h14 (positive words). The changes target the observed errors and keep magnitudes small to limit the effect on sentences the classifier already gets right.
+
+**Overconfident positive errors (gold = negative):**
+- **beautifully, clever:** The 2.5 weight on these overshoots in concessive or sarcastic sentences such as "beautifully produced … sacrifices its promise" and "too clever by half". I'm reducing beautifully to 2.0 and clever to 1.8. Both still lean clearly positive.
+- **welcome:** Added last round, but "wears out her welcome" shows it is ambiguous. Reducing from 1.0 to 0.4.
+- **heart, life, original:** These are weak, topic-like words. Reducing heart from 1.2 to 0.9, life from 0.6 to 0.3, and original from 0.3 to 0.
+- **Mild negative cues added to h7:**
+  - without 0.5 ("without any passion")
+  - half raised from 0.5 to 0.7 ("by half")
+  - study 0.3 ("less a study in…")
+  - feels 0.3 (tends toward negative verdicts; "feels like" already sits at 1.2)
+
+**New mild cues from general domain knowledge:**
+- **h7 (negative):** long 0.3 ("too long"), care 0.3 ("hard to care").
+- **h14 (positive):** power 0.4, entertainment 0.4.
+
+The negation-driven errors on positive sentences ("may not … but") are left alone, because "not" is net negative across the corpus.
+
+```json
+{"summary": "Tone down over-strong/ambiguous positive cues (beautifully, clever, welcome, heart, life, original) and add mild negative cues (without, half, study, feels, long, care) to h7 plus mild positive cues (power, entertainment) to h14.",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": 14, "cols": ["beautifully", "clever", "welcome", "heart", "life", "original", "power", "entertainment"], "value": [[2.0, 1.8, 0.4, 0.9, 0.3, 0.0, 0.4, 0.4]]},
+  {"param": "W1", "op": "set", "rows": 7, "cols": ["without", "half", "study", "feels", "long", "care"], "value": [[0.5, 0.7, 0.3, 0.3, 0.3, 0.3]]}
+ ]}
+```

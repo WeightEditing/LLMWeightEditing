@@ -1,0 +1,22 @@
+The model is essentially at random initialisation. Every misclassified example shown is a positive sentence predicted at P(pos) ≈ 0.45. Two things cause this: the output bias b2 tilts toward negative, and no hidden unit carries any sentiment signal.
+
+**Plan:**
+1. **Positive-word unit (h0).** Wipe hidden unit h0 and rebuild it from clear positive words (good, great, funny, clever, solid, rare, moving, …), with input weight 2.0.
+2. **Negative-word unit (h1).** Wipe h1 and rebuild it from clear negative words (bad, dull, boring, worst, lacks, …) at 2.0. Negations and weaker negative cues (not, n't, no, never, instead, tries, …) get 1.0.
+3. **Wiring to the output.** Connect h0 only to the positive logit and h1 only to the negative logit, each with weight 2.0. Set b1 for both units to 0.
+4. **Neutral class bias.** Set b2 to equal values so sentences with no sentiment words are not pushed toward negative.
+
+**Expected effect:** A typical sentiment word at TF-IDF ≈ 0.5 adds about +2 to its class logit. That should fix most of the shown errors without making the model so confident that a misleading word causes a large loss.
+
+```json
+{"summary": "Repurpose h0 as a positive-lexicon detector feeding the pos logit and h1 as a negative-lexicon detector feeding the neg logit; neutralise the output bias.",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": [0, 1], "cols": "all", "value": 0.0},
+  {"param": "b1", "op": "set", "idx": [0, 1], "value": 0.0},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["good", "best", "great", "funny", "love", "fun", "better", "charm", "entertaining", "fascinating", "compelling", "sweet", "smart", "clever", "beautiful", "beautifully", "classic", "engaging", "excellent", "hilarious", "touching", "moving", "powerful", "rare", "solid", "amusing", "wit", "intelligent", "interesting", "worth", "works", "welcome", "surprisingly", "humor", "heart", "laughs", "entertainment", "manages", "special", "quirky", "emotional", "cinema", "debut", "romantic", "beautiful"], "value": 2.0},
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["bad", "dull", "boring", "worst", "nothing", "lack", "lacks", "tired", "silly", "cliches", "barely", "neither", "nor", "nowhere", "hardly", "none", "nobody"], "value": 2.0},
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["no", "not", "n't", "never", "does n't", "ca n't", "'s not", "instead", "tries", "trying", "minutes", "lost", "familiar", "video", "feels like", "'s just", "effort", "premise"], "value": 1.0},
+  {"param": "W2", "op": "set", "rows": [0, 1], "cols": [0, 1], "value": [[0.0, 2.0], [2.0, 0.0]]},
+  {"param": "b2", "op": "set", "idx": [0, 1], "value": [0.0, 0.0]}
+ ]}
+```

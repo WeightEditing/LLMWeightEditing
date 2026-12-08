@@ -1,0 +1,14 @@
+I'm keeping this round to small, low-risk edits on topical words whose sentiment lean looks spurious, since those are the most likely to lower feedback CE without hurting generalisation.
+
+- **'year'** currently leans clearly positive. That drives the error "biggest disappointments of the year", where 'year' is the only active feature. Like 'movie' and 'study', it is a topical word, though "best of the year" contexts give it some genuine positive signal. I'll scale it by 0.6 rather than zero it.
+- **'watching'** is a neutral word with a slight negative lean, and it causes one error where it is the only active feature. I'll scale it by 0.5.
+- **'like'** has a strong negative lean. It is ambiguous, but that lean is probably learned from "feels like a TV movie" patterns, so I'll leave it.
+- **'original'** leans positive, which is reasonable, so I'll leave it too.
+
+```json
+{"summary": "Shrink the spurious sentiment leans of topical/neutral words: 'year' (positive lean, scale 0.6) and 'watching' (slight negative lean, scale 0.5).",
+ "ops": [
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["year"], "value": 0.6},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["watching"], "value": 0.5}
+ ]}
+```

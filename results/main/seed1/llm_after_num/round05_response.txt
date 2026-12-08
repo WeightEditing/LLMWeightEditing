@@ -1,0 +1,26 @@
+The misclassified examples that look like the classifier's own fault are short sentences driven by one neutral-ish word: 'year', 'watching', 'things', and the 'psychological study' sentence. I'll give these small, bounded nudges.
+
+Errors I'm leaving alone because they are label quirks of the feedback set rather than real patterns:
+- 'best' and 'beautifully' appearing in negative sentences.
+- 'movie' alone in a positive sentence.
+- 'movies', which pulls opposite to the change I made in round 4.
+
+The edits:
+- **Toward negative:** 'year' (≈0.05) and 'watching' (0.05). The 'watching' change partly reverses my round-2 nudge.
+- **Toward positive:** 'things' (0.04), 'psychological' (0.05) and 'likely' (0.03).
+
+Each push moves the feature's weights out of the positive-output units (h0, 1, 3, 5, 8, 9, 13, 15) and into the negative-output units (h2, 4, 6, 7, 10, 11, 12, 14), or the reverse.
+
+All-zero inputs give roughly a +0.05 logit lean toward positive. That is reasonable for SST's class balance, so the biases are untouched.
+
+```json
+{"summary": "Small, generalizable nudges: 'year' and 'watching' toward negative-output hidden units; 'things', 'psychological', 'likely' toward positive-output hidden units.",
+ "ops": [
+  {"param": "W1", "op": "add", "rows": [0,1,3,5,8,9,13,15], "cols": ["year", "watching"], "value": -0.05},
+  {"param": "W1", "op": "add", "rows": [2,4,6,7,10,11,12,14], "cols": ["year", "watching"], "value": 0.05},
+  {"param": "W1", "op": "add", "rows": [0,1,3,5,8,9,13,15], "cols": ["things", "psychological"], "value": 0.045},
+  {"param": "W1", "op": "add", "rows": [2,4,6,7,10,11,12,14], "cols": ["things", "psychological"], "value": -0.045},
+  {"param": "W1", "op": "add", "rows": [0,1,3,5,8,9,13,15], "cols": ["likely"], "value": 0.03},
+  {"param": "W1", "op": "add", "rows": [2,4,6,7,10,11,12,14], "cols": ["likely"], "value": -0.03}
+ ]}
+```

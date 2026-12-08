@@ -1,0 +1,14 @@
+Round 2's patch worked by shrinking neutral content words that were driving confident errors, so this round continues that approach and adds one mild change.
+
+- **Neutral words, shrink by half:** year, study, things, original, 've, film 's, welcome. These are mostly topical or function words, and in the misclassified sentences they push predictions in the wrong direction. Welcome only appears among the errors in "wears out her welcome," so it gets the same treatment.
+- **'best', shrink to 0.8x:** it is a genuinely positive word. However, the two highest-loss errors are negatives using "at best" or "the best description of," and each costs about 2.1 nats. A small dampening should lower those losses while keeping its positive direction for unseen data.
+
+I am leaving polar words like 'just', 'like' and 'plot' unchanged, since they plausibly carry real signal in this dataset.
+
+```json
+{"summary": "Shrink (x0.5) W1 columns of near-neutral words driving errors (year, study, things, original, 've, film 's, welcome) and mildly dampen 'best' (x0.8) to reduce over-confident 'at best' style errors.",
+ "ops": [
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["year", "study", "things", "original", "'ve", "film 's", "welcome"], "value": 0.5},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["best"], "value": 0.8}
+ ]}
+```

@@ -84,3 +84,12 @@ dev acc at σ = 1.0, the grid edge, so the grid was extended to 3.0 and 1.0 rema
 
 **Protocol decisions after the pilot:** no changes to prompt, interface or hyperparameters. The
 protocol was frozen in `protocol.json` before any test-set access. Main study: seeds 0–4, K=10.
+
+## Main study (seeds 0–4, K=10) — in progress
+- Launched 2026-12-08 03:25 EST, 10 trajectories in parallel.
+- New failure mode not seen in the pilot: some round-1 patches were **invalid** because they named
+  words that are not among the 256 features (e.g. 'wonderful', 'portrait'). Per the frozen protocol
+  these rounds count, and the error is shown to the editor in the next round.
+- At about 65/100 rounds the Claude usage limit was hit (resets 08:10 EST). The runner waits and
+  retries every 15 min (up to 6 h). Trajectories are resumable: re-running
+  `scripts/run_editing.py main` continues from the last saved round without repeating any.

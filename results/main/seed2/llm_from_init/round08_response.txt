@@ -1,0 +1,16 @@
+Recent rounds improved feedback loss mainly through small lexical calibrations, so this round makes four more of the same kind:
+
+- **'not' (h1, 0.35 → 0.25):** Three misclassified positive sentences use "may not … but", a concessive pattern rather than a negative one. Softening 'not' again continues a trend that has helped in every recent round.
+- **'better' (h1, 0 → 0.4):** In this data "better" tends to appear in negative comparisons ("other, better crime movies", "would have worked better as…"). Adding it as a mild negative cue fits that.
+- **'welcome' (h1, 0 → 0.5):** "Wears out its/her welcome" is a common negative idiom in movie reviews. 'welcome' is currently inactive, so a mild negative weight is low-risk.
+- **'beautifully' (h0, 2.0 → 1.7):** This is the highest-loss error. It is a strong lexicon weight in a sentence whose main sentiment comes from other words. A modest trim lowers overconfidence while keeping the word positive.
+
+```json
+{"summary": "Soften 'not' in negative detector h1 (0.35->0.25), add 'better' (0.4) and 'welcome' (0.5) as mild negative cues in h1, and trim 'beautifully' in positive detector h0 (2.0->1.7).",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["not"], "value": 0.25},
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["better"], "value": 0.4},
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["welcome"], "value": 0.5},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["beautifully"], "value": 1.7}
+ ]}
+```

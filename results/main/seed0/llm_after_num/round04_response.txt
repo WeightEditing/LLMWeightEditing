@@ -1,0 +1,18 @@
+Most of the 16 errors depend on sentence-level context such as "at best", "too clever by half" or the "not X but Y" contrast. A bag of words can't model that, so I'll stick to edits that should generalise:
+
+1. **Shrink neutral words.** "psychological", "likely", "dialogue" and "writer-director" are topical or neutral, but their W1 columns lean toward the negative-voting units (h1, h2, h3, h5, h8, h9, h11, h13, h15). That lean drives three positive-gold errors. Round 3 accepted the same kind of shrinkage, so I'll scale these columns by 0.3.
+2. **Make "half" mildly negative.** Its weights currently lean slightly positive, but in reviews it usually comes from phrases like "too clever by half", "half-baked" or "only half". I'll add +0.06 into the negative units and −0.06 into the positive units.
+3. **Strengthen "lacks".** It is a clearly negative word, but its column is weak and nearly balanced. I'll add +0.08 into the negative units and −0.06 into the positive units.
+
+I'm leaving "movie" alone. Shrinking it would help two errors, but the word probably carries a real slight negative lean, so it's a risk.
+
+```json
+{"summary": "Shrink W1 columns of neutral words with spurious negative leans (psychological, likely, dialogue, writer-director); make 'half' mildly negative and strengthen 'lacks' as negative.",
+ "ops": [
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["psychological", "likely", "dialogue", "writer-director"], "value": 0.3},
+  {"param": "W1", "op": "add", "rows": [1,2,3,5,8,9,11,13,15], "cols": ["half"], "value": 0.06},
+  {"param": "W1", "op": "add", "rows": [0,4,6,7,10,12,14], "cols": ["half"], "value": -0.06},
+  {"param": "W1", "op": "add", "rows": [1,2,3,5,8,9,11,13,15], "cols": ["lacks"], "value": 0.08},
+  {"param": "W1", "op": "add", "rows": [0,4,6,7,10,12,14], "cols": ["lacks"], "value": -0.06}
+ ]}
+```

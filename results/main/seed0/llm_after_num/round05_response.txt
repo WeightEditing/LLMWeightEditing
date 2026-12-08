@@ -1,0 +1,12 @@
+I made two small corrections to neutral words whose current leans go against the evidence. I picked them to generalise to unseen sentences rather than to chase single errors.
+
+- **"movie"** feeds the negative-voting units fairly strongly (about +0.1 into h2, h3, h5, h9, h11, h13, h15). That strength drives the high-loss error "The movie is well crafted, and well executed." (P(pos)=0.28). "movie" probably carries a mild negative lean in SST, so I scale the column by 0.7 rather than zeroing it.
+- **"probably"** leans positive, with negative weights into h3, h5, h9, h13 and h15. Hedges like "would probably have worked better" are typically negative. Since "probably" is at best neutral-to-negative, I shrink its column almost to zero.
+
+```json
+{"summary": "Reduce the spurious negative lean of the frequent neutral word 'movie' (scale 0.7) and remove the positive lean of the hedge word 'probably' (scale 0.2).",
+ "ops": [
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["movie"], "value": 0.7},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["probably"], "value": 0.2}
+ ]}
+```

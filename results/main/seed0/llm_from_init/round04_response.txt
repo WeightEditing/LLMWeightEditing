@@ -1,0 +1,29 @@
+Reasoning from the current errors:
+
+- **Over-firing negators hurt positives.** Several gold-positive sentences are pushed negative by `not` (×2), `never` (×2) and `just` (×1, at value 1.0). I weaken their weights into h1: `not` 0.7→0.55, `never` 0.4→0.2, `just` 0.3→0.15.
+- **Bare "movie" inputs lean positive.** "This movie sucks" and "Slap me, I saw this movie" both get P(pos)=0.533 because the bias favours positive. I add a small `movie`→h1 weight of 0.2. Combined with a slightly lower positive bias, this tips such near-empty sentences negative.
+- **Misleading positive cues in negative sentences:**
+  - `performances` appears in two negative errors, so 0.5→0.2.
+  - `life` goes from 0.1 to 0.
+  - `beautifully` drives a high-loss negative error, so 2.0→1.5.
+- **"Clever by half".** I strengthen `half`→h1 from 1.0 to 1.3 so it outweighs `clever`.
+- **Characters.** `characters` appears in two positive errors, so I add a mild 0.2 into h0.
+- **Bias.** I lower b2[pos] from 0.187 to 0.15.
+
+All changes are small, to limit the risk of increasing cross-entropy on the other feedback sentences.
+
+```json
+{"summary": "Weaken over-firing negators (not, never, just), add mild negative cue for 'movie' and lower the positive bias; soften misleading positives (performances, life, beautifully), strengthen 'half', add mild positive weight for 'characters'.",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["not"], "value": 0.55},
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["never"], "value": 0.2},
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["just"], "value": 0.15},
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["movie"], "value": 0.2},
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["half"], "value": 1.3},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["performances"], "value": 0.2},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["life"], "value": 0.0},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["beautifully"], "value": 1.5},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["characters"], "value": 0.2},
+  {"param": "b2", "op": "set", "idx": 1, "value": 0.15}
+ ]}
+```

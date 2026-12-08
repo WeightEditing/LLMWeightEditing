@@ -1,0 +1,29 @@
+{
+ "round": 6,
+ "ce_before": 0.5777772512293295,
+ "prompt_sha256": "b8d265d6b40e6c4acf164fdb9fd97ede4d49e3c7b4883f3560129abd200c8e40",
+ "prompt_chars": 38203,
+ "editor_model": "claude-opus-5-5",
+ "editor_effort": "high",
+ "wall_s": 11.825868129730225,
+ "attempts": 1,
+ "stop_reason": "end_turn",
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 24165,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 1230,
+  "thinking_tokens": 465
+ },
+ "cost_usd": 0.21792799999999998,
+ "ce_candidate": 0.5609965326737312,
+ "summary": "Soften misleading positive cues on h0 (best->0, beautifully, engaging, performances), add small positive weight for debut, and add mild negative cues on h1 (script, feels, writing, direction).",
+ "error": null,
+ "n_params_changed": 9,
+ "n_ops": 6,
+ "outcome": "accepted",
+ "ce_after": 0.5609965326737312
+}

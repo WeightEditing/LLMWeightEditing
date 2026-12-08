@@ -1,0 +1,21 @@
+Adjustments to the h0 (positive) and h1 (negative) lexicon detectors, all moderate, aimed at the visible high-loss errors:
+- **best** (pos 1.5 → 1.0): two negatives are driven mostly by "best" ("at best…", "best description of…"). It is still positive in general, so I am softening it rather than removing it.
+- **study** (pos 0.2 → 0): neutral in content, and it fires in a negative example.
+- **welcome** (pos 0.6 → 0.2): appears in "wears out her welcome".
+- **not** (neg 1.2 → 1.0): two positive sentences are hurt by "not" alone. Negation still leans negative, so this is a mild reduction.
+- **original** (pos 0.8 → 0.5): sequel comparisons make it ambiguous.
+- **without** (neg 0.6 → 0.9): it usually marks something missing.
+- **feels** (neg 0 → 0.3): mildly negative in reviews ("feels tossed off", "feels like").
+
+```json
+{"summary": "Soften misleading positive cues (best, study, welcome, original) and the 'not' negative weight; strengthen 'without' and add a mild negative weight for 'feels'.",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": 0, "cols": [17], "value": 1.0},
+  {"param": "W1", "op": "set", "rows": 0, "cols": [141], "value": 0.0},
+  {"param": "W1", "op": "set", "rows": 0, "cols": [248], "value": 0.2},
+  {"param": "W1", "op": "set", "rows": 0, "cols": [167], "value": 0.5},
+  {"param": "W1", "op": "set", "rows": 1, "cols": [4], "value": 1.0},
+  {"param": "W1", "op": "set", "rows": 1, "cols": [57], "value": 0.9},
+  {"param": "W1", "op": "set", "rows": 1, "cols": [30], "value": 0.3}
+ ]}
+```

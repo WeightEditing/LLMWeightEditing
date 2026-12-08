@@ -1,0 +1,29 @@
+{
+ "round": 6,
+ "ce_before": 0.542787140644392,
+ "prompt_sha256": "8fd36996ef19bf52a9d179562e863e12173b09efe1fb86ee313b0167f817155c",
+ "prompt_chars": 38182,
+ "editor_model": "claude-opus-5-5",
+ "editor_effort": "high",
+ "wall_s": 13.891520738601685,
+ "attempts": 1,
+ "stop_reason": "end_turn",
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 24213,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 1322,
+  "thinking_tokens": 682
+ },
+ "cost_usd": 0.220152,
+ "ce_candidate": 0.5366914642774281,
+ "summary": "Remove weak/ambiguous positive cues (original, life, performances) from h0, drop 'never' and slightly soften 'not' in negative detector h1, and add a mild negative cue for 'feels' in h1.",
+ "error": null,
+ "n_params_changed": 6,
+ "n_ops": 4,
+ "outcome": "accepted",
+ "ce_after": 0.5366914642774281
+}

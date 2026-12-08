@@ -1,0 +1,29 @@
+{
+ "round": 1,
+ "ce_before": 0.69495245214547,
+ "prompt_sha256": "af22114b4bfaa49af1bc1e45c400e52273d7a8c2fe47cb93b5eefe657f2eb6cd",
+ "prompt_chars": 36633,
+ "editor_model": "claude-opus-5-5",
+ "editor_effort": "high",
+ "wall_s": 40.46265697479248,
+ "attempts": 1,
+ "stop_reason": "end_turn",
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 23583,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 4461,
+  "thinking_tokens": 2944
+ },
+ "cost_usd": 0.277892,
+ "ce_candidate": 0.5908567546186193,
+ "summary": "Repurpose h0 as a positive-lexicon detector and h1 as a negative-lexicon detector (including negations), wire them to the output logits, and reduce the positive bias in b2.",
+ "error": null,
+ "n_params_changed": 519,
+ "n_ops": 13,
+ "outcome": "accepted",
+ "ce_after": 0.5908567546186193
+}

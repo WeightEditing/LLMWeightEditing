@@ -1,0 +1,24 @@
+Two edits target words whose learned polarity looks wrong for the typical way reviews use them:
+
+- **"welcome"**: The sentence "wears out her welcome" is scored P(pos)=0.72 but is negative. That idiom is a common negative review phrase, so I push "welcome" moderately toward negative. I keep the change moderate because "a welcome addition" is positive.
+- **"despite"**: The sentence "Despite its faults, Gangs excels…" is scored negative but is positive. In review sentences, "despite X, Y" usually puts the real verdict, often positive, in the main clause. So I make "despite" mildly positive.
+
+Each change is applied through W1:
+- Positive-voting hidden units are h0, h4, h6, h7, h10, h12 and h14.
+- Negative-voting hidden units are h1, h2, h3, h5, h8, h9, h11, h13 and h15.
+
+I leave other errors alone because they are idiosyncratic: "at best", "year", "things" and "just" carry no reliable polarity. I also leave the global scaling alone because the model does not look clearly over- or under-confident.
+
+Expected effect on the two target sentences:
+- "despite" (input value 1.0): the logit shifts by about +0.9, so P(pos) moves from about 0.43 to about 0.65.
+- "welcome" (input value 0.74): the logit shifts by about −0.9, so that sentence's loss falls noticeably.
+
+```json
+{"summary": "Make 'despite' mildly positive (concessive constructions usually end in a positive verdict) and 'welcome' moderately negative ('wears out its welcome'), via W1 columns into positive- vs negative-voting hidden units.",
+ "ops": [
+  {"param": "W1", "op": "add", "rows": [0, 4, 6, 7, 10, 12, 14], "cols": ["despite"], "value": 0.10},
+  {"param": "W1", "op": "add", "rows": [1, 2, 3, 5, 8, 9, 11, 13, 15], "cols": ["despite"], "value": -0.06},
+  {"param": "W1", "op": "add", "rows": [0, 4, 6, 7, 10, 12, 14], "cols": ["welcome"], "value": -0.10},
+  {"param": "W1", "op": "add", "rows": [1, 2, 3, 5, 8, 9, 11, 13, 15], "cols": ["welcome"], "value": 0.10}
+ ]}
+```

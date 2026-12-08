@@ -1,0 +1,22 @@
+Edits are kept only if feedback cross-entropy drops, so I'm limiting this round to small, low-risk damping of neutral words. These words currently lean the wrong way on misclassified sentences where they are the main or only active feature:
+
+- **'things'**: sole feature of a positive sentence ("Happily, some things are immune…"), but it leans negative. Scale x0.5.
+- **'movie'**: sole feature of "The movie is well crafted, and well executed", and it still leans slightly negative. Scale x0.5.
+- **'year'**: sole feature of "one of the biggest disappointments of the year", but it now leans slightly positive. Scale x0.3 to make it near-neutral.
+- **'likely'**: its negative lean hurts the positive "skeptics aren't likely…" sentence. Scale x0.6.
+- **'director'**: its negative lean hurts the positive Truffaut sentence. Scale x0.7.
+- **'movies'**: its positive lean hurts the negative "few films have been this odd…" sentence. Scale x0.6.
+
+Scaling only shrinks spurious leans of topical words, so it should not hurt sentences driven by real sentiment words. I'm leaving 'best' and 'study' alone because they are useful cues in general.
+
+```json
+{"summary": "Further damp spurious leans of neutral topical words (things, movie, year, likely, director, movies) that drive several feedback errors.",
+ "ops": [
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["things"], "value": 0.5},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["movie"], "value": 0.5},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["year"], "value": 0.3},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["likely"], "value": 0.6},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["director"], "value": 0.7},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["movies"], "value": 0.6}
+ ]}
+```

@@ -1,0 +1,29 @@
+{
+ "round": 5,
+ "ce_before": 0.5155052713211623,
+ "prompt_sha256": "397e949b9746c1e3ff3ee523299c9afc6a1132134de5bb074bdf9a36738898cf",
+ "prompt_chars": 37509,
+ "editor_model": "claude-opus-5-5",
+ "editor_effort": "high",
+ "wall_s": 23.593631982803345,
+ "attempts": 1,
+ "stop_reason": "end_turn",
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 23844,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 2476,
+  "thinking_tokens": 1736
+ },
+ "cost_usd": 0.24028,
+ "ce_candidate": 0.5115461057836871,
+ "summary": "Zero near-neutral rows (things, watching, psychological, characters, likely, dialogue) so they fall back to the prior; halve the noisy 'original' and 'film 's' rows.",
+ "error": null,
+ "n_params_changed": 128,
+ "n_ops": 2,
+ "outcome": "accepted",
+ "ce_after": 0.5115461057836871
+}

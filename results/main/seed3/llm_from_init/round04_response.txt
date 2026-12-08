@@ -1,0 +1,21 @@
+The two highest-loss errors involve **"best"**, used in a hedged or ironic sense ("the best description of…", "at best"). At weight 1.5 on the positive detector h0, it drives each of them to a confident positive prediction. I'll cut it to 0.8, and do the same kind of trim for:
+- **"welcome"**, from "wears out her welcome": 1.5 → 0.4
+- **"clever"**, from "too clever by half": 1.5 → 1.0
+
+Two positive sentences are pushed negative by **"not"**, and **"plot"** also leans too hard negative. I'll cut the "not" and "n't" weights on the negative detector h1 from 0.6 to 0.35, and "plot" from 0.6 to 0.35. Negation is still a negative cue, just a softer one.
+
+I'll also add small negative-detector weights for typical negative hedges in this domain: "probably" 0.5 and "tv" 0.4.
+
+These are moderate changes, so correctly classified sentences that rely on these words should lose little confidence. The high-loss errors should gain a lot.
+
+```json
+{"summary": "Soften over-strong lexicon weights that cause confident errors (best, welcome, clever on h0; not, n't, plot on h1) and add mild negative cues (probably, tv) to h1.",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["best"], "value": 0.8},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["welcome"], "value": 0.4},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["clever"], "value": 1.0},
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["not", "n't", "plot"], "value": 0.35},
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["probably"], "value": 0.5},
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["tv"], "value": 0.4}
+ ]}
+```

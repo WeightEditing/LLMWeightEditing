@@ -1,0 +1,23 @@
+Most remaining errors come from a few over-weighted cues in the two lexicon detectors (h0 = positive, h1 = negative), so this round makes moderate weight changes to those cues.
+
+- **Negators:** "not" and "just" are still pushing hedged positive sentences negative ("may not…, but…", "enjoyed it just as much"). I'll lower "not" from 0.55 to 0.4 and "just" from 0.15 to 0.05.
+- **Positive cues:**
+  - "characters" appears in several gold-positive sentences that are misclassified, so I'll raise it from 0.2 to 0.35.
+  - "beautifully" misfires in "beautifully produced film that sacrifices its promise", so I'll lower it from 1.5 to 1.2.
+  - "clever" misfires in "too clever by half", so I'll lower it from 1.5 to 1.25.
+- **Negative cues:**
+  - "study" (0.4 × 0.93) is outweighed by "love" in "less a study in … love than …", so I'll raise it from 0.4 to 0.6.
+  - "better" appears in the hedged "would probably have worked better as a TV documentary", so I'll raise it from 0.4 to 0.55.
+
+```json
+{"summary": "Weaken negators 'not' and 'just' in the negative detector, raise 'characters' as a positive cue, soften 'beautifully' and 'clever', and strengthen the hedge cues 'study' and 'better'.",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["not"], "value": 0.4},
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["just"], "value": 0.05},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["characters"], "value": 0.35},
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["study"], "value": 0.6},
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["better"], "value": 0.55},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["clever"], "value": 1.25},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["beautifully"], "value": 1.2}
+ ]}
+```

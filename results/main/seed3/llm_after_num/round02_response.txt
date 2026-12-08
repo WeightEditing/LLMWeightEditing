@@ -1,0 +1,27 @@
+I made broad lexicon fixes rather than patching single feedback sentences, so the change should carry over to unseen reviews.
+
+**Words that should push positive but are weak or point the wrong way:**
+- "excellent" currently carries almost no positive weight.
+- "engaging" is only weakly positive.
+- "wit" and "classic" lean negative. They feed the negative-side units h4, h7 and h14/h15, even though in movie reviews they are mostly praise.
+- **Fix:** add a positive direction to all four. That means increasing their weights into the strongly positive units h3, h5, h8 and h13, and decreasing them into the negative units h4, h7, h14 and h15.
+
+**Hedging words that are too weak:**
+- "lacks", "barely" and "hardly" lean only mildly negative.
+- **Fix:** add a moderate negative direction to each.
+
+**Overly opinionated neutral words:**
+- "things" is a neutral word with a clear negative lean, mainly through h7. It drives one high-loss positive error. **Fix:** scale its weights by 0.6.
+- "like" is mostly comparative ("like a surgeon", "like Kubrick") but leans strongly negative. It appears in both a positive and a negative error. **Fix:** scale its weights by 0.75.
+
+```json
+{"summary": "Strengthen positive lexicon (excellent, engaging, wit, classic) and negative hedges (lacks, barely, hardly) via a consistent pos/neg hidden-unit direction; damp the spurious negative lean of 'things' (x0.6) and 'like' (x0.75).",
+ "ops": [
+  {"param": "W1", "op": "add", "rows": [3, 5, 8, 13], "cols": ["excellent", "engaging", "wit", "classic"], "value": 0.15},
+  {"param": "W1", "op": "add", "rows": [4, 7, 14, 15], "cols": ["excellent", "engaging", "wit", "classic"], "value": -0.10},
+  {"param": "W1", "op": "add", "rows": [4, 7, 14, 15], "cols": ["lacks", "barely", "hardly"], "value": 0.12},
+  {"param": "W1", "op": "add", "rows": [3, 5, 8, 13], "cols": ["lacks", "barely", "hardly"], "value": -0.08},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["things"], "value": 0.6},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["like"], "value": 0.75}
+ ]}
+```

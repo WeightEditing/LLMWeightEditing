@@ -1,0 +1,18 @@
+Round 2 was accepted, but the cross-entropy did not visibly change (0.5325 → 0.5325), so this round tries a different lever.
+
+Several high-loss errors are driven by words that should be near-neutral but carry a sentiment lean:
+
+- **characters** leans negative, and it appears in two positive sentences that were misclassified.
+- **things** leans negative. At value 1.00 it gives P(pos)=0.33 on a positive sentence.
+- **director** leans negative and appears in a misclassified positive sentence.
+- **study** leans positive and causes a negative sentence to be misclassified.
+
+All four are mostly topic words in movie reviews and should carry little sentiment. Shrinking their W1 columns moves these inputs toward the bias-only output, which is about P(pos)≈0.51 for an all-zero input. That should cut the high losses without strongly flipping correctly classified sentences. I am leaving "best" and "year" alone because their errors come from context such as "at best" and "biggest disappointments", and changing those words would likely hurt elsewhere.
+
+```json
+{"summary": "Shrink the W1 columns of topical, mostly sentiment-neutral words (characters, things, director, study) toward zero, removing spurious sentiment leans that drive several high-loss errors.",
+ "ops": [
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["characters", "things", "study"], "value": 0.4},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["director"], "value": 0.5}
+ ]}
+```
