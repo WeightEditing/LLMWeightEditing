@@ -3,7 +3,7 @@
 **Editor:** Claude Opus 5.5 (`claude-opus-5-5`), effort `high`, no tools (proposal: "GPT-6 Astra";
 changed at the user's request). **Main study:** 5 paired seeds (0–4), K = 10 editing rounds,
 G = 1,000 AdamW steps (lr 3e-4, wd 0.01, batch 64). The protocol was frozen after a dev-only pilot
-(seeds 100–102, K = 5) and before any test access (`protocol.json`, commit `5400484`).
+(seeds 100–102, K = 5) and before any test access (`protocol.json`, commit `40e7a2f`).
 Test = SST binary test set (1,821 sentences). With 5 seeds the smallest possible two-sided
 sign-flip p is 0.0625. All inference is **exploratory**, as the proposal specifies.
 
