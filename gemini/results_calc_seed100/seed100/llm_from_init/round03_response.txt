@@ -1,0 +1,44 @@
+### Reasoning (Round 3)
+Round 2 lowered feedback CE from 0.5788 to 0.5545 (accuracy 67.2%, 86/128), and balanced the top-16 misclassified sentences evenly (8 `gold=neg`, 8 `gold=pos`).
+
+Using `calc` to decompose total feedback loss (`128 * 0.5545 = 70.98`) into the top-16 errors (`16.27`), the remaining ~26 mild errors (`~19.37`), and the 86 correctly classified sentences (`~35.33`, avg loss `0.411`) reveals a clear **temperature under-confidence** signal: the logit-scale derivative across all 42 errors is only `+7.3`, whereas across the ~74 non-zero correct sentences it is roughly `-16` to `-19`.
+
+**Round 3 patch:**
+1. **Temperature / confidence scaling with tighter saturation:** Increase `W2` magnitudes on `h0` (`0.50 -> 0.70`, i.e., `1.40x`) and `h1` (`0.50 -> 0.75`, i.e., `1.50x`), while tightening saturation caps `h4` (`b1[4] = -1.15`, `W2[:, 4] = [+0.50, -0.50]`) and `h5` (`b1[5] = -1.55`, `W2[:, 5] = [-0.45, +0.45]`) so clean single-word predictions gain confidence while extreme stacked logits stay well-calibrated. Scale negation-interaction outputs `h2, h3` proportionally (`W2[:, 2] = [-1.6, +1.6]`, `W2[:, 3] = [+2.0, -2.0]`).
+2. **Restore slight positive SST-2 base-rate bias:** Set `b2 = [-0.04, 0.04]` (`P(pos | x=0) = 0.520`), matching the slight positive class prior and recovering neutral-only positive sentences.
+3. **Targeted lexical cleanup (avoiding amplifying ambiguous/neutral words under `1.4x`/`1.5x`):**
+   - Neutralize/reduce near-neutral nouns & verbs: `movie` (`0.25 -> 0.05`), `watching` (`0.25 -> 0.0`), `writer-director` (`0.15 -> 0.0`), `study` (`0.20 -> 0.05`), `films` (`0.15 -> 0.08`), `film` (`0.20 -> 0.12`).
+   - Moderate concessive-prone words so they stay gentle after scaling: `not`/`n't` (`0.55 -> 0.32`, relying on `h3` for negated positives), `never` (`1.05 -> 0.75`), `just` (`0.40 -> 0.25`), `plot` (`0.40 -> 0.30`), `best` (`1.05 -> 0.85`), `welcome` (`0.75 -> 0.55`), `love` (`1.15 -> 1.00`), `clever` (`1.25 -> 1.10`), `performance`/`performances`/`original`/`documentary`/`life` (`0.55 -> 0.40`), `silly` (`2.15 -> 1.45`), and gently moderate weak Tier-3/4 negatives (`0.55 -> 0.45`, `0.25 -> 0.18`).
+
+```json
+{
+  "summary": "Scale up W2 confidence (1.40x positive, 1.50x negative) with stronger saturation caps (h4, h5) and scaled negation gates (h2, h3), restore a slight positive prior b2=[-0.04, 0.04], and moderate neutral/concessive-prone lexical weights.",
+  "ops": [
+    {"param": "W2", "op": "set", "rows": [0, 1], "cols": [0, 1, 2, 3, 4, 5], "value": [[-0.70, 0.75, -1.60, 2.00, 0.50, -0.45], [0.70, -0.75, 1.60, -2.00, -0.50, 0.45]]},
+    {"param": "b1", "op": "set", "idx": [4, 5], "value": [-1.15, -1.55]},
+    {"param": "b2", "op": "set", "idx": [0, 1], "value": [-0.04, 0.04]},
+
+    {"param": "W1", "op": "set", "rows": [0, 4], "cols": ["best"], "value": 0.85},
+    {"param": "W1", "op": "set", "rows": [0, 4], "cols": ["welcome"], "value": 0.55},
+    {"param": "W1", "op": "set", "rows": [0, 4], "cols": ["love"], "value": 1.00},
+    {"param": "W1", "op": "set", "rows": [0, 4], "cols": ["clever"], "value": 1.10},
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["performance", "performances", "original", "documentary", "life"], "value": 0.40},
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["film"], "value": 0.12},
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["films"], "value": 0.08},
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["study"], "value": 0.05},
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["writer-director"], "value": 0.0},
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["animation", "psychological", "stories", "years", "new", "world", "cast", "year", "history", "work", "drama", "moments", "characters", "sense", "takes", "young", "dark", "images", "style"], "value": 0.15},
+
+    {"param": "W1", "op": "set", "rows": [1, 5], "cols": ["silly"], "value": 1.45},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["never"], "value": 0.75},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["no", "ca n't", "try", "nobody", "probably", "half"], "value": 0.85},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["script", "hard", "hollywood", "material", "bit", "familiar", "idea", "premise", "home", "point", "short", "old", "leave", "effort", "long", "ultimately", "did", "does", "ca", "need"], "value": 0.45},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["n't", "not", "better"], "value": 0.32},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["plot"], "value": 0.30},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["just"], "value": 0.25},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["little", "feels", "really", "seen", "far", "thing", "horror", "fans", "simply", "looks", "goes", "left", "action", "care", "'ve seen", "straight", "project"], "value": 0.18},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["movie"], "value": 0.05},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["watching"], "value": 0.0}
+  ]
+}
+```

@@ -1,0 +1,16 @@
+{
+ "round": 5,
+ "ce_before": 0.505912557343603,
+ "prompt_sha256": "27fd2d26f7592f652c3772d68368f127691a9072c0d19f86836f5b8a68f552c0",
+ "prompt_chars": 36737,
+ "editor_model": "gemini-4-neon",
+ "tools": "calc",
+ "tool_calls": 4,
+ "ce_candidate": 0.49398894929521425,
+ "summary": "Apply a final calibrated confidence boost to clean positive (2.70x) and negative (2.90x) channels with tighter ReLU saturation caps (h4, h5) and scaled negation gates (h2, h3), separate standalone does (0.05) from does n't (1.75), zero project, and hold concessive/ambiguous weights steady.",
+ "error": null,
+ "n_params_changed": 117,
+ "n_ops": 22,
+ "outcome": "accepted",
+ "ce_after": 0.49398894929521425
+}

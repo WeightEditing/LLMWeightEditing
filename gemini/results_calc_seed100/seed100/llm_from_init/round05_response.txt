@@ -1,0 +1,42 @@
+### Reasoning (Round 5)
+Round 4 reduced feedback CE from 0.5301 to 0.5059 (`-0.0242`, accuracy 67.2%, 86/128), while also reducing the top-16 error loss (`16.76 -> 16.24`) and balancing errors evenly (8 `gold=neg`, 8 `gold=pos`).
+
+Repeating the `calc` loss-and-gradient decomposition shows total loss `64.76`, top-16 error loss `16.24`, remaining 26 mild errors ≈ `18.98`, and 86 correct sentences ≈ `29.53`. The temperature-scaling derivative across all 42 errors is only `+7.01` vs `-14` to `-17` on the ~74 non-zero correct sentences — clean lexical sentiment signals still benefit from a moderate confidence boost below saturation. Additionally, two clean generalizable lexical fixes stand out:
+- `does` (`0.40` neg) should be nearly neutral (`0.05`) when standalone (e.g., `"does a fine job"`), because negated `does n't` already has its own dedicated bigram feature (boosted to `1.75`).
+- `project` (`0.14` neg) is a neutral movie-review noun (`-> 0.0`).
+
+**Round 5 patch:**
+1. **Moderate confidence boost on clean sentiment channels with well-calibrated saturation caps (for unseen generalization):** Raise `W2[:, 0]` (`1.05 -> 1.35`, `+2.70 * h0`) and `W2[:, 1]` (`1.10 -> 1.45`, `-2.90 * h1`), while tightening positive saturation `h4` (`b1[4] = -0.78`, `W2[:, 4] = [+1.25, -1.25]`, capping `P(pos)` around `0.90–0.914`) and negative saturation `h5` (`b1[5] = -0.92`, `W2[:, 5] = [-1.30, +1.30]`, capping `P(neg)` around `0.93–0.952`, and including Tier-2b negatives in `h5`). Scale negation gates `h2, h3` proportionally (`W2[:, 2] = [-2.80, +2.80]`, `W2[:, 3] = [+3.60, -3.60]`).
+2. **Lexical cleanup & holding concessive/ambiguous weights steady:** Reduce `does` (`0.40 -> 0.05`, boosting `does n't` to `1.75`), zero `project`, and scale down concessive/ambiguous/weak weights proportionally (`beautifully`, `good`, `clever`, `love`, `best`, `welcome`, `performance(s)`, `original`, `documentary`, `life`, `never`, `not`/`n't`, `plot`, `just`, `better`, and Tier-3/4 words) so clean positive/negative adjectives gain confidence without increasing false-positive or false-negative losses.
+
+```json
+{
+  "summary": "Apply a final calibrated confidence boost to clean positive (2.70x) and negative (2.90x) channels with tighter ReLU saturation caps (h4, h5) and scaled negation gates (h2, h3), separate standalone does (0.05) from does n't (1.75), zero project, and hold concessive/ambiguous weights steady.",
+  "ops": [
+    {"param": "W2", "op": "set", "rows": [0, 1], "cols": [0, 1, 2, 3, 4, 5], "value": [[-1.35, 1.45, -2.80, 3.60, 1.25, -1.30], [1.35, -1.45, 2.80, -3.60, -1.25, 1.30]]},
+    {"param": "b1", "op": "set", "idx": [4, 5], "value": [-0.78, -0.92]},
+
+    {"param": "W1", "op": "set", "rows": [0, 4], "cols": ["beautifully"], "value": 1.15},
+    {"param": "W1", "op": "set", "rows": [0, 4], "cols": ["good", "clever"], "value": 0.62},
+    {"param": "W1", "op": "set", "rows": [0, 4], "cols": ["love"], "value": 0.48},
+    {"param": "W1", "op": "set", "rows": [0, 4], "cols": ["best"], "value": 0.35},
+    {"param": "W1", "op": "set", "rows": [0, 4], "cols": ["welcome"], "value": 0.25},
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["right", "true", "storytelling", "comic", "proves", "debut", "makes", "real", "gives", "satire", "romantic", "filmmaking", "cinema", "offers", "tale", "family", "music"], "value": 0.36},
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["performance", "performances", "original", "documentary", "life"], "value": 0.16},
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["animation", "psychological", "stories", "years", "new", "world", "cast", "history", "work", "drama", "characters", "sense", "takes", "young", "dark", "images", "style"], "value": 0.08},
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["film"], "value": 0.04},
+
+    {"param": "W1", "op": "set", "rows": [1, 5], "cols": ["does n't"], "value": 1.75},
+    {"param": "W1", "op": "set", "rows": 5, "cols": ["no", "ca n't", "try", "nobody", "probably", "half"], "value": 0.85},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["script", "hard", "hollywood", "material", "bit", "familiar", "idea", "premise", "home", "point", "short", "old", "leave", "effort", "long", "ultimately", "did", "ca", "need"], "value": 0.36},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["never"], "value": 0.34},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["better"], "value": 0.20},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["n't", "not"], "value": 0.14},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["plot"], "value": 0.12},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["little", "feels", "really", "seen", "far", "thing", "horror", "fans", "simply", "looks", "goes", "left", "action", "care", "'ve seen", "straight"], "value": 0.11},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["just"], "value": 0.10},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["does"], "value": 0.05},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["project"], "value": 0.0}
+  ]
+}
+```

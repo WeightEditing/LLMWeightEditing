@@ -1,0 +1,20 @@
+{
+  "experiment": "llm_from_init",
+  "editor_model": "gemini-4-neon",
+  "tools": "calc",
+  "seed": 100,
+  "K": 5,
+  "rounds": [
+    {"round": 0, "outcome": "init", "ce_after": 0.6994, "feedback_acc_after": 0.477, "tool_calls": 0, "n_params_changed": 0},
+    {"round": 1, "outcome": "accepted", "ce_before": 0.6994, "ce_after": 0.5788, "feedback_acc_after": 0.680, "tool_calls": 7, "n_params_changed": 4146},
+    {"round": 2, "outcome": "accepted", "ce_before": 0.5788, "ce_after": 0.5545, "feedback_acc_after": 0.672, "tool_calls": 4, "n_params_changed": 255},
+    {"round": 3, "outcome": "accepted", "ce_before": 0.5545, "ce_after": 0.5301, "feedback_acc_after": 0.672, "tool_calls": 6, "n_params_changed": 105},
+    {"round": 4, "outcome": "accepted", "ce_before": 0.5301, "ce_after": 0.5059, "feedback_acc_after": 0.672, "tool_calls": 5, "n_params_changed": 116},
+    {"round": 5, "outcome": "accepted", "ce_before": 0.5059, "ce_after": 0.4940, "feedback_acc_after": 0.6953, "tool_calls": 4, "n_params_changed": 117}
+  ],
+  "total_tool_calls": 26,
+  "final_eval": {
+    "feedback": {"acc": 0.6953, "f1": 0.6763, "ce": 0.4940},
+    "dev": {"acc": 0.6732, "f1": 0.6682, "ce": 0.7027}
+  }
+}

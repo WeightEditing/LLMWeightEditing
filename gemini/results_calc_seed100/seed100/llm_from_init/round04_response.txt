@@ -1,0 +1,42 @@
+### Reasoning (Round 4)
+Round 3 cut feedback CE from 0.5545 to 0.5301 (`-0.0244`, accuracy 67.2%, 86/128). Repeating our `calc` loss-and-gradient decomposition on the Round 4 state shows:
+- Total loss = `67.85`; top-16 error loss = `16.76`; remaining ~26 mild errors ≈ `19.37`; 86 correct sentences ≈ `31.72` (`~0.316` avg loss on ~74 non-zero correct sentences).
+- The temperature-scaling derivative across ALL 42 errors is only `+8.20`, vs `-15` to `-18.5` across the ~74 non-zero correct sentences — clean sentiment words are still under-confident!
+- Crucially, **zero** unambiguous Tier-1/Tier-2 negative words (`bad`, `dull`, `boring`, `worst`, `does n't`, `without`, `feels like`, `trying`, `tv`, `video`, etc.) and almost zero unambiguous Tier-1/Tier-2 positive words (`great`, `funny`, `compelling`, `entertaining`, `intelligent`, `solid`, `excellent`, `hilarious`, `moving`, `charm`, `heart`, `works`, `human`, `worth`, etc.) appear in the top-16 errors; almost all top-16 errors come from concessive/ambiguous/neutral words (`best`, `welcome`, `performance(s)`, `original`, `life`, `year`, `moments`, `study`, `love`, `good`, `never`, `not`, `just`, `plot`).
+
+**Round 4 patch:**
+1. **Boost `W2` confidence on clean lexical channels + tighter saturation caps:** Raise `W2[:, 0]` (`0.70 -> 1.05`, `+2.10 * h0`) and `W2[:, 1]` (`0.75 -> 1.10`, `-2.20 * h1`). Tighten positive saturation `h4` (`b1[4] = -0.90`, `W2[:, 4] = [+0.95, -0.95]`, residual slope `0.20` above `s=0.90` so `P(pos)` saturates near `0.88–0.895`) and negative saturation `h5` (`b1[5] = -1.25`, `W2[:, 5] = [-0.90, +0.90]`, residual slope `0.40` above `s=1.25` so `P(neg)` saturates near `0.94–0.96`). Scale negation interaction units `h2, h3` proportionally (`W2[:, 2] = [-2.20, +2.20]`, `W2[:, 3] = [+2.80, -2.80]`).
+2. **Prevent amplifying ambiguous/neutral/concessive words under the `1.5x` `W2` boost:**
+   - Neutralize pure topic nouns: `year`, `moments`, `study`, `films`, `movie` -> `0.0`, `film` -> `0.05`.
+   - Keep effective weights steady or gentler on concessive/idiomatic words: `best` (`0.50`), `welcome` (`0.35`), `love` (`0.65`), `good` (`0.80`), `clever` (`0.80`), `beautifully` (`1.45`), `performance`/`performances`/`original`/`documentary`/`life` (`0.22`), mild Tier-3 positives (`0.40`), subtle Tier-4 positives (`0.10`), `never` (`0.48`), `not`/`n't` (`0.20`), `just` (`0.14`), `plot` (`0.18`), `better` (`0.25`), mild Tier-3 negatives (`0.40`), subtle Tier-4 negatives (`0.14`).
+3. **Fine-tune prior bias:** `b2 = [-0.03, 0.03]` (`P(pos|x=0) = 0.515`).
+
+```json
+{
+  "summary": "Scale up W2 confidence on clean positive (2.10x) and negative (2.20x) lexical channels with tighter ReLU saturation caps (h4, h5) and scaled negation gates (h2, h3), while neutralizing topic nouns and holding concessive/ambiguous word weights steady.",
+  "ops": [
+    {"param": "W2", "op": "set", "rows": [0, 1], "cols": [0, 1, 2, 3, 4, 5], "value": [[-1.05, 1.10, -2.20, 2.80, 0.95, -0.90], [1.05, -1.10, 2.20, -2.80, -0.95, 0.90]]},
+    {"param": "b1", "op": "set", "idx": [4, 5], "value": [-0.90, -1.25]},
+    {"param": "b2", "op": "set", "idx": [0, 1], "value": [-0.03, 0.03]},
+
+    {"param": "W1", "op": "set", "rows": [0, 4], "cols": ["beautifully"], "value": 1.45},
+    {"param": "W1", "op": "set", "rows": [0, 4], "cols": ["good", "clever"], "value": 0.80},
+    {"param": "W1", "op": "set", "rows": [0, 4], "cols": ["love"], "value": 0.65},
+    {"param": "W1", "op": "set", "rows": [0, 4], "cols": ["best"], "value": 0.50},
+    {"param": "W1", "op": "set", "rows": [0, 4], "cols": ["welcome"], "value": 0.35},
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["right", "true", "storytelling", "comic", "proves", "debut", "makes", "real", "gives", "satire", "romantic", "filmmaking", "cinema", "offers", "tale", "family", "music"], "value": 0.40},
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["performance", "performances", "original", "documentary", "life"], "value": 0.22},
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["animation", "psychological", "stories", "years", "new", "world", "cast", "history", "work", "drama", "characters", "sense", "takes", "young", "dark", "images", "style"], "value": 0.10},
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["film"], "value": 0.05},
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["year", "moments", "study", "films"], "value": 0.0},
+
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["never"], "value": 0.48},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["script", "hard", "hollywood", "material", "bit", "familiar", "idea", "premise", "home", "point", "short", "old", "leave", "effort", "long", "ultimately", "did", "does", "ca", "need"], "value": 0.40},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["better"], "value": 0.25},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["n't", "not"], "value": 0.20},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["plot"], "value": 0.18},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["just", "little", "feels", "really", "seen", "far", "thing", "horror", "fans", "simply", "looks", "goes", "left", "action", "care", "'ve seen", "straight", "project"], "value": 0.14},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["movie"], "value": 0.0}
+  ]
+}
+```

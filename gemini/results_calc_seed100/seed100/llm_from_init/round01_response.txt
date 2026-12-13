@@ -1,0 +1,41 @@
+### Reasoning (Round 1)
+The initial weights are random noise with a negative output bias (`b2 = [-0.010, -0.129]`), giving CE 0.6994 and accuracy 0.477 (predicting negative on almost all examples).
+
+To build a clean, well-calibrated, high-generalization sentiment classifier from initialization, I reset all parameters to 0 and structure four interpretable ReLU units (leaving `h4..h15` unused for refinement in later rounds):
+1. **`h0` (Linear positive lexical channel, `b1[0] = 0`, `W2[:, 0] = [-0.5, +0.5]`):** Four calibrated tiers of positive sentiment features (`2.0`, `1.3`, `0.7`, `0.35`), chosen via log-odds calibration (`calc`) to avoid overconfidence on TF-IDF inputs.
+2. **`h1` (Linear negative lexical channel, `b1[1] = 0`, `W2[:, 1] = [+0.5, -0.5]`):** Four calibrated tiers of negative sentiment features (`2.0`, `1.3`, `0.7`, `0.35`), keeping standalone `not`/`n't` moderate (`0.7`) since they also occur in concessive positive reviews, and keeping `does n't`/`'s not` at `1.3` to avoid double-counting with unigrams.
+3. **`h3` (Negated-positive ReLU conjunction, `b1[3] = -1.85`, `W2[:, 3] = [+1.5, -1.5]`):** Fires only when a negator co-occurs with a positive word (`W1[3, not/n't]=2.2`, `W1[3, strong negators]=2.8`, `W1[3, pos]=1.3`). Verified with `calc` to stay 0 on two positive words without a negator (`1.3 * 1.414 - 1.85 < 0`) and on moderate solo `not`, while flipping phrases like `"not good"` (`P(pos) ~ 0.42`) and `"never funny"` (`P(pos) ~ 0.20`).
+4. **`h2` (Double-negation / litotes ReLU conjunction, `b1[2] = -1.85`, `W2[:, 2] = [-1.25, +1.25]`):** Gently counteracts negation of negative adjectives (`not bad`, `never dull`, `never boring`) without triggering on two negative adjectives alone.
+5. **`b2 = [-0.025, 0.025]`:** Neutral-to-slightly-positive prior (`P(pos|x=0) = 0.5125`) matching the SST-2 base rate.
+
+```json
+{
+  "summary": "Reset random noise to zero and initialize a calibrated 4-unit ReLU sentiment architecture: tiered positive (h0) and negative (h1) lexical channels, a negated-positive conjunction unit (h3), a double-negation unit (h2), and a near-neutral output bias.",
+  "ops": [
+    {"param": "W1", "op": "set", "rows": "all", "cols": "all", "value": 0.0},
+    {"param": "b1", "op": "set", "idx": "all", "value": 0.0},
+    {"param": "W2", "op": "set", "rows": "all", "cols": "all", "value": 0.0},
+    {"param": "b2", "op": "set", "idx": [0, 1], "value": [-0.025, 0.025]},
+
+    {"param": "W2", "op": "set", "rows": [0, 1], "cols": [0, 1, 2, 3], "value": [[-0.5, 0.5, -1.25, 1.5], [0.5, -0.5, 1.25, -1.5]]},
+    {"param": "b1", "op": "set", "idx": [2, 3], "value": -1.85},
+
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["best", "great", "funny", "fun", "compelling", "entertaining", "fascinating", "smart", "clever", "intelligent", "solid", "amusing", "beautiful", "beautifully", "engaging", "powerful", "excellent", "hilarious", "moving", "rare", "touching", "charm", "sweet", "wit", "welcome"], "value": 2.0},
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["good", "love", "performances", "performance", "heart", "humor", "works", "human", "worth", "original", "classic", "complex", "cinematic", "surprisingly", "quirky", "emotional", "entertainment", "power", "interesting", "documentary", "laughs", "visual", "manages", "special"], "value": 1.3},
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["right", "true", "study", "storytelling", "comic", "proves", "debut", "life", "makes", "real", "gives", "satire", "romantic", "filmmaking", "writer-director", "animation", "psychological", "family", "music", "cinema", "films", "offers", "stories", "years", "tale"], "value": 0.7},
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["film", "new", "world", "cast", "year", "history", "work", "drama", "moments", "characters", "sense", "takes", "young", "dark", "images", "style"], "value": 0.35},
+
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["bad", "dull", "worst", "boring", "cliches", "tired", "lack", "lacks", "nothing", "nowhere", "neither", "nor", "silly"], "value": 2.0},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["never", "no", "without", "does n't", "'s not", "ca n't", "barely", "hardly", "none", "nobody", "feels like", "trying", "tries", "try", "tv", "video", "exercise", "instead", "minutes", "'s just", "lost", "flick"], "value": 1.3},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["n't", "not", "just", "plot", "script", "hard", "hollywood", "material", "bit", "familiar", "idea", "premise", "probably", "half", "home", "point", "short", "old", "project", "leave", "effort", "long", "ultimately", "did", "does", "ca", "need"], "value": 0.7},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["little", "feels", "really", "better", "seen", "watching", "far", "thing", "horror", "fans", "simply", "looks", "goes", "left", "movie", "action", "care", "'ve seen", "straight"], "value": 0.35},
+
+    {"param": "W1", "op": "set", "rows": 3, "cols": ["n't", "not"], "value": 2.2},
+    {"param": "W1", "op": "set", "rows": 3, "cols": ["no", "never", "does n't", "without", "ca n't", "'s not", "neither", "nor", "barely", "hardly", "none", "nothing", "lack", "lacks"], "value": 2.8},
+    {"param": "W1", "op": "set", "rows": 3, "cols": ["good", "funny", "great", "best", "fun", "humor", "heart", "charm", "works", "work", "compelling", "entertaining", "fascinating", "sweet", "interesting", "smart", "clever", "intelligent", "laughs", "worth", "original", "amusing", "beautiful", "engaging", "powerful", "hilarious", "moving", "touching", "wit", "solid", "excellent", "love", "right", "real", "special", "entertainment", "emotional", "cinematic", "complex", "sense", "life", "manages", "classic"], "value": 1.3},
+
+    {"param": "W1", "op": "set", "rows": 2, "cols": ["n't", "not", "never", "no", "without", "'s not"], "value": 2.0},
+    {"param": "W1", "op": "set", "rows": 2, "cols": ["bad", "dull", "boring", "silly", "tired", "cliches", "worst"], "value": 1.3}
+  ]
+}
+```

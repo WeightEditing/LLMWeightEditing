@@ -1,0 +1,16 @@
+{
+ "round": 2,
+ "ce_before": 0.5788481389456136,
+ "prompt_sha256": "e447eaee8eae72cabaa917fdc48b3951c1635c61a2116d82a42bbd1894856ab9",
+ "prompt_chars": 35685,
+ "editor_model": "gemini-4-neon",
+ "tools": "calc",
+ "tool_calls": 4,
+ "ce_candidate": 0.5544994339602103,
+ "summary": "Recalibrate positive/negative lexical tiers to reduce false-positive overconfidence on idiomatic and topic words, slightly boost strong negatives, neutralize b2, and add ReLU saturation caps (h4, h5) for extreme logits.",
+ "error": null,
+ "n_params_changed": 255,
+ "n_ops": 20,
+ "outcome": "accepted",
+ "ce_after": 0.5544994339602103
+}

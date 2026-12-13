@@ -1,0 +1,16 @@
+{
+ "round": 3,
+ "ce_before": 0.5544994339602103,
+ "prompt_sha256": "dfae1c47da5e42ace106aae199d457d2c1f2d19760e556591926601416a03f74",
+ "prompt_chars": 35799,
+ "editor_model": "gemini-4-neon",
+ "tools": "calc",
+ "tool_calls": 6,
+ "ce_candidate": 0.5301092020889945,
+ "summary": "Scale up W2 confidence (1.40x positive, 1.50x negative) with stronger saturation caps (h4, h5) and scaled negation gates (h2, h3), restore a slight positive prior b2=[-0.04, 0.04], and moderate neutral/concessive-prone lexical weights.",
+ "error": null,
+ "n_params_changed": 105,
+ "n_ops": 23,
+ "outcome": "accepted",
+ "ce_after": 0.5301092020889945
+}

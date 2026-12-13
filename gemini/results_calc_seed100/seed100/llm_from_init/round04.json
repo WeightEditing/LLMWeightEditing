@@ -1,0 +1,16 @@
+{
+ "round": 4,
+ "ce_before": 0.5301092020889945,
+ "prompt_sha256": "163d328c2dc55b5f147b8b4837cf68ef9f2e7a737bef579f7ed6f3353d8e2088",
+ "prompt_chars": 36265,
+ "editor_model": "gemini-4-neon",
+ "tools": "calc",
+ "tool_calls": 5,
+ "ce_candidate": 0.505912557343603,
+ "summary": "Scale up W2 confidence on clean positive (2.10x) and negative (2.20x) lexical channels with tighter ReLU saturation caps (h4, h5) and scaled negation gates (h2, h3), while neutralizing topic nouns and holding concessive/ambiguous word weights steady.",
+ "error": null,
+ "n_params_changed": 116,
+ "n_ops": 20,
+ "outcome": "accepted",
+ "ce_after": 0.505912557343603
+}

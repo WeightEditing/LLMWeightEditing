@@ -1,0 +1,16 @@
+{
+ "round": 1,
+ "ce_before": 0.6993766016092258,
+ "prompt_sha256": "2ae75ae56014453bf484af3585b3b8ddc6a4f5a9c9907a8ed7f0f0dedd01dae7",
+ "prompt_chars": 37011,
+ "editor_model": "gemini-4-neon",
+ "tools": "calc",
+ "tool_calls": 7,
+ "ce_candidate": 0.5788481389456136,
+ "summary": "Reset random noise to zero and initialize a calibrated 4-unit ReLU sentiment architecture: tiered positive (h0) and negative (h1) lexical channels, a negated-positive conjunction unit (h3), a double-negation unit (h2), and a near-neutral output bias.",
+ "error": null,
+ "n_params_changed": 4146,
+ "n_ops": 19,
+ "outcome": "accepted",
+ "ce_after": 0.5788481389456136
+}
