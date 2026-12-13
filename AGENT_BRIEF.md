@@ -1,3 +1,5 @@
+Github repo link: https://github.com/WeightEditing/LLMWeightEditing
+
 # Agent brief: LLM weight editing + gradient training (read this first)
 
 You are joining a finished-and-extending research project. This file is the full handoff:
