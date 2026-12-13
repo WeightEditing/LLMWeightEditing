@@ -103,3 +103,20 @@ protocol was frozen in `protocol.json` before any test-set access. Main study: s
   `scripts/report.py main` → `results/main/tables.md`, `figures/main_*.png`, `REPORT.md`.
 - Matched wall-clock AdamW control hit the 50k-step cap in 5/5 seeds (budget ≈181 s ≈ 2.4M steps).
 - Not run: optional extensions (masked feature names, 256-sentence condition).
+
+## 2026-12-12/13: Tool-use extension (exploratory)
+- The user asked how the editor behaves with (A) a calculator and (B) numpy + math only. I ran it
+  on the pilot seeds at K = 5, so it is directly comparable to the no-tools pilot. The frozen
+  main study and `protocol.json` are unchanged. The no-tools prompt was verified to be
+  byte-identical after the refactor.
+- Tools are served by a custom MCP stdio server (`src/tool_server.py`), passed to
+  `claude -p` with `--mcp-config`, `--strict-mcp-config`, `--tools ""` (no built-in tools) and
+  `--allowedTools mcp__ed__<tool>`. The CLI version was now 2.1.346.
+- The numpy sandbox runs `python -I` in an empty working directory with a 20 s limit. Imports are
+  limited to numpy and math by an AST check plus a runtime import guard. File, eval, exec and
+  dunder access are blocked. Preloaded: the current weights and the shown errors only. Cap of 30
+  calls per round. Every call is logged to `roundNN_toolcalls.jsonl`.
+- One-round smoke tests of both modes ran in the scratch directory and were not kept. N_G(θ0) was
+  byte-identical to the pilot's.
+- Results: 60 rounds, all accepted, $17.62. 3 flagged numpy calls were inspected and judged
+  benign (per-feature polarity scans). See the REPORT section "Extension: giving the editor a tool".

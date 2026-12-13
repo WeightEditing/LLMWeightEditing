@@ -122,3 +122,37 @@ round costs about 2,500× the wall time of the entire AdamW run.
 Full tables (dev, feedback, all paired differences, per-seed values): `results/main/tables.md`.
 Pilot tables: `results/pilot/tables.md`. Raw numbers: `results/main/summary_with_test.json`.
 Process and deviations: `LAB_NOTEBOOK.md`.
+
+## Extension: giving the editor a tool (exploratory, not in the frozen protocol)
+
+Same pilot seeds (100–102), same θ0 and N_G(θ0), K = 5, same prompt plus one "Tool" section.
+(A) **Calculator**: one arithmetic expression per call, no variables, no data.
+(B) **numpy + math**: isolated Python process with only numpy/math importable, preloaded with the
+current weights and the ≤16 misclassified feedback examples already shown in the prompt. Gradient
+descent, fitting and automated search over candidate patches were prohibited in the prompt; all
+calls were logged and audited. Both: at most 30 calls per round. The harness still evaluates
+exactly one candidate per round on the full feedback set. Implementation: `src/tool_server.py`
+(MCP stdio server), `scripts/run_editing.py pilot --tools calc|numpy`, `scripts/analyze_tools.py`.
+
+| Editor | LLM only (dev) | Num → LLM (dev) | LLM → Num (dev) | LLM → Num (test) |
+|---|---|---|---|---|
+| No tools (pilot) | 0.633 | 0.673 | 0.673 | 0.666 |
+| Calculator | 0.650 | 0.675 | 0.680 | 0.667 |
+| numpy + math | 0.648 | 0.672 | **0.692** | **0.673** |
+
+Numerical only: dev 0.672, test 0.650. Mean of 3 seeds.
+
+- **The gain shows up mostly in LLM → numerical.** The numpy editor's starting point beats the
+  no-tools one at every AdamW step (dev at step 100: 0.670 against 0.639). It ends higher too:
+  +1.9 dev and +0.7 test. With the calculator the gain is smaller.
+- **Num → LLM is unchanged.** On test, corrected and introduced errors still cancel (numpy:
+  +81/−75; no tools: +88/−90), so the tools do not fix the overfitting to the feedback set.
+- **The tools were used sparingly:** 1.1 calls per round for the calculator and 2.4 for numpy,
+  against a cap of 30. Mostly the editor checked a forward pass or ranked the polarity of single
+  features. The cost was $8.90 and $8.72, against $7.03 without tools. Rounds took 150–190 s,
+  against 21 s.
+- **Audit:** 3 numpy calls were flagged automatically. On reading, all were per-feature polarity
+  scans (`for j in range(256)`), not search or fitting. No violations were found.
+- **Caveat:** these are 3 seeds, and the differences (≤ 2 points) are about the size of the
+  variation between seeds and between editor samples. Treat them as a hint, not a result.
+Full tables: `results/ext_tools/tables.md`.
