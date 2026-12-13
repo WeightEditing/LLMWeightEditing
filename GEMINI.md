@@ -142,3 +142,26 @@ Details:
   once the user approves the cost: Neon on the pilot seeds, starting with the numpy tool.
 - **Docs out of date:** `AGENT_BRIEF.md` and `LAB_NOTEBOOK.md` do not describe the Gemini backend
   yet. Add a notebook entry with the first real run.
+
+### Update (2026-12-13, post-overnight & `$0` suites)
+- **`GEMINI_PRICES`, `cost_usd`, and `scripts/gemini_spend.py`:** `src/editor.py` prices
+  `gemini-4-neon` ($3.00 / $0.15 / $15.00), `gemini-4-hydrogen` ($1.50 / $0.075 / $7.50),
+  `gemini-4-carbon` / `gemini-4-argon` ($4.00 / $0.20 / $20.00), and `gemini-3.8-flash`
+  ($0.75 / $0.075 / $3.75, doubling from 2027-01-01). All 105 real rounds in `results/` have
+  recorded `cost_usd` (`scripts/gemini_spend.py results/` = **$36.9361**, all `basis = recorded`).
+- **`_<model>` & multi-arch analysis support implemented:** `scripts/analyze.py`,
+  `scripts/analyze_tools.py` (`--all`), `scripts/analyze_trajectories.py` (`--all`), and
+  `scripts/report.py` now auto-discover `_<model>` folders and support `mlp`, `logreg`, `deepmlp`,
+  and `attn640`. `scripts/verify_gemini_runs.py` verifies all 5 Gemini folders (42 trajectories,
+  105 rounds, `max_ce_err = 0.00e+00`, `max_adamw_diff = 0.00e+00`); `theta0.npz` and
+  `num_only.npz` in both Gemini pilot folders are byte-identical to `results/pilot/`.
+- **Completed experiments & suites (all documented in `REPORT.md` and `LAB_NOTEBOOK.md`):**
+  - **Option C** (`pilot_gemini-4-neon`, `ext_tools_numpy_gemini-4-neon` with `--max-tool-calls 8`);
+  - **Option B Rungs 1–4** (`ext_scale_logreg_gemini-4-neon`, Rung 2 `main` Claude & `pilot_gemini-4-neon`,
+    `ext_scale_deepmlp_gemini-4-neon`, `ext_scale_attn640_gemini-4-neon`);
+  - **Option A** (`scripts/analyze_trajectories.py --all` → `results/ext_trajectories/`);
+  - **Four `$0` CPU suites + final micro-checks + 5 figures** (`ext_random_baselines`,
+    `ext_attn_circuit_probe`, `ext_low_data`, `ext_optimizers`, `final_micro_checks`, `figures/ext_*.png`).
+- **Optional future work:** Option D (within-seed editor sampling variance repeats from the same
+  $\theta_0$; masked feature names) and Option B Rung 5 (Wide MLP `256→64→2`).
+

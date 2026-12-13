@@ -460,3 +460,37 @@ CLAUDE.md, GEMINI.md auto-loaded agent rules (GEMINI.md holds the full Gemini ha
   `hydrogen`/`neon medium` before full spend).
 - Gets annoyed if existing content looks wiped. Merge edits into docs, and keep their text
   verbatim.
+
+## 12. Status update (2026-12-13, post-overnight & `$0` suites)
+- **`GEMINI_PRICES`, `cost_usd`, and `scripts/gemini_spend.py`:** `src/editor.py` includes
+  `GEMINI_PRICES` for `gemini-4-{neon,hydrogen,carbon,argon}` and `gemini-3.8-flash` (plus
+  `cost_usd` per round, failed attempts included). Total recorded Gemini spend across the 5
+  overnight folders (`105` rounds) is **$36.9361** (`scripts/gemini_spend.py results/`).
+- **`_<model>` & multi-arch script support (supersedes the "Not done" notes in §4c and §8):**
+  - Multi-architecture support (`mlp`, `logreg`, `deepmlp`, `attn640`, incl. batch `tokens` ops
+    on `E`) is live across `src/model.py`, `src/attn_model.py`, `src/editor.py`,
+    `scripts/run_editing.py`, `scripts/analyze.py`, `scripts/analyze_tools.py` (`--all` discovers
+    `pilot_*` and `ext_tools_*_*`), `scripts/analyze_trajectories.py` (`--all`),
+    `scripts/report.py`, and `scripts/verify_gemini_runs.py` (`5/5` folders, `105/105` rounds
+    verified to `0.00e+00` diff; pilot `theta0`/`num_only` byte-identical to `results/pilot/`).
+- **Completed tracks (logged in `LAB_NOTEBOOK.md` and appended as exploratory sections in `REPORT.md`):**
+  - **Option A** (`results/ext_trajectories/`): trajectory alignment, magnitude/rank, lexicon-unit
+    survival, 4-axis budgets, early-stopped wall-clock AdamW control, and pooled McNemar tests.
+  - **Option B (Rungs 1–4)** (`logreg` 514p, `mlp` 4,146p Claude `main` + Neon `pilot`, `deepmlp`
+    4,418p, `attn640` 5,538p — all run on `gemini-4-neon` `medium` for Rungs 1, 2b, 3, 4 at
+    `K_init=3 / K_post=2`, with primary `Δ_s` computed at strictly matched `K=2`).
+  - **Option C** (`pilot_gemini-4-neon`, `ext_tools_numpy_gemini-4-neon` with `--max-tool-calls 8`,
+    0 `numpy` violations, 11/15 rounds hitting the 8-call cap).
+  - **Four `$0` CPU suites + final micro-checks + 5 figures (`figures/ext_*.png`):**
+    1. `scripts/ext_random_baselines.py` → `results/ext_random_baselines/` (50-seed distribution,
+       Best-of-50, and `Perm→Num` control);
+    2. `scripts/ext_attn_circuit_probe.py` & `scripts/analyze_attn_forensics.py` →
+       `results/ext_scale_attn640_gemini-4-neon/{forensics,circuit_probe}.{json,md}`;
+    3. `scripts/ext_low_data.py` → `results/ext_low_data/` (nested pools `N=128..2048`);
+    4. `scripts/ext_optimizers.py` → `results/ext_optimizers/` (`SGD+Mom`, `MeZO`, `Muon`, `L2-SP`);
+    5. `scripts/ext_final_micro_checks.py` → `results/final_micro_checks.{json,md}` and
+       `scripts/plot_extensions.py` → `figures/ext_*.png`.
+- **Optional future work (not yet run):**
+  - **Option D:** Repeated trajectories from the same `θ0` to measure within-seed editor sampling
+    variance, and masked feature names (`knowledge` vs `computation`).
+  - **Option B Rung 5:** Wide MLP (`256→64→2`, 16,578 params).
