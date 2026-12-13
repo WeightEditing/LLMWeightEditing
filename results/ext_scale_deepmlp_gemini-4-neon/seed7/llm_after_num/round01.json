@@ -1,0 +1,34 @@
+{
+ "round": 1,
+ "arch": "deepmlp",
+ "ce_before": 0.5128886829721044,
+ "prompt_sha256": "bfa434fa5d64c099d2c828b63d3470c68951265f1df15aec860aea2e88620af8",
+ "prompt_chars": 38385,
+ "editor_model": "gemini-4-neon",
+ "editor_effort": "medium",
+ "wall_s": 117.69573521614075,
+ "attempts": 1,
+ "stop_reason": "STOP",
+ "models": [
+  "gemini-4-neon"
+ ],
+ "usage": {
+  "input_tokens": 30385,
+  "cache_creation_input_tokens": null,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 20171,
+  "thinking_tokens": 18750
+ },
+ "cost_usd": 0.39372,
+ "tools": null,
+ "max_tool_calls": null,
+ "num_turns": 1,
+ "tool_calls": 0,
+ "ce_candidate": 0.49180413072087653,
+ "summary": "Boost under-weighted/wrong-sign sentiment words along the layer-1 sentiment axis and shrink spuriously strong neutral/content words in W1.",
+ "error": null,
+ "n_params_changed": 592,
+ "n_ops": 13,
+ "outcome": "accepted",
+ "ce_after": 0.49180413072087653
+}

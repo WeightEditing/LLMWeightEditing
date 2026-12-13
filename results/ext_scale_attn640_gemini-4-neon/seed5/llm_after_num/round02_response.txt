@@ -1,0 +1,92 @@
+### Reasoning
+
+1. **Further logit temperature calibration (`W2`, `b2`)**: The 100 correctly classified feedback sentences still average ~0.33 cross-entropy (`P(correct) ≈ 0.72`), while the 28 misclassified sentences have mostly moderate confidence (13 of the top 16 are in `0.60–0.68`). The first-order CE gradient with respect to uniform logit scaling is still strongly negative (~`-0.094`), so scaling `W2` and `b2` by `1.35` will further improve probability calibration without changing decision boundaries or over-sharpening on unseen data.
+2. **Dampening spurious neutral-word weights (`E`)**: Several sentiment-neutral words carry large spurious projections onto the model's sentiment axis (`probably`, `nearly`, `sex`, `half`, `title`, `major`, `queen`, `road`, `summer`, `urban`, `american`, `set`, `car`, `familiar`, `young`, `run`), directly contributing to false positives on the feedback set and hurting generalization. Scaling their embeddings by `0.35` reduces noise.
+3. **Reinforcing under-weighted sentiment tokens (`E`)**: Gently shift under-weighted positive tokens (`classic`, `master`, `crafted`, `honest`, `subtle`, `touching`) and negative tokens (`formula`, `odd`, `cold`) along the learned sentiment direction (`+d0, +d6, -d1, -d3, -d4, -d5, -d7` for positive).
+
+```json
+{
+  "summary": "Further calibrate logit temperature by scaling W2 and b2 by 1.35, dampen spurious sentiment weights on neutral tokens, and gently reinforce under-weighted positive and negative tokens along the model's sentiment axis.",
+  "ops": [
+    {
+      "param": "W2",
+      "op": "scale",
+      "rows": "all",
+      "cols": "all",
+      "value": 1.35
+    },
+    {
+      "param": "b2",
+      "op": "scale",
+      "idx": "all",
+      "value": 1.35
+    },
+    {
+      "op": "scale",
+      "tensor": "E",
+      "tokens": [
+        "probably",
+        "nearly",
+        "sex",
+        "title",
+        "major",
+        "queen",
+        "road",
+        "summer",
+        "urban",
+        "american",
+        "set",
+        "car",
+        "half",
+        "familiar",
+        "young",
+        "run"
+      ],
+      "dim": "all",
+      "value": 0.35
+    },
+    {
+      "op": "add",
+      "tensor": "E",
+      "tokens": ["classic", "master", "crafted", "honest", "subtle", "touching"],
+      "dim": [0, 6],
+      "value": 0.12
+    },
+    {
+      "op": "add",
+      "tensor": "E",
+      "tokens": ["classic", "master", "crafted", "honest", "subtle", "touching"],
+      "dim": [1, 3, 7],
+      "value": -0.12
+    },
+    {
+      "op": "add",
+      "tensor": "E",
+      "tokens": ["classic", "master", "crafted", "honest", "subtle", "touching"],
+      "dim": [4, 5],
+      "value": -0.10
+    },
+    {
+      "op": "add",
+      "tensor": "E",
+      "tokens": ["formula", "odd", "cold"],
+      "dim": [0, 6],
+      "value": -0.10
+    },
+    {
+      "op": "add",
+      "tensor": "E",
+      "tokens": ["formula", "odd", "cold"],
+      "dim": [1, 3, 7],
+      "value": 0.10
+    },
+    {
+      "op": "add",
+      "tensor": "E",
+      "tokens": ["formula", "odd", "cold"],
+      "dim": [4, 5],
+      "value": 0.08
+    }
+  ]
+}
+```

@@ -1,0 +1,112 @@
+### Reasoning
+
+Round 1's shrinkage of noisy generic features reduced feedback cross-entropy from 0.5002 to 0.4699 (99/128 accuracy). For this final round, we apply three targeted, generalizing improvements:
+
+1. **Further regularize overweighted generic/spurious features in `W1`**: Several non-sentiment words still carry large spurious weights (e.g., `performance`, `look`, `world`, `people`, `music`, `offers`, `idea`, `filmmaker`, `comes`, `history`, `viewers`, `years`, `ways`, `audiences`, `title`, `familiar`, `come`, `flick`, `'ve seen`, `ca`, `ca n't`, `recent`, `film`). Shrinking these toward zero (scaling by 0.25–0.55) reduces false positives seen in the error list and prevents overfitting to topic/register noise.
+2. **Fix wrong-sign or underweighted sentiment words**: `classic` currently has negative weights (flip by `-0.5`), `wit` has mildly negative weights (zero out due to bag-of-words ambiguity), `clever` is mixed (nudge positive units up and negative units down), `great` and `charm` are slightly underweighted (`1.2` and `1.35`), and `best` is slightly overconfident relative to `great` due to idioms like *"at best"* (scale by `0.85`).
+3. **Mild global calibration (`W3`, `b3`)**: With 77.3% accuracy and average loss ~0.32 on correct predictions, the net gradient of cross-entropy with respect to logit scale is slightly negative (mild global underconfidence, partly from shrinking `W1` norms). Scaling `W3` and `b3` by `1.10` preserves all decision boundaries while gently improving probability calibration.
+
+```json
+{
+  "summary": "Regularize remaining overweighted generic/spurious W1 features, fix wrong-sign or underweighted sentiment words ('classic', 'wit', 'clever', 'great', 'charm', 'best'), and apply mild 1.10x output calibration to W3 and b3.",
+  "ops": [
+    {
+      "param": "W1",
+      "op": "scale",
+      "rows": "all",
+      "cols": ["look", "world", "people", "big", "performance", "music", "offers", "idea", "filmmaker"],
+      "value": 0.45
+    },
+    {
+      "param": "W1",
+      "op": "scale",
+      "rows": "all",
+      "cols": ["comes", "history", "know", "takes", "viewers", "series", "set", "ways", "years", "audiences"],
+      "value": 0.4
+    },
+    {
+      "param": "W1",
+      "op": "scale",
+      "rows": "all",
+      "cols": ["come", "american", "title", "recent", "urban"],
+      "value": 0.35
+    },
+    {
+      "param": "W1",
+      "op": "scale",
+      "rows": "all",
+      "cols": ["flick", "'ve seen", "familiar", "ca", "ca n't", "quirky"],
+      "value": 0.25
+    },
+    {
+      "param": "W1",
+      "op": "scale",
+      "rows": "all",
+      "cols": ["film"],
+      "value": 0.55
+    },
+    {
+      "param": "W1",
+      "op": "scale",
+      "rows": "all",
+      "cols": ["wit"],
+      "value": 0.0
+    },
+    {
+      "param": "W1",
+      "op": "scale",
+      "rows": "all",
+      "cols": ["classic"],
+      "value": -0.5
+    },
+    {
+      "param": "W1",
+      "op": "scale",
+      "rows": "all",
+      "cols": ["best"],
+      "value": 0.85
+    },
+    {
+      "param": "W1",
+      "op": "scale",
+      "rows": "all",
+      "cols": ["great"],
+      "value": 1.2
+    },
+    {
+      "param": "W1",
+      "op": "scale",
+      "rows": "all",
+      "cols": ["charm"],
+      "value": 1.35
+    },
+    {
+      "param": "W1",
+      "op": "add",
+      "rows": [7, 9, 10, 12, 15],
+      "cols": ["clever"],
+      "value": 0.07
+    },
+    {
+      "param": "W1",
+      "op": "add",
+      "rows": [0, 1, 2, 3, 4, 5, 6, 8, 11, 13, 14],
+      "cols": ["clever"],
+      "value": -0.03
+    },
+    {
+      "param": "W3",
+      "op": "scale",
+      "rows": "all",
+      "cols": "all",
+      "value": 1.1
+    },
+    {
+      "param": "b3",
+      "op": "scale",
+      "idx": "all",
+      "value": 1.1
+    }
+  ]
+}
+```

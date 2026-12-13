@@ -1,0 +1,188 @@
+To improve both calibration and generalization on unseen sentences, this final patch addresses the main remaining source of error: an excess of weak-positive weights on neutral movie-domain nouns/function words (causing false positives when they appear alone or dominate TF-IDF), alongside mild under-confidence on reliable sentiment words.
+
+Specifically:
+1. **Prune neutral domain words**: Zero out ~29 neutral positive-weighted features (`director`, `viewers`, `american`, `writer-director`, `picture`, `young`, `children`, `study`, etc.) and 10 neutral negative-weighted features (`action`, `make`, `time`, `watching`, `direction`, `end`, etc.), and soften mildly noisy words (`story`, `characters`, `drama`, `project`, `series`, `just`, etc.) in both primary and tail-damping layer-1 rows (`[0, 3]` and `[1, 5]`).
+2. **Recalibrate ambiguous vs. reliable sentiment words**: Slightly lower ambiguous positives (`best`, `clever`, `welcome`, `life`, `original`, `good`) while nudging high-reliability positive adjectives and negative phrasing cues (`feels like`, `'s just`, `half`, `hard`, `little`).
+3. **Tune readout & tail damping**: Slightly increase layer-3 sentiment weights (`0.85 -> 0.90`) with stronger tail damping (`-0.45 -> -0.50`) so mid-strength sentiment is sharper without over-committing on outliers, soften standalone negation prior (`0.32 -> 0.30`), and trim the positive intercept (`0.05 -> 0.03`).
+
+```json
+{
+  "summary": "Prune neutral domain words from layer 1, recalibrate ambiguous vs. reliable sentiment weights, and sharpen mid-range readout with stronger tail damping.",
+  "ops": [
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [0, 3],
+      "cols": [
+        "director", "writer-director", "viewers", "american", "picture",
+        "young", "romantic", "thriller", "feature", "takes", "fans", "sure",
+        "children", "home", "screen", "war", "ways", "women", "years", "year",
+        "able", "audiences", "black", "mind", "recent", "turn", "urban",
+        "film 's", "study"
+      ],
+      "value": 0.0
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [0, 3],
+      "cols": [
+        "story", "characters", "makes", "drama", "new", "sense", "cast",
+        "gives", "moments", "feeling", "style", "films", "dark"
+      ],
+      "value": 0.1
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [0, 3],
+      "cols": ["original"],
+      "value": 0.15
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [0, 3],
+      "cols": ["life"],
+      "value": 0.25
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [0, 3],
+      "cols": ["welcome"],
+      "value": 0.4
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [0, 3],
+      "cols": ["good"],
+      "value": 0.6
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [0, 3],
+      "cols": ["clever"],
+      "value": 0.65
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [0, 3],
+      "cols": ["best"],
+      "value": 0.7
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [0, 3],
+      "cols": [
+        "funny", "fun", "charm", "sweet", "worth", "amusing",
+        "surprisingly", "wit", "rare"
+      ],
+      "value": 0.95
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [0, 3],
+      "cols": [
+        "compelling", "entertaining", "smart", "intelligent", "solid",
+        "engaging", "moving", "touching"
+      ],
+      "value": 1.2
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [1, 5],
+      "cols": [
+        "action", "make", "time", "watching", "direction", "end",
+        "title", "goes", "straight", "movie 's"
+      ],
+      "value": 0.0
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [1, 5],
+      "cols": ["project"],
+      "value": 0.1
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [1, 5],
+      "cols": ["series"],
+      "value": 0.15
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [1, 5],
+      "cols": ["short", "horror", "just"],
+      "value": 0.2
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [1, 5],
+      "cols": ["little"],
+      "value": 0.4
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [1, 5],
+      "cols": ["hard", "'s just"],
+      "value": 0.45
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [1, 5],
+      "cols": ["feels like"],
+      "value": 0.55
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [1, 5],
+      "cols": ["half"],
+      "value": 0.65
+    },
+    {
+      "param": "W2",
+      "op": "set",
+      "rows": [0],
+      "cols": [3],
+      "value": -0.5
+    },
+    {
+      "param": "W2",
+      "op": "set",
+      "rows": [1],
+      "cols": [5],
+      "value": -0.5
+    },
+    {
+      "param": "W3",
+      "op": "set",
+      "rows": [0, 1],
+      "cols": [0, 1, 2],
+      "value": [
+        [-0.9, 0.9, 0.3],
+        [0.9, -0.9, -0.3]
+      ]
+    },
+    {
+      "param": "b3",
+      "op": "set",
+      "idx": [1],
+      "value": 0.03
+    }
+  ]
+}
+```

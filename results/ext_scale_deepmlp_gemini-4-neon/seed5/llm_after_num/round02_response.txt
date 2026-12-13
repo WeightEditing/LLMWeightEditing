@@ -1,0 +1,60 @@
+In Round 1, cleaning up neutral/spurious `W1` features and correcting mis-signed sentiment words reduced feedback cross-entropy from 0.4901 to 0.4753. Inspecting the remaining parameters and misclassified examples reveals three further generalizable improvements in `W1`:
+
+1. **Neutral and mis-signed auxiliary features**: Several neutral nouns/modifiers (`movie`, `movies`, `year`, `recent`, `flick`, `need`, `project`, `probably`, `character`, `easy`, `michael`) and the negation tokens (`ca`, `ca n't`, which currently lean positive) still carry sizable spurious weights that flip otherwise ambiguous or negative sentences. Shrinking them toward zero removes noise without hurting genuine sentiment cues.
+2. **Overconfident topic/domain nouns**: Words like `film`, `performance`, `performances`, `documentary`, `cast`, `history`, `world`, `people`, `big`, `young`, `man`, `family`, `music`, `children`, `audiences`, `filmmaker`, `urban`, `ways`, `feature`, and `years` have disproportionately strong positive priors that override negative context; gently scaling them down (to 0.5–0.65) preserves any mild prior while improving generalization.
+3. **Mild moderation of overly strong cues**: `never` (from Round 1) and `best` / `engaging` are slightly overconfident when appearing in idiomatic or contrastive contexts (e.g., `"at best"`, `"never bought..."`, `"engaging, ... better as a TV documentary"`), so a modest scale-down reduces high-loss errors while keeping their polarity intact.
+
+```json
+{
+  "summary": "Shrink remaining spurious W1 weights on neutral words and mis-signed 'ca'/'ca n't', gently moderate overconfident topic/domain nouns, and slightly temper 'never', 'best', and 'engaging'.",
+  "ops": [
+    {
+      "param": "W1",
+      "op": "scale",
+      "rows": "all",
+      "cols": ["ca", "ca n't"],
+      "value": 0.1
+    },
+    {
+      "param": "W1",
+      "op": "scale",
+      "rows": "all",
+      "cols": ["movie", "movies", "year", "recent", "flick", "need", "project", "probably", "michael"],
+      "value": 0.25
+    },
+    {
+      "param": "W1",
+      "op": "scale",
+      "rows": "all",
+      "cols": ["character", "easy"],
+      "value": 0.35
+    },
+    {
+      "param": "W1",
+      "op": "scale",
+      "rows": "all",
+      "cols": ["documentary"],
+      "value": 0.5
+    },
+    {
+      "param": "W1",
+      "op": "scale",
+      "rows": "all",
+      "cols": [
+        "film", "performance", "performances", "never", "cast",
+        "history", "world", "people", "big", "young", "man", "family",
+        "music", "children", "audiences", "filmmaker", "urban", "ways",
+        "feature", "years"
+      ],
+      "value": 0.65
+    },
+    {
+      "param": "W1",
+      "op": "scale",
+      "rows": "all",
+      "cols": ["best", "engaging"],
+      "value": 0.82
+    }
+  ]
+}
+```

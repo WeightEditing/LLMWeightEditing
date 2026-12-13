@@ -1,0 +1,39 @@
+The top misclassifications are heavily skewed toward overconfident false positives (`gold=neg` with `P(pos)` from 0.61 to 0.96), driven by two issues: (1) neutral topic/review nouns (such as `year`, `american`, `films`, `study`, `writer-director`, `children`, etc.) carrying positive weights, and (2) context-sensitive positive words (`best`, `welcome`, `good`, `clever`, `original`, `love`, `performance`, `beautifully`) having overly large weights that incur steep cross-entropy penalties in concessive or idiomatic negative reviews. Unlike Round 2, we leave negation weights (`not`, `n't`, `no`, `never`) intact so negative recall is preserved, while zeroing neutral nouns, moderating ambiguous positive words, adding a mild negative weight to `better`, slightly softening `plot`/`dialogue`/`just`, and applying a gentle 0.90 scale to `W3[1, 0]`.
+
+```json
+{
+  "summary": "Zero out spurious positive weights on neutral nouns, moderate overconfident ambiguous positive words, gently calibrate positive output scale, and refine mild negative weights while preserving negation strength.",
+  "ops": [
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [0, 3],
+      "cols": [
+        "work", "makes", "life", "films", "drama", "new", "real", "world",
+        "year", "cast", "actors", "american", "picture", "young", "family",
+        "history", "music", "study", "children", "home", "satire", "screen",
+        "images", "stories", "war", "ways", "women", "writer-director",
+        "years", "animation", "audiences", "filmmaker", "recent", "urban"
+      ],
+      "value": 0.0
+    },
+    {"param": "W1", "op": "set", "rows": [0, 3], "cols": ["best"], "value": 1.4},
+    {"param": "W1", "op": "set", "rows": [0, 3], "cols": ["welcome"], "value": 0.8},
+    {"param": "W1", "op": "set", "rows": [0, 3], "cols": ["original"], "value": 0.9},
+    {"param": "W1", "op": "set", "rows": [0, 3], "cols": ["good"], "value": 1.3},
+    {"param": "W1", "op": "set", "rows": [0, 3], "cols": ["clever"], "value": 1.5},
+    {"param": "W1", "op": "set", "rows": [0, 3], "cols": ["beautifully"], "value": 1.8},
+    {"param": "W1", "op": "set", "rows": [0, 3], "cols": ["love"], "value": 1.2},
+    {"param": "W1", "op": "set", "rows": [0, 3], "cols": ["engaging"], "value": 1.9},
+    {"param": "W1", "op": "set", "rows": [0, 3], "cols": ["performance", "documentary"], "value": 0.5},
+    {"param": "W1", "op": "set", "rows": [0, 3], "cols": ["performances"], "value": 0.6},
+    {"param": "W1", "op": "set", "rows": [0, 3], "cols": ["debut"], "value": 0.3},
+    {"param": "W1", "op": "set", "rows": [1], "cols": ["better"], "value": 0.4},
+    {"param": "W1", "op": "set", "rows": [1], "cols": ["plot"], "value": 0.35},
+    {"param": "W1", "op": "set", "rows": [1], "cols": ["dialogue"], "value": 0.2},
+    {"param": "W1", "op": "set", "rows": [1], "cols": ["just"], "value": 0.5},
+    {"param": "W3", "op": "set", "rows": 1, "cols": 0, "value": 0.9},
+    {"param": "b3", "op": "set", "idx": 1, "value": 0.02}
+  ]
+}
+```

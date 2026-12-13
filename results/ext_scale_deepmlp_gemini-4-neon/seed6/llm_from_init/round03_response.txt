@@ -1,0 +1,32 @@
+### Reasoning
+The current model achieves 0.5795 CE (65.6% accuracy). Examining the highest-loss errors reveals three systematic, generalizable issues:
+1. **Over-weighted bare negators**: Most positive-gold errors (`not`, `never`, `n't`) occur when a negator appears without strong negative words (e.g., "never coughed", "may not mark... but"). Moderating `never` (0.05), `not` (0.15), `n't` (0.22), `ca n't` (0.15), `'s not` (0.25), and `does n't` (0.35) improves calibration while preserving the `h3`/`u3` negation gate.
+2. **Ambiguous and noisy weak lexical features**: Words like `best` ("at best"), `original` ("the original"), `welcome` ("wears out her welcome"), `love` ("love story"), `true` ("true story"), `comic` ("comic book"), and `performance`/`performances` frequently appear in negative or topical contexts; moderating their weights and zeroing out weak neutral topic/function words (`life`, `makes`, `sense`, `world`, `quite`, `ca`, `did`, etc.) reduces variance.
+3. **Slightly tighter soft-saturation**: Lowering the layer-2 saturation threshold on `u4`/`u5` from 0.90 to 0.75 with a ±0.55 `W3` slope reduction dampens overconfidence on mixed or backhanded reviews, and nudging `b3[1]` to 0.05 better reflects the slight positive class prior.
+
+```json
+{
+  "summary": "Moderate bare negators and ambiguous sentiment words, prune weak neutral lexical features, and tighten layer-2 soft-saturation for better probability calibration.",
+  "ops": [
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["makes", "life", "real", "sense", "world", "cast", "quite", "gives", "tale", "feeling", "filmmaking", "offers", "right", "style", "sure", "actually", "satire", "debut", "stories", "able", "easily"], "value": 0.0},
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["performances", "performance", "true"], "value": 0.15},
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["original", "comic", "welcome"], "value": 0.20},
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["visual", "power"], "value": 0.25},
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["human", "storytelling"], "value": 0.30},
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["love"], "value": 0.35},
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["best"], "value": 0.45},
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["engaging"], "value": 0.95},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["seen", "ca", "title", "did", "project", "got", "leave", "left", "straight"], "value": 0.0},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["never"], "value": 0.05},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["little", "feels", "without", "hard", "ultimately", "material", "bit", "idea", "need", "looks", "point", "sort"], "value": 0.10},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["not", "just", "better", "plot", "ca n't"], "value": 0.15},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["script"], "value": 0.20},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["n't"], "value": 0.22},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["'s not"], "value": 0.25},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["does n't"], "value": 0.35},
+    {"param": "b2", "op": "set", "idx": [4, 5], "value": [-5.75, -0.75]},
+    {"param": "W3", "op": "set", "rows": [0, 1], "cols": [4, 5], "value": [[0.55, -0.55], [-0.55, 0.55]]},
+    {"param": "b3", "op": "set", "idx": 1, "value": 0.05}
+  ]
+}
+```

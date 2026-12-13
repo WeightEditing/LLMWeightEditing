@@ -1,0 +1,34 @@
+{
+ "round": 3,
+ "arch": "deepmlp",
+ "ce_before": 0.5794587059736749,
+ "prompt_sha256": "08e99971ad809b9fb926bebb3239d1a4f7f8aebd63c01eedb175d29975b72f73",
+ "prompt_chars": 37451,
+ "editor_model": "gemini-4-neon",
+ "editor_effort": "medium",
+ "wall_s": 75.65698599815369,
+ "attempts": 1,
+ "stop_reason": "STOP",
+ "models": [
+  "gemini-4-neon"
+ ],
+ "usage": {
+  "input_tokens": 30749,
+  "cache_creation_input_tokens": null,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 11825,
+  "thinking_tokens": 10533
+ },
+ "cost_usd": 0.269622,
+ "tools": null,
+ "max_tool_calls": null,
+ "num_turns": 1,
+ "tool_calls": 0,
+ "ce_candidate": 0.5801772783809457,
+ "summary": "Moderate bare negators and ambiguous sentiment words, prune weak neutral lexical features, and tighten layer-2 soft-saturation for better probability calibration.",
+ "error": null,
+ "n_params_changed": 72,
+ "n_ops": 19,
+ "outcome": "rejected",
+ "ce_after": 0.5794587059736749
+}

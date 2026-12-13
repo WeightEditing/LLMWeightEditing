@@ -1,0 +1,34 @@
+{
+ "round": 2,
+ "arch": "deepmlp",
+ "ce_before": 0.5872501774312489,
+ "prompt_sha256": "25f71425ecf561d8d12a1850fa8c1c7af7f8670c80d924ee25747ed4af70d399",
+ "prompt_chars": 37099,
+ "editor_model": "gemini-4-neon",
+ "editor_effort": "medium",
+ "wall_s": 97.92171573638916,
+ "attempts": 1,
+ "stop_reason": "STOP",
+ "models": [
+  "gemini-4-neon"
+ ],
+ "usage": {
+  "input_tokens": 30612,
+  "cache_creation_input_tokens": null,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 16759,
+  "thinking_tokens": 14716
+ },
+ "cost_usd": 0.343221,
+ "tools": null,
+ "max_tool_calls": null,
+ "num_turns": 1,
+ "tool_calls": 0,
+ "ce_candidate": 0.5794587059736749,
+ "summary": "Calibrate logit temperature via W3 scaling and layer-2 ReLU soft-saturation (u4, u5), zero out noisy topic words, and moderate over-weighted negators and ambiguous sentiment features.",
+ "error": null,
+ "n_params_changed": 166,
+ "n_ops": 31,
+ "outcome": "accepted",
+ "ce_after": 0.5794587059736749
+}

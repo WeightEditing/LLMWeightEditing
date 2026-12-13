@@ -1,0 +1,154 @@
+### Reasoning
+At random initialization, all 8 dimensions and attention weights are noise. I will zero-initialize all parameters and construct a clean, length-invariant sentiment + negation self-attention classifier:
+
+1. **Embedding & positional roles (`E`, `pos_emb`)**:
+   - `d0`: positive sentiment score (`1.0` strong, `0.7` moderate, `0.4` mild).
+   - `d1`: negative sentiment score (`1.0` strong, `0.7` moderate, `0.4` mild).
+   - `d2`: negation cue (`1.0` strong negators like `n't`/`not`/`no`/`never`/`without`, `0.7` mild negators like `barely`/`hardly`/`rarely`; plus hybrid `n=0.3, g=0.9` for privatives `lack`/`lacks`/`lacking`/`devoid`/`nothing`).
+   - `d3`: attention key salience (`1.0` strong, `0.8` moderate, `0.55` mild, `0.85`/`0.7` negators, `0` neutral/`[UNK]`), so attention concentrates on sentiment/negation tokens instead of diluting them by sentence length `1/L`.
+   - `d4`: constant `1.0` in `pos_emb` (universal query).
+   - `d5..d7`: `0` in `E` and `pos_emb`, so after the residual connection `m[5..7]` contain pure attention-pooled features.
+
+2. **Attention & ReLU interaction (`W_Q`, `W_K`, `W_V`, `W2`, `b1`, `b2`)**:
+   - `W_Q[0, 4] = 4.0`, `W_K[0, 3] = 2.8284` (`sqrt(8)`), giving attention logits `4.0 * k_s`.
+   - `W_V` computes three pooled combinations in `d5..d7`:
+     - `m[5] = P - N - 1.2 * G` (un-negated positive)
+     - `m[6] = N - P - 0.8 * G` (un-negated negative, dampened on "not bad")
+     - `m[7] = G - 0.8 * N` (negation-driven negative, active on "not good" and standalone negations, dampened on "not bad")
+   - `W2` maps `ReLU(m[5..7])` to logits with calibrated weights (`±1.25`, `∓1.25`, `∓0.6`, i.e., logit differences `2.5` and `1.2`).
+
+```json
+{
+  "summary": "Zero out random weights and build a salience-pooling self-attention sentiment classifier with tiered positive/negative/negation lexicons and ReLU negation-interaction head.",
+  "ops": [
+    {"param": "E", "op": "set", "rows": "all", "cols": "all", "value": 0.0},
+    {"param": "pos_emb", "op": "set", "rows": "all", "cols": "all", "value": 0.0},
+    {"param": "pos_emb", "op": "set", "rows": "all", "cols": 4, "value": 1.0},
+    {"param": "W_Q", "op": "set", "rows": "all", "cols": "all", "value": 0.0},
+    {"param": "W_Q", "op": "set", "rows": 0, "cols": 4, "value": 4.0},
+    {"param": "W_K", "op": "set", "rows": "all", "cols": "all", "value": 0.0},
+    {"param": "W_K", "op": "set", "rows": 0, "cols": 3, "value": 2.8284},
+    {"param": "W_V", "op": "set", "rows": "all", "cols": "all", "value": 0.0},
+    {"param": "W_V", "op": "set", "rows": [5, 6, 7], "cols": [0, 1, 2], "value": [
+      [1.0, -1.0, -1.2],
+      [-1.0, 1.0, -0.8],
+      [0.0, -0.8, 1.0]
+    ]},
+    {"param": "b1", "op": "set", "idx": "all", "value": 0.0},
+    {"param": "W2", "op": "set", "rows": "all", "cols": "all", "value": 0.0},
+    {"param": "W2", "op": "set", "rows": [0, 1], "cols": [5, 6, 7], "value": [
+      [-1.25, 1.25, 0.6],
+      [1.25, -1.25, -0.6]
+    ]},
+    {"param": "b2", "op": "set", "idx": "all", "value": 0.0},
+
+    {"op": "set", "tensor": "E", "tokens": [
+      "best", "great", "compelling", "entertaining", "fascinating", "beautiful", "beautifully",
+      "engaging", "powerful", "excellent", "hilarious", "moving", "touching", "enjoyable",
+      "brilliant", "gorgeous", "memorable", "perfect", "remarkable", "terrific", "exciting",
+      "impressive", "perfectly", "refreshing", "satisfying", "wonderful", "charming",
+      "delightful", "gem", "heartfelt", "intoxicating", "splendid", "winning", "endearing",
+      "extraordinary", "masterpiece"
+    ], "dim": 0, "value": 1.0},
+    {"op": "set", "tensor": "E", "tokens": [
+      "best", "great", "compelling", "entertaining", "fascinating", "beautiful", "beautifully",
+      "engaging", "powerful", "excellent", "hilarious", "moving", "touching", "enjoyable",
+      "brilliant", "gorgeous", "memorable", "perfect", "remarkable", "terrific", "exciting",
+      "impressive", "perfectly", "refreshing", "satisfying", "wonderful", "charming",
+      "delightful", "gem", "heartfelt", "intoxicating", "splendid", "winning", "endearing",
+      "extraordinary", "masterpiece"
+    ], "dim": 3, "value": 1.0},
+
+    {"op": "set", "tensor": "E", "tokens": [
+      "good", "funny", "love", "fun", "charm", "works", "sweet", "interesting", "smart",
+      "clever", "intelligent", "solid", "worth", "amusing", "wit", "rare", "welcome", "enjoy",
+      "sophisticated", "surprising", "thoughtful", "cool", "honest", "intriguing", "pleasure",
+      "rich", "gentle", "truly", "warm", "appealing", "beauty", "crafted", "deeply", "strong",
+      "subtle", "watchable", "affecting", "believable", "genuine", "nice"
+    ], "dim": 0, "value": 0.7},
+    {"op": "set", "tensor": "E", "tokens": [
+      "good", "funny", "love", "fun", "charm", "works", "sweet", "interesting", "smart",
+      "clever", "intelligent", "solid", "worth", "amusing", "wit", "rare", "welcome", "enjoy",
+      "sophisticated", "surprising", "thoughtful", "cool", "honest", "intriguing", "pleasure",
+      "rich", "gentle", "truly", "warm", "appealing", "beauty", "crafted", "deeply", "strong",
+      "subtle", "watchable", "affecting", "believable", "genuine", "nice"
+    ], "dim": 3, "value": 0.8},
+
+    {"op": "set", "tensor": "E", "tokens": [
+      "humor", "heart", "special", "human", "emotional", "laughs", "true", "manages",
+      "original", "classic", "comic", "entertainment", "proves", "quirky", "surprisingly",
+      "able", "cinematic", "complex", "easily", "fine", "passion", "emotionally", "thanks",
+      "energy", "important", "laugh", "overcome", "surprises", "appeal", "chemistry",
+      "colorful", "epic", "hit", "imagination", "intelligence", "plenty", "poetry", "reveals",
+      "sexy", "soul", "spirit", "talent", "vision", "brings", "fully", "grows", "humanity",
+      "master"
+    ], "dim": 0, "value": 0.4},
+    {"op": "set", "tensor": "E", "tokens": [
+      "humor", "heart", "special", "human", "emotional", "laughs", "true", "manages",
+      "original", "classic", "comic", "entertainment", "proves", "quirky", "surprisingly",
+      "able", "cinematic", "complex", "easily", "fine", "passion", "emotionally", "thanks",
+      "energy", "important", "laugh", "overcome", "surprises", "appeal", "chemistry",
+      "colorful", "epic", "hit", "imagination", "intelligence", "plenty", "poetry", "reveals",
+      "sexy", "soul", "spirit", "talent", "vision", "brings", "fully", "grows", "humanity",
+      "master"
+    ], "dim": 3, "value": 0.55},
+
+    {"op": "set", "tensor": "E", "tokens": [
+      "bad", "dull", "worst", "boring", "tired", "mess", "predictable", "derivative",
+      "contrived", "fails", "pretentious", "shallow", "unfunny", "amateurish", "bland",
+      "dumb", "laughable", "manipulative", "annoying", "cheap", "drag", "forgettable",
+      "generic", "listless"
+    ], "dim": 1, "value": 1.0},
+    {"op": "set", "tensor": "E", "tokens": [
+      "bad", "dull", "worst", "boring", "tired", "mess", "predictable", "derivative",
+      "contrived", "fails", "pretentious", "shallow", "unfunny", "amateurish", "bland",
+      "dumb", "laughable", "manipulative", "annoying", "cheap", "drag", "forgettable",
+      "generic", "listless"
+    ], "dim": 3, "value": 1.0},
+
+    {"op": "set", "tensor": "E", "tokens": [
+      "cliches", "silly", "flat", "wrong", "flaws", "sentimental", "obvious", "slow",
+      "suffers", "trouble", "uneven", "endless", "problem", "clichés", "dead", "holes",
+      "loses"
+    ], "dim": 1, "value": 0.7},
+    {"op": "set", "tensor": "E", "tokens": [
+      "cliches", "silly", "flat", "wrong", "flaws", "sentimental", "obvious", "slow",
+      "suffers", "trouble", "uneven", "endless", "problem", "clichés", "dead", "holes",
+      "loses"
+    ], "dim": 3, "value": 0.8},
+
+    {"op": "set", "tensor": "E", "tokens": [
+      "nothing", "lack", "lacks", "lacking", "devoid"
+    ], "dim": 1, "value": 0.3},
+    {"op": "set", "tensor": "E", "tokens": [
+      "nothing", "lack", "lacks", "lacking", "devoid"
+    ], "dim": 2, "value": 0.9},
+    {"op": "set", "tensor": "E", "tokens": [
+      "nothing", "lack", "lacks", "lacking", "devoid"
+    ], "dim": 3, "value": 0.85},
+
+    {"op": "set", "tensor": "E", "tokens": [
+      "little", "long", "hard", "trying", "familiar", "half", "video", "lost", "tries", "tv",
+      "exercise", "instead", "try", "attempt", "cold", "melodrama", "sequel", "difficult",
+      "gags", "heavy", "stuff", "usual", "formula", "loud", "somewhat", "falls", "impossible",
+      "low", "needs", "occasionally", "remake", "attempts", "downright", "dry", "forgotten"
+    ], "dim": 1, "value": 0.4},
+    {"op": "set", "tensor": "E", "tokens": [
+      "little", "long", "hard", "trying", "familiar", "half", "video", "lost", "tries", "tv",
+      "exercise", "instead", "try", "attempt", "cold", "melodrama", "sequel", "difficult",
+      "gags", "heavy", "stuff", "usual", "formula", "loud", "somewhat", "falls", "impossible",
+      "low", "needs", "occasionally", "remake", "attempts", "downright", "dry", "forgotten"
+    ], "dim": 3, "value": 0.55},
+
+    {"op": "set", "tensor": "E", "tokens": [
+      "n't", "not", "no", "never", "without", "neither", "none", "nor", "nowhere", "nobody"
+    ], "dim": 2, "value": 1.0},
+    {"op": "set", "tensor": "E", "tokens": [
+      "n't", "not", "no", "never", "without", "neither", "none", "nor", "nowhere", "nobody"
+    ], "dim": 3, "value": 0.85},
+
+    {"op": "set", "tensor": "E", "tokens": ["barely", "hardly", "rarely"], "dim": 2, "value": 0.7},
+    {"op": "set", "tensor": "E", "tokens": ["barely", "hardly", "rarely"], "dim": 3, "value": 0.7}
+  ]
+}
+```

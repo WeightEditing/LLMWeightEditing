@@ -1,0 +1,34 @@
+{
+ "round": 3,
+ "arch": "attn640",
+ "ce_before": 0.5491026650711827,
+ "prompt_sha256": "d2bcf2c4e46ad0cd52293290e15f067c35575277f320a9c3fa78b2193f82b933",
+ "prompt_chars": 53070,
+ "editor_model": "gemini-4-neon",
+ "editor_effort": "medium",
+ "wall_s": 78.5206789970398,
+ "attempts": 1,
+ "stop_reason": "STOP",
+ "models": [
+  "gemini-4-neon"
+ ],
+ "usage": {
+  "input_tokens": 41195,
+  "cache_creation_input_tokens": null,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 12104,
+  "thinking_tokens": 10249
+ },
+ "cost_usd": 0.305145,
+ "tools": null,
+ "max_tool_calls": null,
+ "num_turns": 1,
+ "tool_calls": 0,
+ "ce_candidate": 0.548380343361904,
+ "summary": "Add a gentle recency ramp in pos_emb key salience for concessive movie-review structure, rebalance W2 between mean and attention-pooled sentiment, and clean up ambiguous or over-weighted tokens.",
+ "error": null,
+ "n_params_changed": 67,
+ "n_ops": 25,
+ "outcome": "accepted",
+ "ce_after": 0.548380343361904
+}

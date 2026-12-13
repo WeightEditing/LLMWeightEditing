@@ -81,12 +81,12 @@ Per-hidden-unit W1/E L2 norms (mean ± SD across seeds; top-2 selected per seed 
 
 | Start | Criterion | Step selected | Wall s | Dev acc | Test acc |
 |---|---|---|---|---|---|
-| θ0 | best dev CE (early stop) | 1,080 | 0.09 | 0.6681 ± 0.0031 | 0.6516 ± 0.0032 |
-| θ0 | best dev acc (early stop) | 6,190 | 0.51 | 0.6911 ± 0.0024 | 0.6494 ± 0.0035 |
-| θ0 | unstopped 50k cap | 50,000 | 4.15 | 0.6511 ± 0.0042 | 0.6278 ± 0.0057 |
+| θ0 | best dev CE (early stop) | 1,080 | 0.08 | 0.6681 ± 0.0031 | 0.6516 ± 0.0032 |
+| θ0 | best dev acc (early stop) | 6,190 | 0.45 | 0.6911 ± 0.0024 | 0.6494 ± 0.0035 |
+| θ0 | unstopped 50k cap | 50,000 | 3.60 | 0.6511 ± 0.0042 | 0.6278 ± 0.0057 |
 | N_G(θ0) | best dev CE (early stop) | 130 | 0.01 | 0.6686 ± 0.0037 | 0.6514 ± 0.0015 |
-| N_G(θ0) | best dev acc (early stop) | 5,280 | 0.44 | 0.6913 ± 0.0017 | 0.6483 ± 0.0038 |
-| N_G(θ0) | unstopped 50k cap | 50,000 | 4.21 | 0.6518 ± 0.0078 | 0.6266 ± 0.0074 |
+| N_G(θ0) | best dev acc (early stop) | 5,280 | 0.38 | 0.6913 ± 0.0017 | 0.6483 ± 0.0038 |
+| N_G(θ0) | unstopped 50k cap | 50,000 | 3.63 | 0.6518 ± 0.0078 | 0.6266 ± 0.0074 |
 
 Final round budgets (`K_init=10`, `K_post=10`): LLM-only = 2,560 fwd-equiv (1×), 18,791 output+thinking tok, $2.30, 180.9s; Num→LLM = 2,560 editing fwd-equiv + 192,000 AdamW fwd-equiv (3×), 18,817 output+thinking tok, $2.29, 180.9s.
 
@@ -174,12 +174,12 @@ Per-hidden-unit W1/E L2 norms (mean ± SD across seeds; top-2 selected per seed 
 
 | Start | Criterion | Step selected | Wall s | Dev acc | Test acc |
 |---|---|---|---|---|---|
-| θ0 | best dev CE (early stop) | 1,117 | 0.09 | 0.6693 ± 0.0007 | 0.6493 ± 0.0008 |
-| θ0 | best dev acc (early stop) | 3,633 | 0.30 | 0.6835 ± 0.0087 | 0.6469 ± 0.0077 |
-| θ0 | unstopped 50k cap | 50,000 | 4.12 | 0.6541 ± 0.0167 | 0.6335 ± 0.0039 |
+| θ0 | best dev CE (early stop) | 1,117 | 0.08 | 0.6693 ± 0.0007 | 0.6493 ± 0.0008 |
+| θ0 | best dev acc (early stop) | 3,633 | 0.26 | 0.6835 ± 0.0087 | 0.6469 ± 0.0077 |
+| θ0 | unstopped 50k cap | 50,000 | 3.66 | 0.6541 ± 0.0167 | 0.6335 ± 0.0039 |
 | N_G(θ0) | best dev CE (early stop) | 100 | 0.01 | 0.6701 ± 0.0007 | 0.6507 ± 0.0011 |
-| N_G(θ0) | best dev acc (early stop) | 4,183 | 0.35 | 0.6835 ± 0.0094 | 0.6412 ± 0.0041 |
-| N_G(θ0) | unstopped 50k cap | 50,000 | 4.15 | 0.6533 ± 0.0173 | 0.6304 ± 0.0056 |
+| N_G(θ0) | best dev acc (early stop) | 4,183 | 0.30 | 0.6835 ± 0.0094 | 0.6412 ± 0.0041 |
+| N_G(θ0) | unstopped 50k cap | 50,000 | 3.63 | 0.6533 ± 0.0173 | 0.6304 ± 0.0056 |
 
 Final round budgets (`K_init=5`, `K_post=5`): LLM-only = 1,280 fwd-equiv (1×), 9,902 output+thinking tok, $1.15, 95.2s; Num→LLM = 1,280 editing fwd-equiv + 192,000 AdamW fwd-equiv (3×), 12,565 output+thinking tok, $1.20, 118.1s.
 
@@ -265,12 +265,12 @@ Per-hidden-unit W1/E L2 norms (mean ± SD across seeds; top-2 selected per seed 
 
 | Start | Criterion | Step selected | Wall s | Dev acc | Test acc |
 |---|---|---|---|---|---|
-| θ0 | best dev CE (early stop) | 1,117 | 0.09 | 0.6693 ± 0.0007 | 0.6493 ± 0.0008 |
-| θ0 | best dev acc (early stop) | 3,633 | 0.31 | 0.6835 ± 0.0087 | 0.6469 ± 0.0077 |
-| θ0 | unstopped 50k cap | 50,000 | 4.19 | 0.6541 ± 0.0167 | 0.6335 ± 0.0039 |
+| θ0 | best dev CE (early stop) | 1,117 | 0.08 | 0.6693 ± 0.0007 | 0.6493 ± 0.0008 |
+| θ0 | best dev acc (early stop) | 3,633 | 0.26 | 0.6835 ± 0.0087 | 0.6469 ± 0.0077 |
+| θ0 | unstopped 50k cap | 50,000 | 3.61 | 0.6541 ± 0.0167 | 0.6335 ± 0.0039 |
 | N_G(θ0) | best dev CE (early stop) | 100 | 0.01 | 0.6701 ± 0.0007 | 0.6507 ± 0.0011 |
-| N_G(θ0) | best dev acc (early stop) | 4,183 | 0.35 | 0.6835 ± 0.0094 | 0.6412 ± 0.0041 |
-| N_G(θ0) | unstopped 50k cap | 50,000 | 4.16 | 0.6533 ± 0.0173 | 0.6304 ± 0.0056 |
+| N_G(θ0) | best dev acc (early stop) | 4,183 | 0.30 | 0.6835 ± 0.0094 | 0.6412 ± 0.0041 |
+| N_G(θ0) | unstopped 50k cap | 50,000 | 3.61 | 0.6533 ± 0.0173 | 0.6304 ± 0.0056 |
 
 Final round budgets (`K_init=5`, `K_post=5`): LLM-only = 1,280 fwd-equiv (1×), 11,936 output+thinking tok, $1.52, 755.6s; Num→LLM = 1,280 editing fwd-equiv + 192,000 AdamW fwd-equiv (3×), 15,069 output+thinking tok, $1.45, 1178.9s.
 
@@ -356,12 +356,12 @@ Per-hidden-unit W1/E L2 norms (mean ± SD across seeds; top-2 selected per seed 
 
 | Start | Criterion | Step selected | Wall s | Dev acc | Test acc |
 |---|---|---|---|---|---|
-| θ0 | best dev CE (early stop) | 1,117 | 0.09 | 0.6693 ± 0.0007 | 0.6493 ± 0.0008 |
-| θ0 | best dev acc (early stop) | 3,633 | 0.30 | 0.6835 ± 0.0087 | 0.6469 ± 0.0077 |
-| θ0 | unstopped 50k cap | 50,000 | 4.10 | 0.6541 ± 0.0167 | 0.6335 ± 0.0039 |
+| θ0 | best dev CE (early stop) | 1,117 | 0.08 | 0.6693 ± 0.0007 | 0.6493 ± 0.0008 |
+| θ0 | best dev acc (early stop) | 3,633 | 0.26 | 0.6835 ± 0.0087 | 0.6469 ± 0.0077 |
+| θ0 | unstopped 50k cap | 50,000 | 3.61 | 0.6541 ± 0.0167 | 0.6335 ± 0.0039 |
 | N_G(θ0) | best dev CE (early stop) | 100 | 0.01 | 0.6701 ± 0.0007 | 0.6507 ± 0.0011 |
-| N_G(θ0) | best dev acc (early stop) | 4,183 | 0.34 | 0.6835 ± 0.0094 | 0.6412 ± 0.0041 |
-| N_G(θ0) | unstopped 50k cap | 50,000 | 4.09 | 0.6533 ± 0.0173 | 0.6304 ± 0.0056 |
+| N_G(θ0) | best dev acc (early stop) | 4,183 | 0.30 | 0.6835 ± 0.0094 | 0.6412 ± 0.0041 |
+| N_G(θ0) | unstopped 50k cap | 50,000 | 3.62 | 0.6533 ± 0.0173 | 0.6304 ± 0.0056 |
 
 Final round budgets (`K_init=5`, `K_post=5`): LLM-only = 1,280 fwd-equiv (1×), 12,587 output+thinking tok, $1.22, 123.2s; Num→LLM = 1,280 editing fwd-equiv + 192,000 AdamW fwd-equiv (3×), 15,099 output+thinking tok, $1.35, 143.6s.
 
@@ -447,12 +447,12 @@ Per-hidden-unit W1/E L2 norms (mean ± SD across seeds; top-2 selected per seed 
 
 | Start | Criterion | Step selected | Wall s | Dev acc | Test acc |
 |---|---|---|---|---|---|
-| θ0 | best dev CE (early stop) | 1,117 | 0.09 | 0.6693 ± 0.0007 | 0.6493 ± 0.0008 |
-| θ0 | best dev acc (early stop) | 3,633 | 0.30 | 0.6835 ± 0.0087 | 0.6469 ± 0.0077 |
-| θ0 | unstopped 50k cap | 50,000 | 4.09 | 0.6541 ± 0.0167 | 0.6335 ± 0.0039 |
+| θ0 | best dev CE (early stop) | 1,117 | 0.08 | 0.6693 ± 0.0007 | 0.6493 ± 0.0008 |
+| θ0 | best dev acc (early stop) | 3,633 | 0.26 | 0.6835 ± 0.0087 | 0.6469 ± 0.0077 |
+| θ0 | unstopped 50k cap | 50,000 | 3.63 | 0.6541 ± 0.0167 | 0.6335 ± 0.0039 |
 | N_G(θ0) | best dev CE (early stop) | 100 | 0.01 | 0.6701 ± 0.0007 | 0.6507 ± 0.0011 |
-| N_G(θ0) | best dev acc (early stop) | 4,183 | 0.36 | 0.6835 ± 0.0094 | 0.6412 ± 0.0041 |
-| N_G(θ0) | unstopped 50k cap | 50,000 | 4.20 | 0.6533 ± 0.0173 | 0.6304 ± 0.0056 |
+| N_G(θ0) | best dev acc (early stop) | 4,183 | 0.31 | 0.6835 ± 0.0094 | 0.6412 ± 0.0041 |
+| N_G(θ0) | unstopped 50k cap | 50,000 | 3.69 | 0.6533 ± 0.0173 | 0.6304 ± 0.0056 |
 
 Final round budgets (`K_init=5`, `K_post=5`): LLM-only = 1,445 fwd-equiv (1×), 14,940 output+thinking tok, $1.41, 548.5s; Num→LLM = 1,552 editing fwd-equiv + 192,000 AdamW fwd-equiv (3×), 13,753 output+thinking tok, $1.49, 972.9s.
 
@@ -467,49 +467,49 @@ Final round budgets (`K_init=5`, `K_post=5`): LLM-only = 1,445 fwd-equiv (1×), 
 
 *Note:* Pooled discordant counts sum across 3 seeds on the same 1821 test sentences. At the unique-sentence level (mean accuracy across 3 seeds), `LLM → Num` beats `Num only` on **261** sentences vs **201** worse (1359 tied; exact sign-test p = 0.005993).
 
-## Dataset / Run: `results/ext_scale_attn640_gemini-4-neon` (arch=`attn640`, seeds=[0, 1, 2, 3, 4], max replay diff=`0.00e+00`)
+## Dataset / Run: `results/ext_scale_attn640_gemini-4-neon` (arch=`attn640`, seeds=[0, 1, 2, 3, 4, 5, 6, 7], max replay diff=`0.00e+00`)
 
 ### 1. Direction Alignment: cos(Δθ_k, −∇L(θ_{k−1}))
 
 | Trajectory | Round / Scope | cos w/ −∇L_fb (full) | cos w/ −∇L_pool (full) | cos w/ −∇L_dev (full) | cos w/ −∇L_fb (W1/E) | cos w/ −∇L_pool (W1/E) | cos w/ −∇L_dev (W1/E) | accepted |
 |---|---|---|---|---|---|---|---|---|
-| LLM only | round 1 | 0.013 ± 0.011 | 0.010 ± 0.015 | 0.015 ± 0.020 | 0.013 ± 0.021 | 0.011 ± 0.035 | 0.009 ± 0.029 | 5/5 |
-| LLM only | round 2 | 0.009 ± 0.012 | 0.008 ± 0.014 | 0.006 ± 0.010 | 0.036 ± 0.015 | 0.023 ± 0.026 | 0.009 ± 0.011 | 4/5 |
-| LLM only | round 3 | 0.023 ± 0.020 | 0.008 ± 0.008 | -0.003 ± 0.008 | 0.030 ± 0.025 | -0.017 ± 0.053 | -0.031 ± 0.044 | 3/5 |
-| **LLM only** | **accepted mean** | **0.014 ± 0.014** | **0.009 ± 0.012** | **0.008 ± 0.016** | **0.025 ± 0.021** | **0.008 ± 0.037** | **-0.001 ± 0.032** | — |
-| Num → LLM | round 1 | 0.189 ± 0.070 | 0.256 ± 0.109 | 0.162 ± 0.091 | 0.045 ± 0.013 | 0.052 ± 0.024 | 0.074 ± 0.027 | 5/5 |
-| Num → LLM | round 2 | 0.104 ± 0.057 | 0.113 ± 0.042 | 0.029 ± 0.012 | 0.041 ± 0.034 | 0.025 ± 0.031 | 0.031 ± 0.016 | 5/5 |
-| **Num → LLM** | **accepted mean** | **0.146 ± 0.075** | **0.184 ± 0.108** | **0.095 ± 0.093** | **0.043 ± 0.024** | **0.039 ± 0.030** | **0.052 ± 0.031** | — |
+| LLM only | round 1 | 0.010 ± 0.010 | 0.009 ± 0.012 | 0.014 ± 0.015 | 0.013 ± 0.017 | 0.012 ± 0.027 | 0.009 ± 0.022 | 8/8 |
+| LLM only | round 2 | 0.034 ± 0.035 | 0.011 ± 0.012 | 0.006 ± 0.008 | 0.063 ± 0.041 | 0.041 ± 0.046 | 0.014 ± 0.012 | 7/8 |
+| LLM only | round 3 | 0.018 ± 0.015 | 0.002 ± 0.012 | -0.005 ± 0.006 | 0.038 ± 0.028 | -0.017 ± 0.039 | -0.030 ± 0.034 | 5/8 |
+| **LLM only** | **accepted mean** | **0.021 ± 0.024** | **0.008 ± 0.012** | **0.007 ± 0.013** | **0.037 ± 0.036** | **0.015 ± 0.042** | **0.001 ± 0.028** | — |
+| Num → LLM | round 1 | 0.155 ± 0.074 | 0.204 ± 0.112 | 0.138 ± 0.077 | 0.053 ± 0.021 | 0.062 ± 0.037 | 0.089 ± 0.039 | 8/8 |
+| Num → LLM | round 2 | 0.103 ± 0.045 | 0.102 ± 0.037 | 0.029 ± 0.014 | 0.044 ± 0.028 | 0.015 ± 0.028 | 0.029 ± 0.013 | 8/8 |
+| **Num → LLM** | **accepted mean** | **0.129 ± 0.065** | **0.153 ± 0.096** | **0.083 ± 0.078** | **0.049 ± 0.024** | **0.039 ± 0.040** | **0.059 ± 0.042** | — |
 
-Cumulative direction comparisons (from θ0): `cos(T_K(θ0)−θ0, N_G(θ0)−θ0)` = full -0.007 ± 0.049, W1/E -0.014 ± 0.055; `cos(N_G(θ0)−θ0, −∇L_pool(θ0))` = 0.049 ± 0.025; `cos(T_K(θ0)−θ0, −∇L_pool(θ0))` = 0.006 ± 0.010.
+Cumulative direction comparisons (from θ0): `cos(T_K(θ0)−θ0, N_G(θ0)−θ0)` = full 0.021 ± 0.054, W1/E 0.028 ± 0.075; `cos(N_G(θ0)−θ0, −∇L_pool(θ0))` = 0.048 ± 0.032; `cos(T_K(θ0)−θ0, −∇L_pool(θ0))` = 0.006 ± 0.008.
 
 ### 2. Magnitude, Sparsity & Effective Rank
 
 | Trajectory / Step | ‖Δθ‖₂ | frac changed (>1e-6) | eff rank(ΔW1/ΔE) |
 |---|---|---|---|
-| LLM only (per accepted round) | 34.27 ± 36.31 | 0.4315 ± 0.5009 | 2.18 ± 0.86 |
-| Num → LLM (per accepted round) | 2.40 ± 0.79 | 0.0496 ± 0.0221 | 2.33 ± 1.36 |
-| LLM only (cumulative T_K−θ0) | 62.24 ± 45.52 | 0.9987 ± 0.0002 | 2.77 ± 1.03 |
-| Num only (cumulative N_G−θ0) | 8.41 ± 0.63 | 1.0000 ± 0.0000 | 1.21 ± 0.13 |
-| Num → LLM (cumulative T_K(N_G)−N_G) | 3.78 ± 0.88 | 0.0958 ± 0.0281 | 2.07 ± 1.10 |
-| LLM → Num (AdamW delta N_G(T_K)−T_K) | 4.27 ± 1.06 | 0.8841 ± 0.2219 | 3.50 ± 0.59 |
+| LLM only (per accepted round) | 25.87 ± 30.24 | 0.4141 ± 0.4898 | 2.23 ± 0.73 |
+| Num → LLM (per accepted round) | 2.74 ± 1.19 | 0.0733 ± 0.0560 | 2.41 ± 1.27 |
+| LLM only (cumulative T_K−θ0) | 48.18 ± 39.66 | 0.9987 ± 0.0002 | 2.84 ± 0.80 |
+| Num only (cumulative N_G−θ0) | 8.39 ± 0.55 | 1.0000 ± 0.0000 | 1.19 ± 0.11 |
+| Num → LLM (cumulative T_K(N_G)−N_G) | 4.33 ± 1.01 | 0.1412 ± 0.0795 | 2.16 ± 1.21 |
+| LLM → Num (AdamW delta N_G(T_K)−T_K) | 4.38 ± 0.88 | 0.8585 ± 0.1875 | 3.23 ± 0.61 |
 
 Per-hidden-unit W1/E L2 norms (mean ± SD across seeds; top-2 selected per seed on `T_K(θ0)`):
 
 | State | Top-2 LLM units norm | Remaining units norm |
 |---|---|---|
-| θ0 | 2.560 ± 0.058 | 2.525 ± 0.018 |
-| LLM only T_K(θ0) | 16.836 ± 7.480 | 2.122 ± 2.252 |
-| Num only N_G(θ0) | 3.543 ± 0.174 | 3.506 ± 0.123 |
-| LLM → Num N_G(T_K(θ0)) | 17.205 ± 7.436 | 3.012 ± 2.099 |
-| Num → LLM T_K(N_G(θ0)) | 3.727 ± 0.284 | 3.667 ± 0.253 |
+| θ0 | 2.547 ± 0.058 | 2.522 ± 0.024 |
+| LLM only T_K(θ0) | 15.008 ± 6.287 | 2.227 ± 1.905 |
+| Num only N_G(θ0) | 3.489 ± 0.166 | 3.505 ± 0.115 |
+| LLM → Num N_G(T_K(θ0)) | 15.346 ± 6.271 | 3.116 ± 1.705 |
+| Num → LLM T_K(N_G(θ0)) | 3.735 ± 0.230 | 3.771 ± 0.298 |
 
 ### 3. Lexicon-Unit Survival (`LLM → Num`: `T_K(θ0)` vs `N_G(T_K(θ0))`)
 
 | Group | W1/E cosine similarity | W1/E norm ratio (after/before) | W2 column cosine |
 |---|---|---|---|
-| Top-2 largest-norm LLM units | 0.9943 ± 0.0026 | 1.029 ± 0.016 | — |
-| Remaining units | 0.9016 ± 0.0730 | 1.156 ± 0.138 | — |
+| Top-2 largest-norm LLM units | 0.9930 ± 0.0032 | 1.028 ± 0.013 | — |
+| Remaining units | 0.9237 ± 0.0652 | 1.123 ± 0.116 | — |
 
 ### 4. Four-Axis Budget, Iso-Round, Iso-Cost & Early-Stopped Wall-Clock Controls
 
@@ -517,29 +517,29 @@ Per-hidden-unit W1/E L2 norms (mean ± SD across seeds; top-2 selected per seed 
 
 | K | LLM only (dev) | LLM → Num (dev) | Num → LLM (dev) | Δ_s (dev) | LLM only (test) | LLM → Num (test) | Num → LLM (test) | Δ_s (test) |
 |---|---|---|---|---|---|---|---|---|
-| 1 | 0.6844 ± 0.0131 | 0.7112 ± 0.0104 | 0.6872 ± 0.0090 | -0.0241 ± 0.0126 | 0.6617 ± 0.0103 | 0.7073 ± 0.0083 | 0.6815 ± 0.0087 | -0.0258 ± 0.0074 |
-| 2 | 0.6892 ± 0.0074 | 0.7087 ± 0.0207 | 0.6862 ± 0.0136 | -0.0225 ± 0.0196 | 0.6741 ± 0.0072 | 0.6926 ± 0.0207 | 0.6783 ± 0.0176 | -0.0143 ± 0.0317 |
-| 3 | 0.6915 ± 0.0068 | 0.7167 ± 0.0128 | — | — | 0.6741 ± 0.0090 | 0.6958 ± 0.0156 | — | — |
+| 1 | 0.6876 ± 0.0122 | 0.7130 ± 0.0084 | 0.6882 ± 0.0074 | -0.0248 ± 0.0100 | 0.6673 ± 0.0128 | 0.7057 ± 0.0072 | 0.6840 ± 0.0075 | -0.0217 ± 0.0085 |
+| 2 | 0.6899 ± 0.0069 | 0.7129 ± 0.0169 | 0.6921 ± 0.0146 | -0.0208 ± 0.0168 | 0.6752 ± 0.0061 | 0.6977 ± 0.0174 | 0.6831 ± 0.0152 | -0.0146 ± 0.0247 |
+| 3 | 0.6919 ± 0.0082 | 0.7189 ± 0.0114 | — | — | 0.6755 ± 0.0082 | 0.7011 ± 0.0140 | — | — |
 
 #### Iso-cost USD slices (step-wise latest round within budget)
 
 | Budget | mean K_init / K_post | LLM only (dev) | LLM → Num (dev) | Num → LLM (dev) | LLM only (test) | LLM → Num (test) | Num → LLM (test) |
 |---|---|---|---|---|---|---|---|
-| $0.50 | 0.8 / 0.6 | 0.6454 ± 0.0874 | 0.7060 ± 0.0201 | 0.6856 ± 0.0113 | 0.6266 ± 0.0706 | 0.6984 ± 0.0240 | 0.6771 ± 0.0138 |
-| $1.00 | 2.0 / 2.0 | 0.6892 ± 0.0074 | 0.7087 ± 0.0207 | 0.6862 ± 0.0136 | 0.6741 ± 0.0072 | 0.6926 ± 0.0207 | 0.6783 ± 0.0176 |
+| $0.50 | 0.9 / 0.6 | 0.6633 ± 0.0707 | 0.7097 ± 0.0161 | 0.6845 ± 0.0098 | 0.6453 ± 0.0597 | 0.7001 ± 0.0184 | 0.6798 ± 0.0114 |
+| $1.00 | 2.0 / 2.0 | 0.6899 ± 0.0069 | 0.7129 ± 0.0169 | 0.6921 ± 0.0146 | 0.6752 ± 0.0061 | 0.6977 ± 0.0174 | 0.6831 ± 0.0152 |
 
 #### Early-stopped AdamW control within editing wall-clock budget (≤ 50k steps)
 
 | Start | Criterion | Step selected | Wall s | Dev acc | Test acc |
 |---|---|---|---|---|---|
-| θ0 | best dev CE (early stop) | 1,260 | 0.54 | 0.6968 ± 0.0073 | 0.6871 ± 0.0049 |
-| θ0 | best dev acc (early stop) | 1,610 | 0.69 | 0.7021 ± 0.0059 | 0.6848 ± 0.0035 |
-| θ0 | unstopped 50k cap | 50,000 | 21.55 | 0.6578 ± 0.0170 | 0.6326 ± 0.0108 |
-| N_G(θ0) | best dev CE (early stop) | 450 | 0.19 | 0.6982 ± 0.0085 | 0.6880 ± 0.0047 |
-| N_G(θ0) | best dev acc (early stop) | 1,000 | 0.43 | 0.7028 ± 0.0053 | 0.6870 ± 0.0034 |
-| N_G(θ0) | unstopped 50k cap | 50,000 | 21.59 | 0.6541 ± 0.0099 | 0.6320 ± 0.0103 |
+| θ0 | best dev CE (early stop) | 1,244 | 0.55 | 0.6945 ± 0.0075 | 0.6864 ± 0.0044 |
+| θ0 | best dev acc (early stop) | 1,506 | 0.67 | 0.7007 ± 0.0050 | 0.6860 ± 0.0041 |
+| θ0 | unstopped 50k cap | 50,000 | 22.26 | 0.6573 ± 0.0136 | 0.6349 ± 0.0115 |
+| N_G(θ0) | best dev CE (early stop) | 425 | 0.19 | 0.6970 ± 0.0069 | 0.6883 ± 0.0040 |
+| N_G(θ0) | best dev acc (early stop) | 762 | 0.34 | 0.7013 ± 0.0045 | 0.6864 ± 0.0034 |
+| N_G(θ0) | unstopped 50k cap | 50,000 | 22.30 | 0.6593 ± 0.0124 | 0.6348 ± 0.0095 |
 
-Final round budgets (`K_init=3`, `K_post=2`): LLM-only = 768 fwd-equiv (1×), 55,264 output+thinking tok, $1.20, 345.7s; Num→LLM = 512 editing fwd-equiv + 192,000 AdamW fwd-equiv (3×), 42,979 output+thinking tok, $0.89, 253.4s.
+Final round budgets (`K_init=3`, `K_post=2`): LLM-only = 768 fwd-equiv (1×), 54,258 output+thinking tok, $1.18, 338.9s; Num→LLM = 512 editing fwd-equiv + 192,000 AdamW fwd-equiv (3×), 42,410 output+thinking tok, $0.88, 251.3s.
 
 ### 5. Paired McNemar Test (`LLM → Num` vs `Num only` on `test`, n=1821)
 
@@ -550,53 +550,56 @@ Final round budgets (`K_init=3`, `K_post=2`): LLM-only = 768 fwd-equiv (1×), 55
 | 2 | 163 | 192 | +29 | 0.1371 | 0.1373 |
 | 3 | 239 | 216 | -23 | 0.3024 | 0.3024 |
 | 4 | 177 | 255 | +78 | 0.0002041 | 0.0002117 |
-| **Pooled (5 seeds)** | **957** | **1141** | **+184** | **6.397e-05** | **6.462e-05** |
+| 5 | 157 | 209 | +52 | 0.007595 | 0.00768 |
+| 6 | 158 | 229 | +71 | 0.0003606 | 0.0003733 |
+| 7 | 162 | 216 | +54 | 0.006335 | 0.00641 |
+| **Pooled (8 seeds)** | **1434** | **1795** | **+361** | **2.272e-10** | **2.369e-10** |
 
-*Note:* Pooled discordant counts sum across 5 seeds on the same 1821 test sentences. At the unique-sentence level (mean accuracy across 5 seeds), `LLM → Num` beats `Num only` on **458** sentences vs **401** worse (962 tied; exact sign-test p = 0.05598).
+*Note:* Pooled discordant counts sum across 8 seeds on the same 1821 test sentences. At the unique-sentence level (mean accuracy across 8 seeds), `LLM → Num` beats `Num only` on **511** sentences vs **449** worse (861 tied; exact sign-test p = 0.04892).
 
-## Dataset / Run: `results/ext_scale_deepmlp_gemini-4-neon` (arch=`deepmlp`, seeds=[0, 1, 2, 3, 4], max replay diff=`0.00e+00`)
+## Dataset / Run: `results/ext_scale_deepmlp_gemini-4-neon` (arch=`deepmlp`, seeds=[0, 1, 2, 3, 4, 5, 6, 7], max replay diff=`0.00e+00`)
 
 ### 1. Direction Alignment: cos(Δθ_k, −∇L(θ_{k−1}))
 
 | Trajectory | Round / Scope | cos w/ −∇L_fb (full) | cos w/ −∇L_pool (full) | cos w/ −∇L_dev (full) | cos w/ −∇L_fb (W1/E) | cos w/ −∇L_pool (W1/E) | cos w/ −∇L_dev (W1/E) | accepted |
 |---|---|---|---|---|---|---|---|---|
-| LLM only | round 1 | 0.004 ± 0.028 | -0.002 ± 0.032 | -0.015 ± 0.046 | -0.032 ± 0.027 | -0.070 ± 0.065 | -0.060 ± 0.061 | 5/5 |
-| LLM only | round 2 | 0.060 ± 0.030 | 0.021 ± 0.035 | 0.012 ± 0.035 | 0.176 ± 0.092 | 0.026 ± 0.055 | -0.004 ± 0.055 | 5/5 |
-| LLM only | round 3 | 0.034 ± 0.006 | 0.008 ± 0.013 | -0.006 ± 0.018 | 0.094 ± 0.035 | 0.017 ± 0.046 | -0.019 ± 0.035 | 4/5 |
-| **LLM only** | **accepted mean** | **0.032 ± 0.034** | **0.009 ± 0.029** | **-0.003 ± 0.036** | **0.078 ± 0.108** | **-0.011 ± 0.069** | **-0.028 ± 0.055** | — |
-| Num → LLM | round 1 | 0.138 ± 0.040 | -0.000 ± 0.016 | 0.068 ± 0.033 | 0.157 ± 0.038 | -0.009 ± 0.062 | 0.146 ± 0.036 | 5/5 |
-| Num → LLM | round 2 | 0.071 ± 0.031 | -0.018 ± 0.024 | 0.008 ± 0.019 | 0.100 ± 0.045 | -0.061 ± 0.039 | 0.044 ± 0.033 | 4/5 |
-| **Num → LLM** | **accepted mean** | **0.108 ± 0.049** | **-0.008 ± 0.021** | **0.041 ± 0.041** | **0.131 ± 0.048** | **-0.032 ± 0.057** | **0.101 ± 0.063** | — |
+| LLM only | round 1 | -0.000 ± 0.030 | -0.009 ± 0.043 | -0.010 ± 0.041 | -0.011 ± 0.054 | -0.026 ± 0.118 | -0.024 ± 0.107 | 8/8 |
+| LLM only | round 2 | 0.055 ± 0.029 | 0.021 ± 0.029 | 0.013 ± 0.029 | 0.158 ± 0.083 | 0.049 ± 0.085 | 0.017 ± 0.071 | 7/8 |
+| LLM only | round 3 | 0.035 ± 0.009 | 0.007 ± 0.011 | -0.001 ± 0.017 | 0.097 ± 0.056 | 0.009 ± 0.038 | -0.011 ± 0.031 | 6/8 |
+| **LLM only** | **accepted mean** | **0.028 ± 0.034** | **0.006 ± 0.033** | **0.000 ± 0.032** | **0.076 ± 0.097** | **0.009 ± 0.092** | **-0.007 ± 0.078** | — |
+| Num → LLM | round 1 | 0.137 ± 0.053 | -0.000 ± 0.016 | 0.078 ± 0.046 | 0.156 ± 0.051 | -0.003 ± 0.060 | 0.151 ± 0.041 | 8/8 |
+| Num → LLM | round 2 | 0.064 ± 0.030 | -0.011 ± 0.022 | 0.017 ± 0.021 | 0.086 ± 0.052 | -0.052 ± 0.043 | 0.065 ± 0.044 | 6/8 |
+| **Num → LLM** | **accepted mean** | **0.106 ± 0.057** | **-0.005 ± 0.019** | **0.052 ± 0.048** | **0.126 ± 0.061** | **-0.024 ± 0.057** | **0.114 ± 0.059** | — |
 
-Cumulative direction comparisons (from θ0): `cos(T_K(θ0)−θ0, N_G(θ0)−θ0)` = full -0.039 ± 0.054, W1/E -0.017 ± 0.075; `cos(N_G(θ0)−θ0, −∇L_pool(θ0))` = 0.089 ± 0.108; `cos(T_K(θ0)−θ0, −∇L_pool(θ0))` = -0.005 ± 0.035.
+Cumulative direction comparisons (from θ0): `cos(T_K(θ0)−θ0, N_G(θ0)−θ0)` = full -0.024 ± 0.056, W1/E -0.003 ± 0.071; `cos(N_G(θ0)−θ0, −∇L_pool(θ0))` = 0.106 ± 0.112; `cos(T_K(θ0)−θ0, −∇L_pool(θ0))` = -0.009 ± 0.039.
 
 ### 2. Magnitude, Sparsity & Effective Rank
 
 | Trajectory / Step | ‖Δθ‖₂ | frac changed (>1e-6) | eff rank(ΔW1/ΔE) |
 |---|---|---|---|
-| LLM only (per accepted round) | 11.28 ± 16.46 | 0.3728 ± 0.4852 | 2.30 ± 0.88 |
-| Num → LLM (per accepted round) | 1.14 ± 0.43 | 0.0962 ± 0.0436 | 3.80 ± 0.82 |
-| LLM only (cumulative T_K−θ0) | 25.18 ± 22.07 | 1.0000 ± 0.0000 | 3.36 ± 1.14 |
-| Num only (cumulative N_G−θ0) | 5.64 ± 0.17 | 1.0000 ± 0.0001 | 1.86 ± 0.21 |
-| Num → LLM (cumulative T_K(N_G)−N_G) | 1.61 ± 0.34 | 0.1666 ± 0.0471 | 3.96 ± 0.58 |
-| LLM → Num (AdamW delta N_G(T_K)−T_K) | 1.89 ± 0.27 | 0.3076 ± 0.0839 | 2.96 ± 1.65 |
+| LLM only (per accepted round) | 11.74 ± 14.60 | 0.3971 ± 0.4847 | 2.23 ± 0.82 |
+| Num → LLM (per accepted round) | 1.14 ± 0.41 | 0.1053 ± 0.0401 | 3.68 ± 0.92 |
+| LLM only (cumulative T_K−θ0) | 24.39 ± 17.20 | 1.0000 ± 0.0000 | 3.04 ± 1.09 |
+| Num only (cumulative N_G−θ0) | 5.64 ± 0.15 | 1.0000 ± 0.0001 | 1.94 ± 0.21 |
+| Num → LLM (cumulative T_K(N_G)−N_G) | 1.57 ± 0.33 | 0.1784 ± 0.0503 | 3.64 ± 0.80 |
+| LLM → Num (AdamW delta N_G(T_K)−T_K) | 1.92 ± 0.23 | 0.3000 ± 0.0815 | 2.85 ± 1.37 |
 
 Per-hidden-unit W1/E L2 norms (mean ± SD across seeds; top-2 selected per seed on `T_K(θ0)`):
 
 | State | Top-2 LLM units norm | Remaining units norm |
 |---|---|---|
-| θ0 | 0.575 ± 0.005 | 0.575 ± 0.004 |
-| LLM only T_K(θ0) | 14.220 ± 14.768 | 1.756 ± 1.805 |
-| Num only N_G(θ0) | 1.281 ± 0.073 | 1.254 ± 0.044 |
-| LLM → Num N_G(T_K(θ0)) | 14.282 ± 14.668 | 1.772 ± 1.806 |
-| Num → LLM T_K(N_G(θ0)) | 1.256 ± 0.064 | 1.234 ± 0.066 |
+| θ0 | 0.575 ± 0.009 | 0.578 ± 0.006 |
+| LLM only T_K(θ0) | 13.510 ± 11.509 | 1.551 ± 1.465 |
+| Num only N_G(θ0) | 1.221 ± 0.113 | 1.243 ± 0.037 |
+| LLM → Num N_G(T_K(θ0)) | 13.569 ± 11.432 | 1.566 ± 1.466 |
+| Num → LLM T_K(N_G(θ0)) | 1.182 ± 0.133 | 1.207 ± 0.066 |
 
 ### 3. Lexicon-Unit Survival (`LLM → Num`: `T_K(θ0)` vs `N_G(T_K(θ0))`)
 
 | Group | W1/E cosine similarity | W1/E norm ratio (after/before) | W2 column cosine |
 |---|---|---|---|
-| Top-2 largest-norm LLM units | 0.9928 ± 0.0065 | 1.012 ± 0.011 | 0.9974 ± 0.0016 |
-| Remaining units | 0.9722 ± 0.0282 | 1.024 ± 0.022 | 0.9950 ± 0.0044 |
+| Top-2 largest-norm LLM units | 0.9937 ± 0.0053 | 1.011 ± 0.010 | 0.9969 ± 0.0017 |
+| Remaining units | 0.9777 ± 0.0227 | 1.023 ± 0.019 | 0.9946 ± 0.0036 |
 
 ### 4. Four-Axis Budget, Iso-Round, Iso-Cost & Early-Stopped Wall-Clock Controls
 
@@ -604,29 +607,29 @@ Per-hidden-unit W1/E L2 norms (mean ± SD across seeds; top-2 selected per seed 
 
 | K | LLM only (dev) | LLM → Num (dev) | Num → LLM (dev) | Δ_s (dev) | LLM only (test) | LLM → Num (test) | Num → LLM (test) | Δ_s (test) |
 |---|---|---|---|---|---|---|---|---|
-| 1 | 0.6670 ± 0.0105 | 0.6913 ± 0.0098 | 0.6741 ± 0.0100 | -0.0172 ± 0.0189 | 0.6603 ± 0.0086 | 0.6753 ± 0.0024 | 0.6534 ± 0.0048 | -0.0220 ± 0.0042 |
-| 2 | 0.6656 ± 0.0060 | 0.6846 ± 0.0131 | 0.6745 ± 0.0093 | -0.0101 ± 0.0191 | 0.6613 ± 0.0052 | 0.6718 ± 0.0087 | 0.6539 ± 0.0068 | -0.0179 ± 0.0068 |
-| 3 | 0.6667 ± 0.0070 | 0.6892 ± 0.0150 | — | — | 0.6611 ± 0.0057 | 0.6737 ± 0.0073 | — | — |
+| 1 | 0.6650 ± 0.0092 | 0.6928 ± 0.0087 | 0.6717 ± 0.0091 | -0.0211 ± 0.0171 | 0.6567 ± 0.0090 | 0.6762 ± 0.0032 | 0.6517 ± 0.0065 | -0.0245 ± 0.0076 |
+| 2 | 0.6650 ± 0.0079 | 0.6897 ± 0.0143 | 0.6717 ± 0.0089 | -0.0179 ± 0.0208 | 0.6579 ± 0.0079 | 0.6728 ± 0.0072 | 0.6518 ± 0.0077 | -0.0209 ± 0.0089 |
+| 3 | 0.6669 ± 0.0085 | 0.6881 ± 0.0130 | — | — | 0.6576 ± 0.0069 | 0.6713 ± 0.0070 | — | — |
 
 #### Iso-cost USD slices (step-wise latest round within budget)
 
 | Budget | mean K_init / K_post | LLM only (dev) | LLM → Num (dev) | Num → LLM (dev) | LLM only (test) | LLM → Num (test) | Num → LLM (test) |
 |---|---|---|---|---|---|---|---|
-| $0.50 | 1.0 / 1.0 | 0.6670 ± 0.0105 | 0.6913 ± 0.0098 | 0.6741 ± 0.0100 | 0.6603 ± 0.0086 | 0.6753 ± 0.0024 | 0.6534 ± 0.0048 |
-| $1.00 | 3.0 / 2.0 | 0.6667 ± 0.0070 | 0.6892 ± 0.0150 | 0.6745 ± 0.0093 | 0.6611 ± 0.0057 | 0.6737 ± 0.0073 | 0.6539 ± 0.0068 |
+| $0.50 | 1.0 / 1.0 | 0.6650 ± 0.0092 | 0.6928 ± 0.0087 | 0.6717 ± 0.0091 | 0.6567 ± 0.0090 | 0.6762 ± 0.0032 | 0.6517 ± 0.0065 |
+| $1.00 | 3.0 / 2.0 | 0.6669 ± 0.0085 | 0.6881 ± 0.0130 | 0.6717 ± 0.0089 | 0.6576 ± 0.0069 | 0.6713 ± 0.0070 | 0.6518 ± 0.0077 |
 
 #### Early-stopped AdamW control within editing wall-clock budget (≤ 50k steps)
 
 | Start | Criterion | Step selected | Wall s | Dev acc | Test acc |
 |---|---|---|---|---|---|
-| θ0 | best dev CE (early stop) | 690 | 0.07 | 0.6686 ± 0.0039 | 0.6537 ± 0.0042 |
-| θ0 | best dev acc (early stop) | 1,990 | 0.20 | 0.6856 ± 0.0026 | 0.6510 ± 0.0040 |
-| θ0 | unstopped 50k cap | 50,000 | 5.14 | 0.6486 ± 0.0114 | 0.6264 ± 0.0080 |
-| N_G(θ0) | best dev CE (early stop) | 0 | 0.00 | 0.6722 ± 0.0099 | 0.6511 ± 0.0038 |
-| N_G(θ0) | best dev acc (early stop) | 1,490 | 0.16 | 0.6853 ± 0.0044 | 0.6494 ± 0.0047 |
-| N_G(θ0) | unstopped 50k cap | 50,000 | 5.19 | 0.6431 ± 0.0108 | 0.6257 ± 0.0124 |
+| θ0 | best dev CE (early stop) | 688 | 0.07 | 0.6660 ± 0.0056 | 0.6520 ± 0.0061 |
+| θ0 | best dev acc (early stop) | 1,944 | 0.19 | 0.6843 ± 0.0051 | 0.6472 ± 0.0061 |
+| θ0 | unstopped 50k cap | 50,000 | 4.99 | 0.6455 ± 0.0107 | 0.6220 ± 0.0096 |
+| N_G(θ0) | best dev CE (early stop) | 0 | 0.00 | 0.6703 ± 0.0081 | 0.6498 ± 0.0054 |
+| N_G(θ0) | best dev acc (early stop) | 1,638 | 0.16 | 0.6838 ± 0.0072 | 0.6446 ± 0.0085 |
+| N_G(θ0) | unstopped 50k cap | 50,000 | 4.91 | 0.6442 ± 0.0086 | 0.6229 ± 0.0125 |
 
-Final round budgets (`K_init=3`, `K_post=2`): LLM-only = 768 fwd-equiv (1×), 43,717 output+thinking tok, $0.91, 274.5s; Num→LLM = 512 editing fwd-equiv + 192,000 AdamW fwd-equiv (3×), 34,324 output+thinking tok, $0.70, 221.3s.
+Final round budgets (`K_init=3`, `K_post=2`): LLM-only = 768 fwd-equiv (1×), 44,390 output+thinking tok, $0.93, 277.0s; Num→LLM = 512 editing fwd-equiv + 192,000 AdamW fwd-equiv (3×), 35,626 output+thinking tok, $0.72, 222.6s.
 
 ### 5. Paired McNemar Test (`LLM → Num` vs `Num only` on `test`, n=1821)
 
@@ -637,9 +640,12 @@ Final round budgets (`K_init=3`, `K_post=2`): LLM-only = 768 fwd-equiv (1×), 43
 | 2 | 121 | 153 | +32 | 0.0609 | 0.0611 |
 | 3 | 132 | 187 | +55 | 0.002446 | 0.002499 |
 | 4 | 76 | 104 | +28 | 0.04387 | 0.04417 |
-| **Pooled (5 seeds)** | **619** | **825** | **+206** | **6.533e-08** | **6.862e-08** |
+| 5 | 107 | 152 | +45 | 0.006148 | 0.006256 |
+| 6 | 82 | 134 | +52 | 0.0004918 | 0.0005202 |
+| 7 | 206 | 216 | +10 | 0.6614 | 0.6613 |
+| **Pooled (8 seeds)** | **1014** | **1327** | **+313** | **1.062e-10** | **1.13e-10** |
 
-*Note:* Pooled discordant counts sum across 5 seeds on the same 1821 test sentences. At the unique-sentence level (mean accuracy across 5 seeds), `LLM → Num` beats `Num only` on **352** sentences vs **270** worse (1199 tied; exact sign-test p = 0.001146).
+*Note:* Pooled discordant counts sum across 8 seeds on the same 1821 test sentences. At the unique-sentence level (mean accuracy across 8 seeds), `LLM → Num` beats `Num only` on **288** sentences vs **221** worse (1312 tied; exact sign-test p = 0.0034).
 
 ## Dataset / Run: `results/ext_scale_logreg_gemini-4-neon` (arch=`logreg`, seeds=[0, 1, 2, 3, 4], max replay diff=`0.00e+00`)
 
@@ -706,12 +712,12 @@ Per-hidden-unit W1/E L2 norms (mean ± SD across seeds; top-2 selected per seed 
 
 | Start | Criterion | Step selected | Wall s | Dev acc | Test acc |
 |---|---|---|---|---|---|
-| θ0 | best dev CE (early stop) | 2,660 | 0.14 | 0.6644 ± 0.0021 | 0.6500 ± 0.0020 |
-| θ0 | best dev acc (early stop) | 7,150 | 0.37 | 0.6798 ± 0.0021 | 0.6507 ± 0.0090 |
-| θ0 | unstopped 50k cap | 50,000 | 2.62 | 0.6654 ± 0.0063 | 0.6326 ± 0.0055 |
-| N_G(θ0) | best dev CE (early stop) | 1,470 | 0.08 | 0.6658 ± 0.0028 | 0.6518 ± 0.0016 |
-| N_G(θ0) | best dev acc (early stop) | 6,360 | 0.33 | 0.6787 ± 0.0010 | 0.6499 ± 0.0069 |
-| N_G(θ0) | unstopped 50k cap | 50,000 | 2.61 | 0.6654 ± 0.0063 | 0.6326 ± 0.0055 |
+| θ0 | best dev CE (early stop) | 2,660 | 0.13 | 0.6644 ± 0.0021 | 0.6500 ± 0.0020 |
+| θ0 | best dev acc (early stop) | 7,150 | 0.34 | 0.6798 ± 0.0021 | 0.6507 ± 0.0090 |
+| θ0 | unstopped 50k cap | 50,000 | 2.43 | 0.6654 ± 0.0063 | 0.6326 ± 0.0055 |
+| N_G(θ0) | best dev CE (early stop) | 1,470 | 0.07 | 0.6658 ± 0.0028 | 0.6518 ± 0.0016 |
+| N_G(θ0) | best dev acc (early stop) | 6,360 | 0.30 | 0.6787 ± 0.0010 | 0.6499 ± 0.0069 |
+| N_G(θ0) | unstopped 50k cap | 50,000 | 2.40 | 0.6654 ± 0.0063 | 0.6326 ± 0.0055 |
 
 Final round budgets (`K_init=3`, `K_post=2`): LLM-only = 768 fwd-equiv (1×), 31,668 output+thinking tok, $0.54, 197.1s; Num→LLM = 512 editing fwd-equiv + 192,000 AdamW fwd-equiv (3×), 25,477 output+thinking tok, $0.42, 154.5s.
 
@@ -793,12 +799,12 @@ Per-hidden-unit W1/E L2 norms (mean ± SD across seeds; top-2 selected per seed 
 
 | Start | Criterion | Step selected | Wall s | Dev acc | Test acc |
 |---|---|---|---|---|---|
-| θ0 | best dev CE (early stop) | 1,117 | 0.09 | 0.6693 ± 0.0007 | 0.6493 ± 0.0008 |
-| θ0 | best dev acc (early stop) | 3,633 | 0.30 | 0.6835 ± 0.0087 | 0.6469 ± 0.0077 |
-| θ0 | unstopped 50k cap | 50,000 | 4.08 | 0.6541 ± 0.0167 | 0.6335 ± 0.0039 |
+| θ0 | best dev CE (early stop) | 1,117 | 0.08 | 0.6693 ± 0.0007 | 0.6493 ± 0.0008 |
+| θ0 | best dev acc (early stop) | 3,633 | 0.27 | 0.6835 ± 0.0087 | 0.6469 ± 0.0077 |
+| θ0 | unstopped 50k cap | 50,000 | 3.69 | 0.6541 ± 0.0167 | 0.6335 ± 0.0039 |
 | N_G(θ0) | best dev CE (early stop) | 100 | 0.01 | 0.6701 ± 0.0007 | 0.6507 ± 0.0011 |
-| N_G(θ0) | best dev acc (early stop) | 4,183 | 0.34 | 0.6835 ± 0.0094 | 0.6412 ± 0.0041 |
-| N_G(θ0) | unstopped 50k cap | 50,000 | 4.08 | 0.6533 ± 0.0173 | 0.6304 ± 0.0056 |
+| N_G(θ0) | best dev acc (early stop) | 4,183 | 0.31 | 0.6835 ± 0.0094 | 0.6412 ± 0.0041 |
+| N_G(θ0) | unstopped 50k cap | 50,000 | 3.72 | 0.6533 ± 0.0173 | 0.6304 ± 0.0056 |
 
 Final round budgets (`K_init=3`, `K_post=2`): LLM-only = 768 fwd-equiv (1×), 44,008 output+thinking tok, $0.92, 274.4s; Num→LLM = 512 editing fwd-equiv + 192,000 AdamW fwd-equiv (3×), 32,717 output+thinking tok, $0.66, 202.5s.
 
@@ -878,12 +884,12 @@ Per-hidden-unit W1/E L2 norms (mean ± SD across seeds; top-2 selected per seed 
 
 | Start | Criterion | Step selected | Wall s | Dev acc | Test acc |
 |---|---|---|---|---|---|
-| θ0 | best dev CE (early stop) | 1,117 | 0.09 | 0.6693 ± 0.0007 | 0.6493 ± 0.0008 |
-| θ0 | best dev acc (early stop) | 3,633 | 0.30 | 0.6835 ± 0.0087 | 0.6469 ± 0.0077 |
-| θ0 | unstopped 50k cap | 50,000 | 4.10 | 0.6541 ± 0.0167 | 0.6335 ± 0.0039 |
+| θ0 | best dev CE (early stop) | 1,117 | 0.08 | 0.6693 ± 0.0007 | 0.6493 ± 0.0008 |
+| θ0 | best dev acc (early stop) | 3,633 | 0.27 | 0.6835 ± 0.0087 | 0.6469 ± 0.0077 |
+| θ0 | unstopped 50k cap | 50,000 | 3.67 | 0.6541 ± 0.0167 | 0.6335 ± 0.0039 |
 | N_G(θ0) | best dev CE (early stop) | 100 | 0.01 | 0.6701 ± 0.0007 | 0.6507 ± 0.0011 |
-| N_G(θ0) | best dev acc (early stop) | 4,183 | 0.34 | 0.6835 ± 0.0094 | 0.6412 ± 0.0041 |
-| N_G(θ0) | unstopped 50k cap | 50,000 | 4.10 | 0.6533 ± 0.0173 | 0.6304 ± 0.0056 |
+| N_G(θ0) | best dev acc (early stop) | 4,183 | 0.31 | 0.6835 ± 0.0094 | 0.6412 ± 0.0041 |
+| N_G(θ0) | unstopped 50k cap | 50,000 | 3.76 | 0.6533 ± 0.0173 | 0.6304 ± 0.0056 |
 
 Final round budgets (`K_init=3`, `K_post=2`): LLM-only = 997 fwd-equiv (1×), 76,692 output+thinking tok, $1.82, 537.3s; Num→LLM = 667 editing fwd-equiv + 192,000 AdamW fwd-equiv (3×), 44,030 output+thinking tok, $1.14, 347.0s.
 
@@ -907,8 +913,8 @@ Final round budgets (`K_init=3`, `K_post=2`): LLM-only = 997 fwd-equiv (1×), 76
 | `ext_tools_calc` | `mlp` | 3 | 5 | 0.6716 ± 0.0024 | 0.6495 ± 0.0178 | 0.6804 ± 0.0048 | 0.6747 ± 0.0007 | -0.0057 ± 0.0041 | -0.0172 ± 0.0030 | $2.97 |
 | `ext_tools_calcdot` | `mlp` | 3 | 5 | 0.6716 ± 0.0024 | 0.6407 ± 0.0118 | 0.6827 ± 0.0096 | 0.6797 ± 0.0088 | -0.0031 ± 0.0037 | -0.0176 ± 0.0142 | $2.58 |
 | `ext_tools_numpy` | `mlp` | 3 | 5 | 0.6716 ± 0.0024 | 0.6479 ± 0.0289 | 0.6923 ± 0.0098 | 0.6724 ± 0.0035 | -0.0199 ± 0.0129 | -0.0233 ± 0.0104 | $2.91 |
-| `ext_scale_attn640_gemini-4-neon` | `attn640` | 5 | 2 | 0.6814 ± 0.0088 | 0.6892 ± 0.0074 | 0.7087 ± 0.0207 | 0.6862 ± 0.0136 | -0.0225 ± 0.0196 | -0.0225 ± 0.0196 | $2.09 |
-| `ext_scale_deepmlp_gemini-4-neon` | `deepmlp` | 5 | 2 | 0.6722 ± 0.0099 | 0.6656 ± 0.0060 | 0.6846 ± 0.0131 | 0.6745 ± 0.0093 | -0.0101 ± 0.0191 | -0.0101 ± 0.0191 | $1.61 |
+| `ext_scale_attn640_gemini-4-neon` | `attn640` | 8 | 2 | 0.6802 ± 0.0077 | 0.6899 ± 0.0069 | 0.7129 ± 0.0169 | 0.6921 ± 0.0146 | -0.0208 ± 0.0168 | -0.0208 ± 0.0168 | $2.06 |
+| `ext_scale_deepmlp_gemini-4-neon` | `deepmlp` | 8 | 2 | 0.6703 ± 0.0081 | 0.6650 ± 0.0079 | 0.6897 ± 0.0143 | 0.6717 ± 0.0089 | -0.0179 ± 0.0208 | -0.0179 ± 0.0208 | $1.65 |
 | `ext_scale_logreg_gemini-4-neon` | `logreg` | 5 | 2 | 0.6743 ± 0.0039 | 0.6794 ± 0.0060 | 0.6924 ± 0.0067 | 0.6718 ± 0.0034 | -0.0206 ± 0.0062 | -0.0206 ± 0.0062 | $0.96 |
 | `pilot_gemini-4-neon` | `mlp` | 3 | 2 | 0.6716 ± 0.0024 | 0.6697 ± 0.0080 | 0.6896 ± 0.0107 | 0.6720 ± 0.0046 | -0.0176 ± 0.0063 | -0.0176 ± 0.0063 | $1.58 |
 | `ext_tools_numpy_gemini-4-neon` | `mlp` | 3 | 2 | 0.6716 ± 0.0024 | 0.6728 ± 0.0123 | 0.6793 ± 0.0081 | 0.6743 ± 0.0053 | -0.0050 ± 0.0070 | -0.0050 ± 0.0070 | $2.96 |

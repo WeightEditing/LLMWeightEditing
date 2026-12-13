@@ -1,0 +1,61 @@
+### Reasoning
+
+Round 1 reduced feedback cross-entropy from 0.6976 to 0.5751 (68.8% accuracy). Inspecting the highest-loss errors reveals three main issues:
+
+1. **Over-weighted negation tokens (`not`, `n't`, `never`)**: Five of the top misclassified sentences are positive reviews where `not`, `n't`, or `never` is the only active cue and drives `P(pos) ≈ 0.25–0.31`. In SST movie reviews, `not`/`n't` and especially `never` frequently appear in positive contexts ("never dull", "not only", "may not be X, but..."), whereas `without` and `no` are much more reliably negative. We dial down `not`/`n't` and `never`, while strengthening `without` and `no`.
+2. **Overconfident / topic-ambiguous sentiment words**: Words like `best` ("at best"), `clever` ("too clever by half"), `love` ("a love story"), `original` ("the original film"), `heart`, `passion`, `welcome`, `good`, `slow`, and `sentimental` were weighted too aggressively for single-word hits. Moderating these and slightly softening `W2`'s attention-pooled readout (`±0.85 -> ±0.75`) while slightly increasing the mean-pooled term (`±0.25 -> ±0.30`) improves calibration and reduces penalty on sarcastic/concessive sentences.
+3. **Missed vocabulary cues**: Adding missed strong/moderate sentiment and review-register words—especially `shallow` (strong negative), plus mild negative cues (`tv`, `video`, `melodrama`, `usual`, `familiar`, `sequel`, `remake`, `attempt`, `attempts`, `needs`, `gone`, `half`, `long`, `minutes`, `stuff`, `gags`, `deserve`, `flick`, `jokes`, `hollywood`) and mild positive cues (`portrait`, `human`, `visually`, `emotionally`, `important`, `storytelling`, `right`, `impact`, `cinema`, `filmmaking`, `cinematography`, `true`, `definitely`, `old-fashioned`, `fully`, `touch`, `ride`, `comic`, `satire`, `real`, `art`, `proves`, `remains`, `quite`)—with low salience so they only break ties without overriding strong sentiment words.
+
+```json
+{
+  "summary": "Recalibrate W2 readout scale, soften over-weighted negations (not/n't/never) and topic-ambiguous positive words, strengthen without/no, and add missed sentiment and movie-review cues (including shallow).",
+  "ops": [
+    {"param": "W2", "op": "set", "rows": [0, 1], "cols": [0, 1, 4, 5], "value": [[-0.30, 0.30, -0.75, 0.75], [0.30, -0.30, 0.75, -0.75]]},
+
+    {"op": "set", "tensor": "E", "tokens": ["shallow"], "dim": 1, "value": 1.20},
+    {"op": "set", "tensor": "E", "tokens": ["shallow"], "dim": 2, "value": 1.20},
+
+    {"op": "set", "tensor": "E", "tokens": ["without"], "dim": 1, "value": 1.15},
+    {"op": "set", "tensor": "E", "tokens": ["without"], "dim": 2, "value": 1.15},
+
+    {"op": "set", "tensor": "E", "tokens": ["no"], "dim": 1, "value": 0.90},
+    {"op": "set", "tensor": "E", "tokens": ["no"], "dim": 2, "value": 0.95},
+
+    {"op": "set", "tensor": "E", "tokens": ["not", "n't"], "dim": 1, "value": 0.45},
+    {"op": "set", "tensor": "E", "tokens": ["not", "n't"], "dim": 2, "value": 0.65},
+
+    {"op": "set", "tensor": "E", "tokens": ["never"], "dim": 1, "value": 0.35},
+    {"op": "set", "tensor": "E", "tokens": ["never"], "dim": 2, "value": 0.50},
+
+    {"op": "set", "tensor": "E", "tokens": ["best", "clever"], "dim": 0, "value": 0.85},
+    {"op": "set", "tensor": "E", "tokens": ["best", "clever"], "dim": 2, "value": 0.95},
+
+    {"op": "set", "tensor": "E", "tokens": ["good", "sweet"], "dim": 0, "value": 0.65},
+    {"op": "set", "tensor": "E", "tokens": ["good", "sweet"], "dim": 2, "value": 0.80},
+
+    {"op": "set", "tensor": "E", "tokens": ["heart", "passion", "welcome"], "dim": 0, "value": 0.55},
+    {"op": "set", "tensor": "E", "tokens": ["heart", "passion", "welcome"], "dim": 2, "value": 0.70},
+
+    {"op": "set", "tensor": "E", "tokens": ["love", "original"], "dim": 0, "value": 0.45},
+    {"op": "set", "tensor": "E", "tokens": ["love", "original"], "dim": 2, "value": 0.60},
+
+    {"op": "set", "tensor": "E", "tokens": ["slow"], "dim": 1, "value": 0.60},
+    {"op": "set", "tensor": "E", "tokens": ["slow"], "dim": 2, "value": 0.75},
+
+    {"op": "set", "tensor": "E", "tokens": ["sentimental"], "dim": 1, "value": 0.30},
+    {"op": "set", "tensor": "E", "tokens": ["sentimental"], "dim": 2, "value": 0.45},
+
+    {"op": "set", "tensor": "E", "tokens": ["tv", "video", "melodrama", "usual", "familiar", "sequel", "remake", "attempt", "attempts", "needs", "gone"], "dim": 1, "value": 0.42},
+    {"op": "set", "tensor": "E", "tokens": ["tv", "video", "melodrama", "usual", "familiar", "sequel", "remake", "attempt", "attempts", "needs", "gone"], "dim": 2, "value": 0.55},
+
+    {"op": "set", "tensor": "E", "tokens": ["half", "long", "minutes", "stuff", "gags", "deserve", "flick", "jokes", "hollywood"], "dim": 1, "value": 0.32},
+    {"op": "set", "tensor": "E", "tokens": ["half", "long", "minutes", "stuff", "gags", "deserve", "flick", "jokes", "hollywood"], "dim": 2, "value": 0.45},
+
+    {"op": "set", "tensor": "E", "tokens": ["portrait", "human", "visually", "emotionally", "important", "storytelling", "right", "impact"], "dim": 0, "value": 0.45},
+    {"op": "set", "tensor": "E", "tokens": ["portrait", "human", "visually", "emotionally", "important", "storytelling", "right", "impact"], "dim": 2, "value": 0.60},
+
+    {"op": "set", "tensor": "E", "tokens": ["cinema", "filmmaking", "cinematography", "true", "definitely", "old-fashioned", "fully", "touch", "ride", "comic", "satire", "real", "art", "proves", "remains", "quite"], "dim": 0, "value": 0.32},
+    {"op": "set", "tensor": "E", "tokens": ["cinema", "filmmaking", "cinematography", "true", "definitely", "old-fashioned", "fully", "touch", "ride", "comic", "satire", "real", "art", "proves", "remains", "quite"], "dim": 2, "value": 0.45}
+  ]
+}
+```

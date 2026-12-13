@@ -1,0 +1,103 @@
+The network's hidden layers cleanly separate into a single sentiment axis: layer-1 units `[0, 2, 4, 5, 7, 8, 9, 10, 11, 12, 14, 15]` drive positive layer-2 units, while `[1, 3, 6, 13]` drive negative layer-2 units (`u8`, `u11`). Calibration and class balance at `x = 0` are already close to optimal, so the main sources of error and overfitting are in `W1`:
+
+1. **Under-weighted or wrong-sign sentiment words**: Unambiguously positive words (`excellent`, `engaging`, `clever`, `great`, `charm`, `hilarious`, `sweet`) have weak weights, and `classic`, `emotional`, `wit`, `humor` have negative weights. Conversely, `lacks`, `boring`, `cliches`, `silly`, and `without` are under-weighted negatively. I shift these along the layer-1 sentiment axis.
+2. **Spuriously strong neutral/content words**: Neutral words like `year`, `things`, `movie`, `director`, `despite`, `psychological`, `likely`, `characters`, `dialogue` (and to a lesser extent `comes`, `look`, `come`, `people`, `filmmaker`, `music`, `history`, `children`, `years`, `plot`, `like`) carry large sentiment weights that cause confident errors on the feedback set and hurt generalization. I shrink their `W1` columns toward zero, and slightly dampen `best` (`0.8x`) to reduce overconfidence on idioms like "at best".
+
+```json
+{
+  "summary": "Boost under-weighted/wrong-sign sentiment words along the layer-1 sentiment axis and shrink spuriously strong neutral/content words in W1.",
+  "ops": [
+    {
+      "param": "W1",
+      "op": "add",
+      "rows": [0, 2, 4, 5, 7, 8, 9, 10, 11, 12, 14, 15],
+      "cols": ["excellent", "classic"],
+      "value": 0.08
+    },
+    {
+      "param": "W1",
+      "op": "add",
+      "rows": [1, 3, 6, 13],
+      "cols": ["excellent", "classic"],
+      "value": -0.08
+    },
+    {
+      "param": "W1",
+      "op": "add",
+      "rows": [0, 2, 4, 5, 7, 8, 9, 10, 11, 12, 14, 15],
+      "cols": ["engaging", "clever", "emotional", "wit"],
+      "value": 0.06
+    },
+    {
+      "param": "W1",
+      "op": "add",
+      "rows": [1, 3, 6, 13],
+      "cols": ["engaging", "clever", "emotional", "wit"],
+      "value": -0.06
+    },
+    {
+      "param": "W1",
+      "op": "add",
+      "rows": [0, 2, 4, 5, 7, 8, 9, 10, 11, 12, 14, 15],
+      "cols": ["great", "charm", "humor", "hilarious", "sweet"],
+      "value": 0.04
+    },
+    {
+      "param": "W1",
+      "op": "add",
+      "rows": [1, 3, 6, 13],
+      "cols": ["great", "charm", "humor", "hilarious", "sweet"],
+      "value": -0.04
+    },
+    {
+      "param": "W1",
+      "op": "add",
+      "rows": [0, 2, 4, 5, 7, 8, 9, 10, 11, 12, 14, 15],
+      "cols": ["lacks", "boring", "cliches"],
+      "value": -0.05
+    },
+    {
+      "param": "W1",
+      "op": "add",
+      "rows": [1, 3, 6, 13],
+      "cols": ["lacks", "boring", "cliches"],
+      "value": 0.05
+    },
+    {
+      "param": "W1",
+      "op": "add",
+      "rows": [0, 2, 4, 5, 7, 8, 9, 10, 11, 12, 14, 15],
+      "cols": ["silly", "without"],
+      "value": -0.03
+    },
+    {
+      "param": "W1",
+      "op": "add",
+      "rows": [1, 3, 6, 13],
+      "cols": ["silly", "without"],
+      "value": 0.03
+    },
+    {
+      "param": "W1",
+      "op": "scale",
+      "rows": "all",
+      "cols": ["year", "things", "movie", "director", "despite", "psychological", "likely", "characters", "dialogue"],
+      "value": 0.35
+    },
+    {
+      "param": "W1",
+      "op": "scale",
+      "rows": "all",
+      "cols": ["comes", "look", "come", "people", "filmmaker", "music", "history", "children", "years", "plot", "like"],
+      "value": 0.65
+    },
+    {
+      "param": "W1",
+      "op": "scale",
+      "rows": "all",
+      "cols": ["best"],
+      "value": 0.8
+    }
+  ]
+}
+```

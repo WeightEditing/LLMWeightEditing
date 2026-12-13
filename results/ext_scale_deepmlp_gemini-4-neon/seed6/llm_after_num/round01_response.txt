@@ -1,0 +1,31 @@
+The network operates primarily along a 1D sentiment axis in layer 1: units `[7, 9, 10, 12, 15]` drive positive logits (via layer-2 units `u0, u3, u4`), while units `[0, 1, 2, 3, 4, 5, 6, 8, 11, 13, 14]` drive negative logits (via `u2, u5, u7, u8, u10, u11, u12, u14, u15`).
+
+Inspecting `W1` and the highest-loss errors reveals two systematic issues:
+1. **Overconfident weights on generic/non-sentiment words**: Words like `movie`, `plot`, `year`, `things`, `despite`, `director`, `psychological`, `likely`, `watching`, `characters`, `dialogue`, `film 's`, `study`, and `like` carry disproportionately large weights (e.g., `movie` alone yields P(pos)=0.224; `plot` is weighted more negatively than `dull`; `year` alone yields P(pos)=0.758; `psychological` is strongly negative). Shrinking these toward zero preserves any mild distributional signal while reducing high-loss overconfident errors and improving generalization.
+2. **Mis-signed or underweighted sentiment words**: `without` is currently slightly positive despite being a strong negative cue in movie reviews; `engaging`, `excellent`, `hilarious`, and `lacks` are underweighted relative to comparable sentiment words (`fun`, `compelling`, `lack`).
+
+This patch applies targeted `W1` shrinkage to the overfitted generic features and strengthens/corrects the five unambiguous sentiment words.
+
+```json
+{
+  "summary": "Shrink overconfident weights on generic/non-sentiment features in W1, flip 'without' to moderately negative, and strengthen underweighted sentiment words ('excellent', 'hilarious', 'engaging', 'lacks').",
+  "ops": [
+    {"param": "W1", "op": "scale", "rows": "all", "cols": ["movie", "year", "things", "watching"], "value": 0.35},
+    {"param": "W1", "op": "scale", "rows": "all", "cols": ["film 's"], "value": 0.30},
+    {"param": "W1", "op": "scale", "rows": "all", "cols": ["psychological"], "value": 0.25},
+    {"param": "W1", "op": "scale", "rows": "all", "cols": ["despite"], "value": 0.15},
+    {"param": "W1", "op": "scale", "rows": "all", "cols": ["director", "likely"], "value": 0.40},
+    {"param": "W1", "op": "scale", "rows": "all", "cols": ["plot", "characters"], "value": 0.45},
+    {"param": "W1", "op": "scale", "rows": "all", "cols": ["dialogue"], "value": 0.50},
+    {"param": "W1", "op": "scale", "rows": "all", "cols": ["study"], "value": 0.55},
+    {"param": "W1", "op": "scale", "rows": "all", "cols": ["like"], "value": 0.70},
+    {"param": "W1", "op": "set", "rows": [7, 9, 10, 12, 15], "cols": ["without"], "value": -0.07},
+    {"param": "W1", "op": "set", "rows": [0, 1, 2, 3, 4, 5, 6, 8, 11, 13, 14], "cols": ["without"], "value": 0.06},
+    {"param": "W1", "op": "scale", "rows": "all", "cols": ["excellent"], "value": 1.6},
+    {"param": "W1", "op": "scale", "rows": "all", "cols": ["hilarious"], "value": 1.4},
+    {"param": "W1", "op": "scale", "rows": "all", "cols": ["lacks"], "value": 1.5},
+    {"param": "W1", "op": "add", "rows": [7, 9, 10, 12, 15], "cols": ["engaging"], "value": 0.07},
+    {"param": "W1", "op": "add", "rows": [0, 1, 2, 3, 4, 5, 6, 8, 11, 13, 14], "cols": ["engaging"], "value": -0.04}
+  ]
+}
+```

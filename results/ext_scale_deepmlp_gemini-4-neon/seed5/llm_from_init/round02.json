@@ -1,0 +1,34 @@
+{
+ "round": 2,
+ "arch": "deepmlp",
+ "ce_before": 0.5905499831554188,
+ "prompt_sha256": "861b051596377134513556d12b7890cdff3b1802b64d1599c71ba09fc87234f8",
+ "prompt_chars": 36791,
+ "editor_model": "gemini-4-neon",
+ "editor_effort": "medium",
+ "wall_s": 71.75330305099487,
+ "attempts": 1,
+ "stop_reason": "STOP",
+ "models": [
+  "gemini-4-neon"
+ ],
+ "usage": {
+  "input_tokens": 30571,
+  "cache_creation_input_tokens": null,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 10840,
+  "thinking_tokens": 9334
+ },
+ "cost_usd": 0.254313,
+ "tools": null,
+ "max_tool_calls": null,
+ "num_turns": 1,
+ "tool_calls": 0,
+ "ce_candidate": 0.5708147081342465,
+ "summary": "Add concave tail damping to layer-2 sentiment units, soften negation readout weights, fix self-triggering negators, and recalibrate ambiguous lexicon weights.",
+ "error": null,
+ "n_params_changed": 82,
+ "n_ops": 21,
+ "outcome": "accepted",
+ "ce_after": 0.5708147081342465
+}

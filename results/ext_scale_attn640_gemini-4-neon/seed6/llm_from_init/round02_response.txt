@@ -1,0 +1,208 @@
+### Reasoning
+The Round 1 model reached 0.5732 CE (69.5% accuracy), and the misclassified sentences reveal three systematic issues:
+
+1. **Overly sharp salience attention (`W_K[0, 4] = 4.0`, strong `d4 = 1.3`)**: A single strong token got $\exp(5.2) \approx 181$ attention weight vs. $55$ for medium words and $11$ for weak words. This caused winner-take-all saturation—one strong word could override two medium words (e.g., `flaws` overriding `good` + `intriguing`) and produce ~0.88 overconfidence on single-word errors. Lowering `W_K[0, 4]` to `2.6` and capping strong-word salience `d4` at `1.0` (matching medium words) lets sentiment words combine additively while still preventing length dilution.
+2. **Overweighted negation tokens**: Giving `not`, `n't`, `no`, `never` a weight of `1.1` produced ~0.78 negative confidence when they appeared without other sentiment words, causing 5 of the top 8 highest-loss errors. Reducing frequent negations (`n't`, `not`, `no`, `never`, `barely`, `hardly`, `rarely`) to `d1 = 0.65, d4 = 0.8` and stronger negative pronouns (`nothing`, `without`, `neither`, `none`, `nor`, `nobody`) to `d1 = 0.9, d4 = 0.95` calibrates their unigram effect.
+3. **Lexicon refinements**: Tone down context-dependent/topical words that were too strong (`slow`, `flaws`, `cold`, `dead`, `heavy`, `dry`, `sad`, `strange`, `weird`, `odd`, `original`, `love`, `sentimental`, `little`, etc.) and add a few missing cues (`entertainment`, `power`, `better`, `occasionally`, `episode`).
+
+```json
+{
+  "summary": "Soften attention salience sharpness so multiple sentiment words combine additively, calibrate negation weights, and refine noisy/missing lexicon entries.",
+  "ops": [
+    {
+      "param": "W_K",
+      "op": "set",
+      "rows": 0,
+      "cols": 4,
+      "value": 2.6
+    },
+    {
+      "op": "set",
+      "tensor": "E",
+      "tokens": [
+        "best", "great", "compelling", "entertaining", "fascinating",
+        "beautiful", "beautifully", "engaging", "powerful", "excellent",
+        "hilarious", "moving", "touching", "enjoyable", "brilliant",
+        "gorgeous", "memorable", "perfect", "pleasure", "remarkable",
+        "terrific", "impressive", "perfectly", "refreshing", "satisfying",
+        "wonderful", "charming", "delightful", "gem", "heartfelt",
+        "intoxicating", "splendid", "winning", "affecting", "endearing",
+        "extraordinary", "masterpiece",
+        "bad", "dull", "cliches", "worst", "boring",
+        "lack", "lacks", "silly", "tired", "nowhere",
+        "cold", "flat", "mess", "predictable", "wrong",
+        "derivative", "flaws", "heavy", "lacking", "contrived",
+        "fails", "formula", "loud", "obvious", "pretentious",
+        "shallow", "slow", "suffers", "uneven", "unfunny",
+        "amateurish", "bland", "devoid", "dumb", "endless",
+        "laughable", "manipulative", "problem", "annoying", "cheap",
+        "clichés", "dead", "drag", "dry", "forgettable",
+        "forgotten", "generic", "holes", "listless", "loses"
+      ],
+      "dim": 4,
+      "value": 1.0
+    },
+    {
+      "op": "set",
+      "tensor": "E",
+      "tokens": ["n't", "not", "no", "never", "barely", "hardly", "rarely"],
+      "dim": 1,
+      "value": 0.65
+    },
+    {
+      "op": "set",
+      "tensor": "E",
+      "tokens": ["n't", "not", "no", "never", "barely", "hardly", "rarely"],
+      "dim": 4,
+      "value": 0.8
+    },
+    {
+      "op": "set",
+      "tensor": "E",
+      "tokens": ["nothing", "without", "neither", "none", "nor", "nobody"],
+      "dim": 1,
+      "value": 0.9
+    },
+    {
+      "op": "set",
+      "tensor": "E",
+      "tokens": ["nothing", "without", "neither", "none", "nor", "nobody"],
+      "dim": 4,
+      "value": 0.95
+    },
+    {
+      "op": "set",
+      "tensor": "E",
+      "tokens": "little",
+      "dim": [1, 4],
+      "value": 0.0
+    },
+    {
+      "op": "set",
+      "tensor": "E",
+      "tokens": "love",
+      "dim": 0,
+      "value": 0.8
+    },
+    {
+      "op": "set",
+      "tensor": "E",
+      "tokens": "original",
+      "dim": 0,
+      "value": 0.7
+    },
+    {
+      "op": "set",
+      "tensor": "E",
+      "tokens": ["performances", "performance", "cinema"],
+      "dim": 0,
+      "value": 0.4
+    },
+    {
+      "op": "set",
+      "tensor": "E",
+      "tokens": ["life", "real", "romantic", "documentary"],
+      "dim": 0,
+      "value": 0.3
+    },
+    {
+      "op": "set",
+      "tensor": "E",
+      "tokens": "entertainment",
+      "dim": 0,
+      "value": 0.5
+    },
+    {
+      "op": "set",
+      "tensor": "E",
+      "tokens": "power",
+      "dim": 0,
+      "value": 0.4
+    },
+    {
+      "op": "set",
+      "tensor": "E",
+      "tokens": ["entertainment", "power"],
+      "dim": 4,
+      "value": 0.6
+    },
+    {
+      "op": "set",
+      "tensor": "E",
+      "tokens": ["flaws", "holes", "nowhere"],
+      "dim": 1,
+      "value": 1.1
+    },
+    {
+      "op": "set",
+      "tensor": "E",
+      "tokens": ["cold", "slow"],
+      "dim": 1,
+      "value": 1.0
+    },
+    {
+      "op": "set",
+      "tensor": "E",
+      "tokens": "dead",
+      "dim": 1,
+      "value": 0.9
+    },
+    {
+      "op": "set",
+      "tensor": "E",
+      "tokens": ["heavy", "dry", "melodrama"],
+      "dim": 1,
+      "value": 0.8
+    },
+    {
+      "op": "set",
+      "tensor": "E",
+      "tokens": ["lost", "instead", "sentimental", "trouble"],
+      "dim": 1,
+      "value": 0.7
+    },
+    {
+      "op": "set",
+      "tensor": "E",
+      "tokens": ["difficult", "falls", "impossible", "low", "angst"],
+      "dim": 1,
+      "value": 0.6
+    },
+    {
+      "op": "set",
+      "tensor": "E",
+      "tokens": ["sad", "fall", "strange", "weird", "odd", "downright", "goofy"],
+      "dim": 1,
+      "value": 0.5
+    },
+    {
+      "op": "set",
+      "tensor": "E",
+      "tokens": "guilty",
+      "dim": 1,
+      "value": 0.4
+    },
+    {
+      "op": "set",
+      "tensor": "E",
+      "tokens": ["just", "plot", "long", "script", "hard", "thing", "ultimately", "material", "sex"],
+      "dim": 1,
+      "value": 0.35
+    },
+    {
+      "op": "set",
+      "tensor": "E",
+      "tokens": ["better", "occasionally", "episode"],
+      "dim": 1,
+      "value": 0.45
+    },
+    {
+      "op": "set",
+      "tensor": "E",
+      "tokens": ["better", "occasionally", "episode"],
+      "dim": 4,
+      "value": 0.6
+    }
+  ]
+}
+```

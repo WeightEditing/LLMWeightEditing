@@ -1,0 +1,46 @@
+The network is currently near random initialization (cross-entropy 0.6924, predicting positive with P≈0.53 on almost every sentence). In round 1, I will zero out the random weights and wire a clean, well-calibrated sentiment classifier with an explicit negation-gating circuit:
+
+- **Layer 1**:
+  - `h0`: tiered positive sentiment score over positive vocabulary features (+0.25 to +1.25).
+  - `h1`: tiered negative sentiment score over negative and negation features (+0.25 to +1.35).
+  - `h3`: no-negation indicator `ReLU(1 - 6 * sum(negators))`, which equals `1.0` when no negation token is active and `0.0` when any negation token (`not`, `n't`, `no`, `never`, `does n't`, `nothing`, `without`, `ca n't`, `'s not`, `lack`, `lacks`, `neither`, `barely`, `none`, `nor`, `nowhere`, `hardly`, `nobody`) is present.
+- **Layer 2**:
+  - `u0 = h0` (positive score), `u1 = h1` (negative score), and `u3 = ReLU(h0 - 5 * h3)` which equals `h0` when a negator is present and `0` otherwise.
+- **Layer 3**:
+  - `W3` maps `u0` to positive (`±1.3`), `u1` to negative (`±1.3`), and `u3` to negative (`±1.2`) to neutralize positive words under negation without over-penalizing constructions like "not only great". `b3 = [0.0, 0.04]` keeps all-zero inputs near 50/50.
+
+```json
+{
+  "summary": "Replace random initialization with a tiered lexical sentiment circuit (h0 positive, h1 negative) plus a ReLU negation gate (h3, u3) that neutralizes positive features when a negator is present.",
+  "ops": [
+    {"param": "W1", "op": "set", "rows": "all", "cols": "all", "value": 0.0},
+    {"param": "b1", "op": "set", "idx": "all", "value": 0.0},
+    {"param": "W2", "op": "set", "rows": "all", "cols": "all", "value": 0.0},
+    {"param": "b2", "op": "set", "idx": "all", "value": 0.0},
+    {"param": "W3", "op": "set", "rows": "all", "cols": "all", "value": 0.0},
+    {"param": "b3", "op": "set", "idx": "all", "value": [0.0, 0.04]},
+
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["great", "excellent", "hilarious", "beautiful", "beautifully", "compelling", "entertaining", "fascinating", "engaging", "powerful"], "value": 1.25},
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["best", "funny", "fun", "charm", "smart", "intelligent", "solid", "amusing", "moving", "touching", "rare"], "value": 1.05},
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["good", "love", "heart", "sweet", "clever", "original", "classic", "surprisingly", "wit", "welcome", "works", "interesting", "emotional", "laughs", "manages", "worth", "entertainment"], "value": 0.80},
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["performances", "performance", "humor", "special", "human", "true", "visual", "storytelling", "comic", "power", "proves", "quirky", "cinematic", "complex"], "value": 0.55},
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["makes", "life", "films", "drama", "new", "real", "sense", "world", "cast", "quite", "american", "young", "romantic", "cinema", "family", "documentary", "history", "gives", "takes", "tale", "feeling", "filmmaking", "music", "offers", "right", "study", "style", "sure", "actually", "children", "home", "satire", "screen", "debut", "images", "stories", "women", "years", "able", "animation", "easily", "filmmaker", "psychological", "turn"], "value": 0.25},
+
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["bad", "dull", "worst", "boring", "cliches", "tired"], "value": 1.35},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["nothing", "lack", "lacks", "neither", "none", "nor", "nowhere", "silly", "barely", "hardly", "nobody"], "value": 1.00},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["tries", "trying", "exercise", "tv", "video", "feels like", "'s just", "lost", "no", "does n't"], "value": 0.70},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["n't", "not", "never", "'s not", "ca n't", "instead", "familiar", "minutes", "short", "just", "plot", "script", "long", "flick", "old", "premise", "half", "care", "effort", "try", "'ve seen"], "value": 0.45},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["little", "feels", "without", "hard", "seen", "hollywood", "ultimately", "ca", "horror", "material", "bit", "dialogue", "title", "did", "idea", "need", "probably", "point", "looks", "project", "sort", "got", "leave", "left", "straight"], "value": 0.25},
+
+    {"param": "b1", "op": "set", "idx": 3, "value": 1.0},
+    {"param": "W1", "op": "set", "rows": 3, "cols": ["n't", "not", "no", "never", "does n't", "nothing", "without", "ca n't", "'s not", "lack", "lacks", "neither", "barely", "none", "nor", "nowhere", "hardly", "nobody"], "value": -6.0},
+
+    {"param": "W2", "op": "set", "rows": 0, "cols": 0, "value": 1.0},
+    {"param": "W2", "op": "set", "rows": 1, "cols": 1, "value": 1.0},
+    {"param": "W2", "op": "set", "rows": 3, "cols": 0, "value": 1.0},
+    {"param": "W2", "op": "set", "rows": 3, "cols": 3, "value": -5.0},
+
+    {"param": "W3", "op": "set", "rows": [0, 1], "cols": [0, 1, 3], "value": [[-1.3, 1.3, 1.2], [1.3, -1.3, -1.2]]}
+  ]
+}
+```

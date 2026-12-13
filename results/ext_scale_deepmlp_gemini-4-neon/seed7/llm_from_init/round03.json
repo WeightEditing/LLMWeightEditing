@@ -1,0 +1,34 @@
+{
+ "round": 3,
+ "arch": "deepmlp",
+ "ce_before": 0.593186146642672,
+ "prompt_sha256": "c2bd4fac7e853b067b1a538961b9c14257cb69a46fa8cc0f07aed126a30e3aa6",
+ "prompt_chars": 37221,
+ "editor_model": "gemini-4-neon",
+ "editor_effort": "medium",
+ "wall_s": 71.6720290184021,
+ "attempts": 1,
+ "stop_reason": "STOP",
+ "models": [
+  "gemini-4-neon"
+ ],
+ "usage": {
+  "input_tokens": 30629,
+  "cache_creation_input_tokens": null,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 11543,
+  "thinking_tokens": 10474
+ },
+ "cost_usd": 0.265032,
+ "tools": null,
+ "max_tool_calls": null,
+ "num_turns": 1,
+ "tool_calls": 0,
+ "ce_candidate": 0.5686500279100549,
+ "summary": "Zero out spurious positive weights on neutral nouns, moderate overconfident ambiguous positive words, gently calibrate positive output scale, and refine mild negative weights while preserving negation strength.",
+ "error": null,
+ "n_params_changed": 98,
+ "n_ops": 18,
+ "outcome": "accepted",
+ "ce_after": 0.5686500279100549
+}

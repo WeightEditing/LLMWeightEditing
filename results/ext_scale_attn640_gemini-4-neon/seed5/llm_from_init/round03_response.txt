@@ -1,0 +1,195 @@
+For the final round, I will make three targeted, generalizable refinements:
+1. **Gentle recency bias via `pos_emb[:, 2]`**: Movie reviews frequently open with a concession ("While the performances are engaging...", "At best...", "loaded with good intentions, but...") and place the verdict later. Adding a mild linear ramp (`0.008 * t`) to the salience key dimension `d2` gives later sentiment cues modestly higher attention weight.
+2. **Rebalance `W2` readout**: Shifting slightly from attention-pooled sentiment (`0.75 -> 0.68`) toward mean sentiment (`0.30 -> 0.35`) reduces overconfidence on sentences containing only one incidental sentiment word while preserving confidence when multiple cues agree.
+3. **Vocabulary cleanup**: Zero out noisy/ambiguous words (`quite`, `sentimental`, `die`, `fall`), soften context-dependent positives (`best`, `clever`, `welcome`, `intelligence`, `love`) and negations/modifiers (`not`, `n't`, `never`, `usual`, `strange`, `weird`), and mildly adjust `cinematic`, `tv`, and `half`.
+
+```json
+{
+  "summary": "Add a gentle recency ramp in pos_emb key salience for concessive movie-review structure, rebalance W2 between mean and attention-pooled sentiment, and clean up ambiguous or over-weighted tokens.",
+  "ops": [
+    {
+      "param": "pos_emb",
+      "op": "set",
+      "rows": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23],
+      "cols": [2],
+      "value": [
+        [0.0], [0.008], [0.016], [0.024], [0.032], [0.04],
+        [0.048], [0.056], [0.064], [0.072], [0.08], [0.088],
+        [0.096], [0.104], [0.112], [0.12], [0.128], [0.136],
+        [0.144], [0.152], [0.16], [0.168], [0.176], [0.184]
+      ]
+    },
+    {
+      "param": "W2",
+      "op": "set",
+      "rows": [0, 1],
+      "cols": [0, 1, 4, 5],
+      "value": [
+        [-0.35, 0.35, -0.68, 0.68],
+        [0.35, -0.35, 0.68, -0.68]
+      ]
+    },
+    {
+      "op": "set",
+      "tensor": "E",
+      "tokens": ["quite", "sentimental", "die", "fall"],
+      "dim": "all",
+      "value": 0.0
+    },
+    {
+      "op": "set",
+      "tensor": "E",
+      "tokens": ["best"],
+      "dim": 0,
+      "value": 0.7
+    },
+    {
+      "op": "set",
+      "tensor": "E",
+      "tokens": ["best"],
+      "dim": 2,
+      "value": 0.85
+    },
+    {
+      "op": "set",
+      "tensor": "E",
+      "tokens": ["clever"],
+      "dim": 0,
+      "value": 0.75
+    },
+    {
+      "op": "set",
+      "tensor": "E",
+      "tokens": ["clever"],
+      "dim": 2,
+      "value": 0.85
+    },
+    {
+      "op": "set",
+      "tensor": "E",
+      "tokens": ["intelligence"],
+      "dim": 0,
+      "value": 0.55
+    },
+    {
+      "op": "set",
+      "tensor": "E",
+      "tokens": ["intelligence"],
+      "dim": 2,
+      "value": 0.7
+    },
+    {
+      "op": "set",
+      "tensor": "E",
+      "tokens": ["welcome", "love"],
+      "dim": 0,
+      "value": 0.35
+    },
+    {
+      "op": "set",
+      "tensor": "E",
+      "tokens": ["welcome", "love"],
+      "dim": 2,
+      "value": 0.5
+    },
+    {
+      "op": "set",
+      "tensor": "E",
+      "tokens": ["cinematic"],
+      "dim": 0,
+      "value": 0.4
+    },
+    {
+      "op": "set",
+      "tensor": "E",
+      "tokens": ["cinematic"],
+      "dim": 2,
+      "value": 0.55
+    },
+    {
+      "op": "set",
+      "tensor": "E",
+      "tokens": ["not", "n't"],
+      "dim": 1,
+      "value": 0.4
+    },
+    {
+      "op": "set",
+      "tensor": "E",
+      "tokens": ["not", "n't"],
+      "dim": 2,
+      "value": 0.58
+    },
+    {
+      "op": "set",
+      "tensor": "E",
+      "tokens": ["never"],
+      "dim": 1,
+      "value": 0.28
+    },
+    {
+      "op": "set",
+      "tensor": "E",
+      "tokens": ["never"],
+      "dim": 2,
+      "value": 0.4
+    },
+    {
+      "op": "set",
+      "tensor": "E",
+      "tokens": ["usual"],
+      "dim": 1,
+      "value": 0.3
+    },
+    {
+      "op": "set",
+      "tensor": "E",
+      "tokens": ["usual"],
+      "dim": 2,
+      "value": 0.45
+    },
+    {
+      "op": "set",
+      "tensor": "E",
+      "tokens": ["strange", "weird"],
+      "dim": 1,
+      "value": 0.25
+    },
+    {
+      "op": "set",
+      "tensor": "E",
+      "tokens": ["strange", "weird"],
+      "dim": 2,
+      "value": 0.4
+    },
+    {
+      "op": "set",
+      "tensor": "E",
+      "tokens": ["tv"],
+      "dim": 1,
+      "value": 0.5
+    },
+    {
+      "op": "set",
+      "tensor": "E",
+      "tokens": ["tv"],
+      "dim": 2,
+      "value": 0.65
+    },
+    {
+      "op": "set",
+      "tensor": "E",
+      "tokens": ["half"],
+      "dim": 1,
+      "value": 0.4
+    },
+    {
+      "op": "set",
+      "tensor": "E",
+      "tokens": ["half"],
+      "dim": 2,
+      "value": 0.55
+    }
+  ]
+}
+```

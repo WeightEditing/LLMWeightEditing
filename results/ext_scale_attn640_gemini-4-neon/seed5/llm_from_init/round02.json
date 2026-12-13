@@ -1,0 +1,34 @@
+{
+ "round": 2,
+ "arch": "attn640",
+ "ce_before": 0.5751005491777966,
+ "prompt_sha256": "07990d1631048fe4a6ed4d0123a889610e824e218f145997f046673b353f1d94",
+ "prompt_chars": 53092,
+ "editor_model": "gemini-4-neon",
+ "editor_effort": "medium",
+ "wall_s": 102.90960502624512,
+ "attempts": 1,
+ "stop_reason": "STOP",
+ "models": [
+  "gemini-4-neon"
+ ],
+ "usage": {
+  "input_tokens": 41215,
+  "cache_creation_input_tokens": null,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 15623,
+  "thinking_tokens": 13560
+ },
+ "cost_usd": 0.35799,
+ "tools": null,
+ "max_tool_calls": null,
+ "num_turns": 1,
+ "tool_calls": 0,
+ "ce_candidate": 0.5491026650711827,
+ "summary": "Recalibrate W2 readout scale, soften over-weighted negations (not/n't/never) and topic-ambiguous positive words, strengthen without/no, and add missed sentiment and movie-review cues (including shallow).",
+ "error": null,
+ "n_params_changed": 130,
+ "n_ops": 31,
+ "outcome": "accepted",
+ "ce_after": 0.5491026650711827
+}

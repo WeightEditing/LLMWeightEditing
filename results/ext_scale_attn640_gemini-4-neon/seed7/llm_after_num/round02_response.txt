@@ -1,0 +1,63 @@
+### Reasoning
+1. **Calibration (temperature scaling)**: With 79.7% accuracy (102/128) and mean CE 0.4628, the 26 misclassified sentences contribute ~0.19 to the CE, leaving an average CE of ~0.34 (average confidence only ~0.71) on the 102 correctly classified sentences. Scaling `W2` and `b2` jointly by `1.35` sharpens the logits to fix this underconfidence without shifting the decision boundary.
+2. **Dampen noisy positional embeddings**: `pos_emb` contains large, irregular projections onto the sentiment axis (e.g., strongly negative at `t11` and strongly positive at `t14`/`t20`), which is overfitting noise for sentence-level sentiment. Scaling `pos_emb` by `0.35` reduces positional variance while preserving the mean offset.
+3. **Shrink spuriously biased neutral tokens**: Neutral tokens like `director`, `year`, `audience`, `viewers`, `title`, `american`, `picture`, `scene`, `study`, and proper names carry large spurious sentiment biases (directly causing several misclassifications). Scaling these by `0.45` (and mildly scaling `film`, `movie`, `plot` by `0.6`) prevents neutral words from overriding genuine sentiment cues.
+4. **Boost remaining underweighted sentiment tokens**: Add a small step along the sentiment axis (`W2[1] - W2[0]`) for clearly positive words (`humor`, `nice`, `passion`, `sophisticated`, `humanity`, `intelligence`, `imagination`, `ambitious`, `gentle`, `colorful`, `crafted`, `genuine`, `strong`, `affecting`) and negative words (`holes`, `heavy`, `cold`, `formula`, `remake`, `gags`, `lost`, `falls`, `mess`, `unfunny`, `listless`, `dry`).
+
+```json
+{
+  "summary": "Calibrate output logits by scaling W2 and b2 by 1.35, dampen noisy positional embeddings, shrink spuriously biased neutral token embeddings, and mildly boost remaining underweighted positive and negative sentiment tokens.",
+  "ops": [
+    {
+      "param": "pos_emb",
+      "op": "scale",
+      "rows": "all",
+      "cols": "all",
+      "value": 0.35
+    },
+    {
+      "op": "scale",
+      "tensor": "E",
+      "tokens": ["director", "year", "years", "title", "american", "picture", "scene", "audience", "viewers", "study", "version", "country", "case", "frame", "credits", "robert", "john", "michael", "allen", "moore", "world"],
+      "dim": "all",
+      "value": 0.45
+    },
+    {
+      "op": "scale",
+      "tensor": "E",
+      "tokens": ["film", "movie", "plot"],
+      "dim": "all",
+      "value": 0.6
+    },
+    {"op": "add", "tensor": "E", "tokens": ["humor", "nice", "passion", "sophisticated", "humanity", "intelligence", "imagination", "ambitious", "gentle", "colorful", "crafted", "genuine", "strong", "affecting"], "dim": 0, "value": 0.06},
+    {"op": "add", "tensor": "E", "tokens": ["humor", "nice", "passion", "sophisticated", "humanity", "intelligence", "imagination", "ambitious", "gentle", "colorful", "crafted", "genuine", "strong", "affecting"], "dim": 1, "value": 0.08},
+    {"op": "add", "tensor": "E", "tokens": ["humor", "nice", "passion", "sophisticated", "humanity", "intelligence", "imagination", "ambitious", "gentle", "colorful", "crafted", "genuine", "strong", "affecting"], "dim": 2, "value": -0.09},
+    {"op": "add", "tensor": "E", "tokens": ["humor", "nice", "passion", "sophisticated", "humanity", "intelligence", "imagination", "ambitious", "gentle", "colorful", "crafted", "genuine", "strong", "affecting"], "dim": 3, "value": -0.05},
+    {"op": "add", "tensor": "E", "tokens": ["humor", "nice", "passion", "sophisticated", "humanity", "intelligence", "imagination", "ambitious", "gentle", "colorful", "crafted", "genuine", "strong", "affecting"], "dim": 4, "value": -0.09},
+    {"op": "add", "tensor": "E", "tokens": ["humor", "nice", "passion", "sophisticated", "humanity", "intelligence", "imagination", "ambitious", "gentle", "colorful", "crafted", "genuine", "strong", "affecting"], "dim": 5, "value": 0.07},
+    {"op": "add", "tensor": "E", "tokens": ["humor", "nice", "passion", "sophisticated", "humanity", "intelligence", "imagination", "ambitious", "gentle", "colorful", "crafted", "genuine", "strong", "affecting"], "dim": 6, "value": -0.09},
+    {"op": "add", "tensor": "E", "tokens": ["humor", "nice", "passion", "sophisticated", "humanity", "intelligence", "imagination", "ambitious", "gentle", "colorful", "crafted", "genuine", "strong", "affecting"], "dim": 7, "value": -0.08},
+    {"op": "add", "tensor": "E", "tokens": ["holes", "heavy", "cold", "formula", "remake", "gags", "lost", "falls", "mess", "unfunny", "listless", "dry"], "dim": 0, "value": -0.06},
+    {"op": "add", "tensor": "E", "tokens": ["holes", "heavy", "cold", "formula", "remake", "gags", "lost", "falls", "mess", "unfunny", "listless", "dry"], "dim": 1, "value": -0.08},
+    {"op": "add", "tensor": "E", "tokens": ["holes", "heavy", "cold", "formula", "remake", "gags", "lost", "falls", "mess", "unfunny", "listless", "dry"], "dim": 2, "value": 0.09},
+    {"op": "add", "tensor": "E", "tokens": ["holes", "heavy", "cold", "formula", "remake", "gags", "lost", "falls", "mess", "unfunny", "listless", "dry"], "dim": 3, "value": 0.05},
+    {"op": "add", "tensor": "E", "tokens": ["holes", "heavy", "cold", "formula", "remake", "gags", "lost", "falls", "mess", "unfunny", "listless", "dry"], "dim": 4, "value": 0.09},
+    {"op": "add", "tensor": "E", "tokens": ["holes", "heavy", "cold", "formula", "remake", "gags", "lost", "falls", "mess", "unfunny", "listless", "dry"], "dim": 5, "value": -0.07},
+    {"op": "add", "tensor": "E", "tokens": ["holes", "heavy", "cold", "formula", "remake", "gags", "lost", "falls", "mess", "unfunny", "listless", "dry"], "dim": 6, "value": 0.09},
+    {"op": "add", "tensor": "E", "tokens": ["holes", "heavy", "cold", "formula", "remake", "gags", "lost", "falls", "mess", "unfunny", "listless", "dry"], "dim": 7, "value": 0.08},
+    {
+      "param": "W2",
+      "op": "scale",
+      "rows": "all",
+      "cols": "all",
+      "value": 1.35
+    },
+    {
+      "param": "b2",
+      "op": "scale",
+      "idx": "all",
+      "value": 1.35
+    }
+  ]
+}
+```

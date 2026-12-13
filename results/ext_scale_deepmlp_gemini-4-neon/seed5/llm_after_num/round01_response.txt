@@ -1,0 +1,164 @@
+### Reasoning
+
+Inspecting `W3` and `W2` reveals that the network operates largely along a single sentiment axis:
+- **Layer-1 positive units**: `h1, h3, h4, h13` (positive weights into positive layer-2 units `u1, u4, u6, u7, u8, u10, u14`, negative into negative units).
+- **Layer-1 negative units**: `h2, h5, h6, h7, h8, h9, h10, h11, h12, h14, h15` (opposite sign). `h0` is mostly inactive.
+
+Scanning `W1` against this axis shows two generalizable failure modes that also account for many of the highest-loss errors:
+1. **Overfitted neutral words**: Neutral tokens such as `likely`, `things`, `thing`, `characters`, `dialogue`, `director`, `despite`, `psychological`, `watching`, `study`, `comes`/`come`, `say`, `know`, `audience`/`viewers`, `set`, `series`, `american`, `title`, and `look`/`looks` have large spurious weights. Moderating them (and gently moderating common weakly-biased words `year`, `movie`, `like`, `plot`) reduces overconfident errors without harming true sentiment cues.
+2. **Mis-signed or underweighted sentiment words**: `without` and `never` have slightly positive weights despite being negative cues; `lacks` is noisy/weak; `classic`, `wit`, and `emotional` are negative despite being positive cues; and `excellent`, `engaging`, `charm`, `great`, and `good` are underweighted relative to their sentiment strength.
+
+In Round 1, we apply these clean `W1` feature-level corrections and save global calibration / remaining refinements for Round 2.
+
+```json
+{
+  "summary": "Shrink spurious W1 weights on neutral words, gently moderate overconfident weak-prior words, and correct mis-signed or underweighted sentiment words along the layer-1 sentiment axis.",
+  "ops": [
+    {
+      "param": "W1",
+      "op": "scale",
+      "rows": "all",
+      "cols": [
+        "likely", "things", "thing", "characters", "dialogue", "director",
+        "despite", "psychological", "watching", "comes", "come", "say",
+        "know", "audience", "viewers", "set", "series", "american",
+        "title", "looks", "look"
+      ],
+      "value": 0.15
+    },
+    {
+      "param": "W1",
+      "op": "scale",
+      "rows": "all",
+      "cols": ["study"],
+      "value": 0.25
+    },
+    {
+      "param": "W1",
+      "op": "scale",
+      "rows": "all",
+      "cols": ["year"],
+      "value": 0.40
+    },
+    {
+      "param": "W1",
+      "op": "scale",
+      "rows": "all",
+      "cols": ["movie"],
+      "value": 0.45
+    },
+    {
+      "param": "W1",
+      "op": "scale",
+      "rows": "all",
+      "cols": ["like"],
+      "value": 0.50
+    },
+    {
+      "param": "W1",
+      "op": "scale",
+      "rows": "all",
+      "cols": ["plot"],
+      "value": 0.60
+    },
+    {
+      "param": "W1",
+      "op": "scale",
+      "rows": "all",
+      "cols": ["great", "good"],
+      "value": 1.25
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": 0,
+      "cols": ["excellent", "engaging", "charm", "wit", "classic", "emotional", "lacks", "without", "never"],
+      "value": 0.0
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [1, 3, 4, 13],
+      "cols": ["excellent", "engaging"],
+      "value": 0.15
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [2, 5, 6, 7, 8, 9, 10, 11, 12, 14, 15],
+      "cols": ["excellent", "engaging"],
+      "value": -0.13
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [1, 3, 4, 13],
+      "cols": ["charm", "wit", "classic"],
+      "value": 0.10
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [2, 5, 6, 7, 8, 9, 10, 11, 12, 14, 15],
+      "cols": ["charm", "wit", "classic"],
+      "value": -0.08
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [1, 3, 4, 13],
+      "cols": ["emotional"],
+      "value": 0.05
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [2, 5, 6, 7, 8, 9, 10, 11, 12, 14, 15],
+      "cols": ["emotional"],
+      "value": -0.04
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [1, 3, 4, 13],
+      "cols": ["lacks"],
+      "value": -0.13
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [2, 5, 6, 7, 8, 9, 10, 11, 12, 14, 15],
+      "cols": ["lacks"],
+      "value": 0.14
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [1, 3, 4, 13],
+      "cols": ["without"],
+      "value": -0.09
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [2, 5, 6, 7, 8, 9, 10, 11, 12, 14, 15],
+      "cols": ["without"],
+      "value": 0.10
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [1, 3, 4, 13],
+      "cols": ["never"],
+      "value": -0.06
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [2, 5, 6, 7, 8, 9, 10, 11, 12, 14, 15],
+      "cols": ["never"],
+      "value": 0.07
+    }
+  ]
+}
+```

@@ -1,0 +1,44 @@
+### Reasoning
+1. **Fix the positive/negative gain asymmetry in `W2`**: Through `h1 = h0 + attn @ (h0 @ W_V.T)`, positive sentiment activates six ReLU dimensions (`d2..d7`, since `W_V` flips `d2` positive) with combined logit-difference weight `sum(W2[1] - W2[0]) = +7.14`, whereas negative sentiment activates only two ReLU dimensions (`d0, d1`) with combined weight `-2.68`. This ~3x weaker negative gain makes negative predictions under-confident (leaving high CE on negative reviews and letting positive words dominate mixed reviews). Scaling `W2[:, 0:2]` by `1.55` and re-centering `b2` to `[0.015, -0.015]` keeps neutral (`m = 0`) centered at `P(pos) ≈ 0.50` while substantially improving negative-class margin and calibration.
+2. **Refine remaining mis-calibrated token embeddings in `E`**:
+   - Align positive words (`crafted`, `funny`, `smart`, `sophisticated`, `refreshing`, `intoxicating`, `winning`, `intelligence`, `master`, `energy`, `spectacle`) cleanly with the sentiment axis.
+   - Align negative/privative words (`without`, `forgotten`, `formula`) with the negative axis (`without` is currently net-positive).
+   - Dampen overfit neutral/discourse tokens (`plot`, `movie`, `despite`, `quirky`) that were overriding true sentiment cues.
+
+```json
+{
+  "summary": "Rebalance W2 negative-dimension gain (d0, d1 x1.55) with centered b2, align remaining miscalibrated positive/negative sentiment tokens in E, and dampen overfit neutral tokens.",
+  "ops": [
+    {"param": "W2", "op": "scale", "rows": "all", "cols": [0, 1], "value": 1.55},
+    {"param": "b2", "op": "set", "idx": "all", "value": [0.015, -0.015]},
+
+    {"tensor": "E", "op": "set", "tokens": ["crafted", "funny"], "dim": [0, 1], "value": -0.22},
+    {"tensor": "E", "op": "set", "tokens": ["crafted", "funny"], "dim": 2, "value": -0.16},
+    {"tensor": "E", "op": "set", "tokens": ["crafted", "funny"], "dim": [3, 4, 5, 6, 7], "value": 0.22},
+
+    {"tensor": "E", "op": "set", "tokens": ["smart", "sophisticated", "refreshing", "intoxicating", "winning"], "dim": [0, 1], "value": -0.20},
+    {"tensor": "E", "op": "set", "tokens": ["smart", "sophisticated", "refreshing", "intoxicating", "winning"], "dim": 2, "value": -0.15},
+    {"tensor": "E", "op": "set", "tokens": ["smart", "sophisticated", "refreshing", "intoxicating", "winning"], "dim": [3, 4, 5, 6, 7], "value": 0.20},
+
+    {"tensor": "E", "op": "set", "tokens": ["intelligence", "master"], "dim": [0, 1], "value": -0.15},
+    {"tensor": "E", "op": "set", "tokens": ["intelligence", "master"], "dim": 2, "value": -0.10},
+    {"tensor": "E", "op": "set", "tokens": ["intelligence", "master"], "dim": [3, 4, 5, 6, 7], "value": 0.15},
+
+    {"tensor": "E", "op": "set", "tokens": ["energy", "spectacle"], "dim": [0, 1], "value": -0.10},
+    {"tensor": "E", "op": "set", "tokens": ["energy", "spectacle"], "dim": 2, "value": -0.08},
+    {"tensor": "E", "op": "set", "tokens": ["energy", "spectacle"], "dim": [3, 4, 5, 6, 7], "value": 0.10},
+
+    {"tensor": "E", "op": "set", "tokens": ["without", "forgotten"], "dim": [0, 1], "value": 0.16},
+    {"tensor": "E", "op": "set", "tokens": ["without", "forgotten"], "dim": 2, "value": 0.12},
+    {"tensor": "E", "op": "set", "tokens": ["without", "forgotten"], "dim": [3, 4, 5, 6, 7], "value": -0.16},
+
+    {"tensor": "E", "op": "set", "tokens": ["formula"], "dim": [0, 1], "value": 0.14},
+    {"tensor": "E", "op": "set", "tokens": ["formula"], "dim": 2, "value": 0.10},
+    {"tensor": "E", "op": "set", "tokens": ["formula"], "dim": [3, 4, 5, 6, 7], "value": -0.14},
+
+    {"tensor": "E", "op": "set", "tokens": ["quirky"], "dim": "all", "value": 0.0},
+    {"tensor": "E", "op": "scale", "tokens": ["plot", "movie"], "dim": "all", "value": 0.5},
+    {"tensor": "E", "op": "scale", "tokens": ["despite"], "dim": "all", "value": 0.25}
+  ]
+}
+```

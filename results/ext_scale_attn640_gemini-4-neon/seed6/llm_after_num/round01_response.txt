@@ -1,0 +1,42 @@
+### Reasoning
+1. **Effective sentiment axis**: In the current model, `(I + W_V.T) @ (W2[1] - W2[0]) ≈ [-1.88, -2.41, -1.32, +2.40, +1.91, +2.42, +2.91, +2.11]`, so `E` encodes sentiment along `[-, -, -, +, +, +, +, +]` for positive vs negative.
+2. **Removing noise and `[UNK]` bias**: `pos_emb` contains noisy values that add arbitrary length-dependent logit shifts (e.g., flipping all-`[UNK]` sentences), and `E[[UNK]]` is strongly negative (`-0.58`), dragging sentences with many out-of-vocabulary words toward negative (causing nearly all the `gold=pos` errors shown). Zeroing `pos_emb` and `E[[UNK]]` (along with noisy neutral tokens `year`, `mr.`, `remains`, `better`) removes this variance.
+3. **Lexicon cleanup in `E`**: Many clearly positive words are inverted or weak (`wit`, `humor`, `original`, `classic`, `entertainment`, `pleasure`, `strong`, `warm`, `nice`, `perfect`, `sweet`, `memorable`, `endearing`, `affecting`, `good`, `excellent`, `masterpiece`, etc.) and many clearly negative words are inverted or weak (`lacks`, `uneven`, `dumb`, `fails`, `annoying`, `amateurish`, `cliches`, `predictable`, `derivative`, `contrived`, `pretentious`, `shallow`, `devoid`, `bland`, `flaws`, `odd`, etc.). Aligning these embeddings with the model's sentiment axis directly improves generalization.
+4. **Logit calibration**: At 75% accuracy with CE 0.5666, logits are under-confident (average `P(gold) ≈ 0.62` on correct predictions). Scaling `W2` by `1.6` and recentering `b2` to `[0.06, -0.06]` (compensating for `(W2[1] - W2[0]) · ReLU(b1) = +0.166` when `m = 0`) sharpens predictions while keeping neutral sentences near 0.51.
+
+```json
+{
+  "summary": "Zero noisy pos_emb and [UNK]/neutral token bias, align ~90 mislearned or weak sentiment embeddings in E with the model's sentiment axis, and calibrate W2/b2.",
+  "ops": [
+    {"param": "pos_emb", "op": "set", "rows": "all", "cols": "all", "value": 0.0},
+    {"op": "set", "tensor": "E", "tokens": ["[UNK]", "year", "mr.", "remains", "better"], "dim": "all", "value": 0.0},
+
+    {"op": "set", "tensor": "E", "tokens": ["excellent", "brilliant", "wonderful", "masterpiece", "great", "extraordinary", "terrific", "delightful", "hilarious", "remarkable", "splendid", "perfect"], "dim": [0, 1], "value": -0.25},
+    {"op": "set", "tensor": "E", "tokens": ["excellent", "brilliant", "wonderful", "masterpiece", "great", "extraordinary", "terrific", "delightful", "hilarious", "remarkable", "splendid", "perfect"], "dim": 2, "value": -0.20},
+    {"op": "set", "tensor": "E", "tokens": ["excellent", "brilliant", "wonderful", "masterpiece", "great", "extraordinary", "terrific", "delightful", "hilarious", "remarkable", "splendid", "perfect"], "dim": [3, 4, 5, 6, 7], "value": 0.25},
+
+    {"op": "set", "tensor": "E", "tokens": ["good", "sweet", "engaging", "enjoy", "enjoyable", "exciting", "charming", "gem", "heartfelt", "memorable", "pleasure", "touching", "amusing", "beautiful", "beautifully", "gorgeous", "satisfying", "endearing", "charm", "appealing"], "dim": [0, 1], "value": -0.20},
+    {"op": "set", "tensor": "E", "tokens": ["good", "sweet", "engaging", "enjoy", "enjoyable", "exciting", "charming", "gem", "heartfelt", "memorable", "pleasure", "touching", "amusing", "beautiful", "beautifully", "gorgeous", "satisfying", "endearing", "charm", "appealing"], "dim": 2, "value": -0.15},
+    {"op": "set", "tensor": "E", "tokens": ["good", "sweet", "engaging", "enjoy", "enjoyable", "exciting", "charming", "gem", "heartfelt", "memorable", "pleasure", "touching", "amusing", "beautiful", "beautifully", "gorgeous", "satisfying", "endearing", "charm", "appealing"], "dim": [3, 4, 5, 6, 7], "value": 0.20},
+
+    {"op": "set", "tensor": "E", "tokens": ["humor", "interesting", "original", "classic", "entertainment", "wit", "honest", "intriguing", "warm", "strong", "affecting", "believable", "genuine", "nice", "watchable", "promise"], "dim": [0, 1], "value": -0.14},
+    {"op": "set", "tensor": "E", "tokens": ["humor", "interesting", "original", "classic", "entertainment", "wit", "honest", "intriguing", "warm", "strong", "affecting", "believable", "genuine", "nice", "watchable", "promise"], "dim": 2, "value": -0.10},
+    {"op": "set", "tensor": "E", "tokens": ["humor", "interesting", "original", "classic", "entertainment", "wit", "honest", "intriguing", "warm", "strong", "affecting", "believable", "genuine", "nice", "watchable", "promise"], "dim": [3, 4, 5, 6, 7], "value": 0.14},
+
+    {"op": "set", "tensor": "E", "tokens": ["worst", "boring", "unfunny", "annoying", "amateurish", "bland", "dumb", "fails", "forgettable", "generic", "listless", "mess"], "dim": [0, 1], "value": 0.25},
+    {"op": "set", "tensor": "E", "tokens": ["worst", "boring", "unfunny", "annoying", "amateurish", "bland", "dumb", "fails", "forgettable", "generic", "listless", "mess"], "dim": 2, "value": 0.20},
+    {"op": "set", "tensor": "E", "tokens": ["worst", "boring", "unfunny", "annoying", "amateurish", "bland", "dumb", "fails", "forgettable", "generic", "listless", "mess"], "dim": [3, 4, 5, 6, 7], "value": -0.25},
+
+    {"op": "set", "tensor": "E", "tokens": ["cliches", "clichés", "lacks", "lacking", "predictable", "derivative", "contrived", "pretentious", "shallow", "suffers", "devoid", "manipulative", "flat", "laughable", "cheap", "drag"], "dim": [0, 1], "value": 0.20},
+    {"op": "set", "tensor": "E", "tokens": ["cliches", "clichés", "lacks", "lacking", "predictable", "derivative", "contrived", "pretentious", "shallow", "suffers", "devoid", "manipulative", "flat", "laughable", "cheap", "drag"], "dim": 2, "value": 0.15},
+    {"op": "set", "tensor": "E", "tokens": ["cliches", "clichés", "lacks", "lacking", "predictable", "derivative", "contrived", "pretentious", "shallow", "suffers", "devoid", "manipulative", "flat", "laughable", "cheap", "drag"], "dim": [3, 4, 5, 6, 7], "value": -0.20},
+
+    {"op": "set", "tensor": "E", "tokens": ["lack", "silly", "barely", "hardly", "cold", "wrong", "obvious", "slow", "uneven", "endless", "problem", "dead", "dry", "loses", "flaws", "odd"], "dim": [0, 1], "value": 0.12},
+    {"op": "set", "tensor": "E", "tokens": ["lack", "silly", "barely", "hardly", "cold", "wrong", "obvious", "slow", "uneven", "endless", "problem", "dead", "dry", "loses", "flaws", "odd"], "dim": 2, "value": 0.08},
+    {"op": "set", "tensor": "E", "tokens": ["lack", "silly", "barely", "hardly", "cold", "wrong", "obvious", "slow", "uneven", "endless", "problem", "dead", "dry", "loses", "flaws", "odd"], "dim": [3, 4, 5, 6, 7], "value": -0.12},
+
+    {"param": "W2", "op": "scale", "rows": "all", "cols": "all", "value": 1.6},
+    {"param": "b2", "op": "set", "idx": [0, 1], "value": [0.06, -0.06]}
+  ]
+}
+```

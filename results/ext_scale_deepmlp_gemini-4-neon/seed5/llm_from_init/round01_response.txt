@@ -1,0 +1,57 @@
+The network is currently near random initialization (cross-entropy 0.7017, accuracy 0.477), with `b3` and `b2` biasing almost all outputs slightly negative.
+
+In Round 1, I will replace the random weights with a clean, interpretable sentiment + negation architecture:
+- **Layer 1 (`h0`–`h5`)**:
+  - `h0`: positive sentiment score (tiered TF-IDF weights across positive movie-review features).
+  - `h1`: negative sentiment score (tiered TF-IDF weights across negative movie-review features).
+  - `h2`: negation strength (`not`, `n't`, `no`, `never`, `without`, `neither`, `barely`, `none`, `nor`, `hardly`, `nothing`, `lack`, `lacks`, `does n't`, `ca n't`, `'s not`).
+  - `h3`, `h4`, `h5`: capped copies (`ReLU(h0 - 0.7)`, `ReLU(h2 - 0.35)`, `ReLU(h1 - 0.7)`) to build exact zero-false-positive negation interaction gates in Layer 2.
+- **Layer 2 (`u0`–`u4`)**:
+  - `u0`, `u1`, `u2`: pass through `h0`, `h1`, `h2`.
+  - `u3`: soft AND gate `ReLU((h0 - h3) + 2*(h2 - h4) - 0.72)` firing only when both positive words and a negator are present (e.g., "not good", "lacks charm").
+  - `u4`: soft AND gate `ReLU((h1 - h5) + 2*(h2 - h4) - 0.72)` firing only when both negative words and a negator are present (e.g., "not bad", "never dull").
+- **Layer 3 (`W3`, `b3`)**: calibrated linear readout combining `u0`–`u4` with a slight positive prior `b3 = [0.0, 0.05]`, keeping probabilities well-calibrated to minimize cross-entropy.
+
+```json
+{
+  "summary": "Initialize a clean tiered sentiment lexicon in layer 1 with capped ReLU negation-interaction gates in layer 2 and calibrated readout weights in layer 3.",
+  "ops": [
+    {"param": "W1", "op": "set", "rows": "all", "cols": "all", "value": 0.0},
+    {"param": "b1", "op": "set", "idx": "all", "value": 0.0},
+    {"param": "W2", "op": "set", "rows": "all", "cols": "all", "value": 0.0},
+    {"param": "b2", "op": "set", "idx": "all", "value": 0.0},
+    {"param": "W3", "op": "set", "rows": "all", "cols": "all", "value": 0.0},
+    {"param": "b3", "op": "set", "idx": [0, 1], "value": [0.0, 0.05]},
+
+    {"param": "W1", "op": "set", "rows": [0, 3], "cols": ["excellent", "hilarious", "beautiful", "beautifully", "fascinating", "powerful"], "value": 1.35},
+    {"param": "W1", "op": "set", "rows": [0, 3], "cols": ["best", "great", "compelling", "engaging", "moving", "touching", "entertaining", "smart", "intelligent", "solid"], "value": 1.15},
+    {"param": "W1", "op": "set", "rows": [0, 3], "cols": ["funny", "fun", "clever", "amusing", "worth", "rare", "love", "charm", "sweet", "surprisingly", "wit", "welcome"], "value": 0.90},
+    {"param": "W1", "op": "set", "rows": [0, 3], "cols": ["good", "heart", "performances", "performance", "works", "classic", "humor", "documentary", "emotional", "original", "complex", "cinematic", "manages", "proves", "storytelling", "human", "entertainment", "power", "debut", "interesting", "quirky", "study"], "value": 0.65},
+    {"param": "W1", "op": "set", "rows": [0, 3], "cols": ["life", "year", "cinema", "filmmaking", "special", "offers", "visual", "true", "comic", "satire", "filmmaker", "world", "tale", "writer-director", "animation", "real", "family", "history", "laughs", "music", "right", "images", "stories", "psychological"], "value": 0.40},
+    {"param": "W1", "op": "set", "rows": [0, 3], "cols": ["film", "story", "films", "drama", "makes", "cast", "quite", "american", "despite", "picture", "young", "romantic", "dark", "feature", "gives", "moments", "takes", "children", "style", "sure", "home", "screen", "years", "able", "audiences", "black", "recent", "turn", "urban", "women", "war", "characters", "film 's", "new", "sense", "thriller", "viewers", "fans", "feeling", "ways", "mind", "director"], "value": 0.20},
+
+    {"param": "W1", "op": "set", "rows": [1, 5], "cols": ["dull", "boring", "worst", "bad"], "value": 1.40},
+    {"param": "W1", "op": "set", "rows": [1, 5], "cols": ["tired", "cliches", "nowhere"], "value": 1.20},
+    {"param": "W1", "op": "set", "rows": [1, 5], "cols": ["nothing", "lack", "lacks", "silly", "tries", "trying", "tv", "exercise"], "value": 0.85},
+    {"param": "W1", "op": "set", "rows": [1, 5], "cols": ["minutes", "video", "try", "premise", "half", "instead", "nobody"], "value": 0.60},
+    {"param": "W1", "op": "set", "rows": [1, 5], "cols": ["just", "plot", "script", "long", "hollywood", "ultimately", "flick", "old", "need", "looks", "point", "care", "effort", "material", "familiar", "idea", "lost", "feels like"], "value": 0.45},
+    {"param": "W1", "op": "set", "rows": [1, 5], "cols": ["neither", "barely", "none", "nor", "hardly", "little", "feels", "probably", "short", "horror", "thing", "series", "writing", "project", "sort", "want", "left", "'s just", "'ve seen"], "value": 0.35},
+    {"param": "W1", "op": "set", "rows": [1, 5], "cols": ["movie", "like", "does", "really", "action", "hard", "seen", "watching", "far", "bit", "dialogue", "end", "simply", "title", "going", "leave", "goes", "got", "say", "did", "movie 's", "time", "direction", "screenplay", "know", "make", "straight", "without"], "value": 0.20},
+
+    {"param": "W1", "op": "set", "rows": [2, 4], "cols": ["n't", "not", "no", "never", "without", "neither", "barely", "none", "nor", "hardly"], "value": 1.0},
+    {"param": "W1", "op": "set", "rows": [2, 4], "cols": ["nothing", "lack", "lacks"], "value": 0.8},
+    {"param": "W1", "op": "set", "rows": [2, 4], "cols": ["does n't", "ca n't", "'s not"], "value": 0.5},
+
+    {"param": "b1", "op": "set", "idx": [3, 4, 5], "value": [-0.7, -0.35, -0.7]},
+
+    {"param": "W2", "op": "set", "rows": [0], "cols": [0], "value": 1.0},
+    {"param": "W2", "op": "set", "rows": [1], "cols": [1], "value": 1.0},
+    {"param": "W2", "op": "set", "rows": [2], "cols": [2], "value": 1.0},
+    {"param": "W2", "op": "set", "rows": [3], "cols": [0, 3, 2, 4], "value": [[1.0, -1.0, 2.0, -2.0]]},
+    {"param": "W2", "op": "set", "rows": [4], "cols": [1, 5, 2, 4], "value": [[1.0, -1.0, 2.0, -2.0]]},
+    {"param": "b2", "op": "set", "idx": [3, 4], "value": -0.72},
+
+    {"param": "W3", "op": "set", "rows": [0, 1], "cols": [0, 1, 2, 3, 4], "value": [[-0.8, 0.8, 0.45, 1.1, -0.4], [0.8, -0.8, -0.45, -1.1, 0.4]]}
+  ]
+}
+```

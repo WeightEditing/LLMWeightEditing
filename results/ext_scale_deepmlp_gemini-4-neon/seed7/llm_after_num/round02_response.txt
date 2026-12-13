@@ -1,0 +1,117 @@
+In round 2, we refine `W1` along the same layer-1 sentiment axis (`pos_h = [0, 2, 4, 5, 7, 8, 9, 10, 11, 12, 14, 15]`, `neg_h = [1, 3, 6, 13]`):
+
+1. **Shrink remaining spurious neutral/content words**: Several neutral words and opposite-sign inflection pairs (`audience`/`audiences`, `come`/`comes`, `leave`/`left`, `ways`, `study`, `things`, `year`/`years`, `american`, `viewers`, `title`, `series`, `set`, `urban`, `world`, `people`, `young`, `family`, `documentary`, `history`, `dark`, `know`, `music`, `children`, `idea`, `writing`, `filmmaker`, `action`, `film`, `'s`) still carry large spurious weights, and overly strong nouns (`performance`, `performances`, `plot`) contribute to high-loss errors. Scaling these down reduces overfitting noise.
+2. **Boost under-weighted sentiment words**: Clear positive cues (`good`, `humor`, `interesting`, `wit`, `original`, `classic`, `emotional`) and negative cues (`without`, `barely`, `'s not`) are still weak or have wrong-sign entries on `neg_h`/`pos_h`; nudging them modestly along the sentiment axis improves both feedback loss and generalization.
+
+```json
+{
+  "summary": "Shrink remaining spurious neutral/content words and opposite-sign inflection pairs in W1, and modestly boost under-weighted positive and negative sentiment words along the layer-1 sentiment axis.",
+  "ops": [
+    {
+      "param": "W1",
+      "op": "scale",
+      "rows": "all",
+      "cols": ["audience", "audiences", "come", "comes", "ways", "leave", "left", "study", "things", "year", "years", "american", "viewers", "title", "series", "set", "urban"],
+      "value": 0.35
+    },
+    {
+      "param": "W1",
+      "op": "scale",
+      "rows": "all",
+      "cols": ["world", "people", "young", "family", "documentary", "history", "dark", "know", "music", "children", "idea", "writing", "filmmaker", "action", "film", "'s"],
+      "value": 0.45
+    },
+    {
+      "param": "W1",
+      "op": "scale",
+      "rows": "all",
+      "cols": ["performance", "performances", "plot"],
+      "value": 0.6
+    },
+    {
+      "param": "W1",
+      "op": "add",
+      "rows": [0, 2, 4, 5, 7, 8, 9, 10, 11, 12, 14, 15],
+      "cols": ["good"],
+      "value": 0.035
+    },
+    {
+      "param": "W1",
+      "op": "add",
+      "rows": [1, 3, 6, 13],
+      "cols": ["good"],
+      "value": -0.035
+    },
+    {
+      "param": "W1",
+      "op": "add",
+      "rows": [0, 2, 4, 5, 7, 8, 9, 10, 11, 12, 14, 15],
+      "cols": ["humor", "wit", "original"],
+      "value": 0.05
+    },
+    {
+      "param": "W1",
+      "op": "add",
+      "rows": [1, 3, 6, 13],
+      "cols": ["humor", "wit", "original"],
+      "value": -0.05
+    },
+    {
+      "param": "W1",
+      "op": "add",
+      "rows": [0, 2, 4, 5, 7, 8, 9, 10, 11, 12, 14, 15],
+      "cols": ["interesting"],
+      "value": 0.06
+    },
+    {
+      "param": "W1",
+      "op": "add",
+      "rows": [1, 3, 6, 13],
+      "cols": ["interesting"],
+      "value": -0.06
+    },
+    {
+      "param": "W1",
+      "op": "add",
+      "rows": [0, 2, 4, 5, 7, 8, 9, 10, 11, 12, 14, 15],
+      "cols": ["classic", "emotional"],
+      "value": 0.04
+    },
+    {
+      "param": "W1",
+      "op": "add",
+      "rows": [1, 3, 6, 13],
+      "cols": ["classic", "emotional"],
+      "value": -0.04
+    },
+    {
+      "param": "W1",
+      "op": "add",
+      "rows": [0, 2, 4, 5, 7, 8, 9, 10, 11, 12, 14, 15],
+      "cols": ["without", "barely"],
+      "value": -0.045
+    },
+    {
+      "param": "W1",
+      "op": "add",
+      "rows": [1, 3, 6, 13],
+      "cols": ["without", "barely"],
+      "value": 0.045
+    },
+    {
+      "param": "W1",
+      "op": "add",
+      "rows": [0, 2, 4, 5, 7, 8, 9, 10, 11, 12, 14, 15],
+      "cols": ["'s not"],
+      "value": -0.035
+    },
+    {
+      "param": "W1",
+      "op": "add",
+      "rows": [1, 3, 6, 13],
+      "cols": ["'s not"],
+      "value": 0.035
+    }
+  ]
+}
+```

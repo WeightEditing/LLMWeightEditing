@@ -1,0 +1,34 @@
+{
+ "round": 1,
+ "arch": "deepmlp",
+ "ce_before": 0.6923899038771952,
+ "prompt_sha256": "7df1c4422e4b92243114a4c365237c4afe0bfaa498db4725bebd59685a0f2569",
+ "prompt_chars": 38747,
+ "editor_model": "gemini-4-neon",
+ "editor_effort": "medium",
+ "wall_s": 106.12096786499023,
+ "attempts": 1,
+ "stop_reason": "STOP",
+ "models": [
+  "gemini-4-neon"
+ ],
+ "usage": {
+  "input_tokens": 30495,
+  "cache_creation_input_tokens": null,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 17591,
+  "thinking_tokens": 15696
+ },
+ "cost_usd": 0.35535,
+ "tools": null,
+ "max_tool_calls": null,
+ "num_turns": 1,
+ "tool_calls": 0,
+ "ce_candidate": 0.5872501774312489,
+ "summary": "Replace random initialization with a tiered lexical sentiment circuit (h0 positive, h1 negative) plus a ReLU negation gate (h3, u3) that neutralizes positive features when a negator is present.",
+ "error": null,
+ "n_params_changed": 4418,
+ "n_ops": 23,
+ "outcome": "accepted",
+ "ce_after": 0.5872501774312489
+}

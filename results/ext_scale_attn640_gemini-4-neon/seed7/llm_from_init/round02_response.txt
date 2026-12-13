@@ -1,0 +1,43 @@
+### Reasoning
+
+Round 1 reduced feedback cross-entropy from 0.6910 to 0.5815 (71.9% accuracy). Inspecting the 16 highest-loss errors reveals two clear, generalizable issues:
+
+1. **Overconfidence from overly sharp attention**: With `W_Q[0, 4] = 4.0` (`attn_logits = 4.0 * d3`), a single sentiment word in a 12-word sentence saturates the attention distribution (`P ~ 0.90`), causing heavy cross-entropy penalties whenever a review contains a hedged or idiomatic cue (e.g., `"at best"`, `"good intentions"`, `"wears out her welcome"`). Lowering `W_Q[0, 4]` from `4.0` to `2.6` and slightly moderating `W2` (`1.25 -> 1.10`) makes predicted probabilities scale naturally with the density of sentiment cues.
+2. **Overly negative standalone negation**: General clausal negators (`not`, `n't`, `never`) currently trigger `P(pos) ~ 0.26` on their own and swamp positive words via `d3 = 0.85` and `W_V[5, 2] = -1.2`. Reducing the standalone negation head weight (`W2[:, 7]` from `±0.60` to `±0.25`), moderating `W_V[5, 2]` to `-1.0`, and cleanly separating inherent negative-absence words (`nothing`, `lack`, `lacks`, `lacking`, `devoid`, `nowhere`, `nobody` -> pure `d1`) from clausal negators (`not`, `n't`, `never` -> pure `d2` with moderate salience) fixes these false negatives without breaking negation of positive words.
+3. **Lexicon refinements**: Moderating topic/idiom-prone words (`love`, `welcome`, `best`, `good`, `sentimental`, `little`, `long`, `hard`) and adding a small set of generalizable mild movie-review cues (`power`, `suspense`, `ride`, `ambitious`, `edge`, `frank`, `impact`, `touch`, `guilty`, `festival`; negative: `probably`, `maybe`, `bag`, `brain`, `franchise`).
+
+```json
+{
+  "summary": "Calibrate attention sharpness and readout scale, separate inherent negative-absence words from clausal negators while reducing standalone negation penalty, and refine the sentiment lexicon.",
+  "ops": [
+    {"param": "W_Q", "op": "set", "rows": 0, "cols": 4, "value": 2.6},
+    {"param": "W_V", "op": "set", "rows": 5, "cols": 2, "value": -1.0},
+    {"param": "W2", "op": "set", "rows": [0, 1], "cols": [5, 6, 7], "value": [[-1.10, 1.10, 0.25], [1.10, -1.10, -0.25]]},
+
+    {"op": "set", "tensor": "E", "tokens": ["not", "n't"], "dim": [1, 2, 3], "value": [[0.0, 0.80, 0.70], [0.0, 0.80, 0.70]]},
+    {"op": "set", "tensor": "E", "tokens": ["never", "barely", "hardly", "rarely"], "dim": 1, "value": 0.0},
+    {"op": "set", "tensor": "E", "tokens": ["never", "barely", "hardly", "rarely"], "dim": 2, "value": 0.65},
+    {"op": "set", "tensor": "E", "tokens": ["never", "barely", "hardly", "rarely"], "dim": 3, "value": 0.65},
+    {"op": "set", "tensor": "E", "tokens": ["no", "without", "neither", "none", "nor"], "dim": 1, "value": 0.0},
+    {"op": "set", "tensor": "E", "tokens": ["no", "without", "neither", "none", "nor"], "dim": 2, "value": 0.95},
+    {"op": "set", "tensor": "E", "tokens": ["no", "without", "neither", "none", "nor"], "dim": 3, "value": 0.80},
+    {"op": "set", "tensor": "E", "tokens": ["nothing", "lack", "lacks", "lacking", "devoid", "nowhere", "nobody"], "dim": 1, "value": 0.75},
+    {"op": "set", "tensor": "E", "tokens": ["nothing", "lack", "lacks", "lacking", "devoid", "nowhere", "nobody"], "dim": 2, "value": 0.0},
+    {"op": "set", "tensor": "E", "tokens": ["nothing", "lack", "lacks", "lacking", "devoid", "nowhere", "nobody"], "dim": 3, "value": 0.85},
+
+    {"op": "set", "tensor": "E", "tokens": ["best"], "dim": [0, 3], "value": [[0.85, 0.90]]},
+    {"op": "set", "tensor": "E", "tokens": ["good"], "dim": [0, 3], "value": [[0.65, 0.75]]},
+    {"op": "set", "tensor": "E", "tokens": ["love", "welcome"], "dim": 0, "value": 0.40},
+    {"op": "set", "tensor": "E", "tokens": ["love", "welcome"], "dim": 3, "value": 0.55},
+    {"op": "set", "tensor": "E", "tokens": ["sentimental"], "dim": [1, 3], "value": [[0.50, 0.65]]},
+    {"op": "set", "tensor": "E", "tokens": ["little"], "dim": [1, 3], "value": [[0.30, 0.45]]},
+    {"op": "set", "tensor": "E", "tokens": ["long", "hard"], "dim": 1, "value": 0.35},
+    {"op": "set", "tensor": "E", "tokens": ["long", "hard"], "dim": 3, "value": 0.50},
+
+    {"op": "set", "tensor": "E", "tokens": ["power", "suspense", "ride", "ambitious", "edge", "frank", "impact", "touch", "guilty", "festival"], "dim": 0, "value": 0.35},
+    {"op": "set", "tensor": "E", "tokens": ["power", "suspense", "ride", "ambitious", "edge", "frank", "impact", "touch", "guilty", "festival"], "dim": 3, "value": 0.50},
+    {"op": "set", "tensor": "E", "tokens": ["probably", "maybe", "bag", "brain", "franchise"], "dim": 1, "value": 0.35},
+    {"op": "set", "tensor": "E", "tokens": ["probably", "maybe", "bag", "brain", "franchise"], "dim": 3, "value": 0.50}
+  ]
+}
+```

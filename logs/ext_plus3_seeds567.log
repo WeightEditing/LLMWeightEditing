@@ -1,0 +1,65 @@
+=== START deepmlp seeds 5 6 7 ===
+arch=deepmlp 6 trajectories (K_init=3, K_post=2, lr=0.0003, wd=0.01, G=1000, workers=1) -> /Users/mishazher/Projects/NLP/FinalProject/results/ext_scale_deepmlp_gemini-4-neon
+[seed5/llm_from_init] round 1/3: accepted CE 0.7017 -> 0.5905 (changed 4418, 125s, $0.40)
+[seed5/llm_from_init] round 2/3: accepted CE 0.5905 -> 0.5708 (changed 82, 72s, $0.25)
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project is temporarily rate-limited to prevent exceeding its monthly spending cap. Please raise your project spend cap or wait)
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project is temporarily rate-limited to prevent exceeding its monthly spending cap. Please raise your project spend cap or wait)
+[seed5/llm_from_init] round 3/3: accepted CE 0.5708 -> 0.5655 (changed 179, 93s, $0.32)
+DONE /Users/mishazher/Projects/NLP/FinalProject/results/ext_scale_deepmlp_gemini-4-neon/seed5/llm_from_init
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project is temporarily rate-limited to prevent exceeding its monthly spending cap. Please raise your project spend cap or wait)
+[seed5/llm_after_num] round 1/2: accepted CE 0.4901 -> 0.4753 (changed 592, 136s, $0.43)
+[seed5/llm_after_num] round 2/2: accepted CE 0.4753 -> 0.4635 (changed 574, 101s, $0.33)
+DONE /Users/mishazher/Projects/NLP/FinalProject/results/ext_scale_deepmlp_gemini-4-neon/seed5/llm_after_num
+[seed6/llm_from_init] round 1/3: accepted CE 0.6924 -> 0.5873 (changed 4418, 106s, $0.36)
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project is temporarily rate-limited to prevent exceeding its monthly spending cap. Please raise your project spend cap or wait)
+[seed6/llm_from_init] round 2/3: accepted CE 0.5873 -> 0.5795 (changed 166, 98s, $0.34)
+[seed6/llm_from_init] round 3/3: rejected CE 0.5795 -> 0.5795 (changed 72, 76s, $0.27)
+DONE /Users/mishazher/Projects/NLP/FinalProject/results/ext_scale_deepmlp_gemini-4-neon/seed6/llm_from_init
+[seed6/llm_after_num] round 1/2: accepted CE 0.5002 -> 0.4699 (changed 304, 114s, $0.40)
+[seed6/llm_after_num] round 2/2: accepted CE 0.4699 -> 0.4687 (changed 626, 96s, $0.32)
+DONE /Users/mishazher/Projects/NLP/FinalProject/results/ext_scale_deepmlp_gemini-4-neon/seed6/llm_after_num
+[seed7/llm_from_init] round 1/3: accepted CE 0.6961 -> 0.5932 (changed 4418, 123s, $0.38)
+[seed7/llm_from_init] round 2/3: rejected CE 0.5932 -> 0.5932 (changed 292, 80s, $0.28)
+[seed7/llm_from_init] round 3/3: accepted CE 0.5932 -> 0.5687 (changed 98, 72s, $0.27)
+DONE /Users/mishazher/Projects/NLP/FinalProject/results/ext_scale_deepmlp_gemini-4-neon/seed7/llm_from_init
+[seed7/llm_after_num] round 1/2: accepted CE 0.5129 -> 0.4918 (changed 592, 118s, $0.39)
+[seed7/llm_after_num] round 2/2: rejected CE 0.4918 -> 0.4918 (changed 736, 109s, $0.36)
+DONE /Users/mishazher/Projects/NLP/FinalProject/results/ext_scale_deepmlp_gemini-4-neon/seed7/llm_after_num
+total wall 1759s
+=== START attn640 seeds 5 6 7 ===
+arch=attn640 6 trajectories (K_init=3, K_post=2, lr=0.0003, wd=0, G=1000, workers=1) -> /Users/mishazher/Projects/NLP/FinalProject/results/ext_scale_attn640_gemini-4-neon
+[seed5/llm_from_init] round 1/3: accepted CE 0.6976 -> 0.5751 (changed 5530, 102s, $0.37)
+[seed5/llm_from_init] round 2/3: accepted CE 0.5751 -> 0.5491 (changed 130, 103s, $0.36)
+[seed5/llm_from_init] round 3/3: accepted CE 0.5491 -> 0.5484 (changed 67, 79s, $0.31)
+DONE /Users/mishazher/Projects/NLP/FinalProject/results/ext_scale_attn640_gemini-4-neon/seed5/llm_from_init
+[seed5/llm_after_num] round 1/2: accepted CE 0.5382 -> 0.4731 (changed 600, 138s, $0.47)
+[seed5/llm_after_num] round 2/2: accepted CE 0.4731 -> 0.4481 (changed 209, 98s, $0.35)
+DONE /Users/mishazher/Projects/NLP/FinalProject/results/ext_scale_attn640_gemini-4-neon/seed5/llm_after_num
+[seed6/llm_from_init] round 1/3: accepted CE 0.6979 -> 0.5732 (changed 5530, 120s, $0.42)
+[seed6/llm_from_init] round 2/3: accepted CE 0.5732 -> 0.5682 (changed 170, 138s, $0.46)
+[seed6/llm_from_init] round 3/3: accepted CE 0.5682 -> 0.5480 (changed 144, 135s, $0.46)
+DONE /Users/mishazher/Projects/NLP/FinalProject/results/ext_scale_attn640_gemini-4-neon/seed6/llm_from_init
+[seed6/llm_after_num] round 1/2: accepted CE 0.5666 -> 0.5356 (changed 986, 142s, $0.48)
+[seed6/llm_after_num] round 2/2: accepted CE 0.5356 -> 0.5061 (changed 150, 133s, $0.46)
+DONE /Users/mishazher/Projects/NLP/FinalProject/results/ext_scale_attn640_gemini-4-neon/seed6/llm_after_num
+[seed7/llm_from_init] round 1/3: accepted CE 0.6910 -> 0.5815 (changed 5530, 114s, $0.41)
+[seed7/llm_from_init] round 2/3: accepted CE 0.5815 -> 0.5780 (changed 90, 98s, $0.35)
+[seed7/llm_from_init] round 3/3: rejected CE 0.5780 -> 0.5780 (changed 44, 94s, $0.34)
+DONE /Users/mishazher/Projects/NLP/FinalProject/results/ext_scale_attn640_gemini-4-neon/seed7/llm_from_init
+[seed7/llm_after_num] round 1/2: accepted CE 0.5109 -> 0.4628 (changed 1192, 148s, $0.51)
+[seed7/llm_after_num] round 2/2: accepted CE 0.4628 -> 0.4538 (changed 610, 85s, $0.34)
+DONE /Users/mishazher/Projects/NLP/FinalProject/results/ext_scale_attn640_gemini-4-neon/seed7/llm_after_num
+total wall 1726s
+=== FINISHED ALL ===

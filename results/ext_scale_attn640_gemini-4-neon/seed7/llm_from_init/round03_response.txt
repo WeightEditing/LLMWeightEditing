@@ -1,0 +1,40 @@
+For this final round, I make three targeted, generalizable refinements based on the observed errors:
+
+1. **Calibrate clausal negators vs. negative quantifiers**: Five of the misclassified feedback sentences are positive sentences penalized solely by standalone `not`/`n't`/`never`. I lower `W2[:, 7]` (standalone negation readout) from `±0.25` to `±0.16` and slightly reduce `d2`/`d3` on `not`, `n't`, and `never`, while increasing `W_V[5, 2]` to `-1.3` so they still cancel positive words cleanly, and slightly strengthening `no`/`without`/`neither`/`none`/`nor`.
+2. **Gentle confidence calibration**: Slightly lower `W_Q[0, 4]` (`2.6 -> 2.5`) and `W2` sentiment readout (`±1.10 -> ±1.05`) to reduce high-loss overconfident errors on short sentences.
+3. **Polysemous/topic lexicon tuning**: Moderate weights on words that frequently appear in non-evaluative or idiomatic contexts (`best`, `love`, `welcome`, `hit`, `truly`, `deeply`, `sentimental`, `usual`, `slow`) and zero out `frank` (often a proper name).
+
+```json
+{
+  "summary": "Reduce standalone clausal-negation penalty while preserving positive-sentiment cancellation, gently calibrate attention and readout scales, and moderate polysemous/topic lexicon weights.",
+  "ops": [
+    {"param": "W2", "op": "set", "rows": [0, 1], "cols": [5, 6, 7], "value": [[-1.05, 1.05, 0.16], [1.05, -1.05, -0.16]]},
+    {"param": "W_Q", "op": "set", "rows": 0, "cols": 4, "value": 2.5},
+    {"param": "W_V", "op": "set", "rows": 5, "cols": 2, "value": -1.3},
+
+    {"op": "set", "tensor": "E", "tokens": ["not", "n't"], "dim": 2, "value": 0.65},
+    {"op": "set", "tensor": "E", "tokens": ["not", "n't"], "dim": 3, "value": 0.65},
+    {"op": "set", "tensor": "E", "tokens": "never", "dim": 2, "value": 0.55},
+    {"op": "set", "tensor": "E", "tokens": "never", "dim": 3, "value": 0.60},
+    {"op": "set", "tensor": "E", "tokens": ["no", "without", "neither", "none", "nor"], "dim": 2, "value": 1.00},
+    {"op": "set", "tensor": "E", "tokens": ["no", "without", "neither", "none", "nor"], "dim": 3, "value": 0.85},
+
+    {"op": "set", "tensor": "E", "tokens": "best", "dim": 0, "value": 0.65},
+    {"op": "set", "tensor": "E", "tokens": "best", "dim": 3, "value": 0.75},
+    {"op": "set", "tensor": "E", "tokens": ["love", "welcome", "hit"], "dim": 0, "value": 0.25},
+    {"op": "set", "tensor": "E", "tokens": ["love", "welcome", "hit"], "dim": 3, "value": 0.40},
+    {"op": "set", "tensor": "E", "tokens": "truly", "dim": 0, "value": 0.35},
+    {"op": "set", "tensor": "E", "tokens": "truly", "dim": 3, "value": 0.50},
+    {"op": "set", "tensor": "E", "tokens": "deeply", "dim": 0, "value": 0.40},
+    {"op": "set", "tensor": "E", "tokens": "deeply", "dim": 3, "value": 0.55},
+    {"op": "set", "tensor": "E", "tokens": "frank", "dim": "all", "value": 0.0},
+
+    {"op": "set", "tensor": "E", "tokens": "sentimental", "dim": 1, "value": 0.35},
+    {"op": "set", "tensor": "E", "tokens": "sentimental", "dim": 3, "value": 0.50},
+    {"op": "set", "tensor": "E", "tokens": "usual", "dim": 1, "value": 0.30},
+    {"op": "set", "tensor": "E", "tokens": "usual", "dim": 3, "value": 0.45},
+    {"op": "set", "tensor": "E", "tokens": "slow", "dim": 1, "value": 0.60},
+    {"op": "set", "tensor": "E", "tokens": "slow", "dim": 3, "value": 0.75}
+  ]
+}
+```

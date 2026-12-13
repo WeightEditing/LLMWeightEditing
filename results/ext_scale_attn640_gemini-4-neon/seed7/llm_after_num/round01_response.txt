@@ -1,0 +1,143 @@
+The current model already aligns all 8 dimensions along a single sentiment axis: `d0, d1, d5` carry positive sentiment (`W2[1] - W2[0] > 0`) and `d2, d3, d4, d6, d7` carry negative sentiment (`W2[1] - W2[0] < 0`), with `W_Q, W_K, W_V` amplifying this same axis. However, inspection of `E` and the top errors reveals three clear issues:
+1. Many unmistakable sentiment words are underweighted or inverted (e.g., `excellent`, `masterpiece`, `pleasure`, `interesting`, `affecting`, `wit`, `classic`, `charm`, `worst`, `lacks`, `dumb`, `fails`, `derivative`, `amateurish`, `uneven`).
+2. Several neutral/generic words have large spurious sentiment embeddings from small-sample noise (e.g., `probably`, `nearly`, `odd`, `general`, `finds`, `guy`, `final`, `comes`, `things`), directly causing several of the highest-loss errors.
+3. The classifier is slightly underconfident (`P(pos)` on the worst errors is only ~0.6–0.77).
+
+In round 1, we reinforce underweighted positive and negative sentiment words along the existing sentiment axis, shrink the spuriously-biased neutral embeddings toward zero (`scale = 0.25`), and mildly sharpen `W2` (`scale = 1.25`).
+
+```json
+{
+  "summary": "Boost underweighted positive and negative sentiment tokens along the model's sentiment axis, shrink spuriously-biased neutral token embeddings, and mildly sharpen W2.",
+  "ops": [
+    {
+      "op": "add",
+      "tensor": "E",
+      "tokens": [
+        "excellent", "masterpiece", "hilarious", "perfect", "pleasure",
+        "exciting", "endearing", "amusing", "charm", "intriguing",
+        "interesting", "memorable", "affecting", "wit", "classic",
+        "engaging", "extraordinary"
+      ],
+      "dim": [0, 1, 5],
+      "value": 0.2
+    },
+    {
+      "op": "add",
+      "tensor": "E",
+      "tokens": [
+        "excellent", "masterpiece", "hilarious", "perfect", "pleasure",
+        "exciting", "endearing", "amusing", "charm", "intriguing",
+        "interesting", "memorable", "affecting", "wit", "classic",
+        "engaging", "extraordinary"
+      ],
+      "dim": [2, 3, 4, 6, 7],
+      "value": -0.2
+    },
+    {
+      "op": "add",
+      "tensor": "E",
+      "tokens": [
+        "good", "clever", "nice", "original", "strong", "genuine",
+        "appealing", "refreshing", "warm", "heartfelt", "terrific",
+        "delightful", "wonderful", "brilliant", "enjoy", "enjoyable",
+        "entertaining", "fascinating", "sweet", "beautiful", "beautifully",
+        "solid", "worth", "funny", "great", "impressive", "satisfying",
+        "splendid", "subtle", "talent", "winning", "gem", "intoxicating",
+        "fine", "honest", "surprisingly", "thoughtful", "touching",
+        "moving", "rich", "watchable", "gentle", "cool", "overcome",
+        "passion", "imagination", "humor", "laughs", "emotional",
+        "complex", "ambitious"
+      ],
+      "dim": [0, 1, 5],
+      "value": 0.1
+    },
+    {
+      "op": "add",
+      "tensor": "E",
+      "tokens": [
+        "good", "clever", "nice", "original", "strong", "genuine",
+        "appealing", "refreshing", "warm", "heartfelt", "terrific",
+        "delightful", "wonderful", "brilliant", "enjoy", "enjoyable",
+        "entertaining", "fascinating", "sweet", "beautiful", "beautifully",
+        "solid", "worth", "funny", "great", "impressive", "satisfying",
+        "splendid", "subtle", "talent", "winning", "gem", "intoxicating",
+        "fine", "honest", "surprisingly", "thoughtful", "touching",
+        "moving", "rich", "watchable", "gentle", "cool", "overcome",
+        "passion", "imagination", "humor", "laughs", "emotional",
+        "complex", "ambitious"
+      ],
+      "dim": [2, 3, 4, 6, 7],
+      "value": -0.1
+    },
+    {
+      "op": "add",
+      "tensor": "E",
+      "tokens": [
+        "worst", "lacks", "dumb", "fails", "derivative", "amateurish",
+        "uneven", "laughable", "silly", "cliches", "clichés", "wrong",
+        "annoying", "shallow"
+      ],
+      "dim": [0, 1, 5],
+      "value": -0.2
+    },
+    {
+      "op": "add",
+      "tensor": "E",
+      "tokens": [
+        "worst", "lacks", "dumb", "fails", "derivative", "amateurish",
+        "uneven", "laughable", "silly", "cliches", "clichés", "wrong",
+        "annoying", "shallow"
+      ],
+      "dim": [2, 3, 4, 6, 7],
+      "value": 0.2
+    },
+    {
+      "op": "add",
+      "tensor": "E",
+      "tokens": [
+        "boring", "bland", "predictable", "manipulative", "slow",
+        "pretentious", "generic", "devoid", "obvious", "lack", "loses",
+        "forgotten", "forgettable", "contrived", "flat", "suffers",
+        "cheap", "cold", "formula", "trouble", "difficult", "endless",
+        "melodrama", "dry", "barely", "neither", "hardly"
+      ],
+      "dim": [0, 1, 5],
+      "value": -0.11
+    },
+    {
+      "op": "add",
+      "tensor": "E",
+      "tokens": [
+        "boring", "bland", "predictable", "manipulative", "slow",
+        "pretentious", "generic", "devoid", "obvious", "lack", "loses",
+        "forgotten", "forgettable", "contrived", "flat", "suffers",
+        "cheap", "cold", "formula", "trouble", "difficult", "endless",
+        "melodrama", "dry", "barely", "neither", "hardly"
+      ],
+      "dim": [2, 3, 4, 6, 7],
+      "value": 0.11
+    },
+    {
+      "op": "scale",
+      "tensor": "E",
+      "tokens": [
+        "nearly", "probably", "odd", "general", "chance", "eyes",
+        "couple", "grant", "finds", "motion", "somewhat", "uses",
+        "final", "close", "guy", "major", "based", "quickly",
+        "running", "elements", "green", "hero", "queen", "comes",
+        "car", "figure", "2002", "things", "festival", "single",
+        "target", "dog", "mile", "shot", "act", "lead", "days", "nature"
+      ],
+      "dim": "all",
+      "value": 0.25
+    },
+    {
+      "param": "W2",
+      "op": "scale",
+      "rows": "all",
+      "cols": "all",
+      "value": 1.25
+    }
+  ]
+}
+```

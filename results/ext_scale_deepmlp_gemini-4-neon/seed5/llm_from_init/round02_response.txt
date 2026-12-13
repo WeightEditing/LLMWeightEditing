@@ -1,0 +1,39 @@
+### Reasoning
+
+The Round 1 lexicon and negation-gate setup reduced feedback cross-entropy from 0.7017 to 0.5905 (69.5% accuracy), and the misclassified examples point to three generalizable calibration issues:
+
+1. **Over-confidence on multi-word positive sentences (linear tail blowup)**: The highest-loss errors are all high-confidence false positives (P(pos) up to 0.943) where two positive features co-occur with out-of-vocabulary contrast words. Because `h3 = ReLU(h0 - 0.70)` and `h5 = ReLU(h1 - 0.70)` are already computed in layer 1, we can make `u0` and `u1` concave above 0.70 (`W2[0, 3] = -0.45`, `W2[1, 5] = -0.45`). This preserves full ranking and sensitivity near the decision boundary while preventing extreme logit blowups.
+2. **Overly strong negation penalties and self-triggering negators**: Six of the seven false negatives contain `not` or `never`, because the standalone negation weight (`u2`) and the `pos & negation` gate (`u3`) are too strong for bag-of-words TF-IDF (where `not` often appears in a different clause than the positive word). We soften `u2` and `u3` in `W3`, reduce `never` in `h2/h4`, and fix a bug where words placed in both `h1` and `h2` (`nothing`, `lack`, `lacks`, `without`, `neither`, `barely`, `none`, `nor`, `hardly`) triggered the `u4` (`neg & negation`) gate on themselves.
+3. **Lexicon calibration for ambiguous review words**: Reduce overweighted positive weights on words that frequently appear in negative movie-review contexts (`best`, `welcome`, `study`, `original`, `year`, `performance`/`performances`, `love`, `clever`, `documentary`, `writer-director`, `film`, `film 's`, `films`), neutralize `like` (keeping the negative bigram `feels like`), soften `just`/`movie`/`plot`/`dialogue`, and strengthen `hard`.
+
+```json
+{
+  "summary": "Add concave tail damping to layer-2 sentiment units, soften negation readout weights, fix self-triggering negators, and recalibrate ambiguous lexicon weights.",
+  "ops": [
+    {"param": "W1", "op": "set", "rows": [0, 3], "cols": ["film", "film 's", "year"], "value": 0.10},
+    {"param": "W1", "op": "set", "rows": [0, 3], "cols": ["films", "writer-director"], "value": 0.15},
+    {"param": "W1", "op": "set", "rows": [0, 3], "cols": ["study"], "value": 0.25},
+    {"param": "W1", "op": "set", "rows": [0, 3], "cols": ["original"], "value": 0.30},
+    {"param": "W1", "op": "set", "rows": [0, 3], "cols": ["performance", "performances", "documentary"], "value": 0.45},
+    {"param": "W1", "op": "set", "rows": [0, 3], "cols": ["welcome"], "value": 0.55},
+    {"param": "W1", "op": "set", "rows": [0, 3], "cols": ["love"], "value": 0.70},
+    {"param": "W1", "op": "set", "rows": [0, 3], "cols": ["clever"], "value": 0.75},
+    {"param": "W1", "op": "set", "rows": [0, 3], "cols": ["best"], "value": 0.85},
+    {"param": "W1", "op": "set", "rows": [1, 5], "cols": ["like", "without", "neither", "barely", "none", "nor", "hardly"], "value": 0.00},
+    {"param": "W1", "op": "set", "rows": [1, 5], "cols": ["movie", "movie 's", "dialogue"], "value": 0.10},
+    {"param": "W1", "op": "set", "rows": [1, 5], "cols": ["just"], "value": 0.25},
+    {"param": "W1", "op": "set", "rows": [1, 5], "cols": ["plot"], "value": 0.35},
+    {"param": "W1", "op": "set", "rows": [1, 5], "cols": ["hard"], "value": 0.40},
+    {"param": "W1", "op": "set", "rows": [1, 5], "cols": ["nothing", "lack", "lacks"], "value": 1.25},
+    {"param": "W1", "op": "set", "rows": [2, 4], "cols": ["nothing", "lack", "lacks"], "value": 0.00},
+    {"param": "W1", "op": "set", "rows": [2, 4], "cols": ["never"], "value": 0.70},
+    {"param": "W1", "op": "set", "rows": [2, 4], "cols": ["without"], "value": 0.85},
+    {"param": "W2", "op": "set", "rows": 0, "cols": 3, "value": -0.45},
+    {"param": "W2", "op": "set", "rows": 1, "cols": 5, "value": -0.45},
+    {"param": "W3", "op": "set", "rows": [0, 1], "cols": [0, 1, 2, 3, 4], "value": [
+      [-0.85, 0.85, 0.32, 0.65, -0.55],
+      [0.85, -0.85, -0.32, -0.65, 0.55]
+    ]}
+  ]
+}
+```
