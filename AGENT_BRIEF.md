@@ -257,3 +257,68 @@ logs/                run logs                     figures/   report figures
 - Never paste or request the user's tokens. Git push works through the macOS keychain.
 - Be honest about effect sizes: most differences after training are ~1–2 points with 3–5 seeds.
   Call them hints unless the variance has been measured.
+
+## 8. Unfinished items (agreed or suggested, not yet done)
+- **Tone down the REPORT headline.** "Order matters" overstates a ~1-point final gap. Lead with the
+  early-learning effect, and call the final gap small but consistent.
+- **Per-sentence paired test** (McNemar) of LLM→Num vs Num on test, from the saved checkpoints.
+  Free.
+- **Document that "no tools" was an interpretation.** The proposal only requires a *recorded*
+  tool configuration, while forbidding gradients, optimizer calls and extra evaluations. Add a
+  sentence to REPORT/LAB_NOTEBOOK.
+- **Measure editor variance** with repeated trajectories from the same θ0. Every 1–2 point
+  comparison depends on it.
+- **Masked feature names × (no tools, numpy):** knowledge vs computation. This is optional in the
+  proposal and not yet run.
+
+## 9. Related work (context for design choices)
+- **Takehi et al., "Sparks of Weight-Space Programming"** (blog, Nov 2026,
+  rikiyat.github.io/blog/weight-space-programming/).
+  - GPT-6 Astra reads, writes and repairs weights.
+  - Core experiments are no-tools and single-shot. Others give Python, or a budget of 0–50
+    forward passes.
+  - Interpreting attention from weights failed without an attention-inspection tool.
+- **Lehmann, arXiv 2611.16981:** the closest design to ours.
+  - Writers ran with no tools at high effort and produced a Python `build()`/`edit()`. Up to 3
+    feedback resubmissions, with the **full transcript resent** each turn (ours: summary-only
+    history).
+  - PPO destroyed written weights. AdamW in our study keeps about 85% of them.
+  - On editing after RL, Opus 5.5 "makes small edits and never exceeds the RL actor".
+  - A usage-policy classifier sometimes stopped Opus 5.5 while it was writing weights. We never
+    hit this.
+- A follow-up reportedly found Astra's weight-reading degrading at about 3.5k weights
+  (unverified search summary). This is relevant to the scaling ladder.
+
+## 10. Operational gotchas
+- **Shell:** zsh on macOS.
+  - Quote globs (`--include='*.md'`).
+  - `echo` interprets `\n`, so use `printf '%s'` for JSON test payloads.
+  - `sed -i ''` is the BSD form.
+- **Claude CLI drift:** v2.1.339 at the main study, v2.1.346 at the tool runs. Check `claude --help`
+  if flags fail.
+  - `--output-format json` returns `result`, `usage`, `total_cost_usd`, `num_turns`.
+  - Tools need `--mcp-config` + `--allowedTools`, or `-p` silently denies them.
+- **Usage limits:** rounds in flight when the limit hits are not saved and are simply reissued.
+  After a reset, kill a sleeping runner and restart it (it resumes). Never delete a trajectory
+  folder to "rerun" it: editor outputs are not reproducible, and the saved files ARE the record.
+- **Determinism:** AdamW is deterministic per seed (N_G(θ0) is byte-identical across runs).
+  `analyze*.py` re-trains LLM→Num on the fly from saved checkpoints. Only the editor is
+  stochastic.
+- **History was rewritten twice** (co-author removal; author email). REPORT cites the
+  protocol-freeze commit as `40e7a2f`. If history is ever rewritten again, update it.
+- **Permissions:** auto mode blocked writing `.git/hooks/commit-msg`. The co-author rule is
+  enforced via the Claude Code hook instead. Ask the user for anything similar.
+- **Prompt sizes:** about 12k tokens (current MLP). The attention rung is about 25–30k, and the
+  wide MLP about 45k. Large parallel batches (6–10 trajectories) are what trigger usage limits.
+
+## 11. Working with this user
+- Messages are short and casual. Answer directly and concisely; respect word limits when they
+  are given.
+- Wants honesty about noise. They will challenge claims ("isn't that just variance?"). Lead with
+  effect sizes and SDs.
+- Wants to understand *how* the editor works: knowing vs computing, what the tool logs actually
+  show. Verify claims against the logs before stating them.
+- Budget-conscious (≈$200 total). Propose costs and get a yes before editor runs. Free work
+  (training pilots, analysis) can go ahead.
+- Wants every finished step committed and pushed, authored by them, with no co-author trailer.
+- Main interest now: **scaling** (logistic regression → MLPs → attention).
