@@ -1,0 +1,19 @@
+This is the last round, so I kept the patch small and only touched words whose learned sentiment looks wrong or overstated:
+
+- **Turn down five words that should be close to neutral:**
+  - "original" ×0.5: it's currently positive (P(pos) 0.586 on its own), but in these reviews it often shows up in negative contexts like "lacks the original…".
+  - "recent" ×0.5: currently positive (0.579), but it's a neutral word.
+  - "without" ×0.3: currently positive (0.556), but it usually means something is missing, which is mildly negative.
+  - "psychological" ×0.5: currently leans negative (0.428), but it's a neutral word.
+- **Make "minutes" more negative:** add 0.3 × the "bad" weights to it. In reviews it mostly comes up in complaints about length ("90 minutes…").
+
+On the 16 wrong examples I can see, the cross-entropy drops from 1.122 to 1.088. Three of them get better (Polanski/heart 0.615 → 0.585; Janey/recent movies 0.544 → 0.397, which is now correct; chilly psychological study 0.429 → 0.482) and none get worse. I can't check the rest of the 128-sentence feedback set, so whether the patch is kept depends on how often these words appear there.
+
+```json
+{"summary": "Neutralise spurious sentiment of original, recent (x0.5), without (x0.3), psychological (x0.5); make 'minutes' mildly negative (+0.3x 'bad' column).",
+ "ops": [
+  {"param": "W1", "op": "add", "rows": "all", "cols": ["minutes"], "value": [[0.0798],[0.0615],[0.0684],[-0.0462],[-0.0684],[-0.0567],[0.0864],[-0.069],[-0.0618],[0.0663],[0.0768],[0.078],[0.0846],[-0.0546],[0.0594],[-0.0645]]},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["original", "recent", "psychological"], "value": 0.5},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["without"], "value": 0.3}
+ ]}
+```

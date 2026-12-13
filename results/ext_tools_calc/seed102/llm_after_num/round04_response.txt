@@ -1,0 +1,17 @@
+I targeted rare words where pushing in the obvious direction fixes a misclassified sentence and is unlikely to hurt others. I estimated the size of each push from the weights rather than running the full model through `calc`.
+
+**How much a push moves the output:** adding +a to the 9 negative-leaning hidden units (h0, 1, 2, 6, 9, 10, 11, 12, 14) and −a to the 7 positive-leaning ones (h3, 4, 5, 7, 8, 13, 15) moves the positive-minus-negative logit by about −12·a·x, where x is the feature's value. This assumes every hidden unit stays active. The biases are positive, so that mostly holds.
+
+- **'recent' and 'minutes'** ("...guessable from the first few minutes... recent movies", P(pos)=0.544): 'minutes' usually shows up in complaints like "90 minutes". A push of 0.06 on each gives a logit shift of about −0.9, which should flip the sentence to negative.
+- **'ve seen'** ("you've seen it all before", P(pos)=0.570): this bigram currently leans positive. A push of 0.08 shifts it by about −0.35, enough to flip it. I'm leaving 've alone because it also appears in the positive "I've never bought..." sentence.
+- **'study'** ("Less a study in madness...", P(pos)=0.660): only a mild push of 0.04, about −0.45. 'study' is often positive ("a character study"), so this sentence probably won't flip, but its loss should drop.
+
+```json
+{"summary": "Give mild negative patterns to 'minutes' and 'recent' (tedium/derivative complaints), to the bigram 've seen' ('you've seen it all before'), and a small negative nudge to 'study' ('less a study in ...').",
+ "ops": [
+  {"param": "W1", "op": "add", "rows": "all", "cols": ["minutes"], "value": [[0.06],[0.06],[0.06],[-0.06],[-0.06],[-0.06],[0.06],[-0.06],[-0.06],[0.06],[0.06],[0.06],[0.06],[-0.06],[0.06],[-0.06]]},
+  {"param": "W1", "op": "add", "rows": "all", "cols": ["recent"], "value": [[0.06],[0.06],[0.06],[-0.06],[-0.06],[-0.06],[0.06],[-0.06],[-0.06],[0.06],[0.06],[0.06],[0.06],[-0.06],[0.06],[-0.06]]},
+  {"param": "W1", "op": "add", "rows": "all", "cols": ["'ve seen"], "value": [[0.08],[0.08],[0.08],[-0.08],[-0.08],[-0.08],[0.08],[-0.08],[-0.08],[0.08],[0.08],[0.08],[0.08],[-0.08],[0.08],[-0.08]]},
+  {"param": "W1", "op": "add", "rows": "all", "cols": ["study"], "value": [[0.04],[0.04],[0.04],[-0.04],[-0.04],[-0.04],[0.04],[-0.04],[-0.04],[0.04],[0.04],[0.04],[0.04],[-0.04],[0.04],[-0.04]]}
+ ]}
+```

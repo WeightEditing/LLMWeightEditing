@@ -1,0 +1,17 @@
+This is the last round, so I made one more small edit of the same kind that improved feedback cross-entropy in all four earlier rounds. I didn't use the calc tool: each change is only about +0.1 to +0.15 logit for a typical active value of about 0.5–0.7, because each hidden unit is worth about 1.0–1.1 logit.
+
+**Positive words.** I add +0.15 from each word into the positive unit h12 (W2 positive-minus-negative for h12 is about +1.0). The words lean positive in movie reviews and the unit doesn't use them much yet: works, cast, music, debut, family, ways.
+
+**Negative words.** I add +0.15 from each word into the negative unit h10 (positive-minus-negative is about −1.13). These words lean negative in critic language: try, feels, series, looks, actually.
+
+**Words I left alone.** I skipped words that could go either way, like "study", "without", "best", "'ve seen" and "dark". The current errors that involve them are mostly hard cases (sarcasm, "at best") where a single-word change would probably hurt other sentences.
+
+If the patch is rejected, the current parameters stay as they are.
+
+```json
+{"summary": "Fifth lexicon pass: +0.15 into positive unit h12 for works, cast, music, debut, family, ways; +0.15 into negative unit h10 for try, feels, series, looks, actually.",
+ "ops": [
+  {"param": "W1", "op": "add", "rows": 12, "cols": ["works", "cast", "music", "debut", "family", "ways"], "value": 0.15},
+  {"param": "W1", "op": "add", "rows": 10, "cols": ["try", "feels", "series", "looks", "actually"], "value": 0.15}
+ ]}
+```

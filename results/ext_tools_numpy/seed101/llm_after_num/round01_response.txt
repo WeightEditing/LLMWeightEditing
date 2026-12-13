@@ -1,0 +1,16 @@
+I made two edits to the network:
+
+1. **Raised confidence by multiplying W2 by 1.25.** The model is underconfident: its 16 shown errors account for 18.95 of the total loss, leaving about 49.4 spread over the other 112 sentences. About 20 of those are near-miss errors; the 92 it gets right average a loss of about 0.38, which is roughly P(correct) ≈ 0.68. Scaling W2 by 1.25 never changes which class wins on non-empty inputs. On the 16 shown errors it adds about +2.4 to the summed loss. My rough estimate, based on assumed average margins for the unseen sentences, is that it lowers the summed loss on the correct sentences by about 5.6. So it should reduce the feedback cross-entropy, but I can't confirm that from the hidden examples.
+2. **Made "welcome" negative.** "Wears out its welcome" is a common negative phrase in movie reviews, but the model treats "welcome" as positive. I set its W1 column to 0.6 × the "dull" column. This fixes the "Diaz wears out her welcome…" error: its margin moves from −1.02 to −0.25. It's still misclassified, but much less wrongly.
+
+With both edits, the summed loss on the 16 shown errors still rises by 1.68. My estimate for the whole 128-sentence feedback set is a net drop of about 3.9 (about −0.03 mean cross-entropy). That depends on my assumption about the margins of the sentences I can't see, which isn't verified.
+
+The scaling only changes how confident the model is, so it won't improve accuracy on unseen sentences by itself. I'm keeping this round low-risk and leaving word-specific fixes for later rounds.
+
+```json
+{"summary": "Sharpen the underconfident output layer (scale W2 by 1.25) and make 'welcome' negative (as in 'wears out its welcome') by setting its W1 column to 0.6x the 'dull' column.",
+ "ops": [
+  {"param": "W2", "op": "scale", "rows": "all", "cols": "all", "value": 1.25},
+  {"param": "W1", "op": "set", "rows": [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15], "cols": ["welcome"], "value": [[-0.1164],[-0.1164],[0.0486],[-0.063],[-0.0606],[0.1152],[0.1206],[0.1026],[0.1014],[0.099],[0.0444],[0.1104],[-0.0516],[-0.0744],[0.1296],[-0.0438]]}
+ ]}
+```

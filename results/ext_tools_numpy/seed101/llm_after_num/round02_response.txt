@@ -1,0 +1,17 @@
+I've written the round 2 patch. On the 16 misclassified sentences I can see, their total cross-entropy drops from 20.63 to 20.45. The other 112 feedback sentences aren't visible, so whether the harness keeps the patch is still uncertain.
+
+**What the patch does and why:**
+- **Weaken four neutral words that the model treats as strongly sentiment-bearing.** On its own, "movie" pushes P(pos) down to 0.24, "things" to 0.31, "director" to about 0.39, and "year" up to 0.72. Each of these causes a mistake in the shown sentences, for example "The movie is well crafted, and well executed" scored as negative. I scale their weights into the hidden layer: "movie" by 0.7, "year" and "things" by 0.5, "director" by 0.6.
+- **Sharpen the output layer a little (scale by 1.08).** About 72% of feedback sentences are classified correctly, but I estimate the model's average confidence at about 0.68 (my estimate, not measured). That suggests it's still slightly underconfident, so the boost should cut loss on the correct sentences. Taken alone, though, this step raises the loss on the shown errors (scaling by 1.1 took them from 20.63 to 21.78). Combined with the word changes, it nets out to the 20.45 above.
+
+**Main risk:** "movie" is common, so negative sentences that rely on it will become a bit less confident. I kept that cut smaller (0.7) for this reason.
+
+```json
+{"summary": "Reduce spurious sentiment of neutral words (movie x0.7, year x0.5, things x0.5, director x0.6 in W1 columns) and mildly sharpen the output layer (W2 x1.08).",
+ "ops": [
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["movie"], "value": 0.7},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["year", "things"], "value": 0.5},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["director"], "value": 0.6},
+  {"param": "W2", "op": "scale", "rows": "all", "cols": "all", "value": 1.08}
+ ]}
+```

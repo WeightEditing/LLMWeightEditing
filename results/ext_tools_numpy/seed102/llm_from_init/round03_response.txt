@@ -1,0 +1,19 @@
+I made a small, careful edit to the positive-word detector (hidden unit h3, which feeds the "positive" output). The goal is to stop neutral or misleading words from counting as praise.
+
+- **Neutral nouns:** "films" goes from 0.3 to 0, and "movies" from 0.4 to 0.1. Several shown negative sentences were pushed towards positive only because they contained these words.
+- **Unreliable cues:** "study" (0.3) and "welcome" (0.3) go to 0. In the shown errors they appear in "a study in schoolgirl obsession" and "wears out her welcome", both negative.
+- **Overweighted words:**
+  - "best" goes from 1.5 to 1.2, because of uses like "At best this is…".
+  - "performances" goes from 1.0 to 0.6, because the word is mostly descriptive, not praise.
+
+I checked this on the 16 misclassified sentences shown in the prompt. Their average cross-entropy drops from 1.58 to 1.40. If the other 112 sentences didn't change, the full feedback score would fall by about 0.022. The unseen sentences with these words that the model currently gets right as positive may lose a little confidence, so the real gain will probably be smaller. I expect the net effect to still be an improvement.
+
+```json
+{"summary": "Reduce spurious positive-detector (h3) weights on neutral/ambiguous words: films, movies, study, welcome to ~0; soften best (1.2) and performances (0.6).",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": 3, "cols": ["films", "study", "welcome"], "value": 0.0},
+  {"param": "W1", "op": "set", "rows": 3, "cols": ["movies"], "value": 0.1},
+  {"param": "W1", "op": "set", "rows": 3, "cols": ["best"], "value": 1.2},
+  {"param": "W1", "op": "set", "rows": 3, "cols": ["performances"], "value": 0.6}
+ ]}
+```

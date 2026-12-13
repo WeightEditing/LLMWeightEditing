@@ -1,0 +1,32 @@
+{
+ "round": 3,
+ "ce_before": 0.5219745496828714,
+ "prompt_sha256": "3050c105b6c7f7eb086164772a65be3258fdfeddd931b90fda657e296224b684",
+ "prompt_chars": 37703,
+ "editor_model": "claude-opus-5-5",
+ "editor_effort": "high",
+ "wall_s": 261.0256688594818,
+ "attempts": 1,
+ "stop_reason": "end_turn",
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "usage": {
+  "input_tokens": 8,
+  "cache_creation_input_tokens": 25287,
+  "cache_read_input_tokens": 76846,
+  "output_tokens": 2797,
+  "thinking_tokens": 1601
+ },
+ "cost_usd": 0.28849719999999995,
+ "tools": "calc",
+ "num_turns": 3,
+ "tool_calls": 2,
+ "ce_candidate": 0.5190054735287973,
+ "summary": "Third lexicon pass: +0.2 into negative unit h10 for negative-leaning words (minutes, premise, exercise, 's just, ultimately, feels like, screenplay, material, point, writing) and +0.2 into positive unit h12 for positive-leaning words (human, years, offers, complex, filmmaker, surprisingly, proves, documentary, power).",
+ "error": null,
+ "n_params_changed": 19,
+ "n_ops": 2,
+ "outcome": "accepted",
+ "ce_after": 0.5190054735287973
+}

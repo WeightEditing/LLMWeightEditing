@@ -1,0 +1,24 @@
+I made four small edits to neutral words that currently tilt the model too far one way. Each edit moves the word's input weights along the direction that separates "positive" from "negative" in the output layer, the same approach as rounds 1 and 2.
+
+| Word | Change | Its P(positive) when it appears alone at 0.6 strength |
+|---|---|---|
+| `year` | pushed toward negative | 0.623 → 0.588 |
+| `movies` | pushed toward negative | 0.574 → 0.551 |
+| `half` | pushed toward negative | 0.55 → 0.522 |
+| `characters` | pushed toward positive | 0.498 → 0.517 |
+
+- **`year` and `movies`** lean positive with no real sentiment of their own. That pushes errors like "biggest disappointments of the year" (P(positive) 0.689) and "few films have been this odd…" (0.549) toward the wrong answer.
+- **`half`** shows up mostly in negative phrases, such as "too clever by half".
+- **`characters`** appears in two positive sentences the model gets wrong (P(positive) 0.224 and 0.276).
+
+On the 16 shown errors, mean cross-entropy drops from 1.137 to 1.114. That's the only check I could run. The harness scores the edit on all 128 feedback sentences, most of which I can't see. I kept the shifts small to limit the risk to the rest of that set.
+
+```json
+{"summary": "Small shifts along the positive-minus-negative output direction: neutral words 'year' and 'movies' and the mildly negative 'half' moved toward negative, 'characters' nudged further toward neutral/positive.",
+ "ops": [
+  {"param": "W1", "op": "add", "rows": "all", "cols": ["year"], "value": [[-0.0213],[-0.0221],[0.0236],[0.0204],[-0.0187],[0.0238],[0.0171],[-0.0163],[0.0185],[0.0163],[-0.0288],[0.0191],[-0.0174],[0.0135],[-0.0178],[0.0202]]},
+  {"param": "W1", "op": "add", "rows": "all", "cols": ["movies"], "value": [[-0.0133],[-0.0138],[0.0148],[0.0127],[-0.0117],[0.0149],[0.0107],[-0.0102],[0.0116],[0.0102],[-0.018],[0.012],[-0.0109],[0.0084],[-0.0111],[0.0126]]},
+  {"param": "W1", "op": "add", "rows": "all", "cols": ["half"], "value": [[-0.016],[-0.0166],[0.0177],[0.0153],[-0.0141],[0.0179],[0.0128],[-0.0122],[0.0139],[0.0122],[-0.0216],[0.0143],[-0.0131],[0.0101],[-0.0134],[0.0151]]},
+  {"param": "W1", "op": "add", "rows": "all", "cols": ["characters"], "value": [[0.0106],[0.011],[-0.0118],[-0.0102],[0.0094],[-0.0119],[-0.0086],[0.0081],[-0.0092],[-0.0081],[0.0144],[-0.0096],[0.0087],[-0.0067],[0.0089],[-0.0101]]}
+ ]}
+```

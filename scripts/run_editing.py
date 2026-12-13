@@ -8,6 +8,8 @@ N_G(theta_0) (numerical-only) is the shared prefix checkpoint. Trajectories run 
 across seeds; rounds within a trajectory are sequential. Resumable.
 
 usage: python scripts/run_editing.py pilot|main [--mask-names]
+       python scripts/run_editing.py pilot --tools calc|numpy   (tool-use extension, not part of
+           the frozen protocol: pilot seeds and K, results in results/ext_tools_<mode>/)
 """
 import argparse
 import json
@@ -31,12 +33,14 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("phase", choices=["pilot", "main"])
     ap.add_argument("--mask-names", action="store_true", help="optional extension: hide feature names")
+    ap.add_argument("--tools", choices=["calc", "numpy"], default=None,
+                    help="extension: give the editor one restricted tool")
     ap.add_argument("--only", choices=["llm_from_init", "llm_after_num"], default=None)
     a = ap.parse_args()
     cfg = PROTOCOL[a.phase]
     G, lr, wd, K = PROTOCOL["G"], PROTOCOL["lr"], PROTOCOL["wd"], cfg["K"]
     d = data.load()
-    out = ROOT / "results" / a.phase
+    out = ROOT / "results" / (f"ext_tools_{a.tools}" if a.tools else a.phase)
     jobs = []
     for s in cfg["seeds"]:
         sd = out / f"seed{s}"
@@ -57,7 +61,7 @@ def main():
     t0 = time.time()
     with ThreadPoolExecutor(max_workers=len(jobs)) as ex:
         futs = {ex.submit(run_trajectory, p, d, K, path, a.mask_names,
-                          lambda m: print(m, flush=True)): path for path, p in jobs}
+                          lambda m: print(m, flush=True), a.tools): path for path, p in jobs}
         for f in as_completed(futs):
             try:
                 f.result()

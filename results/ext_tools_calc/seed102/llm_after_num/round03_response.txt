@@ -1,0 +1,25 @@
+This round I made small edits to three rare, near-neutral words, each of which is the only active feature (or almost the only one) in a misclassified positive sentence. I didn't run the calc tool. The numbers below are rough estimates I worked out by hand, assuming the touched hidden units stay active. The harness will keep the patch only if the feedback cross-entropy goes down.
+
+**How the push works.** On each word I add a uniform +a to hidden units h3, h4, h5, h7, h8, h13 and h15, which feed the positive class. I subtract a from h0, h1, h2, h6, h9, h10, h11, h12 and h14, which feed the negative class. With feature value 1.0, this raises the positive-minus-negative logit by about 12·a.
+
+**The three words:**
+- **watching** (value 1.0; P(pos) is 0.447, so the logit gap is about −0.21): with a = 0.05, the gap should rise by about +0.6, giving P(pos) ≈ 0.6.
+- **things** (value 1.0; P(pos) 0.449; "Happily, some things are immune…"): round 1 already turned this word down. With a = 0.05, it now leans gently positive, so P(pos) should be about 0.6.
+- **psychological** (value 0.72; P(pos) 0.429; "…quietly resonant psychological study…"): its current weights lean slightly negative. With a = 0.06, the gap should rise by about +0.5, so P(pos) should be about 0.56. I left "study" alone because it appears in one positive and one negative example.
+
+**What I left alone, and why:**
+- **"best"**: it is behind two high-loss negatives ("At best…"), but it is usually a strong positive word.
+- **"movie", "just" and "director"**: they are frequent and their sentiment is ambiguous.
+- **"original" and "without"**: the right sign is unclear.
+
+Changing any of these would risk hurting sentences the model already gets right.
+
+```json
+{"summary": "Give mild positive patterns to the rare, near-neutral words 'watching', 'things' and 'psychological', each of which is the only or main active feature in a misclassified positive feedback sentence.",
+ "ops": [
+  {"param": "W1", "op": "add", "rows": [3,4,5,7,8,13,15], "cols": ["watching", "things"], "value": 0.05},
+  {"param": "W1", "op": "add", "rows": [0,1,2,6,9,10,11,12,14], "cols": ["watching", "things"], "value": -0.05},
+  {"param": "W1", "op": "add", "rows": [3,4,5,7,8,13,15], "cols": ["psychological"], "value": 0.06},
+  {"param": "W1", "op": "add", "rows": [0,1,2,6,9,10,11,12,14], "cols": ["psychological"], "value": -0.06}
+ ]}
+```

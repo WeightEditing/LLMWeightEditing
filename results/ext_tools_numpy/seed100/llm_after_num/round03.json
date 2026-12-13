@@ -1,0 +1,32 @@
+{
+ "round": 3,
+ "ce_before": 0.5215400366908938,
+ "prompt_sha256": "f41a175334830c639f4a5663e71d6e6d6cb16609a4babb02b3fe7b54ebd693eb",
+ "prompt_chars": 38041,
+ "editor_model": "claude-opus-5-5",
+ "editor_effort": "high",
+ "wall_s": 244.78736305236816,
+ "attempts": 1,
+ "stop_reason": "end_turn",
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "usage": {
+  "input_tokens": 14,
+  "cache_creation_input_tokens": 26245,
+  "cache_read_input_tokens": 129264,
+  "output_tokens": 2578,
+  "thinking_tokens": 588
+ },
+ "cost_usd": 0.2948888,
+ "tools": "numpy",
+ "num_turns": 6,
+ "tool_calls": 4,
+ "ce_candidate": 0.5181561783500033,
+ "summary": "Small shifts along the positive-minus-negative output direction: neutral words 'year' and 'movies' and the mildly negative 'half' moved toward negative, 'characters' nudged further toward neutral/positive.",
+ "error": null,
+ "n_params_changed": 64,
+ "n_ops": 4,
+ "outcome": "accepted",
+ "ce_after": 0.5181561783500033
+}

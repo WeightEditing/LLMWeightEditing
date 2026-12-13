@@ -1,0 +1,31 @@
+I made small edits that target the words behind several of the shown errors. I kept them small because most of the 128 feedback sentences are hidden from me.
+
+**What I changed**
+- **Positive-word unit (h9):** I lowered weights on words that often show up in negative reviews.
+  - "performance" and "performances": 0.4 → 0.2. They appear in three of the shown negatives.
+  - "original": 0.3 → 0. It tends to appear when a sequel is being compared unfavourably to the original.
+  - "best": 0.3 → 0.15. It shows up in phrases like "At best this is…".
+- **Negative-word unit (h0):** I added three words that lean negative.
+  - "better" at 0.4, as in "would have worked better".
+  - "ultimately" at 0.4.
+  - "familiar" at 0.3.
+
+**Effect on what I can see**
+- On the 16 shown misclassified sentences, mean cross-entropy drops from 1.157 to 1.090. This is only a local check.
+- Four negative sentences move noticeably towards the right answer: the "probably … TV documentary" sentence, "At best…", "wears out her welcome", and "sacrifices…the original" (P(pos) 0.60 → 0.50).
+- None of the shown sentences moves the wrong way.
+
+**Risks**
+- I can't see whether the full 128-sentence feedback score will go down, so the patch could still be rejected.
+- Positive sentences that rely mainly on "performance", "best" or "original" will lose a little support.
+
+```json
+{"summary": "Weaken positive-detector (h9) weights on words that often appear in negative reviews (performance(s) 0.4->0.2, original 0.3->0, best 0.3->0.15) and add mild negative-detector (h0) cues: better 0.4, ultimately 0.4, familiar 0.3.",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": 9, "cols": ["performances", "performance"], "value": 0.2},
+  {"param": "W1", "op": "set", "rows": 9, "cols": ["original"], "value": 0.0},
+  {"param": "W1", "op": "set", "rows": 9, "cols": ["best"], "value": 0.15},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["better", "ultimately"], "value": 0.4},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["familiar"], "value": 0.3}
+ ]}
+```

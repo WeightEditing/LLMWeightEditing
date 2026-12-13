@@ -1,0 +1,19 @@
+I made small, targeted edits this round. Most of the misclassified examples are hard cases where the sentiment depends on context ("At best…", "wears out her welcome", "biggest disappointments"), so changing the neutral words involved would be risky.
+
+**Approach:** The model's weights for clear sentiment words are weak. For example, "excellent" adds only about +0.69 to the positive-minus-negative logit at full strength, and "lacks" only about −0.56. A typical TF-IDF value of about 0.5 halves that, so even strong sentiment words barely move the prediction.
+
+**Changes:**
+- **Positive words:** I strengthen unambiguous positive words through hidden unit h12. Raising h12 by 1 adds about 1.007 to the positive-minus-negative logit. I add +0.4 to their h12 weights, which moves the logit about 0.2 at typical feature values.
+- **Negative words:** I strengthen unambiguous negative words through hidden unit h10. Raising h10 by 1 changes the positive-minus-negative logit by about −1.133, and these words get the same +0.4.
+- **Words left out:** "good", "best" and "funny" often appear in negated or ironic phrases, and two of the errors involve "best".
+- **"despite":** I add it to the positive list. Phrases like "despite its flaws…" are usually positive. A fully calculated check of the "Despite its faults, Gangs excels…" example puts its logit at −0.237, about 0.25 short of flipping it to positive. Adding 0.4 to its h12 weight should push it to about +0.17.
+
+Because the changes only make clear sentiment words count for more, feedback sentences that contain them should mostly become more confidently correct. That makes a drop in cross-entropy likely, but it can only be confirmed when the harness scores the patch.
+
+```json
+{"summary": "Strengthen clear sentiment-lexicon features: add +0.4 into positive hidden unit h12 for unambiguous positive words (plus 'despite'), and +0.4 into negative hidden unit h10 for unambiguous negative words.",
+ "ops": [
+  {"param": "W1", "op": "add", "rows": 12, "cols": ["excellent", "engaging", "hilarious", "touching", "beautiful", "beautifully", "solid", "moving", "rare", "fun", "entertaining", "compelling", "fascinating", "intelligent", "smart", "powerful", "charm", "clever", "sweet", "amusing", "great", "love", "worth", "despite", "manages", "heart"], "value": 0.4},
+  {"param": "W1", "op": "add", "rows": 10, "cols": ["lacks", "lack", "dull", "boring", "worst", "bad", "tired", "nowhere", "none", "barely", "hardly", "neither", "nor", "nobody", "cliches", "silly", "nothing"], "value": 0.4}
+ ]}
+```

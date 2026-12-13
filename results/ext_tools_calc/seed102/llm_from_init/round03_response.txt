@@ -1,0 +1,18 @@
+I made five targeted edits, each aimed at one of the high-loss errors where a mostly neutral or misleading word activates a sentiment detector. h0 is the hidden unit tuned in rounds 1 and 2 to fire on negative words, and h3 is the one tuned to fire on positive words.
+
+- **"best": 1.1 → 0.7 in h3.** Phrases like "at best" and "the best description of" made two negative sentences come out as confidently positive (P(pos) 0.97 and 0.87).
+- **"study": 0.2 → 0 and "welcome": 0.3 → 0 in h3.** On their own these words are neutral. Here they push "a study in schoolgirl obsession" and "wears out her welcome" (both negative) towards positive.
+- **"original": 0.3 → 0.1 in h3.** In "the outward elements of the original", the word is neutral; that sentence is negative.
+- **"not": 0.6 → 0.5 in h0.** "not" sits in the negative detector at 0.6, which drags down three positive sentences ("may not mark…", "may not touch…", "not his plot").
+
+**Expected effect:** By hand calculation on the seven affected examples shown, total loss should fall by about 1.85, which is roughly −0.014 in mean feedback cross-entropy. This only counts the examples I can see. The risk is that correctly classified positive sentences with "best", or negative sentences with "not", get somewhat less confident. Each would lose only a little, and there would need to be about 15 or more of them to cancel the gain.
+
+```json
+{"summary": "Weaken misleading positive weights in h3 (best 1.1->0.7, study->0, welcome->0, original->0.1) and slightly lower 'not' in the negative detector h0 (0.6->0.5).",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": 3, "cols": ["best"], "value": 0.7},
+  {"param": "W1", "op": "set", "rows": 3, "cols": ["study", "welcome"], "value": 0.0},
+  {"param": "W1", "op": "set", "rows": 3, "cols": ["original"], "value": 0.1},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["not"], "value": 0.5}
+ ]}
+```

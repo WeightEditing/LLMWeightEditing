@@ -1,0 +1,24 @@
+The model is close to a random initialisation. Every hidden unit's output weights are small (about ±0.2), and its predictions sit near P(pos) ≈ 0.45 for nearly every sentence. That is why all 16 misclassified sentences are positives being called negative. I didn't use the calculator this round; this is a structural rewrite, not a fine-tuning step.
+
+**The edit:**
+1. **Reuse two hidden units as lexicon detectors.** I picked h14 and h15 and cleared their input weights and biases. An all-zero input now gives 0 on both units.
+2. **h14 becomes a positive-word detector.** Clearly positive words (great, funny, touching, solid…) get input weight 1.5. Milder or genre-positive words (story, study, style, director…) get 0.6.
+3. **h15 becomes a negative-word detector.** Clearly negative words (bad, dull, boring, worst, lacks…) get 1.5. Negations and milder negative words (not, n't, never, instead, minutes, just…) get 0.6.
+4. **Connect them to the output.** I set the output weights to ±1, so each detector pushes the score towards its own class and away from the other. One strong word at a typical TF-IDF value of about 0.5 shifts the pos−neg logit by about 1.5.
+5. **Nudge the positive bias.** I add +0.15 to b2[pos], because the default prediction currently leans negative while the feedback set seems to be slightly more than half positive.
+
+Units 14 and 15 currently contribute almost nothing, so removing their old weights should do little damage.
+
+```json
+{"summary": "Repurpose h14 as a positive-lexicon detector and h15 as a negative-lexicon detector (W1 rows reset, sentiment words weighted, W2 wired +/-1), plus a small positive-class bias shift.",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": [14, 15], "cols": "all", "value": 0.0},
+  {"param": "b1", "op": "set", "idx": [14, 15], "value": [0.0, 0.0]},
+  {"param": "W1", "op": "set", "rows": 14, "cols": ["good", "best", "great", "fun", "funny", "love", "humor", "heart", "charm", "entertaining", "fascinating", "compelling", "sweet", "smart", "clever", "beautiful", "beautifully", "engaging", "excellent", "hilarious", "moving", "touching", "powerful", "solid", "wit", "amusing", "intelligent", "rare", "worth", "welcome"], "value": 1.5},
+  {"param": "W1", "op": "set", "rows": 14, "cols": ["interesting", "quirky", "works", "manages", "special", "classic", "original", "surprisingly", "psychological", "study", "offers", "gives", "human", "life", "performances", "performance", "cinema", "filmmaking", "comic", "style", "story", "debut", "real", "true", "family", "world", "emotional", "complex", "director", "entertainment", "things", "urban", "look", "proves", "storytelling", "drama", "documentary", "romantic", "home", "visual", "images", "dark"], "value": 0.6},
+  {"param": "W1", "op": "set", "rows": 15, "cols": ["bad", "dull", "boring", "worst", "lacks", "lack", "tired", "cliches", "nothing", "nowhere", "silly", "barely", "hardly", "neither", "nor", "none", "nobody"], "value": 1.5},
+  {"param": "W1", "op": "set", "rows": 15, "cols": ["not", "n't", "no", "never", "does n't", "ca n't", "'s not", "instead", "minutes", "script", "trying", "tries", "just", "'s just", "little", "lost", "point", "exercise", "video", "tv", "feels like", "long", "half", "kind", "thing", "probably", "material", "premise", "idea", "'ve seen", "familiar", "title", "actually", "simply", "seen", "flick", "plot"], "value": 0.6},
+  {"param": "W2", "op": "set", "rows": [0, 1], "cols": [14, 15], "value": [[-1.0, 1.0], [1.0, -1.0]]},
+  {"param": "b2", "op": "add", "idx": 1, "value": 0.15}
+ ]}
+```

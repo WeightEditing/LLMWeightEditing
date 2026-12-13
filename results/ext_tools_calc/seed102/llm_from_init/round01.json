@@ -1,0 +1,32 @@
+{
+ "round": 1,
+ "ce_before": 0.7092667007790481,
+ "prompt_sha256": "5e7a0d0f1c5f017b5a2364ec05ff6e7d892ce695b072ffdd911e44fcb7082988",
+ "prompt_chars": 37452,
+ "editor_model": "claude-opus-5-5",
+ "editor_effort": "high",
+ "wall_s": 39.62294888496399,
+ "attempts": 1,
+ "stop_reason": "end_turn",
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 23782,
+  "cache_read_input_tokens": 670,
+  "output_tokens": 4336,
+  "thinking_tokens": 2808
+ },
+ "cost_usd": 0.277118,
+ "tools": "calc",
+ "num_turns": 1,
+ "tool_calls": 0,
+ "ce_candidate": 0.5984466554742175,
+ "summary": "Turn h3 into a positive-lexicon detector and h0 into a negative-lexicon detector (with +/-1 output weights), and shift b2 toward positive so the baseline is balanced.",
+ "error": null,
+ "n_params_changed": 520,
+ "n_ops": 12,
+ "outcome": "accepted",
+ "ce_after": 0.5984466554742175
+}

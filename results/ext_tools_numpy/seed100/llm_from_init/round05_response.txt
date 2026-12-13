@@ -1,0 +1,20 @@
+I made four small edits to the negative-detector unit (h0), aimed at errors in the shown examples:
+
+- **`just` 0.3 → 0.15:** The positive "Congrats Disney… I enjoyed it just as much!" was wrongly called negative only because of `just`.
+- **`never` 0.4 → 0.2:** Two positive sentences ("never bought from telemarketers…", "never coughed, fidgeted…") were pushed negative by `never`.
+- **`welcome` 0 → 0.5:** "Wears out its welcome" is a common negative phrase. It fixes the Diaz example.
+- **`half` 0.8 → 1.0:** This gives a slightly stronger negative cue for "too clever by half".
+
+On the 16 shown examples, cross-entropy drops from 1.091 to 1.031. Four examples move toward the right answer and the Diaz example flips to correct. The rest don't change.
+
+The risk is the other 112 feedback sentences, which I can't see. Lowering `never` could hurt negative sentences that rely on it. I kept every change small: an earlier cut to `never` was accepted, and this is the last round, so there's no chance to correct a bad step.
+
+```json
+{"summary": "Reduce negative-detector (h0) weights on just (0.3->0.15) and never (0.4->0.2), add 'welcome' (0.5) as a negative cue ('wears out its welcome'), and raise 'half' to 1.0.",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["just"], "value": 0.15},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["never"], "value": 0.2},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["welcome"], "value": 0.5},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["half"], "value": 1.0}
+ ]}
+```

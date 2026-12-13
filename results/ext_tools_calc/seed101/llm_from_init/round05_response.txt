@@ -1,0 +1,17 @@
+For the final round I'm making small, cautious cuts in the same direction as rounds 2–4, which were all accepted. I didn't use the calc tool, so the effects below are rough estimates.
+
+- **'not' on h15 (0.28 → 0.20) and 'never' (0.20 → 0.05):** Four positive sentences are being pushed negative by these words, mostly in contrast phrasing ("may not … but …", "never coughed", "I've never bought … but I bought this movie"). Lowering them should lift P(pos) for those four. The cost is that clearly negative uses of 'not' get a weaker push, but n't, does n't and 's not still fire strongly.
+- **'just' on h15 (0.10 → 0):** "I enjoyed it just as much!" is positive, and 'just' carries no reliable sentiment.
+- **'best' on h14 (1.0 → 0.75):** "At best" and "the best description of" produce the two most confident errors in the feedback set (P(pos) 0.845 and 0.966). A moderate cut lowers that confidence while keeping some positive signal for genuine praise. This is the riskiest of the four edits, because positive sentences containing 'best' lose some support.
+
+If the feedback cross-entropy doesn't go down, the patch is discarded and the round 4 parameters stay as the final classifier.
+
+```json
+{"summary": "Final light trim of idiom/negation-prone triggers: on h15 soften 'not' (0.2), 'never' (0.05), 'just' (0); on h14 lower 'best' to 0.75 to reduce 'at best'-style false positives.",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": 15, "cols": ["not"], "value": 0.2},
+  {"param": "W1", "op": "set", "rows": 15, "cols": ["never"], "value": 0.05},
+  {"param": "W1", "op": "set", "rows": 15, "cols": ["just"], "value": 0.0},
+  {"param": "W1", "op": "set", "rows": 14, "cols": ["best"], "value": 0.75}
+ ]}
+```

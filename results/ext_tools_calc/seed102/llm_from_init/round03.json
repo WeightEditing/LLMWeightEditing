@@ -1,0 +1,32 @@
+{
+ "round": 3,
+ "ce_before": 0.566021009988649,
+ "prompt_sha256": "1d8b5f27ff914faabeffc67baaa416a2e4f032dbeba27f2a6aa5e15a2f67b3d6",
+ "prompt_chars": 37988,
+ "editor_model": "claude-opus-5-5",
+ "editor_effort": "high",
+ "wall_s": 252.13623118400574,
+ "attempts": 1,
+ "stop_reason": "end_turn",
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "usage": {
+  "input_tokens": 6,
+  "cache_creation_input_tokens": 26929,
+  "cache_read_input_tokens": 52908,
+  "output_tokens": 3833,
+  "thinking_tokens": 2653
+ },
+ "cost_usd": 0.30953759999999997,
+ "tools": "calc",
+ "num_turns": 3,
+ "tool_calls": 2,
+ "ce_candidate": 0.5534687511688883,
+ "summary": "Weaken misleading positive weights in h3 (best 1.1->0.7, study->0, welcome->0, original->0.1) and slightly lower 'not' in the negative detector h0 (0.6->0.5).",
+ "error": null,
+ "n_params_changed": 5,
+ "n_ops": 4,
+ "outcome": "accepted",
+ "ce_after": 0.5534687511688883
+}

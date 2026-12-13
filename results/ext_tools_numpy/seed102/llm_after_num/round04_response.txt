@@ -1,0 +1,21 @@
+I made a small, conservative edit, in the same style as the earlier rounds that were accepted.
+
+**Reasoning**
+- I tested a few words on their own at value 0.7. With no active features at all, the model gives P(pos) = 0.516.
+  - **Lean positive:** "year" (0.559) and "welcome" (0.535) still lean positive even after earlier damping. In the feedback errors both show up in negative sentences ("biggest disappointments of the year", "wears out her welcome").
+  - **Lean negative:** "characters" (0.426), "director" (0.407) and "likely" (0.421). They push toward negative in positive sentences.
+- All five are mostly topic or function words, so I'm weakening them rather than flipping their sign.
+- I checked this on the 16 misclassified examples I can see:
+  - Mean cross-entropy on those 16 drops from 1.146 to 1.115.
+  - Only one example changes from wrong to right (the "director … sensitivity" sentence, P(pos) 0.449 → 0.509). The "year" sentence improves (0.577 → 0.534) but is still wrong.
+  - None of the 16 gets worse.
+- **Risk:** this check only covers the 16 errors. Correctly classified negative sentences that use "characters" or "director" (e.g. "flat characters") could lose a little confidence. The full 128-sentence feedback score might not drop, in which case the patch is discarded.
+
+```json
+{"summary": "Dampen spurious sentiment of mostly-neutral words: scale columns year and welcome by 0.3, characters and director by 0.5, likely by 0.6.",
+ "ops": [
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["year", "welcome"], "value": 0.3},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["characters", "director"], "value": 0.5},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["likely"], "value": 0.6}
+ ]}
+```

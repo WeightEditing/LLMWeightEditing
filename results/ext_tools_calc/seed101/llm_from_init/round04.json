@@ -1,0 +1,32 @@
+{
+ "round": 4,
+ "ce_before": 0.5555006017973577,
+ "prompt_sha256": "b82e33e3d1b8d79c970387e86cb75b5035ffb602dec28d632d1932957bbe53f1",
+ "prompt_chars": 38243,
+ "editor_model": "claude-opus-5-5",
+ "editor_effort": "high",
+ "wall_s": 34.054261922836304,
+ "attempts": 1,
+ "stop_reason": "end_turn",
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 23956,
+  "cache_read_input_tokens": 670,
+  "output_tokens": 1875,
+  "thinking_tokens": 909
+ },
+ "cost_usd": 0.22929000000000002,
+ "tools": "calc",
+ "num_turns": 1,
+ "tool_calls": 0,
+ "ce_candidate": 0.5361840076536817,
+ "summary": "Trim idiom-prone/neutral positive triggers on h14 (best 1.0, heart 0.5, welcome/original/life 0, performance/documentary 0.1); on h15 raise 'without' to 0.6 and soften 'never' (0.2) and 'not' (0.28).",
+ "error": null,
+ "n_params_changed": 10,
+ "n_ops": 7,
+ "outcome": "accepted",
+ "ce_after": 0.5361840076536817
+}

@@ -1,0 +1,25 @@
+I didn't run any calculations this round. These are judgement edits aimed at the false positives and false negatives with the highest loss. The harness will keep the patch only if feedback cross-entropy goes down.
+
+1. **"best" (1.5 → 0.9):** it appears in negative phrasing like "At best this is…" and "'Synthetic' is the best description of…". Both of those had P(pos) of 0.89 or more. I'm keeping it positive because "best" is usually positive in this dataset.
+2. **"welcome" (1.0 → 0.3) and "study" (0.3 → 0):** both turn up in negative sentences ("wears out her welcome", "less a study in…"), so they aren't reliable as positive words.
+3. **"original" (0.5 → 0):** it showed up in a negative sequel review.
+4. **"performances" (1.0 → 0.6):** it appears in two negative reviews ("soggy performances", "performances are often engaging, … would have worked better").
+5. **"not" (0.7 → 0.5) and "n't" (0.7 → 0.55):** they are hurting several positive sentences of the form "may not…, but…". Their negative weights stay, just softer.
+6. **"just" (0.7 → 0.4):** "I enjoyed it just as much" was scored strongly negative.
+7. **"half" (new, 0.6 on the negative detector):** this covers "too clever by half". I'm also lowering "clever" slightly, from 2.0 to 1.6.
+
+```json
+{"summary": "Soften misleading positive-lexicon weights (best, welcome, study, original, performances, clever), soften negation/just in the negative detector, and add 'half' as mildly negative.",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["best"], "value": 0.9},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["welcome"], "value": 0.3},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["study"], "value": 0.0},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["original"], "value": 0.0},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["performances"], "value": 0.6},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["clever"], "value": 1.6},
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["not"], "value": 0.5},
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["n't"], "value": 0.55},
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["just"], "value": 0.4},
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["half"], "value": 0.6}
+ ]}
+```

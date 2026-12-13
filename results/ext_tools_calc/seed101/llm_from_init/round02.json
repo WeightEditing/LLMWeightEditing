@@ -1,0 +1,32 @@
+{
+ "round": 2,
+ "ce_before": 0.5844052880734879,
+ "prompt_sha256": "2faa526ba2ee4d46de0989c8e0cddf576ff853e7f7ac15c3cbdfad763d6b8193",
+ "prompt_chars": 37548,
+ "editor_model": "claude-opus-5-5",
+ "editor_effort": "high",
+ "wall_s": 18.142047882080078,
+ "attempts": 1,
+ "stop_reason": "end_turn",
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 23657,
+  "cache_read_input_tokens": 670,
+  "output_tokens": 1878,
+  "thinking_tokens": 898
+ },
+ "cost_usd": 0.226958,
+ "tools": "calc",
+ "num_turns": 1,
+ "tool_calls": 0,
+ "ce_candidate": 0.5757242296545304,
+ "summary": "Weaken weak/neutral topical words on the positive (h14) and negative (h15) lexicon detectors (0.6 -> 0.25), soften not/n't to 0.45 and the idiom-prone 'welcome' to 0.6, to reduce false-sentiment triggers.",
+ "error": null,
+ "n_params_changed": 42,
+ "n_ops": 4,
+ "outcome": "accepted",
+ "ce_after": 0.5757242296545304
+}

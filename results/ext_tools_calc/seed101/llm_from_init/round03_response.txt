@@ -1,0 +1,29 @@
+I made several small edits to the positive-word detector (h14) and the negative-word detector (h15), aimed at the highest-loss errors. Each unit of weight on h14 or h15 moves the positive-vs-negative logit gap by twice that amount, because their output weights are wired +1/−1.
+
+I did not run any numbers for this round. These edits come from reading the misclassified sentences, so I can't be sure they lower the feedback loss. If the loss doesn't go down, the patch is discarded and the parameters stay as they are.
+
+- **"never" (h15, 0.6 → 0.3):** two positive sentences are pushed negative by it ("I've never bought…", "audience never coughed"). For the first one, P(pos) should go from about 0.33 to about 0.41. Negative sentences containing "never" will lose a little support.
+- **"not" (h15, 0.45 → 0.35):** two positive sentences with "may not…, but…" are wrong. I kept a moderate weight because "not" is still mostly negative.
+- **"just" (h15, 0.25 → 0.1):** "just" alone takes "Congrats Disney… just as much!" down to P(pos) 0.38.
+- **"study" and "director" (h14, 0.25 → 0):** these are neutral topic words that wrongly push two negative sentences positive.
+- **"heart" (h14, 1.5 → 1.0) and "welcome" (h14, 0.6 → 0.3):** these words appear in negative idioms ("broken heart", "wears out her welcome").
+- **"without" (h15, 0 → 0.4):** often negative ("without any passion").
+- **"better" (h15, 0 → 0.3):** in this data "better" often shows up in negative comparisons ("would have worked better").
+- **"plot" (h15, 0.6 → 0.4):** a mild cut; it appears in a positive sentence ("not his plot").
+
+I left strong positive words like "best" and "clever" alone. Each one causes some errors, but they're more likely to be correct elsewhere.
+
+```json
+{"summary": "Soften negation/idiom triggers (never, not, just, plot) on h15 and idiom-prone/neutral words (heart, welcome, study, director) on h14; add mild negative weight for 'without' and 'better' on h15.",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": 15, "cols": ["never"], "value": 0.3},
+  {"param": "W1", "op": "set", "rows": 15, "cols": ["not"], "value": 0.35},
+  {"param": "W1", "op": "set", "rows": 15, "cols": ["just"], "value": 0.1},
+  {"param": "W1", "op": "set", "rows": 15, "cols": ["plot"], "value": 0.4},
+  {"param": "W1", "op": "set", "rows": 15, "cols": ["without"], "value": 0.4},
+  {"param": "W1", "op": "set", "rows": 15, "cols": ["better"], "value": 0.3},
+  {"param": "W1", "op": "set", "rows": 14, "cols": ["study", "director"], "value": 0.0},
+  {"param": "W1", "op": "set", "rows": 14, "cols": ["heart"], "value": 1.0},
+  {"param": "W1", "op": "set", "rows": 14, "cols": ["welcome"], "value": 0.3}
+ ]}
+```

@@ -1,0 +1,38 @@
+I reran the network on the 16 misclassified sentences I can see, with the edits listed below. Their mean cross-entropy went from 1.36 to 1.19, so the patch looks like a small gain. The harness will score it on the full 128-sentence feedback set, though, and most of that I can't see. This round only weakens context-dependent words. I left strong sentiment words alone.
+
+Several confident errors come from words that are often neutral or ironic in context:
+- **best:** "at best", "the best description of"
+- **welcome:** "wears out her welcome"
+- **clever:** "too clever by half"
+- **heart:** "mends a broken heart"
+- **life:** "sex life"
+- **performance:** "charmless performance"
+
+On the negative-word unit (h15), **just** also causes a miss ("I enjoyed it just as much").
+
+**Changes:**
+- **Positive-word unit (h14):**
+  - best 0.9 → 0.6 (a halfway cut, since "best" is still often positive)
+  - welcome 0.4 → 0.1
+  - performance 0.6 → 0.4
+  - clever 1.0 → 0.6
+  - heart 0.8 → 0.5
+  - life 0.6 → 0.4
+  - film 0.1 → 0
+- **Negative-word unit (h15):** just 0.4 → 0.25.
+
+I'm leaving **not** unchanged even though it appears in some missed positive sentences, because across the dataset it usually signals negative sentiment. I'm also not changing **good** ("good intentions"), because it is a strong positive cue in general.
+
+```json
+{"summary": "Further soften ambiguous/ironic lexicon cues on h14 (best, welcome, performance, clever, heart, life, film) and 'just' on h15, which drive confident errors in context-dependent sentences.",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": 14, "cols": ["best"], "value": 0.6},
+  {"param": "W1", "op": "set", "rows": 14, "cols": ["welcome"], "value": 0.1},
+  {"param": "W1", "op": "set", "rows": 14, "cols": ["performance"], "value": 0.4},
+  {"param": "W1", "op": "set", "rows": 14, "cols": ["clever"], "value": 0.6},
+  {"param": "W1", "op": "set", "rows": 14, "cols": ["heart"], "value": 0.5},
+  {"param": "W1", "op": "set", "rows": 14, "cols": ["life"], "value": 0.4},
+  {"param": "W1", "op": "set", "rows": 14, "cols": ["film"], "value": 0.0},
+  {"param": "W1", "op": "set", "rows": 15, "cols": ["just"], "value": 0.25}
+ ]}
+```

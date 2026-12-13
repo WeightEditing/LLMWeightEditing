@@ -1,0 +1,18 @@
+I made three small edits to the first-layer weights, aimed at several of the current errors. I couldn't test them on the feedback set beforehand.
+
+1. **"year"**: two of the negative sentences are wrongly called positive mainly because "year" pushes positive. "This is one of the biggest disappointments of the year" has "year" as its only active feature. I set all of its weights to zero, so the word becomes neutral. With no active features the model gives P(pos) ≈ 0.52, so that sentence's error shrinks but it may still be misclassified.
+2. **"half"**: in "too clever by half", the strongly positive "clever" outweighs everything else. I gave "half" a mild negative pattern (±0.10) to offset it. In reviews, "half" tends to show up in negative contexts.
+3. **"despite"**: "Despite its faults, Gangs excels…" is positive. "Despite" usually comes before a positive overall verdict, so I gave it a mild positive pattern (±0.07). On its own it should now give P(pos) ≈ 0.7.
+
+Each pattern adds weight to the hidden units that push toward one class and subtracts it from the units that push toward the other. I can't see whether "half" or "despite" appear in correctly classified feedback sentences, so either change could cost some accuracy elsewhere.
+
+```json
+{"summary": "Neutralise 'year' (pushed 'biggest disappointments of the year' positive), give 'half' a mild negative pattern ('too clever by half'), and give 'despite' a mild positive pattern ('despite its faults ... excels').",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": "all", "cols": ["year"], "value": 0.0},
+  {"param": "W1", "op": "set", "rows": [0,1,2,6,9,10,11,12,14], "cols": ["half"], "value": 0.10},
+  {"param": "W1", "op": "set", "rows": [3,4,5,7,8,13,15], "cols": ["half"], "value": -0.10},
+  {"param": "W1", "op": "set", "rows": [0,1,2,6,9,10,11,12,14], "cols": ["despite"], "value": -0.07},
+  {"param": "W1", "op": "set", "rows": [3,4,5,7,8,13,15], "cols": ["despite"], "value": 0.07}
+ ]}
+```

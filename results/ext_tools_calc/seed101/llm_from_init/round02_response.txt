@@ -1,0 +1,20 @@
+I didn't use the calculator this round. The patch is based on reading the remaining errors.
+
+**What the errors show:** most of the 16 misclassified sentences come from words with no real sentiment that round 1 wired into the lexicon detectors at weight 0.6. On the positive detector (h14), words like *study*, *director*, *original*, *life* and *documentary* pushed negative sentences toward positive. On the negative detector (h15), *just*, *not*, *never* and *'ve* pushed positive sentences toward negative. *welcome* (1.5) also misfired on the idiom "wears out her welcome".
+
+**The patch:**
+- **h14 (positive detector):** lower the weight on topical nouns from 0.6 to 0.25. Words that lean positive (*interesting*, *classic*, *works*, *special*, *compelling*, etc.) stay as they are.
+- **h15 (negative detector):** lower *just*, *little*, *kind*, *thing*, *seen*, *actually*, *half*, *point* and *long* to 0.25, and *not* / *n't* to 0.45. Words that usually signal a negative review (*minutes*, *flick*, *premise*, *tries*, *instead*, etc.) stay at 0.6.
+- **welcome:** cut from 1.5 to 0.6.
+
+**Expected effect:** about 7 of the 16 errors (*director*, *study*, *just*, *original*, *welcome* and two *not* cases) should lose most of their wrong-way push. The cost is that correctly classified sentences that relied on these words lose some confidence. The cuts are moderate so the feedback loss should still go down overall, but I haven't checked that with numbers.
+
+```json
+{"summary": "Weaken weak/neutral topical words on the positive (h14) and negative (h15) lexicon detectors (0.6 -> 0.25), soften not/n't to 0.45 and the idiom-prone 'welcome' to 0.6, to reduce false-sentiment triggers.",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": 14, "cols": ["story", "life", "director", "drama", "performances", "look", "real", "world", "performance", "things", "cinema", "family", "documentary", "home", "original", "study", "style", "visual", "images", "debut", "urban", "psychological", "comic", "gives", "offers", "human", "dark", "romantic", "storytelling", "filmmaking"], "value": 0.25},
+  {"param": "W1", "op": "set", "rows": 14, "cols": ["welcome"], "value": 0.6},
+  {"param": "W1", "op": "set", "rows": 15, "cols": ["just", "little", "kind", "thing", "seen", "actually", "half", "point", "long"], "value": 0.25},
+  {"param": "W1", "op": "set", "rows": 15, "cols": ["not", "n't"], "value": 0.45}
+ ]}
+```

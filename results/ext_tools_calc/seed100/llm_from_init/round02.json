@@ -1,0 +1,32 @@
+{
+ "round": 2,
+ "ce_before": 0.6295563018435603,
+ "prompt_sha256": "870eb7fe5c6bbe59d9374440214568f7c56b94610322a1a6854eeaec76bb7160",
+ "prompt_chars": 37586,
+ "editor_model": "claude-opus-5-5",
+ "editor_effort": "high",
+ "wall_s": 532.6579079627991,
+ "attempts": 1,
+ "stop_reason": "end_turn",
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "usage": {
+  "input_tokens": 6,
+  "cache_creation_input_tokens": 71451,
+  "cache_read_input_tokens": 2010,
+  "output_tokens": 3057,
+  "thinking_tokens": 1841
+ },
+ "cost_usd": 0.7240340000000001,
+ "tools": "calc",
+ "num_turns": 3,
+ "tool_calls": 0,
+ "ce_candidate": 0.5962865597078685,
+ "summary": "Soften positive-lexicon weights for words that appear in negative contexts (best, welcome, study, original), add 'life' as mildly positive, add 'without' and 'video' to the negative detector, and soften 'never' and 'just'.",
+ "error": null,
+ "n_params_changed": 9,
+ "n_ops": 9,
+ "outcome": "accepted",
+ "ce_after": 0.5962865597078685
+}

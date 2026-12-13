@@ -1,0 +1,32 @@
+{
+ "round": 1,
+ "ce_before": 0.5387623975476195,
+ "prompt_sha256": "c54f3461fcb2561eb4be5b7e3175ae114faaa65d2bb44b6075f7abb598d23078",
+ "prompt_chars": 36986,
+ "editor_model": "claude-opus-5-5",
+ "editor_effort": "high",
+ "wall_s": 32.594640016555786,
+ "attempts": 1,
+ "stop_reason": "end_turn",
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "usage": {
+  "input_tokens": 4,
+  "cache_creation_input_tokens": 24737,
+  "cache_read_input_tokens": 24839,
+  "output_tokens": 3253,
+  "thinking_tokens": 2283
+ },
+ "cost_usd": 0.2679398,
+ "tools": "calc",
+ "num_turns": 2,
+ "tool_calls": 1,
+ "ce_candidate": 0.5364957215554622,
+ "summary": "Targeted lexical fixes: make 'welcome' (wears out its welcome) and 'lacks' push negative via h5/h11/h10, and make 'despite' push positive via h10/h5.",
+ "error": null,
+ "n_params_changed": 6,
+ "n_ops": 3,
+ "outcome": "accepted",
+ "ce_after": 0.5364957215554622
+}

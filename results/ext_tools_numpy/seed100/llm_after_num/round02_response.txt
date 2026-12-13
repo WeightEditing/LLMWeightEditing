@@ -1,0 +1,16 @@
+I made three small, targeted changes. Each one moves a word's weights along the direction that separates positive from negative outputs. Hidden units 0, 1, 4, 7, 10, 12 and 14 push toward positive, and the other nine push toward negative.
+
+- **"clever"** gets the largest shift toward positive (step 0.07). In this kind of review it is almost always praise, but the model currently treats it as only weakly positive. That's why "The Movie is clever, offbeat…" is misclassified.
+- **"characters"** gets a smaller shift toward positive (step 0.04). It is basically a neutral word, but the model reads it as strongly negative. That contributes to two positive sentences being misread.
+- **"things"** gets the same small shift toward positive (0.04), for the same reason. It's neutral but treated as strongly negative, which sinks "Happily, some things are immune…".
+
+On the 16 misclassified sentences I can see, the average loss drops from 1.160 to 1.107. That's the only check I could run. The harness will score the patch on all 128 feedback sentences, and I can't see the other 112. I kept the shifts small to limit harm to sentences that are already correct, but I haven't confirmed the full-set loss goes down.
+
+```json
+{"summary": "Shift 'clever' toward positive (it is a reliable praise word) and nudge the neutral words 'characters' and 'things' away from their strong negative bias, all along the positive-minus-negative output direction.",
+ "ops": [
+  {"param": "W1", "op": "add", "rows": "all", "cols": ["clever"], "value": [[0.07],[0.07],[-0.07],[-0.07],[0.07],[-0.07],[-0.07],[0.07],[-0.07],[-0.07],[0.07],[-0.07],[0.07],[-0.07],[0.07],[-0.07]]},
+  {"param": "W1", "op": "add", "rows": "all", "cols": ["characters"], "value": [[0.04],[0.04],[-0.04],[-0.04],[0.04],[-0.04],[-0.04],[0.04],[-0.04],[-0.04],[0.04],[-0.04],[0.04],[-0.04],[0.04],[-0.04]]},
+  {"param": "W1", "op": "add", "rows": "all", "cols": ["things"], "value": [[0.04],[0.04],[-0.04],[-0.04],[0.04],[-0.04],[-0.04],[0.04],[-0.04],[-0.04],[0.04],[-0.04],[0.04],[-0.04],[0.04],[-0.04]]}
+ ]}
+```

@@ -1,0 +1,16 @@
+I made four small changes to the input weights of individual words. Each one targets a misclassified feedback sentence, and each makes a mostly neutral word less polarised. A word's push on the logit difference (positive minus negative) is its weights times the difference between the two output rows, because almost all hidden units are active at these input sizes. That estimate assumes the hidden units stay active; I haven't checked the full feedback set.
+
+- **'year'** pushes about +0.74 toward positive at full strength, while the all-zero baseline sits near +0.06. This drives "one of the biggest disappointments of the year" to P(pos)=0.69. Scaling it by 0.5 should bring that sentence to about P(pos)=0.6. It's still misclassified, but its loss drops. I kept the scale moderate because "year" also shows up in "best of the year" praise.
+- **'characters'** pushes about −0.60 toward negative and hurts two positive sentences. Scaling it by 0.4 makes this neutral word much weaker.
+- **'without'** currently leans positive (about +0.34), which is the wrong direction for sentences like "without any passion". Scaling it by −0.5 gives it a mild negative push.
+- **'half'** leans positive (about +0.23) in "too clever by half". Scaling it by 0.3 makes it close to neutral.
+
+```json
+{"summary": "Reduce spurious positivity of 'year' and 'half', reduce spurious negativity of 'characters', and flip 'without' to a mild negative push.",
+ "ops": [
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["year"], "value": 0.5},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["characters"], "value": 0.4},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["without"], "value": -0.5},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["half"], "value": 0.3}
+ ]}
+```

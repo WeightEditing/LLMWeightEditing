@@ -1,0 +1,21 @@
+This round makes a fourth small lexicon pass. The last three passes each lowered the feedback loss a little and were accepted, so I'm keeping the step size and changing different words. I didn't do any calculations by hand. A typical feature value is about 0.5, so adding 0.2 to a weight moves the hidden unit by about 0.1. That shifts the gap between the positive and negative scores (logits) by about 0.1. That's small enough to be low-risk and still enough to help borderline sentences.
+
+**Positive unit h12 (+0.2 each):**
+- "wit" and "humor" usually signal positive reviews in this dataset, but the model currently leans them slightly negative.
+- "emotional", "storytelling", "moments", "cinema", "filmmaking", "images" and "care" usually signal positive reviews too, but currently feed h12 weakly.
+- "excellent" feeds h12 only moderately (0.408 compared with about 0.5 for similar words), so it gets a boost as well.
+
+**Negative unit h10 (+0.3 for "welcome", +0.2 for the rest):**
+- "welcome" in this dataset mostly comes from "wears out / overstays its welcome". This should fix the misclassified "Diaz wears out her welcome…" sentence.
+- "effort", "simply", "lost", "bit" and "half" ("too clever by half", "half-hearted") usually show up in negative reviews. This should also help the misclassified "Writer-director Stephen Gaghan … too clever by half" sentence.
+
+I left "best", "study", "like" and "things" alone because they're too mixed in meaning to change safely.
+
+```json
+{"summary": "Fourth lexicon pass: +0.2 into positive unit h12 for wit, humor, emotional, excellent, cinema, moments, storytelling, filmmaking, images, care; +0.3/+0.2 into negative unit h10 for welcome, effort, simply, lost, bit, half.",
+ "ops": [
+  {"param": "W1", "op": "add", "rows": 12, "cols": ["wit", "humor", "emotional", "excellent", "cinema", "moments", "storytelling", "filmmaking", "images", "care"], "value": 0.2},
+  {"param": "W1", "op": "add", "rows": 10, "cols": ["welcome"], "value": 0.3},
+  {"param": "W1", "op": "add", "rows": 10, "cols": ["effort", "simply", "lost", "bit", "half"], "value": 0.2}
+ ]}
+```

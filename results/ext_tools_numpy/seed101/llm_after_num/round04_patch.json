@@ -1,0 +1,1 @@
+{"summary": "Neutralise spurious sentiment of near-neutral words: zero the 'year' and 'despite' W1 columns, halve 'things' and 'watching'.", "ops": [{"param": "W1", "op": "scale", "rows": "all", "cols": ["year", "despite"], "value": 0.0}, {"param": "W1", "op": "scale", "rows": "all", "cols": ["things", "watching"], "value": 0.5}]}

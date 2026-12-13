@@ -1,0 +1,24 @@
+I made the patch by hand. It cuts the positive weight on words that often show up in negative reviews, and lowers the over-confident negative weights on "just" and "never".
+
+**What's wrong now:** Most of the costly mistakes on the 16 errors shown are negative sentences that the positive detector (hidden unit h9) scored as positive. The words responsible are ones that also appear in negative sentences:
+- "best" ("At best this is…")
+- "welcome" ("wears out her welcome")
+- "study" ("a study in schoolgirl obsession")
+- "original", "performance(s)", "right"
+- "good" ("good intentions")
+
+In the other direction, the negative detector (h0) pushes positive sentences too hard on "just" (a sentence with only "just" active is called negative) and on "never".
+
+**Edits:**
+- **h9 (positive):** best 0.8→0.3, welcome→0, study→0, original→0.3, performance and performances→0.4, right→0.3, good 2.0→1.5. "good" alone still gives about 0.89 positive.
+- **h0 (negative):** just 0.8→0.3, never 0.8→0.4, and a new weight on "probably" of 0.8, since it tends to hedge ("would probably have worked better").
+
+**What I checked:** On the 16 errors shown, cross-entropy falls from 1.58 to 1.157. Every changed example moves the right way, though some are still misclassified. I couldn't check the other 112 feedback sentences. The risk is that correct sentences using these words become slightly less confident, which could stop the full-set score from improving. Because of that I kept the changes moderate.
+
+```json
+{"summary": "Reduce positive-detector (h9) weights on ambiguous words (best, welcome, study, original, performance(s), right, good) and lower negative-detector (h0) weights on just/never, adding 'probably' as a mild negative cue.",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": 9, "cols": ["best", "welcome", "study", "original", "performance", "performances", "right", "good"], "value": [[0.3, 0.0, 0.0, 0.3, 0.4, 0.4, 0.3, 1.5]]},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["just", "never", "probably"], "value": [[0.3, 0.4, 0.8]]}
+ ]}
+```

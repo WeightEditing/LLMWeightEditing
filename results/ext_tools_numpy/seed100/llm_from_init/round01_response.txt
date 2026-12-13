@@ -1,0 +1,20 @@
+The model as it stands is basically untrained: it labels almost every sentence as negative, with P(pos) around 0.45. All 16 misclassified sentences you showed are positive ones near that value. My patch replaces two hidden units that currently do little with a hand-picked word list:
+
+- **Hidden unit 9 detects positive words.** It now reacts only to clearly positive words such as good, great, excellent, solid, intelligent and works, each with weight 2. Its output weights are set to push the prediction toward positive (+1 positive, −1 negative).
+- **Hidden unit 0 detects negative words.** It reacts to words such as bad, dull, boring, lacks and nowhere, plus phrases like "does n't" and "'s just", each with weight 2. "n't", "no" and "never" get a weaker 1.2 because they also show up in positive sentences. Its output weights push toward negative.
+- **The positive-class bias goes up by 0.15**, so a sentence with no recognised words comes out at about 50/50 instead of leaning negative.
+
+On the 16 shown sentences, mean cross-entropy drops from about 0.71 to 0.42, and 7 of them flip to correct. One gets worse: the "skeptics are n't likely" sentence goes from 0.45 to 0.25, because "n't" now counts as negative. I could only check the 16 sentences you showed. The other 112 in the feedback set are unseen, so the patch could still fail the harness's strict-improvement check.
+
+```json
+{"summary": "Turn hidden unit 9 into a positive-word detector and hidden unit 0 into a negative-word detector, with output weights of ±1, and raise the positive-class bias by 0.15 so an empty sentence is 50/50.",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": [0, 9], "cols": "all", "value": 0},
+  {"param": "b1", "op": "set", "idx": [0, 9], "value": 0},
+  {"param": "W1", "op": "set", "rows": 9, "cols": ["good","best","great","love","funny","fun","humor","heart","charm","compelling","entertaining","fascinating","smart","clever","sweet","intelligent","solid","worth","beautiful","beautifully","classic","engaging","excellent","hilarious","moving","touching","powerful","wit","amusing","rare","welcome","works","manages","offers","special","performances","entertainment","quirky","original","care","emotional","performance","cinematic","complex","psychological","study","human","surprisingly","right"], "value": 2.0},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["bad","worst","dull","boring","lacks","lack","nothing","tired","silly","cliches","barely","neither","nor","nowhere","hardly","none","nobody","instead","trying","tries","minutes","script","just","lost","flick","exercise","video","tv","half","premise","does n't","ca n't","'s not","feels like","'s just"], "value": 2.0},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["n't","no","never"], "value": 1.2},
+  {"param": "W2", "op": "set", "rows": [0, 1], "cols": [0, 9], "value": [[1.0, -1.0], [-1.0, 1.0]]},
+  {"param": "b2", "op": "add", "idx": 1, "value": 0.15}
+ ]}
+```

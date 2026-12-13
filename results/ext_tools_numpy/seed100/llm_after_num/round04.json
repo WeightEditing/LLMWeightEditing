@@ -1,0 +1,32 @@
+{
+ "round": 4,
+ "ce_before": 0.5181561783500033,
+ "prompt_sha256": "a8b60239db02e52e246dc950c0c3b936ac65a0677bb1f187ed9da4ea9740dca8",
+ "prompt_chars": 38469,
+ "editor_model": "claude-opus-5-5",
+ "editor_effort": "high",
+ "wall_s": 262.01942110061646,
+ "attempts": 1,
+ "stop_reason": "end_turn",
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "usage": {
+  "input_tokens": 14,
+  "cache_creation_input_tokens": 27805,
+  "cache_read_input_tokens": 161758,
+  "output_tokens": 3743,
+  "thinking_tokens": 916
+ },
+ "cost_usd": 0.3297076,
+ "tools": "numpy",
+ "num_turns": 6,
+ "tool_calls": 5,
+ "ce_candidate": 0.5133270061357067,
+ "summary": "Small shifts along the positive-minus-negative output direction moving 'probably', 'seen', \"'ve seen\", 'study', 'year' and 'original' from spuriously positive toward neutral.",
+ "error": null,
+ "n_params_changed": 96,
+ "n_ops": 6,
+ "outcome": "accepted",
+ "ce_after": 0.5133270061357067
+}

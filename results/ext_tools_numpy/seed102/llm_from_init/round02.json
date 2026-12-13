@@ -1,0 +1,32 @@
+{
+ "round": 2,
+ "ce_before": 0.5884942985934469,
+ "prompt_sha256": "3bc134f4ffe01ae7242903ac616464d19a92fe22053c2d08a9a0ed4ed5622b47",
+ "prompt_chars": 37615,
+ "editor_model": "claude-opus-5-5",
+ "editor_effort": "high",
+ "wall_s": 39.72014403343201,
+ "attempts": 1,
+ "stop_reason": "end_turn",
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "usage": {
+  "input_tokens": 4,
+  "cache_creation_input_tokens": 25496,
+  "cache_read_input_tokens": 25152,
+  "output_tokens": 2330,
+  "thinking_tokens": 1339
+ },
+ "cost_usd": 0.2556144,
+ "tools": "numpy",
+ "num_turns": 2,
+ "tool_calls": 1,
+ "ce_candidate": 0.5626683460795409,
+ "summary": "Weaken unreliable positive cues ('welcome', 'study') on the positive detector h3 and add negative-leaning words ('better', 'without', 'little', 'half') to the negative detector h13.",
+ "error": null,
+ "n_params_changed": 6,
+ "n_ops": 2,
+ "outcome": "accepted",
+ "ce_after": 0.5626683460795409
+}

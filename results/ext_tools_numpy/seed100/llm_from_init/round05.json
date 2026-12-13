@@ -1,0 +1,32 @@
+{
+ "round": 5,
+ "ce_before": 0.529805201242142,
+ "prompt_sha256": "cab37c7bd5baf72ab530769410c8b7655423d0646c0b2a5ea3cf7851a0e5a2e4",
+ "prompt_chars": 38629,
+ "editor_model": "claude-opus-5-5",
+ "editor_effort": "high",
+ "wall_s": 13.763208150863647,
+ "attempts": 1,
+ "stop_reason": "end_turn",
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "usage": {
+  "input_tokens": 4,
+  "cache_creation_input_tokens": 24997,
+  "cache_read_input_tokens": 25701,
+  "output_tokens": 1472,
+  "thinking_tokens": 481
+ },
+ "cost_usd": 0.2345722,
+ "tools": "numpy",
+ "num_turns": 2,
+ "tool_calls": 1,
+ "ce_candidate": 0.5233552869051691,
+ "summary": "Reduce negative-detector (h0) weights on just (0.3->0.15) and never (0.4->0.2), add 'welcome' (0.5) as a negative cue ('wears out its welcome'), and raise 'half' to 1.0.",
+ "error": null,
+ "n_params_changed": 4,
+ "n_ops": 4,
+ "outcome": "accepted",
+ "ce_after": 0.5233552869051691
+}

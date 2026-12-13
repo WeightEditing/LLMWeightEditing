@@ -1,0 +1,14 @@
+For this last round I'm making only small, low-risk changes, since a rejected patch would waste the round. I didn't use the calc tool; the estimate below is worked by hand.
+
+- **"best" (0.4 → 0.2 in the positive detector h3):** Two of the highest-loss errors are negative sentences that use "best" in a backhanded way ("the best description of this… film", "At best this is a film for the under-7 crowd"). Earlier rounds lowered this weight twice and each time the loss went down.
+- **"not" (0.4 → 0.3) and "never" (0.4 → 0.3) in the negative detector h0:** Five misclassified positive sentences use these words in a concessive way ("may not … but …", "never coughed", "I 've never bought …, but I bought this movie"). Lowering "not" in earlier rounds also reduced the loss.
+
+Each change is small, so negative sentences that really rely on these words should mostly stay correct. For example, in "Below may not mark…" (not = 0.84), the change moves the logit gap about 0.17 toward positive.
+
+```json
+{"summary": "Final conservative refinement: weaken 'best' in the positive detector h3 (0.4->0.2) and soften 'not' and 'never' in the negative detector h0 (0.4->0.3), since they often appear in concessive positive sentences.",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": 3, "cols": ["best"], "value": 0.2},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["not", "never"], "value": 0.3}
+ ]}
+```

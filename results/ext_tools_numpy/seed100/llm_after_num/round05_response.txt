@@ -1,0 +1,16 @@
+This is the last round, so I kept the edit small and only touched words that read as neutral or mildly positive but that the model treats as clearly negative or positive. Each one is moved along the positive-minus-negative output direction (the difference between the two output rows, normalised):
+
+- **'psychological'** goes from about −0.54 (on the logit margin when it's the only word present) to roughly neutral. Phrases like "psychological study/thriller" are usually descriptive or mildly positive.
+- **'watching'** goes from −0.12 to slightly positive.
+- **'year'** goes from +0.32 toward neutral, since "of the year" shows up in both praise and complaints.
+- **'dialogue'** goes from slightly negative to roughly neutral.
+
+I checked this only on the 16 misclassified sentences shown, not the full feedback set. Three of them flip to correct: "psychological study" (0.418 → 0.517), "biggest disappointments of the year" (0.579 → 0.518) and "watching stunts" (0.470 → 0.531). The "visuals, characters and his punchy dialogue" sentence improves a little (0.286 → 0.300) but stays wrong, and the other 12 don't change. The four words are rare, so the 112 sentences I can't see should barely move. The patch is only kept if mean cross-entropy on the full set goes down.
+
+```json
+{"summary": "Small shifts along the positive-minus-negative output direction: 'psychological' and 'watching' (and slightly 'dialogue') moved from spuriously negative toward neutral, 'year' moved further from spuriously positive toward neutral.",
+ "ops": [
+  {"param": "W1", "op": "add", "rows": "all", "cols": ["psychological", "watching", "year", "dialogue"],
+   "value": [[0.0479, 0.0213, -0.0213, 0.0106], [0.0497, 0.0221, -0.0221, 0.011], [-0.0532, -0.0236, 0.0236, -0.0118], [-0.0458, -0.0204, 0.0204, -0.0102], [0.0422, 0.0187, -0.0187, 0.0094], [-0.0536, -0.0238, 0.0238, -0.0119], [-0.0385, -0.0171, 0.0171, -0.0086], [0.0366, 0.0163, -0.0163, 0.0081], [-0.0416, -0.0185, 0.0185, -0.0092], [-0.0366, -0.0163, 0.0163, -0.0081], [0.0648, 0.0288, -0.0288, 0.0144], [-0.043, -0.0191, 0.0191, -0.0096], [0.0392, 0.0174, -0.0174, 0.0087], [-0.0303, -0.0135, 0.0135, -0.0067], [0.0401, 0.0178, -0.0178, 0.0089], [-0.0453, -0.0202, 0.0202, -0.0101]]}
+ ]}
+```

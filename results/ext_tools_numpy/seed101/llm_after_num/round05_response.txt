@@ -1,0 +1,26 @@
+I kept the last round to a small, low-risk edit that continues the approach of the four accepted rounds: weaken the pull of near-neutral words.
+
+**Edit:**
+- Zero the `things` column. On its own it currently leans slightly negative.
+- Multiply the `movie` column by 0.6.
+- Halve the `comedy` column.
+- Multiply the `characters` column by 0.6.
+
+**What I checked:** I tested a slightly stronger version (`movie` ×0.5, `characters` ×0.5, `comedy` ×0.5, `things` zeroed, plus `films` ×0.5) on the 16 misclassified examples shown. It lowered their mean cross-entropy from 1.225 to 1.203:
+- "Happily, some things…" (positive) went from P(pos) 0.465 to 0.531, so it flips to correct.
+- "The movie is well crafted…" (positive) went from 0.387 to 0.458.
+- The two positive examples containing `characters` each moved about 0.01 towards correct.
+
+I dropped the `films` change because it pushed the negative "few films have been this odd…" example the wrong way (0.557 to 0.582). I also made the `movie` and `characters` cuts a bit milder than in that test. I didn't re-run this final version, so its exact effect on the shown examples is unconfirmed.
+
+**Risk:** the harness scores this on all 128 feedback sentences, and I can only see these 16. Correctly classified negative sentences that contain `movie` may lose a little confidence, so it may not lower the overall loss. If it doesn't, the patch is discarded and the current parameters stay.
+
+```json
+{"summary": "Further neutralise near-neutral words: zero 'things', scale 'movie' x0.6, 'comedy' x0.5, 'characters' x0.6 in W1 columns.",
+ "ops": [
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["things"], "value": 0.0},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["movie"], "value": 0.6},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["comedy"], "value": 0.5},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["characters"], "value": 0.6}
+ ]}
+```

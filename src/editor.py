@@ -36,6 +36,35 @@ compute gradients, call an optimizer, or see any held-out data: you reason about
 the feature names and the observed errors, and write a patch. Respond with concise reasoning, \
 then end your reply with exactly one JSON patch inside a ```json fenced block."""
 
+# Tool-use extension (not part of the frozen protocol): same prompt, plus ONE restricted tool.
+SYSTEM_PROMPT_TOOLS = """You are a weight-space editor. You directly edit the parameters of a small \
+neural-network sentiment classifier by writing numerical patches. You cannot compute gradients, \
+call an optimizer, or see any held-out data. You have one restricted tool, described in the \
+prompt, to help with arithmetic and analysis; you reason about the weights, the feature names and \
+the observed errors, and write a patch. Respond with concise reasoning, then end your reply with \
+exactly one JSON patch inside a ```json fenced block."""
+
+TOOLS_TEXT = {
+    "calc": ("## Tool\nYou have one tool, `calc`, which evaluates a single arithmetic expression "
+             "(numbers, + - * / ** %, parentheses, lists; exp, log, sqrt, tanh, abs, min, max, sum, round). "
+             "It has no variables and cannot see the model or any data: type in the numbers you need "
+             "from this prompt. Use it, for example, to compute hidden activations, logits and P(pos) "
+             "of an example before and after a patch you are considering. At most 30 calls this round. "
+             "Gradients and optimizer calls remain unavailable, and the harness still evaluates exactly "
+             "one candidate (your final patch) on the full feedback set."),
+    "numpy": ("## Tool\nYou have one tool, `python`, which runs a Python snippet in an isolated process "
+              "where only numpy and math can be imported. Preloaded: W1, b1, W2, b2 (the current "
+              "parameters, copies), `features` (the 256 names, aligned with W1 columns), and X_shown / "
+              "y_shown (the misclassified feedback examples listed at the end of this prompt, same order, "
+              "y = 1 for positive). No other data is available. You may use it to analyse the weights and "
+              "to compute the network's outputs on the shown examples, including under a patch you are "
+              "considering. NOT allowed: gradient-based optimisation, fitting, or automated search over "
+              "weights (e.g. gradient descent, least squares, or loops that score many candidate patches "
+              "and keep the best); the patch must be designed by you. At most 30 calls this round. The "
+              "harness still evaluates exactly one candidate (your final patch) on the full 128-sentence "
+              "feedback set, most of which you cannot see."),
+}
+
 PATCH_SPEC = """## Patch format
 Return one JSON object:
 ```json
@@ -141,8 +170,18 @@ def _fmt(v) -> str:
     return " ".join(f"{x:.3f}" for x in np.ravel(v))
 
 
+def shown_errors(params: dict, data: dict) -> np.ndarray:
+    """Indices (into the feedback set) of the misclassified examples shown in the prompt."""
+    fb = data["feedback_idx"]
+    Xf, yf = data["X_pool"][fb], data["y_pool"][fb]
+    ev = evaluate(params, Xf, yf)
+    wrong = np.flatnonzero(ev["pred"] != yf)
+    loss = -np.log(np.where(yf == 1, ev["p_pos"], 1 - ev["p_pos"]) + 1e-12)
+    return wrong[np.argsort(-loss[wrong])][:MAX_ERRORS_SHOWN]
+
+
 def build_prompt(params: dict, data: dict, round_k: int, K: int, history: list[dict],
-                 mask_names: bool = False) -> str:
+                 mask_names: bool = False, tools: str | None = None) -> str:
     names = [f"f{i}" for i in range(256)] if mask_names else data["features"]
     fb = data["feedback_idx"]
     Xf, yf = data["X_pool"][fb], data["y_pool"][fb]
@@ -169,6 +208,8 @@ def build_prompt(params: dict, data: dict, round_k: int, K: int, history: list[d
              "against the budget whatever the outcome. The parameters after the last round are the "
              "final classifier, which is then judged on unseen sentences.")
     L.append(PATCH_SPEC)
+    if tools:
+        L.append(TOOLS_TEXT[tools])
     if history:
         L.append("## Your previous rounds in this run")
         for h in history:
@@ -206,7 +247,8 @@ LIMIT_RE = re.compile(r"rate.?limit|usage limit|limit reached|429|overloaded|529
                       re.I)
 
 
-def call_editor(prompt: str, max_retries: int = 5) -> dict:
+def call_editor(prompt: str, max_retries: int = 5, tools: str | None = None,
+                tool_log: Path | None = None, tool_state: Path | None = None) -> dict:
     """One editor call through the headless Claude Code CLI with no tools.
 
     Infrastructure failures (non-zero exit / no result) are retried and do NOT consume a round;
@@ -216,6 +258,15 @@ def call_editor(prompt: str, max_retries: int = 5) -> dict:
     cmd = ["claude", "-p", "--model", EDITOR_MODEL, "--effort", EDITOR_EFFORT,
            "--tools", "", "--strict-mcp-config", "--system-prompt", SYSTEM_PROMPT,
            "--output-format", "json", "--no-session-persistence"]
+    if tools:
+        import sys
+        root = Path(__file__).resolve().parents[1]
+        cfg = {"mcpServers": {"ed": {"type": "stdio", "command": sys.executable,
+                                     "args": ["-I", str(root / "src" / "tool_server.py"), tools,
+                                              str(tool_log), str(tool_state or "-"), "30"]}}}
+        tname = "calc" if tools == "calc" else "python"
+        cmd[cmd.index("--system-prompt") + 1] = SYSTEM_PROMPT_TOOLS
+        cmd += ["--mcp-config", json.dumps(cfg), "--allowedTools", f"mcp__ed__{tname}"]
     last, waited, attempt = None, 0.0, 0
     while attempt < max_retries:
         attempt += 1
@@ -242,7 +293,7 @@ def call_editor(prompt: str, max_retries: int = 5) -> dict:
                               "output_tokens": usage.get("output_tokens"),
                               "thinking_tokens": (usage.get("output_tokens_details") or {}).get("thinking_tokens")},
                     "cost_usd": out.get("total_cost_usd"),
-                    "session_id": out.get("session_id")}
+                    "session_id": out.get("session_id"), "num_turns": out.get("num_turns")}
         except (json.JSONDecodeError, ValueError) as e:
             last = f"attempt {attempt}: rc={r.returncode} err={e} stdout={r.stdout[-300:]} stderr={r.stderr[-300:]}"
             if LIMIT_RE.search(r.stdout + r.stderr + str(e)) and waited < 6 * 3600:
@@ -257,7 +308,7 @@ def call_editor(prompt: str, max_retries: int = 5) -> dict:
 
 # ----------------------------------------------------------------------------- trajectory
 def run_trajectory(p_start: dict, data: dict, K: int, outdir: Path, mask_names: bool = False,
-                   log=print) -> tuple[dict, list[dict]]:
+                   log=print, tools: str | None = None) -> tuple[dict, list[dict]]:
     """T_K(p_start). Resumable: completed rounds are read back from outdir."""
     outdir.mkdir(parents=True, exist_ok=True)
     fb = data["feedback_idx"]
@@ -272,13 +323,24 @@ def run_trajectory(p_start: dict, data: dict, K: int, outdir: Path, mask_names: 
             history.append(rec)
             continue
         ce_before = evaluate(params, Xf, yf)["ce"]
-        prompt = build_prompt(params, data, k, K, history, mask_names)
+        prompt = build_prompt(params, data, k, K, history, mask_names, tools)
         (outdir / f"round{k:02d}_prompt.txt").write_text(prompt)
-        resp = call_editor(prompt)
+        tool_log = outdir / f"round{k:02d}_toolcalls.jsonl"
+        tool_state = None
+        if tools:
+            tool_log.unlink(missing_ok=True)
+            if tools == "numpy":
+                sh = shown_errors(params, data)
+                tool_state = outdir / f"round{k:02d}_toolstate.npz"
+                np.savez(tool_state, **params, X_shown=Xf[sh], y_shown=yf[sh],
+                         features=np.array(data["features"]))
+        resp = call_editor(prompt, tools=tools, tool_log=tool_log, tool_state=tool_state)
         (outdir / f"round{k:02d}_response.txt").write_text(resp["text"])
         rec = {"round": k, "ce_before": ce_before, "prompt_sha256": hashlib.sha256(prompt.encode()).hexdigest(),
                "prompt_chars": len(prompt), "editor_model": EDITOR_MODEL, "editor_effort": EDITOR_EFFORT,
                **{k2: resp[k2] for k2 in ("wall_s", "attempts", "stop_reason", "models", "usage", "cost_usd")},
+               "tools": tools, "num_turns": resp.get("num_turns"),
+               "tool_calls": (sum(1 for _ in open(tool_log)) if tools and tool_log.exists() else 0),
                "ce_candidate": None, "summary": None, "error": None, "n_params_changed": 0}
         try:
             patch = extract_patch(resp["text"])

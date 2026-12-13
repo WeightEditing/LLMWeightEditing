@@ -1,0 +1,26 @@
+This round I'm adding a small hand-written sentiment lexicon rather than tuning the existing weights.
+
+**What's wrong now:** the weights are close to their random starting values. On a blank or neutral sentence the model gives a positive-minus-negative logit gap of about −0.15, so P(pos) is about 0.46. That makes it predict "negative" for almost everything, and every misclassified example shown is a positive sentence with P(pos) between 0.44 and 0.46.
+
+**The edit:**
+- **Hidden unit h0 becomes a positive-word detector.** I clear its row and bias, then give it input weight +2.0 for strongly positive words (good, great, excellent, funny, solid, intelligent and so on) and +1.0 for milder ones (works, special, study, humor and so on).
+- **Hidden unit h1 becomes a negative-word detector.** It gets +2.0 for strongly negative words (bad, worst, dull, boring, lacks, nothing and so on) and +1.0 for weaker cues (just, plot, script, trying, ca n't and so on). Negation words (not, n't, no, never) get only +0.7, since they lean negative but often appear in positive sentences.
+- **Output weights:** h0 now pushes the positive logit up by 0.8 and the negative logit down by 0.8; h1 does the reverse. A strong word at a typical value of 0.6 then gives a logit gap of about ±1.9, which is roughly P = 0.87.
+- **Output bias:** the positive-class bias goes from −0.129 to +0.11. That moves sentences with no lexicon words (including the 9% with no active features at all) to a gap of about +0.08, so P(pos) is about 0.52. This fits the feedback set, which looks to be about 52% positive.
+
+The other hidden units only add a gap of about ±0.04 on a blank sentence, so I've left them alone. I didn't run any calculations for this round; the figures above are rough estimates. The main risk is a lexicon word used against its usual meaning in a sentence, which could cost a lot of loss on that one example.
+
+```json
+{"summary": "Turn h0 into a positive-lexicon detector and h1 into a negative-lexicon detector with matching output weights, and shift the output bias toward the positive class.",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": [0, 1], "cols": "all", "value": 0.0},
+  {"param": "b1", "op": "set", "idx": [0, 1], "value": 0.0},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["good", "best", "great", "love", "fun", "funny", "hilarious", "excellent", "beautiful", "beautifully", "compelling", "entertaining", "fascinating", "engaging", "intelligent", "smart", "clever", "touching", "moving", "powerful", "sweet", "charm", "wit", "solid", "amusing", "classic", "rare", "worth", "welcome"], "value": 2.0},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["works", "manages", "humor", "heart", "interesting", "entertainment", "quirky", "surprisingly", "original", "laughs", "offers", "special", "emotional", "performances", "performance", "care", "human", "study"], "value": 1.0},
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["bad", "worst", "dull", "boring", "lacks", "lack", "nothing", "silly", "tired", "cliches", "barely", "neither", "nowhere", "hardly", "nobody", "none", "nor"], "value": 2.0},
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["does n't", "ca n't", "just", "'s just", "plot", "script", "minutes", "trying", "tries", "instead", "lost", "familiar", "feels like", "'ve seen", "probably", "long", "exercise", "tv"], "value": 1.0},
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["n't", "not", "no", "never"], "value": 0.7},
+  {"param": "W2", "op": "set", "rows": [0, 1], "cols": [0, 1], "value": [[-0.8, 0.8], [0.8, -0.8]]},
+  {"param": "b2", "op": "set", "idx": [0, 1], "value": [-0.01, 0.11]}
+ ]}
+```

@@ -1,0 +1,32 @@
+{
+ "round": 5,
+ "ce_before": 0.534029183673594,
+ "prompt_sha256": "66093d25c06eac4e1ecf089c9c2eaf943af250793c920ede2ed7aaa735584fb3",
+ "prompt_chars": 38410,
+ "editor_model": "claude-opus-5-5",
+ "editor_effort": "high",
+ "wall_s": 15.495437860488892,
+ "attempts": 1,
+ "stop_reason": "end_turn",
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "usage": {
+  "input_tokens": 4,
+  "cache_creation_input_tokens": 24827,
+  "cache_read_input_tokens": 25538,
+  "output_tokens": 1640,
+  "thinking_tokens": 485
+ },
+ "cost_usd": 0.2365396,
+ "tools": "numpy",
+ "num_turns": 2,
+ "tool_calls": 1,
+ "ce_candidate": 0.52706149839134,
+ "summary": "Soften neutral/ambiguous cues: h3 weights for life (0.3), performance (0.4), documentary (0.2), film (0.1); h13 weights for never (0.25) and not (0.4).",
+ "error": null,
+ "n_params_changed": 6,
+ "n_ops": 6,
+ "outcome": "accepted",
+ "ce_after": 0.52706149839134
+}

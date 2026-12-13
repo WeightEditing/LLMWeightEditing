@@ -1,0 +1,19 @@
+I targeted words whose weights look wrong on general grounds, rather than trying to fix single shown sentences:
+
+- **"half"** still pushes slightly towards positive, but in reviews it usually shows up in negative phrases ("too clever by half", "half the time"). I'm making it mildly negative: 0.3× its current column plus 0.4× the "bad" column.
+- **"'ve seen", "come", "'ll" and "seen"** all lean noticeably positive (about +0.25 to +0.45 logit each at a typical TF-IDF value), but they're neutral words. "'ve seen" often appears in negative contexts like "we've seen it all before". I'm scaling their columns down to 0.3, 0.5, 0.5 and 0.6 respectively.
+
+On the 16 misclassified sentences I can see, mean cross-entropy drops from 1.174 to 1.137. Only two of them change: "Diaz… welcome / … half" (the "too clever by half" sentence, −0.40) and "predictable plot… 've seen" (−0.20). The others are unaffected.
+
+The edit is deliberately small. I can't see most of the 128-sentence feedback set, so I can't confirm the overall cross-entropy will go down, but changes this small to neutral words are unlikely to hurt.
+
+```json
+{"summary": "Make 'half' mildly negative (0.3x own + 0.4x 'bad' column) and dampen spurious positive weights of neutral words 've seen (0.3), come (0.5), 'll (0.5), seen (0.6).",
+ "ops": [
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["half"], "value": 0.3},
+  {"param": "W1", "op": "add", "rows": "all", "cols": ["half"], "value": [[0.1064],[0.082],[0.0912],[-0.0616],[-0.0912],[-0.0756],[0.1152],[-0.092],[-0.0824],[0.0884],[0.1024],[0.104],[0.1128],[-0.0728],[0.0792],[-0.086]]},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["'ve seen"], "value": 0.3},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["come", "'ll"], "value": 0.5},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["seen"], "value": 0.6}
+ ]}
+```

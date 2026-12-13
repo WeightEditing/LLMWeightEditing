@@ -1,0 +1,32 @@
+{
+ "round": 3,
+ "ce_before": 0.580263880405435,
+ "prompt_sha256": "95e8904955746d6479256284a0fe821f7e7e197d07a1aa303156dd0cae150bc0",
+ "prompt_chars": 38148,
+ "editor_model": "claude-opus-5-5",
+ "editor_effort": "high",
+ "wall_s": 144.6296308040619,
+ "attempts": 1,
+ "stop_reason": "end_turn",
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "usage": {
+  "input_tokens": 6,
+  "cache_creation_input_tokens": 25470,
+  "cache_read_input_tokens": 51205,
+  "output_tokens": 2109,
+  "thinking_tokens": 547
+ },
+ "cost_usd": 0.25620499999999996,
+ "tools": "numpy",
+ "num_turns": 3,
+ "tool_calls": 2,
+ "ce_candidate": 0.5396324258080513,
+ "summary": "Reduce positive-detector (h9) weights on ambiguous words (best, welcome, study, original, performance(s), right, good) and lower negative-detector (h0) weights on just/never, adding 'probably' as a mild negative cue.",
+ "error": null,
+ "n_params_changed": 11,
+ "n_ops": 2,
+ "outcome": "accepted",
+ "ce_after": 0.5396324258080513
+}

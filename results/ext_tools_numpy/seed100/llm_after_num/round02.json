@@ -1,0 +1,32 @@
+{
+ "round": 2,
+ "ce_before": 0.5277019380873055,
+ "prompt_sha256": "ca2eaeefa6c7c85ca85ccd7082886a0f08dbb54473e937e6eb1ca48867a48bf0",
+ "prompt_chars": 37681,
+ "editor_model": "claude-opus-5-5",
+ "editor_effort": "high",
+ "wall_s": 19.884167909622192,
+ "attempts": 1,
+ "stop_reason": "end_turn",
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "usage": {
+  "input_tokens": 6,
+  "cache_creation_input_tokens": 25143,
+  "cache_read_input_tokens": 50645,
+  "output_tokens": 1986,
+  "thinking_tokens": 600
+ },
+ "cost_usd": 0.25101700000000005,
+ "tools": "numpy",
+ "num_turns": 3,
+ "tool_calls": 2,
+ "ce_candidate": 0.5215400366908938,
+ "summary": "Shift 'clever' toward positive (it is a reliable praise word) and nudge the neutral words 'characters' and 'things' away from their strong negative bias, all along the positive-minus-negative output direction.",
+ "error": null,
+ "n_params_changed": 48,
+ "n_ops": 3,
+ "outcome": "accepted",
+ "ce_after": 0.5215400366908938
+}

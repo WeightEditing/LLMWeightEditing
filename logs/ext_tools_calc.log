@@ -1,0 +1,38 @@
+6 trajectories x K=5 rounds
+[seed100/llm_after_num] round 1/5: accepted CE 0.5388 -> 0.5365 (changed 6, 33s, $0.27)
+[seed101/llm_from_init] round 1/5: accepted CE 0.7006 -> 0.5844 (changed 519, 33s, $0.26)
+[seed102/llm_from_init] round 1/5: accepted CE 0.7093 -> 0.5984 (changed 520, 40s, $0.28)
+[seed100/llm_from_init] round 1/5: accepted CE 0.6994 -> 0.6296 (changed 520, 41s, $0.28)
+[seed101/llm_after_num] round 1/5: accepted CE 0.5338 -> 0.5255 (changed 43, 43s, $0.32)
+[seed102/llm_after_num] round 1/5: accepted CE 0.5407 -> 0.5302 (changed 64, 44s, $0.29)
+[seed101/llm_from_init] round 2/5: accepted CE 0.5844 -> 0.5757 (changed 42, 18s, $0.23)
+[seed100/llm_after_num] round 2/5: accepted CE 0.5365 -> 0.5315 (changed 64, 25s, $0.26)
+[seed101/llm_after_num] round 2/5: accepted CE 0.5255 -> 0.5220 (changed 15, 254s, $0.28)
+[seed101/llm_from_init] round 3/5: accepted CE 0.5757 -> 0.5555 (changed 10, 250s, $0.27)
+[seed102/llm_from_init] round 2/5: accepted CE 0.5984 -> 0.5660 (changed 10, 263s, $0.46)
+[seed102/llm_after_num] round 2/5: accepted CE 0.5302 -> 0.5161 (changed 48, 259s, $0.29)
+[seed102/llm_after_num] round 3/5: accepted CE 0.5161 -> 0.5128 (changed 48, 32s, $0.25)
+[seed101/llm_from_init] round 4/5: accepted CE 0.5555 -> 0.5362 (changed 10, 34s, $0.23)
+[seed101/llm_from_init] round 5/5: accepted CE 0.5362 -> 0.5300 (changed 4, 136s, $0.21)
+DONE /Users/mishazher/Projects/NLP/FinalProject/results/ext_tools_calc/seed101/llm_from_init
+[seed100/llm_after_num] round 3/5: accepted CE 0.5315 -> 0.5243 (changed 64, 486s, $0.33)
+[seed102/llm_from_init] round 3/5: accepted CE 0.5660 -> 0.5535 (changed 5, 252s, $0.31)
+[seed101/llm_after_num] round 3/5: accepted CE 0.5220 -> 0.5190 (changed 19, 261s, $0.29)
+[seed102/llm_after_num] round 4/5: accepted CE 0.5128 -> 0.5078 (changed 64, 230s, $0.26)
+[seed102/llm_from_init] round 4/5: accepted CE 0.5535 -> 0.5395 (changed 6, 15s, $0.22)
+[seed100/llm_after_num] round 4/5: accepted CE 0.5243 -> 0.5223 (changed 48, 27s, $0.28)
+[seed100/llm_from_init] round 2/5: accepted CE 0.6296 -> 0.5963 (changed 9, 533s, $0.72)
+[seed101/llm_after_num] round 4/5: accepted CE 0.5190 -> 0.5179 (changed 16, 20s, $0.23)
+[seed102/llm_from_init] round 5/5: accepted CE 0.5395 -> 0.5360 (changed 3, 11s, $0.22)
+DONE /Users/mishazher/Projects/NLP/FinalProject/results/ext_tools_calc/seed102/llm_from_init
+[seed101/llm_after_num] round 5/5: accepted CE 0.5179 -> 0.5169 (changed 11, 598s, $0.23)
+DONE /Users/mishazher/Projects/NLP/FinalProject/results/ext_tools_calc/seed101/llm_after_num
+[seed100/llm_after_num] round 5/5: accepted CE 0.5223 -> 0.5192 (changed 64, 606s, $0.30)
+DONE /Users/mishazher/Projects/NLP/FinalProject/results/ext_tools_calc/seed100/llm_after_num
+[seed100/llm_from_init] round 3/5: accepted CE 0.5963 -> 0.5684 (changed 10, 609s, $0.43)
+[seed102/llm_after_num] round 5/5: accepted CE 0.5078 -> 0.5044 (changed 32, 618s, $0.47)
+DONE /Users/mishazher/Projects/NLP/FinalProject/results/ext_tools_calc/seed102/llm_after_num
+[seed100/llm_from_init] round 4/5: accepted CE 0.5684 -> 0.5519 (changed 9, 18s, $0.23)
+[seed100/llm_from_init] round 5/5: accepted CE 0.5519 -> 0.5467 (changed 6, 15s, $0.22)
+DONE /Users/mishazher/Projects/NLP/FinalProject/results/ext_tools_calc/seed100/llm_from_init
+total wall 1215s

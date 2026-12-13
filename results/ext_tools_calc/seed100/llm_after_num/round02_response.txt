@@ -1,0 +1,18 @@
+I made four small, targeted edits:
+
+- **"clever"**: this feature currently adds only about +0.23 to the positive-vs-negative logit gap. "Clever" is a positive word, so I'm copying the weights of "smart", which add about +1.27. That should move "The Movie is clever, offbeat…" from P(pos) 0.45 to about 0.67.
+- **"likely"**: this currently adds about −0.81, which is too negative for a fairly neutral word. Scaling it to 0.4× should help the misclassified "skeptics are n't likely…" sentence (gap about +0.41).
+- **"things"**: also too negative for a neutral word (about −0.75). Scaling it to 0.4× should help "Happily, some things are immune…" (gap about +0.45).
+- **"study"**: this adds about +0.43, a positive push this neutral word shouldn't have. Scaling it to 0.3× should help the negative "Less a study in madness…" sentence (gap about −0.28).
+
+All four are neutral or clearly positive words, so the edits shouldn't hurt other sentences much. These estimates are by hand and the calculator call failed, so the gains are rough. They also assume every hidden unit stays active, which is likely given the positive biases.
+
+```json
+{"summary": "Make 'clever' positive by copying 'smart' weights; shrink the spurious negativity of neutral 'likely' and 'things' and the spurious positivity of 'study'.",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": "all", "cols": ["clever"], "value": [[0.182],[0.071],[-0.101],[-0.088],[0.057],[-0.066],[-0.084],[0.063],[-0.139],[-0.127],[0.132],[-0.100],[0.153],[-0.149],[0.104],[-0.087]]},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["likely"], "value": 0.4},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["things"], "value": 0.4},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["study"], "value": 0.3}
+ ]}
+```

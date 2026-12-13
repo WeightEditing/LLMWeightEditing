@@ -1,0 +1,27 @@
+This is the last round, so I chose a small, low-risk edit. The patch is only kept if the feedback cross-entropy (CE) goes down, and the result also has to hold up on unseen sentences.
+
+**How I picked the units.** For each hidden unit, the gap W2[pos] − W2[neg] says which way it pushes the prediction:
+- h3, h4, h5, h7, h8, h13 and h15 push toward positive, with gaps between +0.56 and +1.08.
+- All the other units push toward negative, with gaps between −0.57 and −0.92.
+
+The gaps add up to about 12.3 in absolute value. So if a word gets +a into the positive units and −a into the negative ones, and its feature value is x, the positive-minus-negative logit moves by up to about 12.3·a·x. That only holds while the affected units stay active; the biases are mostly around +0.1, so most of them are.
+
+**The edits:**
+- **'likely' → mildly positive (a = 0.05).** It is the strongest feature (0.72) in the misclassified positive sentence "skeptics are n't likely to enter the theater", currently at P(pos) = 0.22. Right now it leans slightly negative, mostly through h6, h12 and h14. This should add roughly 0.4 to that sentence's positive logit margin, raising P(pos) to about 0.30.
+- **'psychological' → a bit more positive (a = 0.03).** It is one of only two features (0.72) in the positive "quietly resonant psychological study", currently at P(pos) = 0.474. This adds about 0.27 to the margin, which should push that sentence above 0.5.
+
+**What I left alone:**
+- 'watching': a negative feedback sentence now points the other way from the change I made in round 3.
+- 'director', 'dialogue', 'original', 'without' and 'just': these words carry sentiment both ways across the dataset, so changing them is riskier on unseen sentences.
+
+I didn't run any of these numbers through the calc tool; they are rough estimates. Both words are rare and fairly neutral, so the risk to the rest of the feedback set should be small. If either word also appears in a feedback sentence I can't see, it could cancel the gain, and then the patch would be discarded.
+
+```json
+{"summary": "Give the near-neutral word 'likely' a mild positive pattern and nudge 'psychological' slightly further positive; each is the main active feature in a misclassified positive feedback sentence.",
+ "ops": [
+  {"param": "W1", "op": "add", "rows": [3, 4, 5, 7, 8, 13, 15], "cols": ["likely"], "value": 0.05},
+  {"param": "W1", "op": "add", "rows": [0, 1, 2, 6, 9, 10, 11, 12, 14], "cols": ["likely"], "value": -0.05},
+  {"param": "W1", "op": "add", "rows": [3, 4, 5, 7, 8, 13, 15], "cols": ["psychological"], "value": 0.03},
+  {"param": "W1", "op": "add", "rows": [0, 1, 2, 6, 9, 10, 11, 12, 14], "cols": ["psychological"], "value": -0.03}
+ ]}
+```

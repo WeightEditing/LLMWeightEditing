@@ -1,0 +1,24 @@
+This is the last round, so I kept the patch small. It continues the kind of edits that were accepted in all four earlier rounds, which makes it more likely to pass the strict "cross-entropy must decrease" test. I didn't run any calculations this round: the expected effects below come from adding up the listed weights and output weights by hand, so they are untested until the harness scores the patch.
+
+**How the model decides:** h0 detects positive words and h1 detects negative words. Each has an output weight of ±0.8, so a word's lexicon weight times its feature value, times 1.6, gives its push on the positive-minus-negative logit gap.
+
+**Edits:**
+- **Soften "best" (0.5 → 0.25).** "At best" and "the best description of…" are negative sentences that the model calls positive. In "At best this is a film for the under-7 crowd", "best" alone adds about +0.68 to the gap; this edit halves that.
+- **Soften "performance" (0.6 → 0.4) and "performances" (0.3 → 0.15).** They show up in negative sentences ("charmless performance", "soggy performances").
+- **Soften negations in the negative detector: "not" (0.35 → 0.25), "never" (0.3 → 0.2) and "just" (0.2 → 0.1).** Several positive sentences are wrong because of these words, e.g. "may not mark… but his promise remains", "never coughed", "I enjoyed it just as much".
+
+**Left alone:**
+- **Strong words like "love" and "beautifully".** Cutting them would fix one or two examples here but could hurt many correctly classified ones.
+- **Adding "study" as a negative word.** It is only supported by one example, and "character study" is often used positively.
+
+```json
+{"summary": "Further soften misleading positive-lexicon weights (best, performance, performances) and soften not/never/just in the negative detector.",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["best"], "value": 0.25},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["performance"], "value": 0.4},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["performances"], "value": 0.15},
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["not"], "value": 0.25},
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["never"], "value": 0.2},
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["just"], "value": 0.1}
+ ]}
+```

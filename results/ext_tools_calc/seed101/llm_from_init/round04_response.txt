@@ -1,0 +1,28 @@
+I'm not calling any tools here, because the edits only change single word weights. Most of the remaining high-loss errors come from positive-lexicon words used in negative or idiomatic phrases, or from negations in positive sentences.
+
+**Positive detector (h14): weaken words that fire in negative sentences**
+- **"best"**: lower it from 1.5 to 1.0, because of "at best" and "best description of this...". Its weight in the logits is doubled (+1 positive, −1 negative), so the margin for "At best this is a film..." drops by about 0.85 and for "Synthetic..." by about 0.57. Positive "best" sentences should still classify as positive.
+- **"heart"**: lower it from 1.0 to 0.5, because of "mends a broken heart".
+- **"welcome"**: set it from 0.3 to 0, because of "wears out her welcome".
+- **"original" and "life"**: set both from 0.25 to 0. They are neutral topic words and were pushing "Although the sequel..." and "When a movie asks you..." towards positive.
+- **"performance" and "documentary"**: lower both from 0.25 to 0.1. They are neutral topic words, and "performance" sits next to "charmless".
+
+**Negative detector (h15)**
+- **"without"**: raise it from 0.4 to 0.6 ("without any passion").
+- **"never"**: lower it from 0.3 to 0.2, because of two positive "never" sentences.
+- **"not"**: lower it from 0.35 to 0.28, because of three positive "may not ... but" sentences. These are small trims so real negations still count.
+
+These are small, targeted changes with limited downside on correctly classified examples.
+
+```json
+{"summary": "Trim idiom-prone/neutral positive triggers on h14 (best 1.0, heart 0.5, welcome/original/life 0, performance/documentary 0.1); on h15 raise 'without' to 0.6 and soften 'never' (0.2) and 'not' (0.28).",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": 14, "cols": ["best"], "value": 1.0},
+  {"param": "W1", "op": "set", "rows": 14, "cols": ["heart"], "value": 0.5},
+  {"param": "W1", "op": "set", "rows": 14, "cols": ["welcome", "original", "life"], "value": 0.0},
+  {"param": "W1", "op": "set", "rows": 14, "cols": ["performance", "documentary"], "value": 0.1},
+  {"param": "W1", "op": "set", "rows": 15, "cols": ["without"], "value": 0.6},
+  {"param": "W1", "op": "set", "rows": 15, "cols": ["never"], "value": 0.2},
+  {"param": "W1", "op": "set", "rows": 15, "cols": ["not"], "value": 0.28}
+ ]}
+```

@@ -1,0 +1,25 @@
+I rewired two of the 16 hidden units so they act as simple sentiment-word detectors, since the current network barely uses the input at all.
+
+**What's wrong now:** the weights look essentially random. Every misclassified example shown is a positive sentence given P(pos) ≈ 0.42, so the model leans "negative" no matter what the sentence says.
+
+**The edit:**
+- **Hidden unit h3 (positive words):** I cleared its old incoming weights and bias, then gave it weights from 0.2 to 2.0 on words that signal praise. Strong examples are excellent, great, clever, beautiful and engaging. Weaker ones include despite, moving, love and comic.
+- **Hidden unit h13 (negative words):** cleared the same way, then given weights from 0.3 to 2.0 on words that signal criticism. Strong examples are bad, dull, boring, worst and lacks. Weaker ones include not, n't, no, instead, trying, minutes and plot.
+- **Output layer:** h3 now adds +1 to the positive logit and −1 to the negative one; h13 does the reverse.
+- **Output bias:** I moved the bias by +0.1 towards positive so a sentence with no active features gets about 0.48 instead of 0.43. About 9% of sentences have no features at all.
+
+**Checked on the 16 shown examples:** mean cross-entropy falls from about 0.72 to 0.28, and 14 of the 16 are now classified correctly. I also tried single negative words at a typical strength of 0.6: "bad" and "dull" give P(pos) = 0.10, and "not" gives 0.31. I couldn't see the other 112 feedback sentences, so whether the full feedback-set loss drops is untested. That decides whether the patch is kept.
+
+```json
+{"summary": "Rewire hidden units 3 and 13 as positive and negative sentiment-word detectors (word weights 0.2-2.0) feeding the matching output logits with +/-1, and nudge b2 by 0.1 towards positive.",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": [3, 13], "cols": "all", "value": 0},
+  {"param": "b1", "op": "set", "idx": [3, 13], "value": [0, 0]},
+  {"param": "W1", "op": "set", "rows": [3], "cols": ["good","best","funny","love","great","fun","heart","compelling","entertaining","fascinating","sweet","smart","interesting","clever","beautiful","beautifully","classic","engaging","excellent","hilarious","moving","powerful","rare","touching","wit","solid","charm","special","works","worth","amusing","intelligent","manages","welcome","performances","life","gives","offers","emotional","human","care","comic","humor","laughs","surprisingly","quirky","true","despite","study","psychological","cast","world","complex","debut","style","cinema","family","american","documentary","tale","performance","feeling","storytelling","filmmaking","years","right","place","films","film","dialogue","characters","likely","things","movies","easily","power","proves","women","animation","music","visual"],
+   "value": [[1.5,1.5,1.5,1.5,1.8,1.5,1.2,1.8,1.8,1.8,1.2,1.5,0.8,1.8,1.8,1.8,1.2,1.8,2.0,1.8,1.5,1.8,1.2,1.8,1.5,1.5,1.5,1.0,1.2,1.2,1.5,1.8,1.0,1.2,1.0,0.6,0.6,0.8,0.8,0.6,0.4,0.6,0.6,0.5,0.8,0.8,0.6,1.0,0.6,0.6,0.5,0.4,0.8,0.6,0.5,0.4,0.3,0.3,0.4,0.5,0.6,0.4,0.6,0.5,0.4,0.4,0.3,0.3,0.2,0.3,0.2,0.2,0.3,0.4,0.5,0.6,0.6,0.3,0.4,0.4,0.4]]},
+  {"param": "W1", "op": "set", "rows": [13], "cols": ["bad","dull","boring","worst","lack","lacks","cliches","nothing","tired","silly","barely","none","nor","nowhere","hardly","nobody","neither","n't","not","no","never","does n't","ca n't","'s not","instead","trying","tries","minutes","plot","script","feels like","familiar","lost","effort","title","long","video","tv","'s just","just","actually","probably","sort","thing","material","premise","exercise","idea","point","need","movie","feels"],
+   "value": [[1.8,1.8,1.8,2.0,1.5,1.5,1.5,1.2,1.5,1.2,1.2,1.0,1.0,1.2,1.0,1.0,1.0,0.8,0.6,0.7,0.4,0.9,0.5,0.6,0.8,0.8,0.8,0.8,0.4,0.5,0.6,0.6,0.5,0.6,0.4,0.5,0.5,0.4,0.6,0.4,0.4,0.5,0.4,0.4,0.5,0.4,0.6,0.4,0.4,0.3,0.3,0.3]]},
+  {"param": "W2", "op": "set", "rows": [0, 1], "cols": [3, 13], "value": [[-1, 1], [1, -1]]},
+  {"param": "b2", "op": "add", "idx": [0, 1], "value": [-0.1, 0.1]}
+ ]}
+```

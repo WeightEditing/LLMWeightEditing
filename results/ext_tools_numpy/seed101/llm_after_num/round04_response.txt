@@ -1,0 +1,15 @@
+I made a small, cautious edit to four low-information words. With no active features, the model gives P(pos) = 0.53. These four words still push sentences away from that neutral point, in the wrong direction for the shown errors:
+
+- **"year"** gives P(pos) = 0.56 on its own. In "biggest disappointments of the year" it helps cause a false positive. Setting its column to 0 makes it neutral.
+- **"despite"** leans negative (0.45), but "Despite its faults…" sentences tend to be positive. Setting its column to 0 makes it neutral.
+- **"things"** (0.44) and **"watching"** (0.47) lean negative, yet they are the only active feature in two positive sentences. Their columns are halved.
+
+On the 16 misclassified examples I can see, the mean cross-entropy drops from 1.244 to 1.207, and two of them become correct. I can't see the other 112 feedback sentences, so the full-set result is unknown. These are uncommon, mostly neutral words, so the edit should have little effect on other sentences.
+
+```json
+{"summary": "Neutralise spurious sentiment of near-neutral words: zero the 'year' and 'despite' W1 columns, halve 'things' and 'watching'.",
+ "ops": [
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["year", "despite"], "value": 0.0},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["things", "watching"], "value": 0.5}
+ ]}
+```

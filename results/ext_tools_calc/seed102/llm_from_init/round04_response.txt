@@ -1,0 +1,22 @@
+This round makes small, targeted changes to the two lexicon detectors. h3 is the positive detector and h0 is the negative one. I didn't use the calculator, so the numbers below are rough mental estimates.
+
+- **"best"** (h3, 0.7 → 0.4): it still pushes three negative sentences toward positive ("At best this is a film for the under-7 crowd", "Synthetic is the best description…"). Earlier cuts to this weight helped.
+- **"welcome"** (h0, 0 → 0.6): in reviews this usually appears as "wears out its welcome", which is negative.
+- **"better"** (h0, 0 → 0.3): it often appears in "would have worked better…", which is negative.
+- **"performances"** (h3, 0.8 → 0.5): it shows up in negative reviews too, such as "soggy performances" and "While the performances are often engaging…".
+- **"not"** (h0, 0.5 → 0.4): this cuts how much "not" pushes toward negative. Three positive sentences in the errors use a contrast like "may not X, but Y".
+- **"heart"** (h3, 0.8 → 0.6): a small cut, because it fired on "mends a broken heart … without any passion".
+
+Each change is small, which limits how much it can hurt correct sentences that use these words.
+
+```json
+{"summary": "Weaken misleading positive weights (best 0.7->0.4, performances 0.8->0.5, heart 0.8->0.6) in h3, add 'welcome' and 'better' to the negative detector h0, and lower 'not' in h0 to 0.4.",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": 3, "cols": ["best"], "value": 0.4},
+  {"param": "W1", "op": "set", "rows": 3, "cols": ["performances"], "value": 0.5},
+  {"param": "W1", "op": "set", "rows": 3, "cols": ["heart"], "value": 0.6},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["welcome"], "value": 0.6},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["better"], "value": 0.3},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["not"], "value": 0.4}
+ ]}
+```

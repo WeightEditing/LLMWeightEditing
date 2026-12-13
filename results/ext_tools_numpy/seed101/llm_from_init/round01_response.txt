@@ -1,0 +1,22 @@
+The current model is close to random. Its feedback accuracy is 47.7%, all 16 misclassified examples shown are positive sentences predicted as negative, and every predicted P(pos) is about 0.45. So my patch adds a simple word-based sentiment detector to the network:
+
+- **h14 becomes a positive-word detector.** I cleared its row and bias, then gave it weights from 0.3 to 2. Clearly positive words like *great*, *best*, *touching*, *engaging* and *excellent* get the highest weights. Mildly positive words common in movie reviews, like *story*, *style*, *study* and *psychological*, get small ones.
+- **h15 becomes a negative-word detector.** Same setup, with high weights on *bad*, *dull*, *boring* and *worst*. Negations and hedging words (*not*, *n't*, *never*, *nothing*, *lacks*, *barely*, *just*, *minutes*, *cliches*) get moderate weights.
+- **Output weights:** h14 adds +1 to the positive logit and −1 to the negative logit; h15 does the opposite.
+- **Output bias:** I added 0.15 to b2[pos]. Sentences with no active features (about 9%) currently get P(pos) = 0.46, so this moves them to roughly 50/50.
+
+On the 16 visible errors, without the bias nudge, cross-entropy drops from about 0.78 to 0.36, and 15 of the 16 become correct. The one still wrong is the "not his plot" sentence, because *not* and *plot* push it negative. The 0.15 bias nudge would push all 16 slightly further toward positive, but I didn't check it with the tool. I also can't check the other 112 feedback sentences. Weights are kept moderate (a strong word gives a logit gap of about 2), so a word that appears with the opposite label shouldn't cost much.
+
+```json
+{"summary": "Repurpose h14 as a positive-sentiment lexicon detector and h15 as a negative-sentiment lexicon detector with opposing output weights; nudge b2 toward class balance.",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": [14, 15], "cols": "all", "value": 0},
+  {"param": "b1", "op": "set", "idx": [14, 15], "value": 0},
+  {"param": "W1", "op": "set", "rows": [14], "cols": ["good","best","funny","love","great","fun","humor","heart","charm","compelling","entertaining","fascinating","sweet","smart","clever","beautiful","beautifully","classic","engaging","excellent","hilarious","moving","powerful","rare","touching","welcome","wit","solid","worth","amusing","intelligent","works","manages","offers","surprisingly","quirky","emotional","psychological","study","comic","laughs","special","true","original","performances","style","debut","urban","things","story","director","drama","documentary","life","human","world","look","cinema","filmmaking","storytelling","complex","family","film","right","tale","performance","proves","gives"],
+   "value": [[1.5,2,1.5,1.2,2,1.5,1.2,1.2,1.5,2,2,2,1.2,1.5,1.5,2,2,1.5,2,2,2,1.5,2,1.2,2,1.5,1.5,1.5,1.2,1.5,1.5,1,1,0.8,1,0.8,0.8,0.8,0.6,0.6,0.6,0.8,0.6,0.6,0.8,0.6,0.6,0.4,0.3,0.4,0.4,0.5,0.5,0.6,0.6,0.4,0.4,0.5,0.6,0.6,0.8,0.4,0.3,0.4,0.6,0.6,0.8,0.5]]},
+  {"param": "W1", "op": "set", "rows": [15], "cols": ["bad","dull","boring","worst","nothing","lack","lacks","no","never","not","n't","does n't","ca n't","neither","nor","barely","nowhere","hardly","nobody","none","silly","tired","cliches","just","'s just","minutes","script","plot","feels like","instead","trying","tries","lost","half","long","probably","sort","kind","thing","point","idea","material","video","tv","exercise","premise","flick","familiar","'s not","movie","care","away","need","want","far","title","really","better","seen","'ve seen","audience","sense"],
+   "value": [[2,2,2,2.5,1.5,1.5,1.5,0.8,0.6,0.6,0.8,1.2,0.6,1.2,0.8,1.5,1.2,1.2,1,1,1.2,1.5,1.5,0.8,1,1,0.5,0.4,0.6,0.8,0.8,0.8,0.6,0.5,0.5,0.6,0.3,0.4,0.4,0.6,0.4,0.5,0.6,0.5,0.8,0.6,0.5,0.6,0.5,0.3,0.4,0.3,0.3,0.3,0.3,0.4,0.3,0.4,0.3,0.6,0.3,0.3]]},
+  {"param": "W2", "op": "set", "rows": [0, 1], "cols": [14, 15], "value": [[-1, 1], [1, -1]]},
+  {"param": "b2", "op": "add", "idx": [1], "value": [0.15]}
+ ]}
+```

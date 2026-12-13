@@ -1,0 +1,26 @@
+I made small, targeted edits to the two lexicon units from Round 1: h0 detects negative words and h3 detects positive ones. Several of the most confident mistakes come from words whose weight into the positive unit h3 is too high for words that are only weakly positive.
+
+**Weaker words in the positive unit (h3):**
+- **"study"** (now 0.8): it appears in neutral phrases like "a study in schoolgirl obsession". Lowering it to 0.2 cuts that sentence's h3 activation from about 1.31 to 0.76, which brings its P(pos) down.
+- **"welcome"** (now 0.8): "wears out her welcome" is negative, so I'm setting it to 0.3.
+- **"original"** (now 0.8): it often names an earlier film ("elements of the original") rather than praising it, so I'm setting it to 0.3.
+- **"best"** (now 1.5): "At best…" and "the best description of…" are negative sentences. "Best" is still usually positive, so I'm only lowering it to 1.1.
+
+**Mildly negative words added to the negative unit (h0), at 0.3–0.4:**
+- "without", "tv", "flick", "lost", "feels" and "too clever by half"-style words are already handled ("half" is 0.8). I'm adding 0.4 for "without", "tv" and "flick", and 0.3 for "lost" and "feels".
+
+**"not" in h0:** lowering it from 0.8 to 0.6. Several positive sentences use "may not…, but…", and this keeps a negative lean without over-penalising them.
+
+I left the output weights and biases unchanged to avoid making correct predictions overconfident or pushing wrong ones further off.
+
+```json
+{"summary": "Reduce positive weight on weakly-positive/neutral words in h3 (study, welcome, original, best), lower 'not' in h0, and add mildly negative words (without, tv, flick, lost, feels) to the h0 detector.",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": 3, "cols": ["study"], "value": 0.2},
+  {"param": "W1", "op": "set", "rows": 3, "cols": ["welcome", "original"], "value": 0.3},
+  {"param": "W1", "op": "set", "rows": 3, "cols": ["best"], "value": 1.1},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["not"], "value": 0.6},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["without", "tv", "flick"], "value": 0.4},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["lost", "feels"], "value": 0.3}
+ ]}
+```

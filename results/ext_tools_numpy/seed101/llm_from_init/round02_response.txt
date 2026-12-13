@@ -1,0 +1,29 @@
+I trimmed a few cue words that look over-weighted, based on the 16 misclassified feedback sentences I can see. Most of the 128 feedback sentences are hidden from me, so I can't check how this affects the ones the model already gets right.
+
+**Where the loss comes from:** Several wrong answers are very confident and come from one strong word in the positive-word unit (h14). Examples are "best" in "At best this is a film for…", "welcome" in "wears out her welcome", and "beautifully" in "beautifully produced… sacrifices its promise". In the negative-word unit (h15), "just", "never" and "not" push several positive sentences toward negative. These words are often used in mixed or opposite ways, so I reduced their weights rather than removing them.
+
+**Changes:**
+- **Positive unit (h14):**
+  - "best" 2.0 → 1.2
+  - "beautifully" 2.0 → 1.5
+  - "welcome" 1.5 → 0.8
+  - "clever" 1.5 → 1.0
+  - "heart" 1.2 → 0.8
+  - "study" 0.6 → 0.3
+  - "original" 0.6 → 0.3
+  - "film" 0.3 → 0.1
+- **Negative unit (h15):**
+  - "just" 0.8 → 0.4
+  - "never" 0.6 → 0.3
+  - "not" 0.6 → 0.4
+  - "without" 0 → 0.4
+
+**Result on the 16 shown errors:** their average loss drops from 1.946 to 1.458. Spread over all 128 sentences, that is about 0.06 off the feedback loss. Some correctly classified hidden sentences will become a little less confident and give back part of that gain. I expect the net change to still be a decrease, but I couldn't measure it. Three of the shown errors do flip to correct ("Diaz wears out her welcome", the Polanski "broken heart" sentence, and the "sequel… original" sentence).
+
+```json
+{"summary": "Soften over-weighted ambiguous lexicon cues (best, welcome, beautifully, clever, heart, study, original, film on h14; just, never, not on h15) and add 'without' as a mild negative cue.",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": 14, "cols": ["best", "welcome", "study", "heart", "clever", "original", "film", "beautifully"], "value": [1.2, 0.8, 0.3, 0.8, 1.0, 0.3, 0.1, 1.5]},
+  {"param": "W1", "op": "set", "rows": 15, "cols": ["just", "never", "not", "without"], "value": [0.4, 0.3, 0.4, 0.4]}
+ ]}
+```

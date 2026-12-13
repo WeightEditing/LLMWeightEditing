@@ -1,0 +1,32 @@
+{
+ "round": 3,
+ "ce_before": 0.5962865597078685,
+ "prompt_sha256": "385bea7a3cdfe94d2cdb8de83671e6913790740839a10a26b5352ed17467a0da",
+ "prompt_chars": 37875,
+ "editor_model": "claude-opus-5-5",
+ "editor_effort": "high",
+ "wall_s": 608.7296380996704,
+ "attempts": 1,
+ "stop_reason": "end_turn",
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "usage": {
+  "input_tokens": 4,
+  "cache_creation_input_tokens": 47825,
+  "cache_read_input_tokens": 1340,
+  "output_tokens": 1560,
+  "thinking_tokens": 575
+ },
+ "cost_usd": 0.425604,
+ "tools": "calc",
+ "num_turns": 2,
+ "tool_calls": 0,
+ "ce_candidate": 0.5683566902272509,
+ "summary": "Soften misleading positive-lexicon weights (best, welcome, study, original, performances, clever), soften negation/just in the negative detector, and add 'half' as mildly negative.",
+ "error": null,
+ "n_params_changed": 10,
+ "n_ops": 10,
+ "outcome": "accepted",
+ "ce_after": 0.5683566902272509
+}

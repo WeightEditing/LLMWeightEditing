@@ -1,0 +1,14 @@
+I mostly changed lexicon weights on generic or ambiguous words. These show up in many of the shown errors, but their sentiment depends on context.
+
+- **h15 (negative detector):** I lowered "movie" from 0.3 to 0.15, "never" from 0.3 to 0.15 and "plot" from 0.4 to 0.3. These words pushed positive sentences toward negative, for example "The movie is well crafted…", "I 've never bought…" and "…not his plot…". "movie" leans negative in this dataset, so I halved it rather than removing it.
+- **h14 (positive detector):** I lowered "director" from 0.4 to 0.15, "study" from 0.3 to 0, "welcome" from 0.8 to 0.4 and "best" from 1.2 to 0.9. These drove confident false positives: "director of the resonant…", "a study in schoolgirl obsession", "wears out her welcome" and "At best…". "best" is still mostly a positive cue, so I only trimmed it.
+
+I tested a slightly stronger version of this patch, which also cut "performances" from 0.8 to 0.6 and went further on "movie", "plot" and "director". On the 16 shown errors, cross-entropy fell from 1.48 to 1.31. The final patch is milder, so its drop should be a bit smaller, and I didn't re-run it. The other 112 feedback sentences aren't visible, so their effect is unknown. Shrinking weights on neutral words should carry little risk there.
+
+```json
+{"summary": "Shrink lexicon weights on neutral/ambiguous words (movie, never, plot on h15; director, study, welcome, best on h14) that drive confident errors in context-dependent sentences.",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": 15, "cols": ["movie", "never", "plot"], "value": [[0.15, 0.15, 0.3]]},
+  {"param": "W1", "op": "set", "rows": 14, "cols": ["director", "study", "welcome", "best"], "value": [[0.15, 0.0, 0.4, 0.9]]}
+ ]}
+```

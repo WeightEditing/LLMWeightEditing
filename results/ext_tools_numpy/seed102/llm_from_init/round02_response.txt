@@ -1,0 +1,16 @@
+I made a few targeted word-weight edits. On the 16 misclassified sentences I can see, they lower the loss from 1.756 to 1.581, but none of those sentences flips to the correct class yet. The full 128-sentence feedback set hasn't been scored, so it's not yet known whether the patch will be kept.
+
+**Why these edits:**
+- **"welcome" on the positive detector (h3), 1.2 → 0.3:** in film reviews this word usually comes from "wears out / overstays its welcome", which is negative, so a strong positive weight is unreliable.
+- **"study" on h3, 0.6 → 0.3:** it's mostly a neutral word.
+- **New weights on the negative detector (h13):** "better" 0.5 (often "would have been better"), "without" 0.5 ("without any passion"), "little" 0.4 and "half" 0.4.
+
+These edits only change sentences that contain one of these words, so they're unlikely to hurt the feedback sentences I can't see. I left the stronger positive words like "best" alone, and didn't change the output layer or biases.
+
+```json
+{"summary": "Weaken unreliable positive cues ('welcome', 'study') on the positive detector h3 and add negative-leaning words ('better', 'without', 'little', 'half') to the negative detector h13.",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": 3, "cols": ["welcome", "study"], "value": [[0.3, 0.3]]},
+  {"param": "W1", "op": "set", "rows": 13, "cols": ["better", "without", "little", "half"], "value": [[0.5, 0.5, 0.4, 0.4]]}
+ ]}
+```

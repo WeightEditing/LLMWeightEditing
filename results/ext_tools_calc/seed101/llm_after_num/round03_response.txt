@@ -1,0 +1,15 @@
+Round 3 patch: I'm continuing the lexicon passes from rounds 1 and 2, which both lowered feedback CE by small amounts.
+
+- **What the zero-input check showed:** a sentence with no active features gets P(pos) of about 0.52 (logit gap +0.088). That's close to the base rate, so I'm leaving the biases alone.
+- **Errors I'm not chasing:** most of the misclassified examples depend on one sentence each, like "at best" or "wears out her welcome". Words such as "best", "study" and "welcome" usually point the other way across the corpus, so retuning them to fit these cases is risky.
+- **The edit:**
+  - **Negative side:** add +0.2 into the negative unit h10 for feature words that tend to signal negative reviews in this dataset: minutes, premise, exercise, 's just, ultimately, feels like, screenplay, material, point, writing. Through W2, this moves the logit gap by about −0.11 for a feature value of 0.5.
+  - **Positive side:** add +0.2 into the positive unit h12 for words that tend to signal positive reviews: human, years, offers, complex, filmmaker, surprisingly, proves, documentary, power.
+
+```json
+{"summary": "Third lexicon pass: +0.2 into negative unit h10 for negative-leaning words (minutes, premise, exercise, 's just, ultimately, feels like, screenplay, material, point, writing) and +0.2 into positive unit h12 for positive-leaning words (human, years, offers, complex, filmmaker, surprisingly, proves, documentary, power).",
+ "ops": [
+  {"param": "W1", "op": "add", "rows": 10, "cols": ["minutes", "premise", "exercise", "'s just", "ultimately", "feels like", "screenplay", "material", "point", "writing"], "value": 0.2},
+  {"param": "W1", "op": "add", "rows": 12, "cols": ["human", "years", "offers", "complex", "filmmaker", "surprisingly", "proves", "documentary", "power"], "value": 0.2}
+ ]}
+```

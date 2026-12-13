@@ -1,0 +1,19 @@
+I kept this round conservative, since the harness only accepts a patch if the overall feedback loss goes down.
+
+**What I checked:** a sentence with no active features gets a logit difference of about +0.09 toward positive (P(pos) ≈ 0.52). That's close to neutral, so I left the biases alone.
+
+**Why not fix the errors directly:** most of the remaining errors are hard cases like "at best", "too clever by half" and "biggest disappointments of the year". The word that carries the meaning in these (e.g. "best", "clever", "year") is usually used the other way in most sentences. Changing those words would probably hurt the many sentences the model already gets right.
+
+**What the patch does instead** is round 1's approach again, on words I didn't strengthen then. In this dataset these words lean one way fairly reliably, but they still have only weak links to the two sentiment-word hidden units:
+- **Negative words:** "probably", "instead", "tv", "video", "idea", "tries", "trying", "script", "title", "hardly", "nobody", "lack". I add +0.25 to their weights into the negative-word unit h10. This should help errors like "would probably have worked better as a one-hour TV documentary".
+- **Positive words:** "good", "funny", "performances". I add +0.25 to their weights into the positive-word unit h12.
+
+At typical feature values of 0.4–0.6, this moves the logit difference by about 0.1–0.17 per word. That's enough to tip borderline cases without making confident predictions much more extreme.
+
+```json
+{"summary": "Second lexicon pass: add +0.25 into negative unit h10 for negative-leaning words (probably, instead, tv, video, idea, tries, trying, script, title, hardly, nobody, lack) and +0.25 into positive unit h12 for good, funny, performances.",
+ "ops": [
+  {"param": "W1", "op": "add", "rows": 10, "cols": ["probably", "instead", "tv", "video", "idea", "tries", "trying", "script", "title", "hardly", "nobody", "lack"], "value": 0.25},
+  {"param": "W1", "op": "add", "rows": 12, "cols": ["good", "funny", "performances"], "value": 0.25}
+ ]}
+```

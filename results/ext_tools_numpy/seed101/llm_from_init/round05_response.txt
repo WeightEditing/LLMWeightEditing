@@ -1,0 +1,14 @@
+This is the last round, so I kept the edit small and in the same direction as rounds 2–4, which were all accepted. I lowered the lexicon weights for words that are being used ironically or in mixed contexts and are causing confident errors:
+
+- **Positive detector (h14):** beautifully, best, performance, performances, original. Examples: "At best this is a film for…", "wears out her welcome in her most charmless performance" and "beautifully produced film that sacrifices its promise".
+- **Negative detector (h15):** not, just. These show up in positive sentences like "may not touch… but understands" and "I enjoyed it just as much".
+
+On the 16 misclassified examples I can see, mean cross-entropy drops from 1.235 to 1.139. Every example either improves or stays the same. The other 112 feedback sentences aren't visible to me, so I can't check them. Some correctly classified sentences that rely on these words may lose a little confidence. Because each change is small, I expect the overall feedback loss to go down, but the harness decides whether the patch is kept.
+
+```json
+{"summary": "Further soften ambiguous/ironic lexicon cues: beautifully, best, performance, performances, original on h14, and not, just on h15.",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": 14, "cols": ["beautifully", "best", "performance", "performances", "original"], "value": [[1.1, 0.45, 0.25, 0.65, 0.2]]},
+  {"param": "W1", "op": "set", "rows": 15, "cols": ["not", "just"], "value": [[0.32, 0.18]]}
+ ]}
+```

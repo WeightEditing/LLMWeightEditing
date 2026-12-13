@@ -1,0 +1,18 @@
+Most of the shown errors are confident mistakes caused by words that can go either way. The unit-9 positive detector reacts strongly to words like "best", "study", "performance(s)", "welcome", "original" and "heart". The unit-0 negative detector reacts strongly to words like "just", "tv", "never" and "n't". These words often show up in sentences of the opposite sentiment ("At best…", "wears out her welcome", "I enjoyed it just as much").
+
+The patch:
+- **Positive detector (unit 9):** lowers the weight on these two-sided positive words from 2.0 to 0.8.
+- **Negative detector (unit 0):** lowers the weight on two-sided negative words (and on "never", "no" and "n't") to 0.8.
+- **Strong words:** leaves clear sentiment words like "great", "bad", "dull", "boring" and "worst" at 2.0.
+- **"without":** adds a weight of 1.0 into the negative detector, since it appears in two of the misclassified negative sentences.
+
+On the 16 shown errors, cross-entropy drops from 2.58 to 1.50, and one of them ("It is bad, but certainly not without merit…") flips to correct. I can't see the other 112 feedback sentences, so I can't check them. It's a fair bet that toning down overconfident, two-sided words lowers the overall loss, but the patch could be rejected if those words are mostly helping on the sentences I can't see.
+
+```json
+{"summary": "Soften over-confident weights (2.0 -> 0.8) on two-sided words in the positive (h9) and negative (h0) detector units, including the negations never/no/n't, and add 'without' (1.0) to the negative detector.",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": 9, "cols": ["performance","performances","welcome","study","original","heart","human","right","care","offers","best","special","works","love"], "value": 0.8},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["just","script","minutes","video","tv","premise","flick","half","exercise","instead","trying","tries","lost","feels like","never","no","n't"], "value": 0.8},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["without"], "value": 1.0}
+ ]}
+```

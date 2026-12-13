@@ -1,0 +1,20 @@
+This is the last round. I'm putting together a set of conservative edits that keep going in the direction of earlier rounds, all of which were accepted.
+
+The baseline P(pos) for an all-zero input is about 0.50 (logit difference +0.018), so the bias is fine. I measured each feature's net push on the logit difference (pos minus neg) per unit of activation, using W2 row 1 minus row 0 times the feature's W1 weights:
+
+- **'year': +0.37.** This is still a positive push, and it causes "This is one of the biggest disappointments of the year" (P(pos)=0.605, gold negative). Scale by 0.3.
+- **'characters': −0.25.** This is a spurious negative push that hurts two positive sentences ("…joy the characters take…" and "…visuals, characters and his punchy dialogue…"). Scale by 0.3.
+- **'likely': −0.33.** Also a spurious negative push, in the same "skeptics are n't likely…" positive sentence. Scale by 0.5.
+- **'movie': −0.72.** This is the main cause of "The movie is well crafted, and well executed" being wrong (P(pos)=0.35). 'movie' may carry some real negative signal, so I'm only scaling it by 0.75, the same kind of step that was accepted in round 4.
+
+The patch is kept only if feedback cross-entropy goes down (currently 0.5223), and all four edits are judged together.
+
+```json
+{"summary": "Further shrink spurious lexical biases: 'year' (positive) scale 0.3, 'characters' scale 0.3, 'likely' scale 0.5, and 'movie' scale 0.75 in W1.",
+ "ops": [
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["year"], "value": 0.3},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["characters"], "value": 0.3},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["likely"], "value": 0.5},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["movie"], "value": 0.75}
+ ]}
+```

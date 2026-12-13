@@ -1,0 +1,33 @@
+I made a small, cautious edit that weakens six words that carry almost no sentiment but currently push predictions too strongly.
+
+**What's going wrong now:**
+- Several of the shown mistakes come mostly from neutral words.
+- "The movie is well crafted…" only activates "movie", which alone gives P(pos)=0.30, so a positive sentence is called negative.
+- "Biggest disappointments of the year" only activates "year", which alone gives P(pos)=0.64, so a negative sentence is called positive.
+- "likely", "characters", "original" and "just" behave the same way on their own.
+
+**The edit:** scale down each word's W1 column:
+
+| Word | Scale | Shown error it affects |
+|---|---|---|
+| movie | ×0.6 | "well crafted" sentence |
+| year | ×0.4 | "biggest disappointments" sentence |
+| likely | ×0.6 | positive sentence with "likely" |
+| characters | ×0.6 | two positive sentences with "characters" |
+| original | ×0.6 | negative sentence with "original" |
+| just | ×0.6 | "Congrats Disney…" sentence |
+
+**Expected effect:**
+- On the 16 shown misclassified examples, cross-entropy drops from 1.282 to 1.239. I can only check those 16, not the rest of the 128-sentence feedback set.
+- Because these words carry little sentiment, I expect only a small cost on the correctly classified sentences I can't see.
+- I considered also weakening "study" and "despite". I left out "study" because it made a shown positive example worse ("psychological study"). I left out "despite" because sentences with it are often positive in this dataset.
+- I didn't touch "best". It is genuinely positive most of the time, even though "At best…" is misread.
+
+```json
+{"summary": "Reduce spurious sentiment of near-neutral words (movie x0.6, year x0.4, likely/characters/original/just x0.6 in W1 columns).",
+ "ops": [
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["movie"], "value": 0.6},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["year"], "value": 0.4},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["likely", "characters", "original", "just"], "value": 0.6}
+ ]}
+```

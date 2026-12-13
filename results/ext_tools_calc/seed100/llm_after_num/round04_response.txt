@@ -1,0 +1,16 @@
+I made three small edits that weaken words which are basically neutral but currently push the classifier too hard towards negative. Each one targets a positive feedback sentence that is currently misclassified:
+
+- **`movie`:** "The movie is well crafted…" has only `movie` active, at 1.00. `movie` currently lowers the positive-minus-negative score by about 0.97, which gives P(pos)=0.29. Many negative reviews also use `movie`, so I only scaled its weights by 0.7 instead of removing them. That should add about 0.29 to the score for this sentence.
+- **`director`:** "The director explores…" is misclassified mainly because `director` pushes negative by about 0.62 per unit. The word is neutral, so I scaled its weights by 0.4, adding about 0.29 to the score.
+- **`things`:** "Happily, some things are immune…" has only `things` active (score about −0.25, P(pos)=0.44). `things` still pushes negative by about 0.31, so I scaled its weights by 0.3. That adds about 0.22, which should nearly flip this sentence.
+
+I didn't change `best` or `just`: `best` is genuinely a positive word, even though "at best" sentences go wrong, and `just` really does lean negative. These estimates are hand arithmetic on single examples, so I can't predict the effect on the whole feedback set. The harness keeps the patch only if feedback cross-entropy goes down.
+
+```json
+{"summary": "Reduce spurious negativity of neutral words 'movie' (scale 0.7), 'director' (scale 0.4) and 'things' (scale 0.3) in W1.",
+ "ops": [
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["movie"], "value": 0.7},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["director"], "value": 0.4},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["things"], "value": 0.3}
+ ]}
+```

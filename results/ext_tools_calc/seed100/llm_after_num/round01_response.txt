@@ -1,0 +1,17 @@
+I added three small, targeted edits to individual words rather than a global change, because the errors I can see are mostly specific to particular sentences. I didn't run any before/after checks with the tool. The logit shifts below are hand estimates, and only the harness run will show whether feedback-set loss actually drops.
+
+- **Context:** With an all-zero input the model gives P(pos) ≈ 0.515. That's roughly balanced, and the model seems roughly calibrated (73% accuracy at loss 0.54). So I left the biases and the output layer alone.
+- **"welcome" → push negative.** In movie reviews "welcome" usually shows up as "wears out its welcome", but right now it pushes slightly positive (the Diaz sentence gets P(pos)=0.73). I raised its weights into hidden units h5 and h11, which feed the negative class. That moves the logit about −0.28 at a feature value of 0.74.
+- **"despite" → push positive.** "Despite X, [praise]" is usually positive overall, but the model currently reads it as negative (the Gangs sentence gets 0.43). I raised its weight into h10, the unit that pushes hardest toward positive, and lowered it into h5. That's about +0.3 to the logit.
+- **"lacks" → push negative.** It's clearly a negative word but its current weights are weak, so I strengthened it the same way. This one is for unseen sentences rather than any feedback error shown.
+
+I left neutral words like "year", "things", "director" and "study" alone. The errors on those come from context the model can't see, and changing them would likely hurt elsewhere.
+
+```json
+{"summary": "Targeted lexical fixes: make 'welcome' (wears out its welcome) and 'lacks' push negative via h5/h11/h10, and make 'despite' push positive via h10/h5.",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": [5, 11], "cols": ["welcome"], "value": [[0.15], [0.10]]},
+  {"param": "W1", "op": "set", "rows": [10, 5], "cols": ["despite"], "value": [[0.094], [-0.10]]},
+  {"param": "W1", "op": "set", "rows": [5, 10], "cols": ["lacks"], "value": [[0.15], [-0.20]]}
+ ]}
+```

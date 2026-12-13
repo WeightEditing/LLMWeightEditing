@@ -1,0 +1,32 @@
+{
+ "round": 2,
+ "ce_before": 0.5984466554742175,
+ "prompt_sha256": "98529e70df9d2768bbbc461c1631717e5889e83b7f51b62484a183476168dbfb",
+ "prompt_chars": 37851,
+ "editor_model": "claude-opus-5-5",
+ "editor_effort": "high",
+ "wall_s": 262.5019829273224,
+ "attempts": 1,
+ "stop_reason": "end_turn",
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "usage": {
+  "input_tokens": 4,
+  "cache_creation_input_tokens": 47875,
+  "cache_read_input_tokens": 1340,
+  "output_tokens": 1805,
+  "thinking_tokens": 885
+ },
+ "cost_usd": 0.461284,
+ "tools": "calc",
+ "num_turns": 2,
+ "tool_calls": 0,
+ "ce_candidate": 0.566021009988649,
+ "summary": "Reduce positive weight on weakly-positive/neutral words in h3 (study, welcome, original, best), lower 'not' in h0, and add mildly negative words (without, tv, flick, lost, feels) to the h0 detector.",
+ "error": null,
+ "n_params_changed": 10,
+ "n_ops": 6,
+ "outcome": "accepted",
+ "ce_after": 0.566021009988649
+}

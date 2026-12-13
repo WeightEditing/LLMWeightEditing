@@ -1,0 +1,42 @@
+I made small, targeted edits that fix the clearest errors on the feedback set without changing the overall structure. Hidden unit h0 detects positive words and h1 detects negative words; both were set up in round 1.
+
+**What's going wrong:**
+- **Overconfident false positives.** Some positive-lexicon words appear in negative contexts:
+  - "best" in "At best…" and in the "Synthetic" sentence
+  - "welcome" in "wears out her welcome"
+  - "study" in "Less a study in…"
+  - "original" when comparing a sequel to the original film
+
+  The worst cases get P(pos) between 0.94 and 0.99, which costs a lot of cross-entropy.
+- **Missing negative cues.** "without" (as in "without any passion") and "video" (as in "straight to video") usually signal a negative review in this data, but neither feeds h1 at all.
+- **Misread phrases.** "never" and "just" sometimes appear in positive sentences ("never coughed", "just as much"). With weight 0.7 for "never" and 1.0 for "just", the model calls these sentences negative.
+
+**Edits:**
+- **h0 (positive detector):**
+  - "best": 2.0 → 1.5
+  - "welcome": 2.0 → 1.0
+  - "study": 1.0 → 0.3
+  - "original": 1.0 → 0.5
+  - "life": add 0.5, since it leans positive in movie reviews
+- **h1 (negative detector):**
+  - "without": add 0.8
+  - "video": add 0.7
+  - "never": 0.7 → 0.5
+  - "just": 1.0 → 0.7
+
+**Expected effect:** I didn't run any arithmetic checks this round; these are rough by-hand estimates. The "welcome" sentence's positive score falls from about 2.15 to 1.41, so P(pos) drops from 0.971 to roughly 0.91. "study" loses most of its weight. In the Polanski sentence, "without" now largely cancels "heart". The "never" and "just" positives move toward 0.5. The changes mainly hit words in the misclassified sentences, so the feedback cross-entropy should go down. The risk is that some correctly classified sentences rely on the words I weakened.
+
+```json
+{"summary": "Soften positive-lexicon weights for words that appear in negative contexts (best, welcome, study, original), add 'life' as mildly positive, add 'without' and 'video' to the negative detector, and soften 'never' and 'just'.",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["best"], "value": 1.5},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["welcome"], "value": 1.0},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["study"], "value": 0.3},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["original"], "value": 0.5},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["life"], "value": 0.5},
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["without"], "value": 0.8},
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["video"], "value": 0.7},
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["never"], "value": 0.5},
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["just"], "value": 0.7}
+ ]}
+```
