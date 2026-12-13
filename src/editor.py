@@ -314,10 +314,175 @@ def call_editor(prompt: str, max_retries: int = 5, tools: str | None = None,
     raise RuntimeError(f"editor call failed after {max_retries} attempts: {last}")
 
 
+# ----------------------------------------------------------------------------- Gemini backend
+# Same contract as the Claude path: one stateless API call per round (the model has no file system,
+# no shell and no memory beyond the prompt), the same system prompt and prompt, and the same tool
+# server (src/tool_server.py, spoken to over MCP stdio exactly as the Claude CLI does), so tool
+# behaviour, the 30-call budget and roundNN_toolcalls.jsonl are identical across editors.
+GEMINI_MODEL = "gemini-4-neon"
+GEMINI_THINKING = "high"
+GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+GEMINI_MAX_TURNS = 40  # model turns per round; the tool budget (30 calls) is enforced by the server
+
+
+def _gemini_key() -> str:
+    import os
+    key = os.environ.get("GEMINI_API_KEY")
+    if not key:
+        env = Path(__file__).resolve().parents[1] / ".env"
+        if env.exists():
+            for line in env.read_text().splitlines():
+                k, _, v = line.partition("=")
+                if k.strip() == "GEMINI_API_KEY":
+                    key = v.strip().strip('"').strip("'")
+    if not key:
+        raise RuntimeError("GEMINI_API_KEY not set (environment or .env)")
+    return key
+
+
+class _HTTPFail(Exception):
+    def __init__(self, status: int, body: str):
+        super().__init__(f"HTTP {status}: {body[:300]}")
+        self.status = status
+
+
+def _gemini_post(body: dict, key: str, timeout: float = 900) -> dict:
+    import urllib.error
+    import urllib.request
+    req = urllib.request.Request(GEMINI_URL.format(model=GEMINI_MODEL), data=json.dumps(body).encode(),
+                                 headers={"Content-Type": "application/json", "x-goog-api-key": key})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return json.loads(r.read())
+    except urllib.error.HTTPError as e:
+        raise _HTTPFail(e.code, e.read().decode(errors="replace")) from None
+
+
+class _MCPTools:
+    """Runs src/tool_server.py as an MCP stdio subprocess (one per round, like the Claude CLI)."""
+
+    def __init__(self, tools: str, tool_log: Path, tool_state: Path | None):
+        import sys
+        root = Path(__file__).resolve().parents[1]
+        self.p = subprocess.Popen([sys.executable, "-I", str(root / "src" / "tool_server.py"), tools,
+                                   str(tool_log), str(tool_state or "-"), "30"],
+                                  stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+        self.n = 0
+        self._rpc("initialize", {"protocolVersion": "2025-06-18", "capabilities": {},
+                                 "clientInfo": {"name": "editor-harness", "version": "1.0"}})
+        self.tool = self._rpc("tools/list", {})["tools"][0]
+
+    def _rpc(self, method: str, params: dict) -> dict:
+        self.n += 1
+        self.p.stdin.write(json.dumps({"jsonrpc": "2.0", "id": self.n, "method": method, "params": params}) + "\n")
+        self.p.stdin.flush()
+        msg = json.loads(self.p.stdout.readline())
+        if "error" in msg:
+            raise RuntimeError(f"tool server: {msg['error']}")
+        return msg["result"]
+
+    def declaration(self) -> dict:
+        return {"name": self.tool["name"], "description": self.tool["description"],
+                "parameters": self.tool["inputSchema"]}
+
+    def call(self, name: str, args: dict) -> tuple[str, bool]:
+        r = self._rpc("tools/call", {"name": name, "arguments": args})
+        return "".join(c.get("text", "") for c in r["content"]), bool(r.get("isError"))
+
+    def close(self):
+        self.p.stdin.close()
+        self.p.wait(timeout=10)
+
+
+def _gemini_round(prompt: str, key: str, tools: str | None, tool_log, tool_state) -> dict:
+    """One editor round: a multi-turn tool loop when tools are on, else a single request."""
+    srv = _MCPTools(tools, tool_log, tool_state) if tools else None
+    body = {"systemInstruction": {"parts": [{"text": SYSTEM_PROMPT_TOOLS if tools else SYSTEM_PROMPT}]},
+            "contents": [{"role": "user", "parts": [{"text": prompt}]}],
+            "generationConfig": {"thinkingConfig": {"thinkingLevel": GEMINI_THINKING},
+                                 "maxOutputTokens": 65536}}
+    if srv:
+        body["tools"] = [{"functionDeclarations": [srv.declaration()]}]
+    usage = {"input_tokens": 0, "cache_creation_input_tokens": None, "cache_read_input_tokens": 0,
+             "output_tokens": 0, "thinking_tokens": 0}
+    models, turns, finish = set(), 0, None
+    try:
+        while True:
+            turns += 1
+            if srv and turns >= GEMINI_MAX_TURNS:  # force a final text answer
+                body["toolConfig"] = {"functionCallingConfig": {"mode": "NONE"}}
+            out = _gemini_post(body, key)
+            um = out.get("usageMetadata", {})
+            usage["input_tokens"] += um.get("promptTokenCount", 0)
+            usage["cache_read_input_tokens"] += um.get("cachedContentTokenCount", 0)
+            usage["output_tokens"] += um.get("candidatesTokenCount", 0) + um.get("thoughtsTokenCount", 0)
+            usage["thinking_tokens"] += um.get("thoughtsTokenCount", 0)
+            models.add(out.get("modelVersion", GEMINI_MODEL))
+            cands = out.get("candidates") or []
+            if not cands or "content" not in cands[0]:
+                raise ValueError(f"no candidate (finish={cands[0].get('finishReason') if cands else None}, "
+                                 f"feedback={out.get('promptFeedback')})")
+            content, finish = cands[0]["content"], cands[0].get("finishReason")
+            parts = content.get("parts", [])
+            calls = [p["functionCall"] for p in parts if "functionCall" in p]
+            if not calls:
+                text = "".join(p.get("text", "") for p in parts if not p.get("thought"))
+                if not text.strip():
+                    raise ValueError(f"empty answer (finish={finish})")
+                return {"text": text, "stop_reason": finish, "models": sorted(models), "usage": usage,
+                        "num_turns": turns}
+            body["contents"].append(content)  # echoed verbatim (keeps thoughtSignature)
+            resp_parts = []
+            for c in calls:
+                if srv is None:
+                    res, err = "no tools are available in this condition", True
+                else:
+                    res, err = srv.call(c.get("name", ""), c.get("args") or {})
+                fr = {"name": c.get("name", ""), "response": {"error": res} if err else {"result": res}}
+                if c.get("id"):
+                    fr["id"] = c["id"]
+                resp_parts.append({"functionResponse": fr})
+            body["contents"].append({"role": "user", "parts": resp_parts})
+    finally:
+        if srv:
+            srv.close()
+
+
+def call_editor_gemini(prompt: str, max_retries: int = 5, tools: str | None = None,
+                       tool_log: Path | None = None, tool_state: Path | None = None) -> dict:
+    """Gemini counterpart of call_editor (same return dict). A failed attempt restarts the round
+    from scratch, with the tool log cleared, so the log holds only the attempt that produced the patch."""
+    key = _gemini_key()
+    last, waited, attempt = None, 0.0, 0
+    while attempt < max_retries:
+        attempt += 1
+        if tool_log is not None:
+            Path(tool_log).unlink(missing_ok=True)
+        t0 = time.time()
+        try:
+            r = _gemini_round(prompt, key, tools, tool_log, tool_state)
+            return {**r, "wall_s": time.time() - t0, "attempts": attempt, "cost_usd": None,
+                    "session_id": None}
+        except (_HTTPFail, ValueError, OSError, json.JSONDecodeError) as e:
+            last = f"attempt {attempt}: {e}"
+            limited = isinstance(e, _HTTPFail) and e.status in (429, 503)
+            if limited and waited < 6 * 3600:
+                print(f"[editor] Gemini rate limit/overload, waiting 60 s ({last[:200]})", flush=True)
+                time.sleep(60)
+                waited += 60
+                attempt -= 1
+            else:
+                time.sleep(20 * attempt)
+    raise RuntimeError(f"Gemini editor call failed after {max_retries} attempts: {last}")
+
+
+EDITORS = {"claude": (EDITOR_MODEL, EDITOR_EFFORT), "gemini": (GEMINI_MODEL, GEMINI_THINKING)}
+
+
 # ----------------------------------------------------------------------------- trajectory
 def run_trajectory(p_start: dict, data: dict, K: int, outdir: Path, mask_names: bool = False,
-                   log=print, tools: str | None = None) -> tuple[dict, list[dict]]:
-    """T_K(p_start). Resumable: completed rounds are read back from outdir."""
+                   log=print, tools: str | None = None, editor: str = "claude") -> tuple[dict, list[dict]]:
+    """T_K(p_start). Resumable: completed rounds are read back from outdir. editor: claude | gemini."""
     outdir.mkdir(parents=True, exist_ok=True)
     fb = data["feedback_idx"]
     Xf, yf = data["X_pool"][fb], data["y_pool"][fb]
@@ -342,10 +507,11 @@ def run_trajectory(p_start: dict, data: dict, K: int, outdir: Path, mask_names: 
                 tool_state = outdir / f"round{k:02d}_toolstate.npz"
                 np.savez(tool_state, **params, X_shown=Xf[sh], y_shown=yf[sh],
                          features=np.array(data["features"]))
-        resp = call_editor(prompt, tools=tools, tool_log=tool_log, tool_state=tool_state)
+        call = call_editor_gemini if editor == "gemini" else call_editor
+        resp = call(prompt, tools=tools, tool_log=tool_log, tool_state=tool_state)
         (outdir / f"round{k:02d}_response.txt").write_text(resp["text"])
         rec = {"round": k, "ce_before": ce_before, "prompt_sha256": hashlib.sha256(prompt.encode()).hexdigest(),
-               "prompt_chars": len(prompt), "editor_model": EDITOR_MODEL, "editor_effort": EDITOR_EFFORT,
+               "prompt_chars": len(prompt), "editor_model": EDITORS[editor][0], "editor_effort": EDITORS[editor][1],
                **{k2: resp[k2] for k2 in ("wall_s", "attempts", "stop_reason", "models", "usage", "cost_usd")},
                "tools": tools, "num_turns": resp.get("num_turns"),
                "tool_calls": (sum(1 for _ in open(tool_log)) if tools and tool_log.exists() else 0),

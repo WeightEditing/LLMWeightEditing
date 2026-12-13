@@ -132,6 +132,68 @@ comparison `scripts/analyze_tools.py` → `results/ext_tools/tables.md`).
   0.61–0.65 for every model. That leaves an opening for the editor to *write* attention, such as
   a negation pattern. The editor side is not built yet.
 
+## 4b. Observed editor behaviour patterns (from responses, patches and tool logs)
+**Strategy (no tools)**
+- **Round 1 = rewrite, later rounds = tweak.** From random init, the editor zeroes about 2 hidden
+  units and rewrites them as positive- and negative-lexicon detectors wired to the outputs.
+  Nearly all of the LLM-only gain comes in rounds 1–3 (test 0.499 → 0.574 → 0.604 → 0.632).
+  Later rounds are small per-word re-weightings. All trajectories converge on this kind of
+  solution.
+- **Overfitting the feedback set.** After about round 3, feedback CE keeps falling while test
+  plateaus or drifts down (LLM-only 0.632 → 0.626 by round 10). This is overfitting to the 128
+  sentences.
+- **Num→LLM fits idiosyncrasies.** On a trained model, the remaining feedback errors are
+  idiosyncratic. The edits push weakly-sentimental tokens ("study", "year", "'ve seen", "comedy")
+  toward the classes of a few feedback sentences. That gives a clean repair on feedback (pilot:
+  0–1 errors introduced) and a net zero on dev/test.
+- **Almost always "improves".** 94/100 patches were accepted. It rarely proposes a patch that
+  raises feedback CE, so the acceptance filter does little work.
+- **Learns from the error history.** Two round-1 patches were invalid because they named words
+  that are not features ("wonderful", "portrait"). After seeing the error, it switched to integer
+  indices.
+- **Linear-algebra tricks.** It often edits a word's W1 column along `W2[1] − W2[0]`, the
+  direction that most directly moves the output toward positive. It also tried rescaling W2 to
+  sharpen confidence. These are principled moves, but not computed gradients.
+
+**With tools**
+- **Calculator (`calc` / `calcdot`):** rarely used (0.8–1.1 calls per round).
+  - 54/55 calls were a shortcut: `dot(W2 diff, one word's W1 column)`, the linear push of a single
+    word, ignoring the ReLU and the context.
+  - Only 1 call was a real one-sentence forward pass. None evaluated a candidate across examples.
+  - Before `dot` existed, it kept writing `sum([a*b for a,b in zip(...)])`, which failed (28% of
+    calls).
+- **numpy:** a hybrid of knowing and checking.
+  - It chooses words semantically, e.g. hand-written `pos="good best great love ..."` and
+    `neg="bad worst dull boring ..."` lists.
+  - Then, in every round, it builds the patch in the sandbox and compares CE on the shown errors
+    before and after (1 variant in 20 rounds, 2–3 in 10).
+  - It resizes after seeing overshoots. Example: `'probably': -0.35` swung the word from +0.49 to
+    −1.33, so it scaled down to −0.08.
+  - It repeatedly tried `import json` to format the patch (blocked by the sandbox) and fell back to
+    printing lists.
+  - No automated search or gradient descent was observed. 3 flagged calls were per-feature
+    polarity scans, so benign.
+- **Tools do not reduce thinking.** Output tokens per round:
+
+  | Editor | output tokens per round |
+  |---|---|
+  | No tools | 2,247 |
+  | Calculator | ~2,700 |
+  | numpy | 2,869 |
+
+  Tools add work, and the model often skips them when arithmetic is easy. Its bottleneck is
+  deciding *what* to edit, not computing.
+- **Bigger edits with `calcdot` in Num→LLM** (test +188/−154, against roughly even trades for
+  the other editors). That is 3 seeds; possibly noise.
+
+**Variance and other notes**
+- Accuracy right after editing does not predict accuracy after training. Example: numpy seed 100
+  had the worst LLM-only result (0.615) but a better LLM→Num result than no tools (0.681 vs
+  0.662). The same happens within the no-tools runs. Treat "worse then better" swings as
+  plausible noise.
+- Training absorbs editor variance: across seeds, SD is 1.4 points before training and about 0.3
+  points after (main study, test).
+
 ## 5. What is planned next (user's direction: SCALING; budget ≈ $200 of editor usage)
 Ladder (no tools; 5 seeds × 2 trajectories × K=5 = 50 rounds per rung; per-rung lr pilot, which
 is free):

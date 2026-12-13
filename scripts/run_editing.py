@@ -10,6 +10,7 @@ across seeds; rounds within a trajectory are sequential. Resumable.
 usage: python scripts/run_editing.py pilot|main [--mask-names]
        python scripts/run_editing.py pilot --tools calc|numpy   (tool-use extension, not part of
            the frozen protocol: pilot seeds and K, results in results/ext_tools_<mode>/)
+       ... --editor gemini   (Gemini 4 Neon editor; results go to <dir>_gemini/, e.g. results/pilot_gemini/)
 """
 import argparse
 import json
@@ -36,11 +37,14 @@ def main():
     ap.add_argument("--tools", choices=["calc", "calcdot", "numpy"], default=None,
                     help="extension: give the editor one restricted tool")
     ap.add_argument("--only", choices=["llm_from_init", "llm_after_num"], default=None)
+    ap.add_argument("--editor", choices=["claude", "gemini"], default="claude",
+                    help="editor backend; gemini = gemini-4-neon via API (GEMINI_API_KEY in env or .env)")
     a = ap.parse_args()
     cfg = PROTOCOL[a.phase]
     G, lr, wd, K = PROTOCOL["G"], PROTOCOL["lr"], PROTOCOL["wd"], cfg["K"]
     d = data.load()
-    out = ROOT / "results" / (f"ext_tools_{a.tools}" if a.tools else a.phase)
+    out = ROOT / "results" / ((f"ext_tools_{a.tools}" if a.tools else a.phase)
+                              + ("" if a.editor == "claude" else f"_{a.editor}"))
     jobs = []
     for s in cfg["seeds"]:
         sd = out / f"seed{s}"
@@ -61,7 +65,7 @@ def main():
     t0 = time.time()
     with ThreadPoolExecutor(max_workers=len(jobs)) as ex:
         futs = {ex.submit(run_trajectory, p, d, K, path, a.mask_names,
-                          lambda m: print(m, flush=True), a.tools): path for path, p in jobs}
+                          lambda m: print(m, flush=True), a.tools, a.editor): path for path, p in jobs}
         for f in as_completed(futs):
             try:
                 f.result()
