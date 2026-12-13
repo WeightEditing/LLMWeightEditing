@@ -210,3 +210,15 @@ protocol was frozen in `protocol.json` before any test-set access. Main study: s
 - **Local $0 mocked unit tests (`tests/test_option_b.py`):**
   - Verified byte-identical `mlp` `theta0`/`num_only` checkpoints and byte-identical `mlp` no-tools prompts (round 1 & round 2 vs `results/pilot/seed100/llm_from_init/`).
   - Verified mocked `run_trajectory` (`K=1 -> K=2` resume), strict-decrease acceptance, batch `tokens` ops on `E`, `--max-tool-calls` enforcement in `src/tool_server.py`, `run_editing.py` CLI `config.json`, and `analyze_trajectories.py` replay (`max_abs_diff = 0.00e+00`) across `logreg`, `deepmlp`, and `attn640` in `/tmp/` with zero API calls and zero artifacts left in `results/`.
+
+## 2026-12-13: Overnight Runner Launch Plan (Option B + Option C on Gemini)
+- **Runner (`scripts/run_overnight.sh`):** Idempotent sequential runner (`--max-workers 1`, `set -uo pipefail`, `caffeinate -i` detached session logging to `logs/overnight.log`) executing 5 Gemini editing jobs (105 total rounds) followed by `scripts/analyze_trajectories.py --all` (`logs/overnight_post_partA.log`) and `scripts/gemini_spend.py results/`:
+  1. **Option C pilot (no tools):** `pilot --arch mlp --k-init 3 --k-post 2` → `results/pilot_gemini-4-neon/` (15 rounds).
+  2. **Option C pilot (`numpy`):** `pilot --arch mlp --tools numpy --max-tool-calls 8 --k-init 3 --k-post 2` → `results/ext_tools_numpy_gemini-4-neon/` (15 rounds).
+  3. **Option B Rung 1 (`logreg`):** `main --arch logreg --k-init 3 --k-post 2` → `results/ext_scale_logreg_gemini-4-neon/` (25 rounds).
+  4. **Option B Rung 3 (`deepmlp`):** `main --arch deepmlp --k-init 3 --k-post 2` → `results/ext_scale_deepmlp_gemini-4-neon/` (25 rounds).
+  5. **Option B Rung 4 (`attn640`):** `main --arch attn640 --k-init 3 --k-post 2` → `results/ext_scale_attn640_gemini-4-neon/` (25 rounds).
+  6. **Post-run Part A analysis ($0):** `scripts/analyze_trajectories.py --all > logs/overnight_post_partA.log 2>&1`.
+- **Deviations from earlier plan (`OVERNIGHT_PLAN.md`):**
+  - Replaced the dual Claude + Gemini stream with sequential execution solely on `gemini-4-neon` (`--editor gemini --editor-model gemini-4-neon --editor-thinking medium --max-workers 1`): all Option B rungs (`logreg`, `deepmlp`, `attn640`) and Option C runs run on Gemini rather than splitting Option B Rungs 1 & 3 onto Claude (`claude -p`).
+  - Capped the Gemini `numpy` pilot at `--max-tool-calls 8` (vs default 30) to control input-token growth across turns.
