@@ -1,0 +1,15 @@
+I made six small, low-risk edits this round. I didn't simulate the patch on whole examples, so its effect on the 128 feedback sentences is untested until the harness runs it.
+
+- **Zeroing neutral words:** "things", "watching", "dialogue", "characters", "year", "likely" and "study" carry little sentiment on their own. Here they give a spurious lean, and several misclassified sentences contain mostly these words. With their weights set to zero, those sentences fall back to the model's default output. I checked that default (all-zero input) with the calculator: it leans slightly positive, by +0.08 in the logits.
+- **Shrinking "psychological":** I halved its weights. It currently pushes negative, which hurt the positive "psychological study" sentence.
+- **Nudging "welcome" and "half" negative:** I moved both a little further toward the negative class, following the direction each hidden unit favours. These words mostly show up in negative phrases like "wears out its welcome" and "too clever by half".
+
+```json
+{"summary": "Zero out the input weights of neutral words that carry spurious sentiment (things, watching, dialogue, characters, year, likely, study), halve 'psychological', and push 'welcome' and 'half' slightly negative.",
+ "ops": [
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["things", "watching", "dialogue", "characters", "year", "likely", "study"], "value": 0.0},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["psychological"], "value": 0.5},
+  {"param": "W1", "op": "add", "rows": "all", "cols": ["welcome"], "value": [[0.05],[0.05],[0.05],[-0.05],[-0.05],[-0.05],[0.05],[-0.05],[-0.05],[0.05],[0.05],[0.05],[0.05],[-0.05],[0.05],[-0.05]]},
+  {"param": "W1", "op": "add", "rows": "all", "cols": ["half"], "value": [[0.04],[0.04],[0.04],[-0.04],[-0.04],[-0.04],[0.04],[-0.04],[-0.04],[0.04],[0.04],[0.04],[0.04],[-0.04],[0.04],[-0.04]]}
+ ]}
+```

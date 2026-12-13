@@ -1,0 +1,27 @@
+I made no calc calls this round. The changes are small cuts to words that show up in the current errors, continuing the weakening that was accepted in rounds 2 and 3.
+
+**Positive-lexicon unit h0** (pushes towards positive)
+- **best** (0.4 → 0.1): two false positives where the context is negative ("At best this is a film for…", "the best description of this… film that sacrifices its promise").
+- **welcome** (0.3 → 0) and **performance** (0.25 → 0.05): they fire on "wears out her welcome in her most charmless performance".
+- **life** (0.2 → 0.05) and **documentary** (0.4 → 0.2): mostly neutral topic words that add positive weight to negative sentences.
+
+**Negative-lexicon unit h1** (pushes towards negative)
+- **just** (0.3 → 0.15): the sentence "I enjoyed it just as much!" is positive but scored 37% positive.
+- **not** (0.5 → 0.4): three positive sentences with "may not…, but…" are pushed negative.
+- **never** (0.4 → 0.3): two positive sentences ("never coughed, fidgeted…", "I've never bought from telemarketers, but…") are pushed negative.
+
+The cuts on "not" and "never" are the riskiest part. Both words are still mostly negative across the data, so I only trimmed them a little, which keeps the risk to sentences I can't see small.
+
+```json
+{"summary": "Further weaken context-dependent positive words in h0 (best, welcome, performance, life, documentary) and slightly soften negation/filler words in h1 (just, not, never) that cause false negatives on positive sentences.",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["best"], "value": 0.1},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["welcome"], "value": 0.0},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["performance"], "value": 0.05},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["life"], "value": 0.05},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["documentary"], "value": 0.2},
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["just"], "value": 0.15},
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["not"], "value": 0.4},
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["never"], "value": 0.3}
+ ]}
+```

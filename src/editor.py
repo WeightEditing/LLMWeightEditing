@@ -52,6 +52,14 @@ TOOLS_TEXT = {
              "of an example before and after a patch you are considering. At most 30 calls this round. "
              "Gradients and optimizer calls remain unavailable, and the harness still evaluates exactly "
              "one candidate (your final patch) on the full feedback set."),
+    "calcdot": ("## Tool\nYou have one tool, `calc`, which evaluates a single arithmetic expression "
+                "(numbers, + - * / ** %, parentheses, lists; exp, log, sqrt, tanh, abs, min, max, sum, round, "
+                "and dot(a, b) for the dot product of two equal-length lists). "
+                "It has no variables and cannot see the model or any data: type in the numbers you need "
+                "from this prompt. Use it, for example, to compute hidden activations, logits and P(pos) "
+                "of an example before and after a patch you are considering. At most 30 calls this round. "
+                "Gradients and optimizer calls remain unavailable, and the harness still evaluates exactly "
+                "one candidate (your final patch) on the full feedback set."),
     "numpy": ("## Tool\nYou have one tool, `python`, which runs a Python snippet in an isolated process "
               "where only numpy and math can be imported. Preloaded: W1, b1, W2, b2 (the current "
               "parameters, copies), `features` (the 256 names, aligned with W1 columns), and X_shown / "
@@ -264,7 +272,7 @@ def call_editor(prompt: str, max_retries: int = 5, tools: str | None = None,
         cfg = {"mcpServers": {"ed": {"type": "stdio", "command": sys.executable,
                                      "args": ["-I", str(root / "src" / "tool_server.py"), tools,
                                               str(tool_log), str(tool_state or "-"), "30"]}}}
-        tname = "calc" if tools == "calc" else "python"
+        tname = "python" if tools == "numpy" else "calc"
         cmd[cmd.index("--system-prompt") + 1] = SYSTEM_PROMPT_TOOLS
         cmd += ["--mcp-config", json.dumps(cfg), "--allowedTools", f"mcp__ed__{tname}"]
     last, waited, attempt = None, 0.0, 0

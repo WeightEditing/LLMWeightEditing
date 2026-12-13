@@ -1,0 +1,16 @@
+I made three changes:
+
+1. **"welcome" now points negative.** In SST this word mostly shows up in "wears out its welcome", which is negative. But its current weights lean slightly positive, so the misclassified Diaz sentence came out at P(pos)=0.728. I set the row to −0.10 on the units that push positive (h0, h1, h4, h7, h10, h12, h14) and +0.15 on the units that push negative. My calculation puts that sentence at P(pos)≈0.47, so it becomes correct.
+2. **"despite" points positive.** SST reviews often say "despite its faults, it's good". I added +0.10 to the positive units and −0.05 to the negative units. The "Despite its faults, Gangs excels…" sentence goes from P(pos)=0.43 to about 0.64, so it becomes correct.
+3. **All output weights (W2) scaled up by 1.15.** The model looks underconfident: correct answers average only about 0.68 probability, and most wrong answers sit near 0.5. That estimate comes from the shown errors plus rough assumptions about the rest, so it isn't certain. If it holds, a modestly sharper output lowers the average loss without changing any predictions. The two word fixes should lower the total loss by about 1.07 on their own, which covers the risk if the scaling turns out to be slightly harmful.
+
+```json
+{"summary": "Make 'welcome' a negative feature (wears out its welcome) and 'despite' mildly positive; scale W2 by 1.15 to sharpen an underconfident output layer.",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": [0,1,4,7,10,12,14], "cols": ["welcome"], "value": -0.10},
+  {"param": "W1", "op": "set", "rows": [2,3,5,6,8,9,11,13,15], "cols": ["welcome"], "value": 0.15},
+  {"param": "W1", "op": "add", "rows": [0,1,4,7,10,12,14], "cols": ["despite"], "value": 0.10},
+  {"param": "W1", "op": "add", "rows": [2,3,5,6,8,9,11,13,15], "cols": ["despite"], "value": -0.05},
+  {"param": "W2", "op": "scale", "rows": "all", "cols": "all", "value": 1.15}
+ ]}
+```

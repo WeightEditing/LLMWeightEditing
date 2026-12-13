@@ -1,0 +1,22 @@
+Round 1 left h4 as a positive-word unit and h2 as a negative-word unit. Each feeds the output with weights of ±1, so the logit gap is about 2·(h4 − h2). Most of the remaining loss comes from a few confident mistakes. In each one, a word that sounds positive but isn't reliably so pushed h4 up. I worked these through by hand, without the calc tool:
+
+- **"best"** (weight 1.5): drives the two worst errors ("At best this is…", "…the best description of…"). Lowering it to 0.6 is likely a net gain even if a few correctly classified positives with "best" become less confident.
+- **"welcome"**: usually appears in the negative phrase "wears out its welcome". I'm moving it off h4 and onto h2 at 0.5. That example drops from P(pos) 0.90 to about 0.42, which flips it to correct.
+- **"better"**: usually a comparison in a negative sentence ("would have worked better", "other, better crime movies"). Removing it from h4 brings the "pale Xerox" example to about 0.5.
+- **"study"** and **"years"** are neutral, so I'm setting them to 0. The "study in obsession" example goes from 0.93 to about 0.76.
+- **Words that are only weakly positive**: "performance", "documentary" and "life" go from 0.8 to 0.3, and "heart" and "performances" from 0.8 to 0.5. The "sorry for Mick Jagger's sex life" example goes from 0.71 to about 0.59.
+- **"just"**: neutral, but it is the only feature in a misclassified positive sentence. Its negative weight on h2 goes from 0.6 to 0.2.
+
+I'm leaving "not" and "never" alone, since they are probably negative more often than not. None of this was tested on the full feedback set. The edit is only kept if cross-entropy goes down.
+
+```json
+{"summary": "Remove or reduce positive-unit (h4) weights on ambiguous or neutral words (best, better, study, years, welcome, performance, documentary, life, heart, performances), route 'welcome' to the negative unit, and weaken 'just' on the negative unit.",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": 4, "cols": ["best"], "value": 0.6},
+  {"param": "W1", "op": "set", "rows": 4, "cols": ["better", "study", "years", "welcome"], "value": 0.0},
+  {"param": "W1", "op": "set", "rows": 2, "cols": ["welcome"], "value": 0.5},
+  {"param": "W1", "op": "set", "rows": 4, "cols": ["performance", "documentary", "life"], "value": 0.3},
+  {"param": "W1", "op": "set", "rows": 4, "cols": ["heart", "performances"], "value": 0.5},
+  {"param": "W1", "op": "set", "rows": 2, "cols": ["just"], "value": 0.2}
+ ]}
+```

@@ -1,0 +1,18 @@
+I kept to small edits this round. They pull back weights that the model learned for topic words that carry little sentiment, words that are wrongly flipping several of the misclassified feedback sentences. I checked each word's effect on the positive-vs-negative logit by hand with `calc`, assuming all hidden units stay active.
+
+- **'things'** (shifts the logit by −0.44 per unit of the feature): this alone drives "Happily, some things…" to P(pos) = 0.41. Setting it to zero moves that sentence to about 0.52, the same as an input with no active features (logit +0.07).
+- **'characters'** (−0.27): it hurts two positive sentences. I'm setting it to zero.
+- **'director'** (−0.71): it pushes "The director explores…" to P(pos) = 0.43. Halving it should bring that sentence to about 0.50.
+- **'study'** (+0.50): a neutral word that pushes a negative sentence positive. I'm halving it.
+- **'half'** (+0.26): in this data it tends to show up in negative phrases like "too clever by half" and "second half". I'm flipping its sign and halving it, so it becomes slightly negative.
+
+From the shown examples alone I estimate the feedback cross-entropy drops by roughly 0.005. That isn't guaranteed: I can't see the correctly classified feedback sentences, and some of them may contain these words and get worse.
+
+```json
+{"summary": "Neutralise spurious sentiment on neutral words: zero 'things' and 'characters', halve 'director' and 'study', and make 'half' mildly negative.",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": "all", "cols": ["things", "characters"], "value": 0.0},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["director", "study"], "value": 0.5},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["half"], "value": -0.5}
+ ]}
+```

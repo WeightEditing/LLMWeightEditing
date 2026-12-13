@@ -1,0 +1,32 @@
+I made one edit this round: I shrank the weights of words that shouldn't carry much sentiment, since several mistakes come from those words alone.
+
+**What I found.** I calculated how much each word moves the score between the two classes. Positive numbers push towards positive, negative numbers towards negative.
+- **Too negative:** "movie" (−1.08), "things" (−1.03), "characters" (−0.60), "likely" (−0.58) and "just" (−0.44). These cause several positive sentences to be called negative, such as "The movie is well crafted…" (scored on "movie" alone) and "Happily, some things…".
+- **Too positive:** "year" (+1.02) and "study" (+0.48). These cause "biggest disappointments of the year" and "Less a study in madness…" to be called positive.
+- **"welcome":** scored +0.39, but in reviews it usually appears in negative phrases like "wears out her welcome".
+- **Blank input:** a sentence with no recognised words scores +0.076 (P(pos) ≈ 0.52), so it stays roughly neutral after these edits.
+
+**The edit.** I scaled those words' input weights towards zero:
+
+| Word | Weights multiplied by |
+|---|---|
+| study | 0.3 |
+| things | 0.4 |
+| year, characters, likely | 0.5 |
+| just | 0.6 |
+| movie | 0.7 |
+| welcome | −0.6 (flips it to slightly negative) |
+
+**Limits.** I left "best" alone: it is a strong positive word in general, even though two negative sentences misuse it. The patch should lower the cost on the listed errors. Correctly classified sentences that use these words will become somewhat less confident, so the patch could still fail the harness's check.
+
+```json
+{"summary": "Shrink the input weights of mostly neutral words that carry strong spurious sentiment (things, year, study, characters, likely, just, movie) towards zero, and flip 'welcome' to mildly negative ('wears out its welcome').",
+ "ops": [
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["study"], "value": 0.3},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["things"], "value": 0.4},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["year", "characters", "likely"], "value": 0.5},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["just"], "value": 0.6},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["movie"], "value": 0.7},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["welcome"], "value": -0.6}
+ ]}
+```

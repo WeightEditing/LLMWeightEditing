@@ -1,0 +1,30 @@
+I made small, targeted edits rather than broad rescaling, because each round gets only one evaluation. I didn't use the calc tool this round; the effects below come from rough logit estimates.
+
+**Positive detector h0:** I'm softening words that are often used ironically or are neutral in movie reviews:
+- "best" goes from 1.0 to 0.5 ("At best…", "the best description of…").
+- "welcome" goes from 1.0 to 0.3 ("wears out her welcome").
+- "heart" goes from 1.0 to 0.6.
+- "performance" and "performances" go from 1.0 to 0.6. These words are mostly topic words, not sentiment.
+
+**Negative detector h2:** Several positive sentences are being pulled negative by weak cues: "not", "never", "n't", "just" and "likely". So:
+- "not" and "never" go from 0.5 to 0.3.
+- "just" and "likely" go from 0.5 to 0.25.
+- "n't" stays at 0.5, because it often appears in genuinely negative sentences.
+
+**Expected effect:**
+- "Below may not mark…" (positive): the "not" signal drops from 0.42 to 0.25, which should move the logit gap by about +0.34 towards positive.
+- "At best…" (negative): P(pos) should fall from about 0.86 to about 0.70.
+- The strongly wrong "Synthetic" example will probably stay wrong, because "beautifully" is a real positive cue.
+
+These changes should cut loss on the confident errors. The risk is that negatives which are correctly classified now because of these words lose a little margin.
+
+```json
+{"summary": "Soften ambiguous/ironic positive cues (best, welcome, heart, performance(s)) in h0 and weak negation/hedge cues (not, never, just, likely) in h2 to reduce confident errors.",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["best"], "value": 0.5},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["welcome"], "value": 0.3},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["heart", "performance", "performances"], "value": 0.6},
+  {"param": "W1", "op": "set", "rows": 2, "cols": ["not", "never"], "value": 0.3},
+  {"param": "W1", "op": "set", "rows": 2, "cols": ["just", "likely"], "value": 0.25}
+ ]}
+```

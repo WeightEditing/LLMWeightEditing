@@ -1,0 +1,13 @@
+This is the last round, so a rejected patch costs nothing: the parameters just stay as they are. I kept the edit small and pointed at errors that repeat across sentences.
+
+- **Negation weights on h2, the negative unit.** Five misclassified positive sentences fire mainly on `not` or `never`. Examples are "may not mark … promise remains undiminished", "I've never bought … but I bought this movie" and "never coughed, fidgeted". In film reviews `never` is often positive or neutral ("never fails to…"), so I'm cutting its weight from 0.4 to 0.2. `not` is more reliably negative, so I'm only trimming it from 0.4 to 0.3. Negative sentences that contain other negative words still get pushed strongly towards negative.
+- **Positive-class bias.** Several positive sentences sit just below the threshold, at P(pos) ≈ 0.49 ("Neatly constructed thriller", "young romantics", "watching stunts", the "project" sentence). Most of the misclassified examples shown are false negatives, so I'm adding +0.04 to the positive bias. That should tip these close calls the right way at a small cost elsewhere.
+
+```json
+{"summary": "Weaken the negative-unit (h2) weights on 'never' (0.4->0.2) and 'not' (0.4->0.3), which fire on several positive sentences, and add a small +0.04 positive-class bias to tip borderline positives near P=0.49.",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": 2, "cols": ["never"], "value": 0.2},
+  {"param": "W1", "op": "set", "rows": 2, "cols": ["not"], "value": 0.3},
+  {"param": "b2", "op": "add", "idx": 1, "value": 0.04}
+ ]}
+```

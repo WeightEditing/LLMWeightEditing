@@ -33,7 +33,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("phase", choices=["pilot", "main"])
     ap.add_argument("--mask-names", action="store_true", help="optional extension: hide feature names")
-    ap.add_argument("--tools", choices=["calc", "numpy"], default=None,
+    ap.add_argument("--tools", choices=["calc", "calcdot", "numpy"], default=None,
                     help="extension: give the editor one restricted tool")
     ap.add_argument("--only", choices=["llm_from_init", "llm_after_num"], default=None)
     a = ap.parse_args()

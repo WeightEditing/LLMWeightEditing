@@ -1,6 +1,7 @@
 """Minimal MCP stdio server giving the editor ONE restricted tool (tool-use extension).
 
 Modes (argv[1]):
+  calcdot-> tool `calc` as below plus dot(a, b) for two equal-length lists.
   calc   -> tool `calc`:   evaluate one arithmetic expression (numbers, + - * / ** %, parentheses,
                            exp/log/sqrt/tanh/abs/min/max/sum/round, lists). No data preloaded.
   numpy  -> tool `python`: run a Python snippet in a fresh, isolated subprocess (python -I, empty
@@ -35,6 +36,15 @@ calls = 0
 # ----------------------------------------------------------------------------- calculator
 _FUNCS = {"exp": math.exp, "log": math.log, "sqrt": math.sqrt, "tanh": math.tanh, "abs": abs,
           "min": min, "max": max, "sum": sum, "round": round}
+def _dot(a, b):
+    if not (isinstance(a, list) and isinstance(b, list)) or len(a) != len(b):
+        raise ValueError("dot(a, b) needs two lists of equal length")
+    return sum(x * y for x, y in zip(a, b))
+
+
+if MODE == "calcdot":
+    _FUNCS["dot"] = _dot
+
 _BIN = {ast.Add: lambda a, b: a + b, ast.Sub: lambda a, b: a - b, ast.Mult: lambda a, b: a * b,
         ast.Div: lambda a, b: a / b, ast.Pow: lambda a, b: a ** b, ast.Mod: lambda a, b: a % b}
 
@@ -139,11 +149,12 @@ def run_python(code: str) -> tuple[str, bool]:
 
 
 # ----------------------------------------------------------------------------- MCP plumbing
-if MODE == "calc":
+if MODE in ("calc", "calcdot"):
     TOOL = {"name": "calc",
             "description": ("Evaluate ONE arithmetic expression and return its value. Supports numbers, "
                             "+ - * / ** %, parentheses, lists, and exp, log, sqrt, tanh, abs, min, max, "
-                            "sum, round. No variables: type the numbers you need (e.g. weights from the "
+                            "sum, round" + (", dot(a, b) (dot product of two equal-length lists)"
+                                            if MODE == "calcdot" else "") + ". No variables: type the numbers you need (e.g. weights from the "
                             f"prompt). At most {MAX_CALLS} calls this round."),
             "inputSchema": {"type": "object", "properties": {"expression": {"type": "string"}},
                             "required": ["expression"]}}
@@ -187,7 +198,7 @@ def handle(req):
             text, err = f"unknown tool {p.get('name')!r}", True
         elif calls > MAX_CALLS:
             text, err = (f"tool budget exhausted ({MAX_CALLS} calls this round); write your patch now."), True
-        elif MODE == "calc":
+        elif MODE in ("calc", "calcdot"):
             text, err = run_calc(str(args.get("expression", "")))
         else:
             text, err = run_python(str(args.get("code", "")))

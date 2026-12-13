@@ -1,0 +1,1 @@
+{"summary": "Push 'clever' positive via h12 (+0.30) and push 'minutes' negative via h10 (+0.25), targeting two misclassified feedback sentences with low collateral risk.", "ops": [{"param": "W1", "op": "add", "rows": 12, "cols": ["clever"], "value": 0.3}, {"param": "W1", "op": "add", "rows": 10, "cols": ["minutes"], "value": 0.25}]}

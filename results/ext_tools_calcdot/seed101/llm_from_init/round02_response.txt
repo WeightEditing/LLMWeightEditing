@@ -1,0 +1,23 @@
+Round 1 left the h0 (positive) and h2 (negative) detectors overconfident. The worst errors on the feedback set are almost certain predictions driven by neutral or ambiguous words, and these dominate the cross-entropy. I didn't run any calculations; the expected effects below are hand estimates, and only the harness run will show whether cross-entropy drops.
+
+**Edits to h0, the positive detector:**
+- **Remove the weight (set to 0) from neutral words:** story, director, writer-director, look, things, urban, study, life, original, right, home, debut and gives. These words caused several confident wrong "positive" predictions: "study" in the "madness or love" review, "director" in the Tykwer review, "life", "heart"/"original" and "writer-director".
+- **Halve "best" and "welcome" to 1.0.** In this data they often appear in negative phrasings like "at best" and "wears out her welcome".
+- **Lower "clever" to 1.5** because of the "too clever by half" case. It is mostly a positive word, so I kept most of its weight.
+
+**Edits to h2, the negative detector:**
+- **Remove the weight from neutral words:** title, tv, video, idea and point.
+- **Halve these to 0.5:** just, not, n't, never, likely and half. Negation is often used concessively in positive reviews ("may not …, but …", "are n't likely", "'ve never … but …"). "Just" alone caused the "enjoyed it just as much" miss.
+
+The output-layer weights and biases stay the same, so clear sentiment words still drive confident predictions.
+
+```json
+{"summary": "Remove sentiment weight from neutral/ambiguous words in h0/h2 and soften overconfident ambiguous cues (best, welcome, clever, negations, just) to cut high-loss confident errors.",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["story", "director", "writer-director", "look", "things", "urban", "study", "life", "original", "right", "home", "debut", "gives"], "value": 0.0},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["best", "welcome"], "value": 1.0},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["clever"], "value": 1.5},
+  {"param": "W1", "op": "set", "rows": 2, "cols": ["title", "tv", "video", "idea", "point"], "value": 0.0},
+  {"param": "W1", "op": "set", "rows": 2, "cols": ["just", "not", "n't", "never", "likely", "half"], "value": 0.5}
+ ]}
+```

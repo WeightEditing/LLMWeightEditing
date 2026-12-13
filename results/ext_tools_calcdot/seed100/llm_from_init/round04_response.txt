@@ -1,0 +1,15 @@
+I'm making three small edits to the hidden units I repurposed in round 1: h4 now detects positive words and h2 detects negative ones.
+
+1. **"best":** In both "best" errors the gold label is negative ("At best this is a film…", "…is the best description of…"), but "best" still adds 0.3 to the positive unit (h4). Setting it to 0 lowers h4 by about 0.17 and 0.26 in those two sentences.
+2. **"performances":** This word appears in two misclassified negative sentences ("soggy performances", "performances are often engaging… would probably have worked better"). I'm removing its remaining 0.3 weight on h4.
+3. **"just":** The only active feature in the positive sentence "Congrats Disney… I enjoyed it just as much" is "just", which still adds 0.05 to the negative unit (h2). Setting it to 0 brings that sentence back to the neutral baseline.
+
+I didn't use the calculator to check these. They follow the same kind of change that was accepted in rounds 2 and 3, so I expect the feedback loss to drop slightly. Each removed weight was small, so the risk of new errors is low. The "not"/"never" errors in positive sentences ("may not…, but…") need context the bag-of-words features can't see. Weakening those words would likely hurt the many negative sentences that use them, so I'm leaving them alone.
+
+```json
+{"summary": "Remove remaining positive-unit (h4) weight on ambiguous 'best' and 'performances', and zero the negative-unit (h2) weight on 'just'.",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": 4, "cols": ["best", "performances"], "value": 0.0},
+  {"param": "W1", "op": "set", "rows": 2, "cols": ["just"], "value": 0.0}
+ ]}
+```

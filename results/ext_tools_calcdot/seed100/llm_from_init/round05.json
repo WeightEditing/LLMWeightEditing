@@ -1,0 +1,32 @@
+{
+ "round": 5,
+ "ce_before": 0.5370440018808853,
+ "prompt_sha256": "5982dcd8dd891b8ca2a94ecd9a9d7faad7f514898a33917facccb61c5fa038cb",
+ "prompt_chars": 38373,
+ "editor_model": "claude-opus-5-5",
+ "editor_effort": "high",
+ "wall_s": 18.777500867843628,
+ "attempts": 1,
+ "stop_reason": "end_turn",
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 23968,
+  "cache_read_input_tokens": 690,
+  "output_tokens": 1840,
+  "thinking_tokens": 1233
+ },
+ "cost_usd": 0.22869,
+ "tools": "calcdot",
+ "num_turns": 1,
+ "tool_calls": 0,
+ "ce_candidate": 0.5347416698936963,
+ "summary": "Weaken the negative-unit (h2) weights on 'never' (0.4->0.2) and 'not' (0.4->0.3), which fire on several positive sentences, and add a small +0.04 positive-class bias to tip borderline positives near P=0.49.",
+ "error": null,
+ "n_params_changed": 3,
+ "n_ops": 3,
+ "outcome": "accepted",
+ "ce_after": 0.5347416698936963
+}

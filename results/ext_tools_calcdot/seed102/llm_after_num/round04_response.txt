@@ -1,0 +1,17 @@
+I made five edits, all to neutral words that are pushing predictions in the wrong direction. I worked out each word's pull by multiplying its input-weight row by the gap between the positive and negative output weights (W2_pos − W2_neg). That's a straight-line estimate that ignores the ReLU cut-off. The pulls per unit of input are:
+
+- **director: −0.67 (pushes negative).** Setting it to zero should lift the positive "director explores…" sentence from P(pos) 0.44 to about 0.57, which would make it correct.
+- **recent: +0.52 (pushes positive)** and **movies: +0.31 (pushes positive).** Both show up in negative sentences the model currently gets wrong. Zeroing them should shift those two sentences by about 0.34 and 0.15–0.21 logits toward negative.
+- **movie: −0.76 (pushes negative).** This makes "The movie is well crafted…" wrong. "Movie" is common and leans a little negative in this dataset, so I'm only scaling it to 0.6 instead of zeroing it.
+- **just: −0.26 (pushes negative).** Scaling it by 0.5 gives a small push toward correct on "I enjoyed it just as much".
+
+An empty sentence (no active features) still gets P(pos) ≈ 0.52, so the baseline stays balanced. The edits are small and targeted, so the feedback cross-entropy should drop, but the harness hasn't scored this patch yet.
+
+```json
+{"summary": "Zero the input weights of neutral words carrying spurious sentiment (director, movies, recent), and shrink 'movie' (x0.6) and 'just' (x0.5) toward neutral.",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": "all", "cols": ["director", "movies", "recent"], "value": 0.0},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["movie"], "value": 0.6},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["just"], "value": 0.5}
+ ]}
+```

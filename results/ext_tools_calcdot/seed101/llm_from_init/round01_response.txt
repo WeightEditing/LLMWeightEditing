@@ -1,0 +1,23 @@
+I made two new hand-built detector units: one for positive words and one for negative words. I didn't run any calculator checks. All 16 misclassified feedback sentences shown are positive at P(pos) ≈ 0.45, which suggests the model nearly always predicts negative. If so, the 61 correct answers are the negatives, leaving about 67 positives, so I'm also adding a small bias toward positive.
+
+1. **Positive detector (h0).** Clear its weights and bias. Clearly positive words (good, great, best, love, funny, fun, touching, solid…) get weight 2.0. Milder positive words (humor, heart, interesting, original…) get 1.0. Neutral words that show up in positive misclassified sentences (story, director, style) get 0.5.
+2. **Negative detector (h2).** Clear its weights and bias. Strong negative words (bad, dull, boring, worst, cliches, lacks, tired…) get 2.0. Negations and weaker negative words (n't, not, no, never, tries, instead, minutes, script, plot…) get 1.0.
+3. **Output weights.** h0's column becomes [-1, +1] and h2's becomes [+1, -1]. A single feature at about 0.5 with weight 2 then shifts the logit gap by about 2, giving roughly 0.88 confidence. A mistake costs about 2.1 nats, so the edit lowers loss as long as these words point the right way about 80% of the time or more.
+4. **Bias.** b2 becomes [-0.05, 0.10], which gives a slight positive lean on sentences with no active features. That matches the estimated 67/61 split.
+
+```json
+{"summary": "Repurpose h0 as a positive-word detector and h2 as a negative-word detector (cleared then filled with sentiment lexicon weights), wire them to the outputs with ±1, and shift b2 slightly toward positive.",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": [0, 2], "cols": "all", "value": 0.0},
+  {"param": "b1", "op": "set", "idx": [0, 2], "value": 0.0},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["good","best","great","love","funny","fun","charm","compelling","entertaining","fascinating","beautiful","beautifully","engaging","excellent","hilarious","touching","powerful","wit","smart","clever","sweet","moving","solid","worth","amusing","intelligent","rare","classic","welcome"], "value": 2.0},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["humor","heart","interesting","special","works","manages","offers","quirky","comic","original","surprisingly","emotional","complex","psychological","study","performances","real","true","life","human","gives","care","family","cinema","filmmaking","cinematic","easily","performance","debut","right","home"], "value": 1.0},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["story","director","style","things","urban","look","love","writer-director"], "value": 0.5},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["love"], "value": 2.0},
+  {"param": "W1", "op": "set", "rows": 2, "cols": ["bad","dull","boring","worst","cliches","lacks","lack","tired","nowhere","barely","hardly","neither","nor","nothing","none","nobody","silly"], "value": 2.0},
+  {"param": "W1", "op": "set", "rows": 2, "cols": ["no","never","n't","not","does n't","ca n't","'s not","lost","minutes","tries","trying","instead","video","tv","'s just","just","feels like","sort","kind","simply","half","long","probably","likely","exercise","effort","material","premise","idea","point","title","flick","script","plot","ultimately","'ve seen"], "value": 1.0},
+  {"param": "W2", "op": "set", "rows": [0, 1], "cols": 0, "value": [[-1.0], [1.0]]},
+  {"param": "W2", "op": "set", "rows": [0, 1], "cols": 2, "value": [[1.0], [-1.0]]},
+  {"param": "b2", "op": "set", "idx": [0, 1], "value": [-0.05, 0.10]}
+ ]}
+```

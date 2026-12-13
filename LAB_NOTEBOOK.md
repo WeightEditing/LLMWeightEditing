@@ -120,3 +120,6 @@ protocol was frozen in `protocol.json` before any test-set access. Main study: s
   byte-identical to the pilot's.
 - Results: 60 rounds, all accepted, $17.62. 3 flagged numpy calls were inspected and judged
   benign (per-feature polarity scans). See the REPORT section "Extension: giving the editor a tool".
+- 2026-12-13: Calculator + dot(): new mode `calcdot`. The old `calc` is unchanged and still rejects
+  dot(). Same seeds and K. 30 rounds, $7.73. 23 tool calls (0.8 per round), 20 of them used dot(),
+  0 errors. All differences from the other editors are within noise (see `results/ext_tools/tables.md`).

@@ -1,0 +1,22 @@
+I made two kinds of edit.
+
+**Word edits.** For each hidden unit, I took the difference between its positive and negative output weights (pos minus neg). Units 3, 4, 5, 7, 8, 13 and 15 push towards positive; the other nine push towards negative. If I add +α to a word's weights into the positive units and −α into the negative units, the (pos − neg) logit gap moves by about α × x × 12.34. Here x is the word's input value and 12.34 is the sum of the absolute differences (from calc). This assumes the affected units stay active.
+
+- **"clever"** (normally a positive word) is barely positive in the current weights. That example has P(pos) = 0.429, a gap of about −0.29. Adding α = 0.06 moves the gap by about +0.65, giving P(pos) ≈ 0.59. Unit h1 was already inactive for that sentence, so the real shift will be a little smaller.
+- **"despite"** in SST reviews usually comes just before a positive conclusion ("despite its faults, … excels"), but the model reads it as slightly negative. That example has a gap of about −0.39. Adding α = 0.05 moves it by about +0.62, giving P(pos) ≈ 0.56. I checked that all units stay active.
+
+I left the other misleading words alone: "best", "year", "things", "welcome" and "study". In other sentences they look like real signals (for example, "best" is usually positive), so changing them would probably cause errors elsewhere.
+
+**Confidence scaling.** I didn't run calc for this part; it's a rough estimate. The shown errors account for about 19 nats of loss. If I assume the 18 errors not shown each lose about 0.75, the correct predictions average only about 0.68 probability. Under those assumptions, the change in loss from multiplying the output layer by s comes out negative, so a mild ×1.15 on W2 and b2 should lower cross-entropy a little. This doesn't change any predictions, and it could hurt if the unseen errors are more confident than I assumed.
+
+```json
+{"summary": "Push 'clever' and 'despite' toward positive along the sign of (W2_pos - W2_neg) per hidden unit, and mildly sharpen the output layer (scale W2 and b2 by 1.15) since the correct predictions appear underconfident.",
+ "ops": [
+  {"param": "W1", "op": "add", "rows": [0,1,2,6,9,10,11,12,14], "cols": ["clever"], "value": -0.06},
+  {"param": "W1", "op": "add", "rows": [3,4,5,7,8,13,15], "cols": ["clever"], "value": 0.06},
+  {"param": "W1", "op": "add", "rows": [0,1,2,6,9,10,11,12,14], "cols": ["despite"], "value": -0.05},
+  {"param": "W1", "op": "add", "rows": [3,4,5,7,8,13,15], "cols": ["despite"], "value": 0.05},
+  {"param": "W2", "op": "scale", "rows": "all", "cols": "all", "value": 1.15},
+  {"param": "b2", "op": "scale", "idx": "all", "value": 1.15}
+ ]}
+```

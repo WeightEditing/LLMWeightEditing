@@ -1,0 +1,32 @@
+{
+ "round": 5,
+ "ce_before": 0.5065161822072959,
+ "prompt_sha256": "3c7b6054819c1f9d3745ed515a4bc09e9be75e4707a85859b9e92839e0fd9862",
+ "prompt_chars": 38253,
+ "editor_model": "claude-opus-5-5",
+ "editor_effort": "high",
+ "wall_s": 16.7678120136261,
+ "attempts": 1,
+ "stop_reason": "end_turn",
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "usage": {
+  "input_tokens": 4,
+  "cache_creation_input_tokens": 24610,
+  "cache_read_input_tokens": 25420,
+  "output_tokens": 1535,
+  "thinking_tokens": 729
+ },
+ "cost_usd": 0.23267999999999997,
+ "tools": "calcdot",
+ "num_turns": 2,
+ "tool_calls": 1,
+ "ce_candidate": 0.504096761635624,
+ "summary": "Zero out the weak, spurious sentiment on 'just', 'likely' and 'study' (scale x0) to fix misclassified feedback examples dominated by these neutral words.",
+ "error": null,
+ "n_params_changed": 48,
+ "n_ops": 1,
+ "outcome": "accepted",
+ "ce_after": 0.504096761635624
+}

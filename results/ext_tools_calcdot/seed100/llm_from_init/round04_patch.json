@@ -1,0 +1,1 @@
+{"summary": "Remove remaining positive-unit (h4) weight on ambiguous 'best' and 'performances', and zero the negative-unit (h2) weight on 'just'.", "ops": [{"param": "W1", "op": "set", "rows": 4, "cols": ["best", "performances"], "value": 0.0}, {"param": "W1", "op": "set", "rows": 2, "cols": ["just"], "value": 0.0}]}

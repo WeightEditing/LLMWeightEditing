@@ -1,0 +1,17 @@
+I made three small edits, each aimed at one misclassified feedback sentence. All three features are rare and carry little sentiment, so the side effects should be small. I worked out the effect of each edit by hand; the director estimate was checked with one calc call. The harness hasn't evaluated the patch yet.
+
+- **'watching'** (positive sentence; it's the only active feature, at 1.00; P(pos) is 0.453): add 0.3 to its weight into h12, the positive unit (output weight difference of about +1.0). That moves the logit by about +0.30, so P(pos) should go to about 0.53 and the sentence becomes correct.
+- **'welcome'** (negative sentence "wears out her welcome"; P(pos) is 0.619): add 0.5 into h10 and 0.3 into h8. Both are negative units (differences of -1.13 and -1.03). With 'welcome' at 0.74, this moves the logit by about -0.65, so P(pos) should go to about 0.46.
+- **'director'** (positive sentence "The director explores…"; P(pos) is 0.416): halve its weights into the negative-leaning units h2, h5, h6, h9, h10, h11 and h14, since "director" is basically a neutral word. If those units are active, the logit moves by about +0.21 and P(pos) goes to about 0.47. That lowers the loss but doesn't fix this sentence.
+
+I left 'year', 'just' and 'movie' alone because they're common words and changing them is riskier. I also skipped the "at best" sentences.
+
+```json
+{"summary": "Push rare feature 'watching' positive via h12, push 'welcome' further negative via h10/h8, and halve the negative lean of neutral word 'director'.",
+ "ops": [
+  {"param": "W1", "op": "add", "rows": 12, "cols": ["watching"], "value": 0.3},
+  {"param": "W1", "op": "add", "rows": 10, "cols": ["welcome"], "value": 0.5},
+  {"param": "W1", "op": "add", "rows": 8, "cols": ["welcome"], "value": 0.3},
+  {"param": "W1", "op": "scale", "rows": [2, 5, 6, 9, 10, 11, 14], "cols": ["director"], "value": 0.5}
+ ]}
+```

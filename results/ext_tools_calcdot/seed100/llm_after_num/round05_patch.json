@@ -1,0 +1,1 @@
+{"summary": "Zero out the weak, spurious sentiment on 'just', 'likely' and 'study' (scale x0) to fix misclassified feedback examples dominated by these neutral words.", "ops": [{"param": "W1", "op": "scale", "rows": "all", "cols": ["just", "likely", "study"], "value": 0.0}]}

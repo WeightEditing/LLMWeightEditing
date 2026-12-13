@@ -1,0 +1,14 @@
+I made three small, independent edits to features that look like spurious sentiment, each aimed at a confidently wrong feedback sentence. I didn't use the calculator to check the effect, so these estimates are rough.
+
+- **`likely` × 0.5:** Its weights mostly feed the negative-leaning hidden units. That pushes "skeptics are n't likely to enter the theater" (gold positive, P(pos)=0.19) towards negative. "Likely" carries little sentiment in general, so halving it should mainly reduce wrongly negative predictions.
+- **`psychological` × 0.5:** This genre word leans mildly negative. That hurts "…quietly resonant psychological study…" (gold positive, P(pos)=0.44). Halving it should bring that example close to or past 0.5.
+- **`just` × 0.5:** The sentence "…I enjoyed it just as much!" has `just` as its only feature, at 1.0. Most of the negative push comes from one large weight (h0 = −0.148), which halving reduces. "Just" is only weakly negative in SST, so I'm halving it rather than zeroing it.
+
+I left `best`, `year` and `movie` alone even though they appear in errors. They carry real sentiment across the dataset, so changing them to fix a few sarcastic or odd sentences would probably hurt more than it helps. Since all three edits are shrinks rather than sign flips, the risk to other feedback sentences that contain these words should be small.
+
+```json
+{"summary": "Shrink spurious negative sentiment on weakly-polar words 'likely', 'psychological' and 'just' (scale x0.5) to fix confidently wrong positive examples.",
+ "ops": [
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["likely", "psychological", "just"], "value": 0.5}
+ ]}
+```

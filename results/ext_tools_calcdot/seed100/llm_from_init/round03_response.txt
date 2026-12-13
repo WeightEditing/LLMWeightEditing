@@ -1,0 +1,26 @@
+I made five small changes to sentiment-word weights. Each one targets a feedback error with an obvious cause. I didn't check the effect on sentences that are already classified correctly, so this patch could still be rejected.
+
+**Changes to the positive unit (h4).** Its output weights are +1 for positive and −1 for negative, so lowering a word's weight by Δ moves the positive-minus-negative score down by about 2·Δ·x, where x is the word's feature value in the sentence.
+- **best: 0.6 → 0.3.** Two negative sentences ("At best this is a film…" and the "Synthetic" one) rely on "best". For "At best…" the score drops by about 0.51, so P(pos) goes from 0.73 to about 0.62. I'm only halving it because "best" is often genuinely positive.
+- **heart: 0.5 → 0.2.** "heart" is ambiguous ("broken heart").
+- **life: 0.3 → 0.** Neutral word ("sex life" error).
+- **documentary: 0.3 → 0 and performances: 0.5 → 0.3.** These were pushing the "worked better as a TV documentary" sentence towards positive.
+
+**Changes to the negative unit (h2).**
+- **without: +0.6.** "without" usually signals something missing, so it leans negative. Together with the "heart" cut, this moves the "surgeon / without any passion" sentence from about +0.61 to about −0.5, so it becomes correct.
+- **just: 0.2 → 0.05.** The positive "I enjoyed it just as much" sentence contains only "just", so it is currently wrong because of this weight. The score moves up by about 0.3. "'s just" is a separate feature and keeps its weight.
+
+**Left alone.** I didn't touch "not" or "never", even though several positive sentences are misread because of them. Across the dataset these words mostly signal negative sentiment, so weakening them would likely hurt overall.
+
+```json
+{"summary": "Weaken positive-unit weights on ambiguous words (best, heart, life, documentary, performances), add 'without' to the negative unit, and weaken 'just' on the negative unit.",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": 4, "cols": ["best"], "value": 0.3},
+  {"param": "W1", "op": "set", "rows": 4, "cols": ["heart"], "value": 0.2},
+  {"param": "W1", "op": "set", "rows": 4, "cols": ["life"], "value": 0.0},
+  {"param": "W1", "op": "set", "rows": 4, "cols": ["documentary"], "value": 0.0},
+  {"param": "W1", "op": "set", "rows": 4, "cols": ["performances"], "value": 0.3},
+  {"param": "W1", "op": "set", "rows": 2, "cols": ["without"], "value": 0.6},
+  {"param": "W1", "op": "set", "rows": 2, "cols": ["just"], "value": 0.05}
+ ]}
+```

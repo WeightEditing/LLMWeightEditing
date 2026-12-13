@@ -1,0 +1,29 @@
+I made one edit to address the main problem. Nearly every misclassified example is a positive sentence with P(pos) around 0.42, so the model leans negative almost everywhere. Its weights are still close to random, so no hidden unit actually detects sentiment.
+
+**Changes:**
+- **Two hidden units become sentiment detectors.** I cleared hidden units h0 and h1 (their input weights and their biases).
+  - h0 now fires on positive words: 1.5 for strong words like *excellent, clever, beautiful, love*, 0.8 for medium ones like *despite, study, psychological*, 0.4 for mild ones.
+  - h1 fires on negative words: 1.5 for words like *bad, dull, boring, worst, lacks*, 0.8 for medium ones like *minutes, plot, flick*, and 0.4–0.5 for negations and mild words.
+- **Output weights:** each detector adds ±1 to the matching class logit and ∓1 to the other.
+- **Output bias:** I set it to [0, 0.08]. With the arithmetic tool I worked out that an empty sentence currently has a pos-minus-neg logit gap of about −0.26. After this change it becomes about +0.08, which matches the roughly 52% positive share I inferred from the feedback set (all 67 errors look like negative predictions, and accuracy is 47.7%).
+
+**Check by hand:** I didn't run the full set of examples through the tool. Working it out by hand, "excellent work" would go to about P(pos) = 0.96. Sentences with none of the listed words would sit near 0.52, which helps positive examples and costs negative ones only a little.
+
+**Risk:** some words will sometimes appear in sentences of the opposite sentiment, which costs some cross-entropy. I kept the per-word strengths moderate to limit that.
+
+```json
+{"summary": "Repurpose h0 as a positive-lexicon detector and h1 as a negative-lexicon detector (W1 rows cleared then set on sentiment words, W2 cols 0/1 set to +/-1), and rebalance b2 so empty inputs sit near 52% positive.",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": [0, 1], "cols": "all", "value": 0.0},
+  {"param": "b1", "op": "set", "idx": [0, 1], "value": 0.0},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["good", "best", "great", "funny", "love", "excellent", "hilarious", "beautiful", "beautifully", "entertaining", "fascinating", "compelling", "engaging", "touching", "moving", "wit", "charm", "sweet", "smart", "clever", "intelligent", "powerful", "solid", "amusing", "fun", "rare", "worth", "classic", "welcome"], "value": 1.5},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["heart", "humor", "interesting", "emotional", "works", "manages", "surprisingly", "original", "special", "performances", "laughs", "comic", "despite", "psychological", "study", "quirky", "complex", "proves", "offers", "gives", "cast", "life", "documentary", "true", "style", "world"], "value": 0.8},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["real", "cinema", "years", "human", "performance", "acting", "director", "feeling"], "value": 0.4},
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["bad", "dull", "boring", "worst", "lacks", "lack", "tired", "cliches", "nothing", "nowhere", "barely", "hardly", "silly"], "value": 1.5},
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["neither", "none", "nor", "nobody", "minutes", "trying", "tries", "instead", "lost", "familiar", "ultimately", "exercise", "effort", "material", "'s just", "'s not", "does n't", "without", "flick", "tv", "video", "probably", "half", "plot", "script", "feels like", "title", "point", "sort"], "value": 0.8},
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["n't", "not", "no", "just", "need", "left", "long", "actually", "did"], "value": 0.5},
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["never", "kind", "idea", "premise", "hollywood", "bit", "thing"], "value": 0.4},
+  {"param": "W2", "op": "set", "rows": [0, 1], "cols": [0, 1], "value": [[-1.0, 1.0], [1.0, -1.0]]},
+  {"param": "b2", "op": "set", "idx": [0, 1], "value": [0.0, 0.08]}
+ ]}
+```

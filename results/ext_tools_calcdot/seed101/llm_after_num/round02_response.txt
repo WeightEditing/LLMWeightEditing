@@ -1,0 +1,18 @@
+I made four small, targeted edits that raise the positive-pushing hidden unit h12 for rare features. These features appear in misclassified positive sentences, and h12 adds about +1.0 to the logit gap (pos minus neg) per unit of activation (W2 pos 0.531 vs neg −0.476).
+
+- **"psychological"** (+0.40 into h12): in "A chilly, brooding … psychological study" the gap is currently −0.19. h12 is already active there, so the edit adds about +0.29 and should flip it to about P(pos)=0.52. I left "study" alone because it also appears in a negative sentence ("Less a study in madness…").
+- **"things"** (+0.60 into h12): in "Happily, some things are immune…" the gap is −0.64. The edit adds about +0.60, so the sentence ends up close to the boundary.
+- **"likely"** (+0.80 into h12): in "…skeptics aren't likely to enter the theater" h12 is currently off (about −0.025 before ReLU). The edit turns it on at about 0.55, which adds about +0.55. That doesn't flip the sentence but should cut its loss a lot.
+- **"despite"** (+0.10 into h12): a small extra push for the edit from last round.
+
+I worked these numbers out by hand rather than with the calc tool. I skipped common or mixed-polarity features ("year", "best", "movie", "just", "original", "without"), because changing them risks hurting sentences I can't see.
+
+```json
+{"summary": "Increase h12 (positive unit) weights for rare positive-context features 'psychological', 'things', 'likely' (and slightly 'despite') to fix misclassified positive sentences with low collateral risk.",
+ "ops": [
+  {"param": "W1", "op": "add", "rows": 12, "cols": ["psychological"], "value": 0.40},
+  {"param": "W1", "op": "add", "rows": 12, "cols": ["things"], "value": 0.60},
+  {"param": "W1", "op": "add", "rows": 12, "cols": ["likely"], "value": 0.80},
+  {"param": "W1", "op": "add", "rows": 12, "cols": ["despite"], "value": 0.10}
+ ]}
+```

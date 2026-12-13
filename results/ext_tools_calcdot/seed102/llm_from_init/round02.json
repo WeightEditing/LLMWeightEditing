@@ -1,0 +1,32 @@
+{
+ "round": 2,
+ "ce_before": 0.5840071548122245,
+ "prompt_sha256": "6ad4a5a4e1d059d8cdf4acf3f0fc8136238d625413f7fd7ee1434ea0a664230b",
+ "prompt_chars": 37677,
+ "editor_model": "claude-opus-5-5",
+ "editor_effort": "high",
+ "wall_s": 15.880261898040771,
+ "attempts": 1,
+ "stop_reason": "end_turn",
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 23819,
+  "cache_read_input_tokens": 690,
+  "output_tokens": 1600,
+  "thinking_tokens": 800
+ },
+ "cost_usd": 0.222698,
+ "tools": "calcdot",
+ "num_turns": 1,
+ "tool_calls": 0,
+ "ce_candidate": 0.5515181551360504,
+ "summary": "Weaken context-dependent or neutral words in the h0 positive lexicon (best, welcome, study, director, life, original, documentary) that cause confident false positives.",
+ "error": null,
+ "n_params_changed": 7,
+ "n_ops": 7,
+ "outcome": "accepted",
+ "ce_after": 0.5515181551360504
+}

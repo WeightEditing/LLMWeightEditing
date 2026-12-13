@@ -1,0 +1,15 @@
+I set three weakly-polar words to zero: `just`, `likely` and `study`. This round's patch is only kept if it lowers the feedback cross-entropy, and rounds 3 and 4 both improved it by shrinking these weights, so I'm continuing that.
+
+- **Starting point:** with no active features (an all-zero input), the model currently gives a log-odds of about +0.07 toward positive. Zeroing a word's weights moves any sentence that has only that word to this point.
+- **`just`:** "…I enjoyed it just as much!" (positive) has only `just` active and gets P(pos) = 0.46. With `just` zeroed it should land at about 0.52, which flips it to correct. The `'s just` bigram is a separate feature and keeps its negative weights.
+- **`likely`:** it still pulls the positive "skeptics are n't likely…" sentence toward negative, so I'm zeroing it fully. In round 4 it was only halved.
+- **`study`:** its leftover positive weights help push the negative "Less a study in madness…" sentence to P(pos) = 0.71. Zeroing it should help there.
+
+I couldn't check how these changes affect the other feedback sentences that contain these words.
+
+```json
+{"summary": "Zero out the weak, spurious sentiment on 'just', 'likely' and 'study' (scale x0) to fix misclassified feedback examples dominated by these neutral words.",
+ "ops": [
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["just", "likely", "study"], "value": 0.0}
+ ]}
+```

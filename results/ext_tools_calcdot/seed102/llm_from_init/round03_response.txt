@@ -1,0 +1,23 @@
+I made small, targeted cuts this round. The main errors come from a few words in the positive-word detector (hidden unit h0) that also show up in negative reviews:
+
+- **"best"** shows up in phrases like "At best this is a film for the under-7 crowd". I'm lowering it again, from 0.8 to 0.4.
+- **"welcome"** shows up in phrases like "wears out her welcome". I'm lowering it from 0.7 to 0.3.
+- **"performance"** occurs in that same review, so it drops from 0.4 to 0.25.
+- **"study"**, **"original"** and **"life"** are neutral topic words that pushed three negative reviews towards positive. "study" goes to 0, "original" to 0.15 and "life" to 0.2.
+
+I'm also softening one word in the negative-word detector (hidden unit h1). **"just"** was the only active feature in a positive review ("I enjoyed it just as much"), which the model scored at 28% positive. I'm lowering it from 0.5 to 0.3, since "just" is only weakly negative.
+
+I didn't use the calculator this round; these are my estimates by hand. For the "welcome" review, the positive signal falls from about 0.79 to about 0.28, so P(pos) should drop from 0.84 to around 0.6. I kept the strong sentiment words ("good", "clever", "beautifully") unchanged because they're probably right in most other sentences. The downside is that the "Synthetic … beautifully produced" review will probably still be misclassified.
+
+```json
+{"summary": "Further weaken context-dependent positive-lexicon words in h0 (best, welcome, study, original, life, performance) and soften 'just' in the h1 negative lexicon.",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["best"], "value": 0.4},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["welcome"], "value": 0.3},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["study"], "value": 0.0},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["original"], "value": 0.15},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["life"], "value": 0.2},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["performance"], "value": 0.25},
+  {"param": "W1", "op": "set", "rows": 1, "cols": ["just"], "value": 0.3}
+ ]}
+```

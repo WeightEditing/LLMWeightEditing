@@ -1,0 +1,18 @@
+I made two small edits to rare words, chosen so they're unlikely to disturb other sentences in the feedback set:
+
+- **"despite" → more positive.** In movie reviews, "despite X, Y …" sentences are usually positive. I raise the weight from "despite" into hidden unit h12 (which pushes positive) by 0.4. I lower its weight into h10 (which pushes negative) by 0.1. For "Despite its faults, Gangs excels…", my estimate is that P(pos) goes from 0.44 to about 0.57, which fixes that error.
+- **"welcome" → more negative.** Reviews often say a film "wears out its welcome". I raise the weight from "welcome" into the two negative-pushing units h10 (+0.5) and h8 (+0.3). For "Diaz wears out her welcome…", my estimate is that P(pos) drops from 0.735 to about 0.59. It's still misclassified, but the loss is lower.
+
+These numbers are my own hand calculations; the harness hasn't scored the patch yet. Other feedback sentences that use either word could move differently.
+
+I also checked the all-zero input, which about 9% of sentences have. It already gives roughly P(pos) = 0.52, so I left the biases alone. I left other common words alone too, like "movie" and "best", because changing them would affect many sentences I can't see.
+
+```json
+{"summary": "Make 'despite' push positive (h12 up, h10 down) and 'welcome' push negative (h10, h8 up), targeting two misclassified feedback sentences with low collateral risk.",
+ "ops": [
+  {"param": "W1", "op": "add", "rows": [12], "cols": ["despite"], "value": 0.4},
+  {"param": "W1", "op": "add", "rows": [10], "cols": ["despite"], "value": -0.1},
+  {"param": "W1", "op": "add", "rows": [10], "cols": ["welcome"], "value": 0.5},
+  {"param": "W1", "op": "add", "rows": [8], "cols": ["welcome"], "value": 0.3}
+ ]}
+```

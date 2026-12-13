@@ -1,0 +1,26 @@
+I didn't use the calculator this round. These are small, targeted edits whose effect on the shown errors is easy to estimate by hand.
+
+**Reasoning**
+
+Several of the most costly errors come from positive-lexicon weights on h0 that are too strong or that fire on words whose sentiment depends on context:
+- **"best":** fires in negative sentences like "At best this is…" and "'Synthetic' is the best description…" (P(pos) 0.93 and 0.98).
+- **"welcome":** fires in "wears out her welcome" (0.95).
+- **"study":** a topic word, not praise. It drives "Less a study in madness…" to 0.93.
+- **"director", "life", "original", "documentary":** mostly neutral or topic words. They push several negative sentences to P(pos) of about 0.70–0.77.
+
+I'll lower these weights rather than remove them. That limits the risk to correctly classified positive sentences that use the same words. Each edit cuts the logit margin on the confident negative errors above, so it should lower their loss, and these words should rarely carry the positive signal elsewhere.
+
+I'm making no global confidence changes this round, because I can't see how they would affect the sentences that are currently classified correctly. Whether feedback cross-entropy actually falls depends on how these words behave in the feedback sentences I wasn't shown.
+
+```json
+{"summary": "Weaken context-dependent or neutral words in the h0 positive lexicon (best, welcome, study, director, life, original, documentary) that cause confident false positives.",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["best"], "value": 0.8},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["welcome"], "value": 0.7},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["study"], "value": 0.2},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["director"], "value": 0.0},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["life"], "value": 0.4},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["original"], "value": 0.4},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["documentary"], "value": 0.4}
+ ]}
+```

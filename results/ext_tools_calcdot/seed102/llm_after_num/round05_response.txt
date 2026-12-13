@@ -1,0 +1,13 @@
+This is the last round, so I kept the edit small and safe:
+
+- **Bias shift:** With no active features, the model currently gives a logit gap of +0.076 toward positive. Three negative sentences in the feedback set have no effective features ("director", "watching" and "study"-heavy inputs), and each gets P(pos) ≈ 0.52. Overall, 11 of the 16 misclassified sentences are negatives called positive, so the model leans positive. Lowering b2[pos] by 0.08 moves those no-feature sentences just across to negative and makes all positive predictions a little less confident.
+- **'original':** This word pushes toward positive (about +0.57 per unit of input), but in sequel or remake comparisons it often signals a negative review. That push caused the "Although the sequel…" error (P(pos)=0.685). I'm halving it.
+- **'comedy':** This is a neutral genre word with a slight positive lean (it caused one borderline error at P(pos)=0.527). I'm halving it too.
+
+```json
+{"summary": "Shift output bias slightly toward negative (b2[pos] -0.08) to correct the positive lean on no-feature and weak-feature inputs, and halve the spurious positive input weights of 'original' and 'comedy'.",
+ "ops": [
+  {"param": "b2", "op": "add", "idx": 1, "value": -0.08},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["original", "comedy"], "value": 0.5}
+ ]}
+```

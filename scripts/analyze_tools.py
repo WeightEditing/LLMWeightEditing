@@ -26,6 +26,7 @@ P = json.load(open(ROOT / "protocol.json"))
 SEEDS, K = P["pilot"]["seeds"], P["pilot"]["K"]
 G, LR, WD = P["G"], P["lr"], P["wd"]
 VARIANTS = {"none": ROOT / "results/pilot", "calc": ROOT / "results/ext_tools_calc",
+            "calcdot": ROOT / "results/ext_tools_calcdot",
             "numpy": ROOT / "results/ext_tools_numpy"}
 CURVE = [0, 50, 100, 200, 1000]
 AUDIT_RE = re.compile(r"\bgrad|lstsq|pinv|\bsolve\(|minimi[sz]e|argmin|argmax\(\s*scores|best_|"
@@ -112,7 +113,7 @@ def main():
     json.dump({"seeds": SEEDS, "K": K, "per_seed": res, "aggregate": agg}, open(outdir / "summary.json", "w"),
               indent=1, default=lambda o: o.tolist() if hasattr(o, "tolist") else str(o))
 
-    names = {"none": "No tools (pilot)", "calc": "Calculator", "numpy": "numpy + math"}
+    names = {"none": "No tools (pilot)", "calc": "Calculator", "calcdot": "Calculator + dot()", "numpy": "numpy + math"}
     L = ["# Tool-use extension (pilot seeds 100-102, K = 5)", "",
          "Mean over 3 seeds (SD). Dev is primary; test is exploratory.", ""]
     for sp in ("dev", "test", "feedback"):

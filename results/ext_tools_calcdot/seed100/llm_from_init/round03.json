@@ -1,0 +1,32 @@
+{
+ "round": 3,
+ "ce_before": 0.5480889048634281,
+ "prompt_sha256": "959374a0305f59bdf9e620c3e5d55d9818996bf5f5713f10d571c2730e62dc77",
+ "prompt_chars": 38083,
+ "editor_model": "claude-opus-5-5",
+ "editor_effort": "high",
+ "wall_s": 32.8093159198761,
+ "attempts": 1,
+ "stop_reason": "end_turn",
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 23855,
+  "cache_read_input_tokens": 690,
+  "output_tokens": 3298,
+  "thinking_tokens": 2291
+ },
+ "cost_usd": 0.256946,
+ "tools": "calcdot",
+ "num_turns": 1,
+ "tool_calls": 0,
+ "ce_candidate": 0.5395851664250131,
+ "summary": "Weaken positive-unit weights on ambiguous words (best, heart, life, documentary, performances), add 'without' to the negative unit, and weaken 'just' on the negative unit.",
+ "error": null,
+ "n_params_changed": 7,
+ "n_ops": 7,
+ "outcome": "accepted",
+ "ce_after": 0.5395851664250131
+}

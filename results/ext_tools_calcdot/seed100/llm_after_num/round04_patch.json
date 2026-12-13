@@ -1,0 +1,1 @@
+{"summary": "Shrink spurious negative sentiment on weakly-polar words 'likely', 'psychological' and 'just' (scale x0.5) to fix confidently wrong positive examples.", "ops": [{"param": "W1", "op": "scale", "rows": "all", "cols": ["likely", "psychological", "just"], "value": 0.5}]}

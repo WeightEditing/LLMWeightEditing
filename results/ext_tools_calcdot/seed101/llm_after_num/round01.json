@@ -1,0 +1,32 @@
+{
+ "round": 1,
+ "ce_before": 0.5338307203962214,
+ "prompt_sha256": "08aa1cc66eb63407b17047054749b6abf108287cdd8b24baec337956e0353498",
+ "prompt_chars": 37036,
+ "editor_model": "claude-opus-5-5",
+ "editor_effort": "high",
+ "wall_s": 29.839418172836304,
+ "attempts": 1,
+ "stop_reason": "end_turn",
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "usage": {
+  "input_tokens": 4,
+  "cache_creation_input_tokens": 25960,
+  "cache_read_input_tokens": 24206,
+  "output_tokens": 3091,
+  "thinking_tokens": 2194
+ },
+ "cost_usd": 0.27435719999999997,
+ "tools": "calcdot",
+ "num_turns": 2,
+ "tool_calls": 1,
+ "ce_candidate": 0.5290053283676737,
+ "summary": "Make 'despite' push positive (h12 up, h10 down) and 'welcome' push negative (h10, h8 up), targeting two misclassified feedback sentences with low collateral risk.",
+ "error": null,
+ "n_params_changed": 4,
+ "n_ops": 4,
+ "outcome": "accepted",
+ "ce_after": 0.5290053283676737
+}

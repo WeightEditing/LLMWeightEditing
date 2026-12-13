@@ -1,0 +1,16 @@
+I made three changes this round, aimed at misclassified feedback sentences, and kept each one small to limit side effects:
+
+- **"year"**: right now this feature pushes towards positive. On its own (x=1) it gives a logit margin of +0.77 towards positive, and two negative feedback sentences contain it ("biggest disappointments of the year", "hard pressed … this year"). I'm making it close to neutral: lower its weights into the positive units h12, h15 and h1, and raise them into the negative units h10 and h8. That should move the margin by about −0.57 at x=1. The "hard pressed" sentence (P(pos)=0.547) should flip to negative. The "disappointments" sentence should drop to about P(pos)=0.55: still wrong, but with lower loss.
+- **"characters"**: this mostly neutral word has a negative lean of about −0.47 per unit of feature value. It appears in two positive sentences the model gets wrong (P(pos)=0.235 and 0.373). I'm halving the lean by raising its weight into h12 and lowering it into h14 and h7.
+- **"study"**: this feature leans positive (+0.41 per unit). It appears in a negative sentence at P(pos)=0.717. I'm reducing the lean by about 0.24 per unit, using h12, h8 and h0.
+
+These are hand estimates from my arithmetic. The patch is only kept if it lowers the loss on the feedback set.
+
+```json
+{"summary": "Neutralize positive lean of 'year' (h12,h15,h1 down; h10,h8 up), halve the negative lean of 'characters' (h12 up, h14,h7 down), and reduce the positive lean of 'study'.",
+ "ops": [
+  {"param": "W1", "op": "add", "rows": [12, 15, 1, 10, 8], "cols": ["year"], "value": [[-0.13], [-0.13], [-0.10], [0.15], [0.10]]},
+  {"param": "W1", "op": "add", "rows": [12, 14, 7], "cols": ["characters"], "value": [[0.10], [-0.10], [-0.10]]},
+  {"param": "W1", "op": "add", "rows": [12, 8, 0], "cols": ["study"], "value": [[-0.10], [0.10], [-0.05]]}
+ ]}
+```

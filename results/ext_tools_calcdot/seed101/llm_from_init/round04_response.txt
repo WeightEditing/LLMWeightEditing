@@ -1,0 +1,28 @@
+Round 4 patch: I'm making small, careful cuts to the weights that keep causing confident errors in the feedback set, and leaving the strong sentiment words alone.
+
+**Negative sentences the model scores as positive:**
+- **best** appears in two of them ("is the best description of…", "At best this is…"), so I'm lowering its positive weight in h0 from 0.5 to 0.2.
+- **welcome** is used ironically ("wears out her welcome"), so I'm setting its weight in h0 to 0.
+- **clever** appears in "too clever by half", so I'm lowering it from 1.5 to 1.0.
+- **heart** ("mends a broken heart") goes from 0.6 to 0.4, and **performance(s)** from 0.6 to 0.45.
+
+**Positive sentences the model scores as negative:**
+- These contain concession words that are only weakly negative: **not** (3 errors), **never** (2), **just** (1) and **likely** (1).
+- In h2 I'm lowering not and never from 0.3 to 0.2, and just and likely from 0.25 to 0.1.
+- **plot** is a neutral topic word but carries a full negative weight of 1.0. That drives the "not his plot" error, so I'm lowering it to 0.6.
+
+All of these follow the same direction as rounds 2 and 3, which were both accepted. The cuts are partial because I can't see the correctly classified sentences that use these words, and they may still need some of that weight. Even with these changes, the "Synthetic … beautifully produced" sentence will probably stay wrong, because "beautifully" alone outweighs the cut to "best".
+
+```json
+{"summary": "Further soften ironic/ambiguous positive cues (best, welcome, clever, heart, performance(s)) in h0 and weak negation/hedge/topic cues (not, never, just, likely, plot) in h2 to reduce confident errors.",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["best"], "value": 0.2},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["welcome"], "value": 0.0},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["clever"], "value": 1.0},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["heart"], "value": 0.4},
+  {"param": "W1", "op": "set", "rows": 0, "cols": ["performances", "performance"], "value": 0.45},
+  {"param": "W1", "op": "set", "rows": 2, "cols": ["not", "never"], "value": 0.2},
+  {"param": "W1", "op": "set", "rows": 2, "cols": ["just", "likely"], "value": 0.1},
+  {"param": "W1", "op": "set", "rows": 2, "cols": ["plot"], "value": 0.6}
+ ]}
+```

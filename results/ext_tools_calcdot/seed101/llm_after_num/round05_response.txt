@@ -1,0 +1,15 @@
+This is the last round, so I made two small edits to rare features to keep the risk to other sentences low.
+
+1. **"clever" pushed positive.** In "The Movie is clever, offbeat…" (positive, P(pos)=0.461), the word "clever" barely leans positive right now. I add +0.30 to its weight into h12, the main positive unit. h12 is already active for this sentence: its pre-activation is about 0.092 − 0.015 + 0.048 > 0. Each unit of h12 raises the positive-minus-negative logit gap by 0.531 + 0.476 = 1.007. With "clever" at 0.88, the gap rises by about 0.27, so P(pos) goes from about 0.46 to about 0.53. That fixes this sentence.
+
+2. **"minutes" pushed negative.** "minutes" usually shows up in complaints in this kind of review data (e.g. "90 minutes of…"). I add +0.25 to its weight into h10, a negative unit that adds 1.133 to the negative side of the gap per unit. That should lower P(pos) on the "tragedy … guessable from the first few minutes" sentence (negative, P(pos)=0.542) to about 0.51. That's still slightly on the positive side, but its loss goes down.
+
+Both features are rare, so the effect on other feedback sentences should be small. I did these calculations by hand, without the calc tool.
+
+```json
+{"summary": "Push 'clever' positive via h12 (+0.30) and push 'minutes' negative via h10 (+0.25), targeting two misclassified feedback sentences with low collateral risk.",
+ "ops": [
+  {"param": "W1", "op": "add", "rows": 12, "cols": ["clever"], "value": 0.30},
+  {"param": "W1", "op": "add", "rows": 10, "cols": ["minutes"], "value": 0.25}
+ ]}
+```

@@ -1,0 +1,1 @@
+{"summary": "Shift output bias slightly toward negative (b2[pos] -0.08) to correct the positive lean on no-feature and weak-feature inputs, and halve the spurious positive input weights of 'original' and 'comedy'.", "ops": [{"param": "b2", "op": "add", "idx": 1, "value": -0.08}, {"param": "W1", "op": "scale", "rows": "all", "cols": ["original", "comedy"], "value": 0.5}]}

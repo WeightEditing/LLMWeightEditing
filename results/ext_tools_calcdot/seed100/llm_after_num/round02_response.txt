@@ -1,0 +1,22 @@
+I made three small edits to individual word weights. I left the output layer and the biases unchanged so that a bad edit can't drag down the rest of the patch.
+
+**How I split the hidden units:**
+- **Positive-leaning:** h0, h1, h4, h7, h10, h12 and h14 push the output towards positive. For each, the positive output weight minus the negative one is between about +0.7 and +1.27.
+- **Negative-leaning:** h2, h3, h5, h6, h8, h9, h11, h13 and h15 push towards negative.
+
+**Edits:**
+1. **"clever"** is a clearly positive word, but its weights are mixed and slightly negative. That is why "The Movie is clever, offbeat…" gets P(pos)=0.44. I'm setting its weights to 0.15 into the positive-leaning units and -0.10 into the negative-leaning ones. I didn't run this through the calculator, but a rough estimate is that the positive-minus-negative score rises by about 0.8 when "clever" has a value of about 0.88. That should be enough to flip that sentence.
+2. **"characters"** is a neutral word, but its weights lean negative. That pulls two positive sentences down to P(pos) of 0.17 and 0.21. I'm scaling its weights by 0.4.
+3. **"things"** is also neutral, but it has strong negative weights into the positive units h0, h7 and h12. That is why "Happily, some things are immune…" gets P(pos)=0.34. I'm scaling its weights by 0.5.
+
+The other mistakes depend on wording the features can't capture, like "At best", "biggest disappointments" being reduced to "year", or "well crafted" reduced to "movie". I didn't try to fix those.
+
+```json
+{"summary": "Make 'clever' a clearly positive feature (it was mildly negative), and shrink the spurious negative weights of the neutral words 'characters' (x0.4) and 'things' (x0.5).",
+ "ops": [
+  {"param": "W1", "op": "set", "rows": [0,1,4,7,10,12,14], "cols": ["clever"], "value": 0.15},
+  {"param": "W1", "op": "set", "rows": [2,3,5,6,8,9,11,13,15], "cols": ["clever"], "value": -0.10},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["characters"], "value": 0.4},
+  {"param": "W1", "op": "scale", "rows": "all", "cols": ["things"], "value": 0.5}
+ ]}
+```
