@@ -398,9 +398,38 @@ class _MCPTools:
         self.p.wait(timeout=10)
 
 
+# Paid tier, Standard service, USD per 1M tokens: (input, cached input, output incl. thinking).
+# Source: https://aistudio.google.com/docs/pricing, read 2026-12-13. Entries are
+# (first day valid, prices); the last entry whose date has passed applies. No prompt-size tiers
+# were listed for these models. NOT modelled: the cache-write surcharge on Gemini 4 models
+# announced from 2027-01-12 (1.25x input); the API does not report cache writes separately.
+GEMINI_PRICES = {
+    "gemini-4-neon":     [("2000-01-01", (3.00, 0.15, 15.00))],
+    "gemini-4-hydrogen": [("2000-01-01", (1.50, 0.075, 7.50))],
+    "gemini-4-carbon":   [("2000-01-01", (4.00, 0.20, 20.00))],
+    "gemini-4-argon":    [("2000-01-01", (4.00, 0.20, 20.00))],
+    "gemini-3.8-flash":  [("2000-01-01", (0.75, 0.075, 3.75)), ("2027-01-01", (1.50, 0.15, 7.50))],
+}
+
+
+def gemini_cost_usd(model: str, usage_metadata: dict, day: str | None = None) -> float | None:
+    """Cost of ONE generateContent response from its usageMetadata (None if the model is unpriced).
+    promptTokenCount includes cachedContentTokenCount; output = candidates + thoughts."""
+    tiers = GEMINI_PRICES.get(model)
+    if not tiers:
+        return None
+    day = day or time.strftime("%Y-%m-%d")
+    p_in, p_cache, p_out = [p for start, p in tiers if start <= day][-1]
+    prompt = usage_metadata.get("promptTokenCount", 0)
+    cached = usage_metadata.get("cachedContentTokenCount", 0)
+    out = usage_metadata.get("candidatesTokenCount", 0) + usage_metadata.get("thoughtsTokenCount", 0)
+    return ((prompt - cached) * p_in + cached * p_cache + out * p_out) / 1e6
+
+
 def _gemini_round(prompt: str, key: str, model: str, thinking: str, tools: str | None, tool_log,
-                  tool_state) -> dict:
-    """One editor round: a multi-turn tool loop when tools are on, else a single request."""
+                  tool_state, spend: dict) -> dict:
+    """One editor round: a multi-turn tool loop when tools are on, else a single request.
+    spend["usd"] is incremented after every API response, so failed attempts are still counted."""
     srv = _MCPTools(tools, tool_log, tool_state) if tools else None
     body = {"systemInstruction": {"parts": [{"text": SYSTEM_PROMPT_TOOLS if tools else SYSTEM_PROMPT}]},
             "contents": [{"role": "user", "parts": [{"text": prompt}]}],
@@ -422,6 +451,11 @@ def _gemini_round(prompt: str, key: str, model: str, thinking: str, tools: str |
             usage["cache_read_input_tokens"] += um.get("cachedContentTokenCount", 0)
             usage["output_tokens"] += um.get("candidatesTokenCount", 0) + um.get("thoughtsTokenCount", 0)
             usage["thinking_tokens"] += um.get("thoughtsTokenCount", 0)
+            c_usd = gemini_cost_usd(model, um)
+            if c_usd is None:
+                spend["unpriced"] = True
+            else:
+                spend["usd"] += c_usd
             models.add(out.get("modelVersion", model))
             cands = out.get("candidates") or []
             if not cands or "content" not in cands[0]:
@@ -457,8 +491,11 @@ def call_editor_gemini(prompt: str, max_retries: int = 5, tools: str | None = No
                        tool_log: Path | None = None, tool_state: Path | None = None,
                        model: str = GEMINI_MODEL, thinking: str = GEMINI_THINKING) -> dict:
     """Gemini counterpart of call_editor (same return dict). A failed attempt restarts the round
-    from scratch, with the tool log cleared, so the log holds only the attempt that produced the patch."""
+    from scratch, with the tool log cleared, so the log holds only the attempt that produced the patch.
+    cost_usd = money spent on the WHOLE round, failed attempts included (tokens x GEMINI_PRICES);
+    usage counts only the successful attempt. cost_usd is None if the model has no price entry."""
     key = _gemini_key()
+    spend = {"usd": 0.0, "unpriced": False}
     last, waited, attempt = None, 0.0, 0
     while attempt < max_retries:
         attempt += 1
@@ -466,8 +503,9 @@ def call_editor_gemini(prompt: str, max_retries: int = 5, tools: str | None = No
             Path(tool_log).unlink(missing_ok=True)
         t0 = time.time()
         try:
-            r = _gemini_round(prompt, key, model, thinking, tools, tool_log, tool_state)
-            return {**r, "wall_s": time.time() - t0, "attempts": attempt, "cost_usd": None,
+            r = _gemini_round(prompt, key, model, thinking, tools, tool_log, tool_state, spend)
+            return {**r, "wall_s": time.time() - t0, "attempts": attempt,
+                    "cost_usd": None if spend["unpriced"] else round(spend["usd"], 6),
                     "session_id": None}
         except (_HTTPFail, ValueError, OSError, json.JSONDecodeError) as e:
             last = f"attempt {attempt}: {e}"
@@ -479,7 +517,8 @@ def call_editor_gemini(prompt: str, max_retries: int = 5, tools: str | None = No
                 attempt -= 1
             else:
                 time.sleep(20 * attempt)
-    raise RuntimeError(f"Gemini editor call failed after {max_retries} attempts: {last}")
+    raise RuntimeError(f"Gemini editor call failed after {max_retries} attempts "
+                       f"(${spend['usd']:.4f} spent on them): {last}")
 
 
 EDITORS = {"claude": (EDITOR_MODEL, EDITOR_EFFORT), "gemini": (GEMINI_MODEL, GEMINI_THINKING)}

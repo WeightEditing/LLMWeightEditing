@@ -39,7 +39,10 @@ Quick reference:
   limit and the same `roundNN_toolcalls.jsonl` log as the Claude runs.
 - **Runner:** `scripts/run_editing.py ... --editor gemini [--editor-model M] [--editor-thinking low|medium|high]`.
   Results go to `results/<dir>_<model>/`.
-- **Records:** `cost_usd` is `null` (the API gives no cost). Estimate cost from the token fields.
+- **Money:** the API returns no cost, so `cost_usd` is computed as tokens × `GEMINI_PRICES` in
+  `src/editor.py` (Standard paid tier, read 2026-12-13). It covers the whole round, failed attempts
+  included. `.venv/bin/python scripts/gemini_spend.py [folder ...]` totals spending per trajectory.
+  Update `GEMINI_PRICES` when Google changes prices.
   Neon at high thinking writes about 46k output tokens per round, against about 2–4k for Claude.
 - **Analysis:** `scripts/analyze_tools.py`, `analyze.py` and `report.py` do not read the Gemini
   folders yet.

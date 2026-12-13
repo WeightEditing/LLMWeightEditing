@@ -51,7 +51,7 @@ It mirrors the Claude path (`call_editor`), which is unchanged and still the def
 | Tool limits / log | 30 calls per round, `roundNN_toolcalls.jsonl` | identical (the server enforces and writes them) |
 | Memory between rounds | only the one-line history in the prompt | identical |
 | Acceptance | one candidate evaluation, kept only if feedback CE strictly decreases | identical (`run_trajectory`) |
-| Recorded per round | model, effort, tokens, cost, wall time | model, thinking level, tokens (thinking included), wall time, turns. `cost_usd` is `null`: the API gives no cost |
+| Recorded per round | model, effort, tokens, cost, wall time | model, thinking level, tokens (thinking included), wall time, turns, and `cost_usd` (see "Measuring money spent") |
 
 Details:
 - **Model and thinking:** defaults are `GEMINI_MODEL = "gemini-4-neon"` and
@@ -99,11 +99,29 @@ Details:
 | gemini-3.8-flash, low | calc | invalid: named `charming`, which is not a feature | 45 s | 1.9k |
 | gemini-3.8-flash, low | numpy | accepted, CE 0.699 → 0.623; used all 30 calls, the 31st was refused | 155 s | 14.4k |
 
+### Measuring money spent
+- **How it's computed:** the API returns no cost, so every response's `usageMetadata` is priced
+  with `GEMINI_PRICES` in `src/editor.py`. That covers the Standard paid tier, USD per 1M tokens,
+  read from https://aistudio.google.com/docs/pricing on 2026-12-13:
+  - gemini-4-neon: $3.00 input, $0.15 cached, $15.00 output;
+  - gemini-3.8-flash: $0.75 / $0.075 / $3.75, doubling from 2027-01-01.
+  Thinking tokens bill as output.
+- **What gets recorded:** `roundNN.json` `cost_usd` is the spend for the whole round, failed
+  attempts included. `usage` counts only the successful attempt. The runner's log line prints the
+  dollars too.
+- **Totals:** `.venv/bin/python scripts/gemini_spend.py [folder ...]` (default `results/`). It
+  totals spending per trajectory and re-prices older records from their tokens.
+- **Not counted:** model-list or probe calls made outside the harness, and the cache-write
+  surcharge on Gemini 4 models announced from 2027-01-12. Check the Google Cloud billing page for
+  the real bill.
+- **Smoke tests so far:** ≈ $1.72 over 7 recorded rounds. This doesn't include an interrupted Neon
+  + calc round, which left no record.
+
 ### Things to watch
 - **Cost:** Neon at high thinking writes about 46k output tokens per round, against about 2–4k for
   Claude. Each tool turn re-sends the whole conversation, so input grows with the number of calls.
   Gemini also uses the tools far more: Flash used 30 numpy calls in one round, against Claude's
-  average of 2.4. Estimate cost from the token fields in `roundNN.json` and get approval before
+  average of 2.4. Estimate cost with `scripts/gemini_spend.py` on smoke runs and get approval before
   spending.
 - **numpy audit:** "no gradient descent, fitting or automated search" is enforced only by the
   prompt and the audit pattern `AUDIT_RE` in `scripts/analyze_tools.py`. The pattern gives false
