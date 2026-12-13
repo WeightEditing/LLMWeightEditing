@@ -148,8 +148,12 @@ Numerical only: dev 0.672, test 0.650. Mean of 3 seeds.
 - **Num → LLM is unchanged.** On test, corrected and introduced errors still cancel (numpy:
   +81/−75; no tools: +88/−90), so the tools do not fix the overfitting to the feedback set.
 - **The tools were used sparingly:** 1.1 calls per round for the calculator and 2.4 for numpy,
-  against a cap of 30. Mostly the editor checked a forward pass or ranked the polarity of single
-  features. The cost was $8.90 and $8.72, against $7.03 without tools. Rounds took 150–190 s,
+  against a cap of 30. Reading the logs: in every numpy round the editor built its intended
+  patch in the sandbox and compared the cross-entropy on the shown examples before and after. In
+  10 of 30 rounds it tried 2–3 variants (usually rescaling the edit) before submitting. The words
+  to edit were chosen semantically, for example hand-written positive and negative word lists;
+  the sandbox was used to check the effect and tune the size. That is a small, manual private
+  evaluation on the shown errors, not automated search. The cost was $8.90 and $8.72, against $7.03 without tools. Rounds took 150–190 s,
   against 21 s.
 - **Audit:** 3 numpy calls were flagged automatically. On reading, all were per-feature polarity
   scans (`for j in range(256)`), not search or fitting. No violations were found.
