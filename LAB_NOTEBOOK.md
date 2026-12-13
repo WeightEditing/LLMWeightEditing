@@ -146,3 +146,46 @@ protocol was frozen in `protocol.json` before any test-set access. Main study: s
   model.
 - Conclusion: a larger vocabulary helps by about 2 points. Gradient training on 2,048 sentences
   does NOT learn useful attention: it matches the no-attention model and overfits sooner.
+
+## 2026-12-13: Option A — Trajectory, Alignment, Four-Axis Budget & McNemar Analysis ($0, zero API calls)
+- **Doc & protocol clarifications (`REPORT.md`):**
+  - Toned down the headline from "Order matters, and in one direction" to lead with the early-learning
+    head start (`0.650` vs `0.528` dev at step 100) and frame the ~1-point final test gap (`0.6624` vs
+    `0.6521`) as small relative to editor variance, though consistent across 5/5 seeds.
+  - Documented that running the main study with tools disabled (`--tools ""`) was our interpretation
+    of the proposal's *recorded* tool-configuration requirement alongside its ban on gradients,
+    optimizer calls, and extra candidate evaluations.
+  - Synced `REPORT.md` exploratory sections with `calcdot` (`results/ext_tools/tables.md`) and
+    attention step-1 (`results/ext_attention/`, `logs/pilot_attn_v*.log`).
+- **Trajectory & budget script (`scripts/analyze_trajectories.py`, outputs in `results/ext_trajectories/`):**
+  - Supports `--targets` and `--all` auto-discovery (`results/main/`, `results/pilot/`, `results/pilot_*/`,
+    `results/ext_tools_*/`, `results/ext_scale_*/`) without crashing on missing or partial folders;
+    handles `mlp`, `logreg`, `deepmlp`, and `attn640`, plus matched-`K` `Delta_s` (`min(K_init, K_post)`).
+  - Executed on `results/main/seed{0..4}/` (`K=10`, `G=1,000`, `lr=3e-4`, `wd=0.01`, `batch=64`):
+    1. **Deterministic AdamW replay:** Replayed `N_G(theta0)` and `N_G(T_K(theta0))` with snapshots at
+       `[0, 1, 5, 10, 25, 50, 100, 200, 300, 400, 600, 1000]`. Verified `max_abs_diff = 0.00e+00`
+       against saved `num_only.npz` in 5/5 seeds.
+    2. **Direction alignment (`cos(Delta_theta_k, -grad L(theta_{k-1}))`):** Accepted rounds align weakly
+       with `-grad L_fb` (`0.078 ± 0.048` full / `0.171 ± 0.101` `W1` for `LLM only`; `0.099 ± 0.051` /
+       `0.116 ± 0.061` for `Num → LLM`), and ~0 or negative with `-grad L_pool` (`0.004` / `-0.028`) and
+       `-grad L_dev` (`-0.005` / `0.008`), turning negative on dev in `LLM only` rounds 5–10 (`-0.031` full
+       / `-0.102` `W1` at round 6). Cumulative `cos(T_K(theta0)-theta0, N_G(theta0)-theta0) = 0.080 ± 0.079`.
+    3. **Magnitude, sparsity & effective rank:** `LLM only` cumulative `||Delta_theta||_2 = 14.33 ± 2.86`,
+       `12.67%` params changed, effective rank `1.96 ± 0.04`; `Num only` `5.38 ± 0.13`, `100.0%` changed,
+       rank `1.48 ± 0.04`.
+    4. **Lexicon-unit survival (`LLM → Num`):** Top-2 LLM hidden units (mean `W1` norm `9.969` vs `0.575`
+       for remaining 14) retain `0.9960 ± 0.0018` `W1` cosine (`1.005` norm ratio, `0.9992` `W2` cosine)
+       after AdamW, while the remaining 14 units adapt (`0.4492 ± 0.0226` `W1` cosine, `2.201×` norm growth).
+    5. **Four-axis budgets & early-stopped AdamW control:** Computed iso-round `K=1,2,3,10` and iso-cost
+       `$0.50/$1.00` slices (`K=2` `LLM → Num` reaches `0.6684` test, `Delta_s = -0.0130`; `K=3` `0.6677`,
+       `Delta_s = -0.0131`). Within the ~181 s wall-clock budget (≤50k steps), dev-CE early-stopped AdamW
+       picks step `1,080` (`0.08 s` from `theta0`, `0.6516 ± 0.0032` test) and step `130` (`0.01 s` from
+       `N_G(theta0)`, `0.6514 ± 0.0015` test), vs unstopped 50k cap (`0.6266` test). Also verified `--all`
+       mode parses private `numpy` sandbox forward passes from `roundNN_toolcalls.jsonl` (tested cleanly
+       on `main` + `pilot` + `ext_tools_*` into `/tmp/`).
+    6. **Paired McNemar test (`LLM → Num` vs `Num only`, n=1,821 test sentences):** Per-seed `(b, c)`:
+       `(49, 72)`, `(62, 81)`, `(72, 89)`, `(57, 65)`, `(64, 89)`; pooled `b = 304, c = 396` (net `+92`,
+       exact `p = 5.733e-4`, continuity-corrected `chi2 p = 5.828e-4`); unique-sentence sign test
+       `156` better vs `127` worse (`1,538` tied, `p = 0.09585`).
+- **Gemini backend note:** `src/editor.py` (`GEMINI_PRICES`, `cost_usd`) and `scripts/gemini_spend.py`
+  were committed cleanly (`35ce99e`) prior to Option A work; zero paid API calls were run in Option A.
