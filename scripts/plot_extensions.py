@@ -1,4 +1,4 @@
-"""Generate 5 publication-grade extension figures (300 DPI) in figures/.
+"""Generate 5 publication-grade extension figures and 2 structure diagrams (300 DPI) in figures/.
 
 Reads exclusively from saved JSON/markdown summaries (zero paid API calls):
   - results/ext_trajectories/summary.json
@@ -15,11 +15,20 @@ Outputs:
   3. figures/ext_low_data_curve.png
   4. figures/ext_attn_circuit_probe.png
   5. figures/ext_optimizers.png
+  6. figures/fig_pipeline_orders.png
+  7. figures/fig_scaling_and_probes.png
 """
 from __future__ import annotations
 
 import json
 from pathlib import Path
+import sys
+
+SCRIPT_DIR = Path(__file__).resolve().parent
+if str(SCRIPT_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_DIR))
+
+from plot_diagrams import generate_all_diagrams
 
 import matplotlib
 matplotlib.use("Agg")
@@ -263,7 +272,7 @@ def plot_scaling_ladder(traj: dict, low_data: dict) -> Path:
               fontsize=8.0, loc="upper left")
 
     fig.suptitle(
-        "Complexity Scaling Ladder Across Rungs 1–4 (514 to 5,538 Parameters, Matched K = 2)",
+        "Complexity Scaling Ladder Across Rungs 1 to 4 (514 to 5,538 Parameters, Matched K = 2)",
         fontsize=12.5, fontweight="bold", y=0.98, color=INK,
     )
     out = FIGDIR / "ext_scaling_ladder.png"
@@ -390,26 +399,33 @@ def plot_random_baselines(rb: dict) -> Path:
             ax_l.text(perm2 + 0.003, ylim_top * 0.45, f"Perm (Neon)\n{perm2:.3f}",
                       color=PURPLE, fontsize=7.5, fontweight="bold", ha="left", va="center")
 
-        # Best-of-50 text (placed cleanly below the top badge)
-        ax_r.text(best50 - 0.0015, ylim_top * 0.81, f"Best-50\n{best50:.3f}",
-                  color="#b37800", fontsize=7.6, fontweight="bold", ha="right", va="top")
+        # Best-of-50 text (clean pill so it never collides with histogram bars/lines)
+        best_ha = "right" if idx != 2 else "right"
+        best_x = best50 - 0.0018
+        best_y = ylim_top * 0.80 if idx != 1 else ylim_top * 0.77
+        if idx == 3:
+            best_x = best50 - 0.0022
+            best_y = ylim_top * 0.80
+        ax_r.text(best_x, best_y, f"Best-50\n{best50:.3f}",
+                  color="#9e6700", fontsize=7.5, fontweight="bold", ha=best_ha, va="top",
+                  bbox=dict(boxstyle="round,pad=0.16", fc="white", ec=YELLOW, alpha=0.92, lw=0.6), zorder=6)
 
         # Primary LLM->Num annotation
         if p["secondary_rung"] is None:
-            ax_r.text(l2n1 - 0.0015 if l2n1 > 0.704 else l2n1 + 0.0015,
+            ax_r.text(l2n1 - 0.0018 if l2n1 > 0.704 else l2n1 + 0.0018,
                       ylim_top * 0.65,
                       f"LLM$\\rightarrow$Num\n{l2n1:.3f}\n({pct1:.0f}th pct, z=+{z1:.2f})",
                       color=BLUE, fontsize=7.8, fontweight="bold",
                       ha="right" if l2n1 > 0.704 else "left", va="top",
                       bbox=dict(boxstyle="round,pad=0.22", fc="white", ec=BLUE, alpha=0.92, lw=0.7), zorder=6)
         elif p["secondary_rung"] == "mlp_neon_k2":
-            ax_r.text(l2n1 + 0.0012, ylim_top * 0.56,
+            ax_r.text(l2n1 + 0.0018, ylim_top * 0.54,
                       f"Claude K=2: {l2n1:.3f}\n({pct1:.0f}th, z=+{z1:.2f})",
-                      color=BLUE, fontsize=7.4, fontweight="bold", ha="left", va="top",
+                      color=BLUE, fontsize=7.3, fontweight="bold", ha="left", va="top",
                       bbox=dict(boxstyle="round,pad=0.18", fc="white", ec=BLUE, alpha=0.92, lw=0.7), zorder=6)
-            ax_r.text(l2n2 + 0.0012, ylim_top * 0.82,
+            ax_r.text(l2n2 + 0.0018, ylim_top * 0.83,
                       f"Neon K=2: {l2n2:.3f}\n({pct2:.0f}th, z=+{z2:.2f})",
-                      color="#007f66", fontsize=7.4, fontweight="bold", ha="left", va="top",
+                      color="#007f66", fontsize=7.3, fontweight="bold", ha="left", va="top",
                       bbox=dict(boxstyle="round,pad=0.18", fc="white", ec=AQUA, alpha=0.92, lw=0.7), zorder=6)
         else:  # attn640 K=2 & K=3
             ax_r.text(l2n1 - 0.0015, ylim_top * 0.58,
@@ -544,7 +560,7 @@ def plot_low_data_curve(low_data: dict) -> Path:
                 bbox=dict(boxstyle="round,pad=0.45", fc="#f3f8fe", ec=BLUE, lw=0.9))
 
     fig.suptitle(
-        "Low-Data Sample Efficiency Across Rungs 1–4 (Pool Sizes N ∈ {128, 256, 512, 1,024, 2,048})",
+        "Low-Data Sample Efficiency Across Rungs 1 to 4 (Pool Sizes N in {128, 256, 512, 1,024, 2,048})",
         fontsize=12.2, fontweight="bold", y=0.98, color=INK,
     )
     out = FIGDIR / "ext_low_data_curve.png"
@@ -568,8 +584,8 @@ def plot_attn_circuit_probe(probe: dict, micro: dict) -> Path:
     ]
     ckpt_colors = [SLATE, YELLOW, BLUE, "#e59400", AQUA, ORANGE]
 
-    fig = plt.figure(figsize=(14.4, 5.4))
-    gs = GridSpec(1, 3, figure=fig, width_ratios=[1.0, 1.0, 1.25], wspace=0.28)
+    fig = plt.figure(figsize=(15.0, 5.5))
+    gs = GridSpec(1, 3, figure=fig, width_ratios=[0.95, 1.05, 1.32], wspace=0.27)
 
     # (a) neg->sent attention mass on dev_neg (n=200)
     ax_a = fig.add_subplot(gs[0, 0])
@@ -608,15 +624,15 @@ def plot_attn_circuit_probe(probe: dict, micro: dict) -> Path:
                        capsize=2.3, error_kw={"lw": 0.9, "ecolor": INK2}, label="test*_neg (n = 371, expl.)", zorder=3)
     ax_b.axhline(0.0, color=INK2, lw=1.0, zorder=2)
     for b, m, sd in zip(bars_b1, d_dev_m, d_dev_s):
-        y_pos = m + sd + 0.25 if m >= 0 else m - sd - 0.25
+        y_pos = m + sd + 0.28 if m >= 0 else m - sd - 0.28
         va = "bottom" if m >= 0 else "top"
-        ax_b.text(b.get_x() + b.get_width() / 2, y_pos, f"{m:+.1f}",
-                  ha="center", va=va, fontsize=6.9, color=BLUE, fontweight="bold")
+        ax_b.text(b.get_x() + b.get_width() / 2 - 0.03, y_pos, f"{m:+.1f}",
+                  ha="center", va=va, fontsize=6.8, color=BLUE, fontweight="bold")
     for b, m, sd in zip(bars_b2, d_tst_m, d_tst_s):
-        y_pos = m + sd + 0.25 if m >= 0 else m - sd - 0.25
+        y_pos = m + sd + 0.28 if m >= 0 else m - sd - 0.28
         va = "bottom" if m >= 0 else "top"
-        ax_b.text(b.get_x() + b.get_width() / 2, y_pos, f"{m:+.1f}",
-                  ha="center", va=va, fontsize=6.9, color=PURPLE, fontweight="bold")
+        ax_b.text(b.get_x() + b.get_width() / 2 + 0.04, y_pos, f"{m:+.1f}",
+                  ha="center", va=va, fontsize=6.8, color=PURPLE, fontweight="bold")
     ax_b.set_xticks(xa)
     ax_b.set_xticklabels(ckpt_labels, fontsize=7.8)
     ax_b.set_ylim(-3.2, 9.2)
@@ -665,10 +681,10 @@ def plot_attn_circuit_probe(probe: dict, micro: dict) -> Path:
     bars_c2 = ax_c2.bar(xc, alignd_m, width=0.58, yerr=alignd_s, color=c_colors, alpha=0.82,
                         capsize=2.2, error_kw={"lw": 0.9, "ecolor": INK2}, zorder=3)
     for b, m, sd, zu in zip(bars_c2, alignd_m, alignd_s, z_unneg):
-        ax_c2.text(b.get_x() + b.get_width() / 2, m + sd + 0.12, f"{m:+.2f}\n(|z|={zu:.1f})",
-                   ha="center", va="bottom", fontsize=6.4, color=INK)
+        ax_c2.text(b.get_x() + b.get_width() / 2, m + sd + 0.14, f"{m:+.2f}\n|z|={zu:.1f}",
+                   ha="center", va="bottom", fontsize=6.2, color=INK)
     ax_c2.axhline(0.0, color=INK2, lw=0.9, zorder=2)
-    ax_c2.set_ylim(0, 5.6)
+    ax_c2.set_ylim(0, 5.75)
     ax_c2.set_ylabel("Aligned$\\Delta$ (logits)")
     ax_c2.set_xticks(xc)
     ax_c2.set_xticklabels(c_labels, fontsize=7.3)
@@ -727,11 +743,11 @@ def plot_optimizers(opt: dict, traj: dict) -> Path:
     ax_a.axhline(t10_dev, color=YELLOW, ls="--", lw=1.7, zorder=4,
                  label=f"$T_{{10}}(\\theta_0)$ LLM only ({t10_dev:.3f})")
     for bar, m, sd in zip(b1, num_dev_m, num_dev_s):
-        ax_a.text(bar.get_x() + bar.get_width() / 2 - 0.06, m + sd + 0.004, f"{m:.3f}",
-                  ha="center", va="bottom", fontsize=6.4, color=INK2)
+        ax_a.text(bar.get_x() + bar.get_width() / 2 - 0.07, m + sd + 0.005, f"{m:.3f}",
+                  ha="center", va="bottom", fontsize=6.2, color=INK2)
     for bar, m, sd in zip(b2, l2n_dev_m, l2n_dev_s):
-        ax_a.text(bar.get_x() + bar.get_width() / 2 + 0.06, m + sd + 0.004, f"{m:.3f}",
-                  ha="center", va="bottom", fontsize=6.6, fontweight="bold", color=BLUE)
+        ax_a.text(bar.get_x() + bar.get_width() / 2 + 0.07, m + sd + 0.005, f"{m:.3f}",
+                  ha="center", va="bottom", fontsize=6.4, fontweight="bold", color=BLUE)
     ax_a.set_xticks(x)
     ax_a.set_xticklabels([lbl for _, lbl in opt_specs], fontsize=8.0)
     ax_a.set_ylim(0.47, 0.768)
@@ -752,12 +768,12 @@ def plot_optimizers(opt: dict, traj: dict) -> Path:
 
     # Hand-placed label offsets to guarantee zero overlap
     offsets_b = {
-        "adamw": (-7, -14, "right"),
-        "sgd_mom": (-6, 13, "right"),
-        "l2sp_plain": (7, -9, "left"),
-        "muon_w1": (-7, 8, "right"),
-        "mezo_G1000": (-6, 13, "right"),
-        "mezo_G5000_tklr": (0, -16, "center"),
+        "adamw": (-10, -15, "right"),
+        "sgd_mom": (-8, 15, "right"),
+        "l2sp_plain": (9, -8, "left"),
+        "muon_w1": (-8, 10, "right"),
+        "mezo_G1000": (-12, 18, "right"),
+        "mezo_G5000_tklr": (6, -18, "left"),
     }
     for idx, (k, lbl) in enumerate(opt_specs):
         dx, dy, ha = offsets_b[k]
@@ -767,9 +783,10 @@ def plot_optimizers(opt: dict, traj: dict) -> Path:
             xy=(ret_m[idx], l2n_tst_m[idx]),
             xytext=(dx, dy), textcoords="offset points",
             fontsize=7.3, fontweight="bold", color=opt_colors[idx], ha=ha, va="center",
+            bbox=dict(boxstyle="round,pad=0.14", fc="white", ec="none", alpha=0.85),
         )
-    ax_b.set_xlim(74, 99.5)
-    ax_b.set_ylim(0.618, 0.680)
+    ax_b.set_xlim(74, 100.5)
+    ax_b.set_ylim(0.616, 0.682)
     ax_b.set_xlabel("H3 Dev Retention (%)")
     ax_b.set_ylabel("Frozen Test Accuracy (main, n = 1,821)")
     ax_b.set_title("(b) main mlp (K = 10): Frozen Test\nvs. H3 Retention Tradeoff", loc="left")
@@ -829,6 +846,7 @@ def main() -> None:
         plot_low_data_curve(low_data),
         plot_attn_circuit_probe(probe, micro),
         plot_optimizers(opt, traj),
+        *generate_all_diagrams(),
     ]
 
     from PIL import Image
@@ -839,6 +857,12 @@ def main() -> None:
         with Image.open(p) as im:
             w, h = im.size
         print(f"{p.relative_to(ROOT)}: {w}x{h} px, {size_bytes:,} bytes")
+
+    all_pngs = sorted(FIGDIR.glob("*.png"))
+    assert all_pngs, "No PNG files found in figures/"
+    for p in all_pngs:
+        assert p.stat().st_size > 0, f"Empty PNG in figures/: {p}"
+    print(f"Verified all {len(all_pngs)} PNG files in figures/ are non-empty.")
 
 
 if __name__ == "__main__":
