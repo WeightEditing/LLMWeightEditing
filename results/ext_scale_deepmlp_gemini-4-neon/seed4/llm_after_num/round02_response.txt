@@ -1,0 +1,69 @@
+The network's upper layers (`W2`, `W3`) form a clean positive-vs-negative aggregator and are reasonably calibrated overall (shrinking `W3` globally would hurt the 98 correctly classified sentences more than it helps the few high-confidence errors). The remaining high-loss errors and generalization risks are concentrated in `W1`:
+
+1. **Overfitted neutral/domain words in error sentences**: Tokens like `film`, `movie`, `year`, `project`, `character`, `plot`, `dialogue`, `performance`, `documentary`, `watching`, `half`, `probably`, and `like` carry spurious positive or negative weights that drive misclassifications (and hurt unseen sentences). Shrinking these weights toward zero removes noise while preserving genuine mild priors where appropriate.
+2. **Slightly over-strong positive tokens**: `best` still produces P(pos) > 0.92 on negative sentences like *"At best this is a film for the under-7 crowd"*, and `clever` is slightly strong on *"too clever by half"*; scaling them by 0.75 and 0.8 keeps them clearly positive while reducing overconfidence.
+3. **Generalization cleanup**: Mildly shrinking other noisy neutral/function words (`comes`, `way`, `really`, `does`, `just`, `audience`, `viewers`, `ways`, `leave`) and setting `interesting` to a clean, mild positive weight vector.
+
+```json
+{
+  "summary": "Shrink spurious W1 weights on neutral/domain/function tokens, slightly temper 'best' and 'clever', and clean up the noisy weights on 'interesting'.",
+  "ops": [
+    {
+      "param": "W1",
+      "op": "scale",
+      "rows": "all",
+      "cols": ["year", "project", "half", "probably"],
+      "value": 0.3
+    },
+    {
+      "param": "W1",
+      "op": "scale",
+      "rows": "all",
+      "cols": ["character", "movie", "watching"],
+      "value": 0.4
+    },
+    {
+      "param": "W1",
+      "op": "scale",
+      "rows": "all",
+      "cols": ["film", "dialogue", "like"],
+      "value": 0.5
+    },
+    {
+      "param": "W1",
+      "op": "scale",
+      "rows": "all",
+      "cols": ["plot", "documentary", "performance", "comes", "way", "really", "does", "just", "audience", "viewers", "ways", "leave"],
+      "value": 0.6
+    },
+    {
+      "param": "W1",
+      "op": "scale",
+      "rows": "all",
+      "cols": ["best"],
+      "value": 0.75
+    },
+    {
+      "param": "W1",
+      "op": "scale",
+      "rows": "all",
+      "cols": ["clever"],
+      "value": 0.8
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [0, 1, 2, 3, 5, 8, 10, 11, 12, 13],
+      "cols": ["interesting"],
+      "value": 0.08
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [4, 6, 7, 9, 14, 15],
+      "cols": ["interesting"],
+      "value": -0.06
+    }
+  ]
+}
+```

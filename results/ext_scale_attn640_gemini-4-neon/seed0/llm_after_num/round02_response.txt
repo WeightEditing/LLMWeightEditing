@@ -1,0 +1,146 @@
+I will refine the classifier in three ways aimed at both reducing feedback cross-entropy and improving generalization on unseen reviews:
+
+1. **Dampen extreme spurious sentiment on high-frequency neutral words and `[UNK]`**: Computing the effective sentiment direction through `(I + W_V)^T (W2[1] - W2[0]) ≈ [-0.84, +4.34, +5.03, -3.74, -2.36, -3.79, +4.81, +2.47]` shows that neutral words like `like` (-6.9), `plot` (-5.6), `movie` (-3.8), `idea` (-5.2), `history` (+6.6), `world` (+6.2), and generic first names (`michael`, `john`, `robert`) have outsized polarities that override real sentiment words, and `[UNK]` has a negative bias (-0.64). Scaling these down preserves any mild corpus prior without letting them dominate sentences.
+2. **Align inverted or weak sentiment words**: Realign clearly positive words (`wit`, `clever`, `charm`, `intoxicating`, `genuine`, `strong`, `nice`, `splendid`, `exciting`, `laugh`, `energy`, `poetry`) and clearly negative words (`silly`, `slow`, `pretentious`, `odd`) cleanly along the effective sentiment axis, and neutralize spurious negativity on `better`.
+3. **Gentle output calibration**: Slightly sharpen `W2` and `b2` (1.15×) and nudge `b2` by `[-0.04, +0.04]` to remove the residual negative bias on neutral/OOV-heavy sentences.
+
+```json
+{
+  "summary": "Dampen extreme spurious polarities on high-frequency neutral words and [UNK], realign inverted/weak sentiment words along the effective sentiment axis, and apply mild logit calibration.",
+  "ops": [
+    {
+      "op": "scale",
+      "tensor": "E",
+      "tokens": ["like"],
+      "dim": "all",
+      "value": 0.35
+    },
+    {
+      "op": "scale",
+      "tensor": "E",
+      "tokens": ["movie", "plot"],
+      "dim": "all",
+      "value": 0.5
+    },
+    {
+      "op": "scale",
+      "tensor": "E",
+      "tokens": ["[UNK]"],
+      "dim": "all",
+      "value": 0.3
+    },
+    {
+      "op": "scale",
+      "tensor": "E",
+      "tokens": ["michael", "john", "robert", "better"],
+      "dim": "all",
+      "value": 0.2
+    },
+    {
+      "op": "scale",
+      "tensor": "E",
+      "tokens": ["director", "audience", "title", "filmmakers", "looking", "history"],
+      "dim": "all",
+      "value": 0.4
+    },
+    {
+      "op": "scale",
+      "tensor": "E",
+      "tokens": ["look", "world", "people", "idea", "performance"],
+      "dim": "all",
+      "value": 0.55
+    },
+    {
+      "param": "E",
+      "op": "set",
+      "rows": ["wit", "charm", "intoxicating", "genuine", "strong", "nice"],
+      "cols": "all",
+      "value": [
+        [-0.032, 0.176, 0.200, -0.152, -0.096, -0.152, 0.192, 0.096],
+        [-0.032, 0.176, 0.200, -0.152, -0.096, -0.152, 0.192, 0.096],
+        [-0.032, 0.176, 0.200, -0.152, -0.096, -0.152, 0.192, 0.096],
+        [-0.032, 0.176, 0.200, -0.152, -0.096, -0.152, 0.192, 0.096],
+        [-0.032, 0.176, 0.200, -0.152, -0.096, -0.152, 0.192, 0.096],
+        [-0.032, 0.176, 0.200, -0.152, -0.096, -0.152, 0.192, 0.096]
+      ]
+    },
+    {
+      "param": "E",
+      "op": "set",
+      "rows": ["clever"],
+      "cols": "all",
+      "value": [
+        [-0.028, 0.154, 0.175, -0.133, -0.084, -0.133, 0.168, 0.084]
+      ]
+    },
+    {
+      "param": "E",
+      "op": "set",
+      "rows": ["splendid", "exciting"],
+      "cols": "all",
+      "value": [
+        [-0.036, 0.198, 0.225, -0.171, -0.108, -0.171, 0.216, 0.108],
+        [-0.036, 0.198, 0.225, -0.171, -0.108, -0.171, 0.216, 0.108]
+      ]
+    },
+    {
+      "param": "E",
+      "op": "set",
+      "rows": ["laugh", "energy", "poetry"],
+      "cols": "all",
+      "value": [
+        [-0.020, 0.110, 0.125, -0.095, -0.060, -0.095, 0.120, 0.060],
+        [-0.020, 0.110, 0.125, -0.095, -0.060, -0.095, 0.120, 0.060],
+        [-0.020, 0.110, 0.125, -0.095, -0.060, -0.095, 0.120, 0.060]
+      ]
+    },
+    {
+      "param": "E",
+      "op": "set",
+      "rows": ["silly", "slow"],
+      "cols": "all",
+      "value": [
+        [0.030, -0.165, -0.188, 0.143, 0.090, 0.143, -0.180, -0.090],
+        [0.030, -0.165, -0.188, 0.143, 0.090, 0.143, -0.180, -0.090]
+      ]
+    },
+    {
+      "param": "E",
+      "op": "set",
+      "rows": ["pretentious"],
+      "cols": "all",
+      "value": [
+        [0.036, -0.198, -0.225, 0.171, 0.108, 0.171, -0.216, -0.108]
+      ]
+    },
+    {
+      "param": "E",
+      "op": "set",
+      "rows": ["odd"],
+      "cols": "all",
+      "value": [
+        [0.010, -0.055, -0.063, 0.048, 0.030, 0.048, -0.060, -0.030]
+      ]
+    },
+    {
+      "param": "W2",
+      "op": "scale",
+      "rows": "all",
+      "cols": "all",
+      "value": 1.15
+    },
+    {
+      "param": "b2",
+      "op": "scale",
+      "idx": "all",
+      "value": 1.15
+    },
+    {
+      "param": "b2",
+      "op": "add",
+      "idx": "all",
+      "value": [-0.04, 0.04]
+    }
+  ]
+}
+```

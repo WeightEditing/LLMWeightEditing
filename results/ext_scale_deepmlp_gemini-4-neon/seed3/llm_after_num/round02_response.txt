@@ -1,0 +1,83 @@
+Round 1 reduced feedback cross-entropy from 0.5113 to 0.4730 (79.7% accuracy). For this final round, I make three targeted, generalizable refinements:
+
+1. **Remove remaining spurious weights on neutral words in `W1`**: Zero clearly neutral words with noisy or contradictory sentiment weights (e.g., `come`/`comes` which have opposite signs, `study`, `probably`, `half`, `michael`, `project`, `writer-director`, `'ll`, `seen`, `'ve seen`, `movie`, `year`) and shrink (`0.25x`) other neutral words with spurious weights (`way`/`ways`, `leave`/`left`, `american`, `say`, `actually`, `home`, `past`, `set`, `years`, `urban`).
+2. **Clean and strengthen underweighted sentiment words in `W1`**: Align `hilarious` (positive) and `barely` (negative) across all positive/negative layer-1 units to fix wrong-sign entries, and modestly boost `boring` (`1.4x`), `great` (`1.25x`), `dull` (`1.2x`), and `worst` (`1.2x`).
+3. **Mild calibration sharpening on `W3`**: The 102 correctly classified feedback sentences average ~0.73 predicted probability (loss ~0.31), indicating slight underconfidence; scaling `W3` by `1.12x` improves calibration without over-sharpening.
+
+```json
+{
+  "summary": "Zero or shrink remaining spurious weights on neutral words in W1, clean/strengthen key sentiment words (hilarious, barely, boring, great, dull, worst), and apply mild 1.12x calibration scaling to W3.",
+  "ops": [
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": "all",
+      "cols": ["movie", "year", "come", "comes", "study", "probably", "half", "michael", "project", "writer-director", "'ll", "seen", "'ve seen"],
+      "value": 0.0
+    },
+    {
+      "param": "W1",
+      "op": "scale",
+      "rows": "all",
+      "cols": ["american", "say", "actually", "home", "past", "set", "way", "ways", "years", "leave", "left", "urban"],
+      "value": 0.25
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [0, 1, 4, 6, 8, 9, 11, 13, 14, 15],
+      "cols": ["hilarious"],
+      "value": 0.15
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [2, 3, 5, 7, 10, 12],
+      "cols": ["hilarious"],
+      "value": -0.13
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [0, 1, 4, 6, 8, 9, 11, 13, 14, 15],
+      "cols": ["barely"],
+      "value": -0.08
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [2, 3, 5, 7, 10, 12],
+      "cols": ["barely"],
+      "value": 0.09
+    },
+    {
+      "param": "W1",
+      "op": "scale",
+      "rows": "all",
+      "cols": ["boring"],
+      "value": 1.4
+    },
+    {
+      "param": "W1",
+      "op": "scale",
+      "rows": "all",
+      "cols": ["great"],
+      "value": 1.25
+    },
+    {
+      "param": "W1",
+      "op": "scale",
+      "rows": "all",
+      "cols": ["dull", "worst"],
+      "value": 1.2
+    },
+    {
+      "param": "W3",
+      "op": "scale",
+      "rows": "all",
+      "cols": "all",
+      "value": 1.12
+    }
+  ]
+}
+```

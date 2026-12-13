@@ -1,0 +1,34 @@
+{
+ "round": 2,
+ "arch": "mlp",
+ "ce_before": 0.6053755201007455,
+ "prompt_sha256": "80788c617e929ea136a39545b400c7a5f9c3f76b6d143681531a1769a2c3cc74",
+ "prompt_chars": 36129,
+ "editor_model": "gemini-4-neon",
+ "editor_effort": "medium",
+ "wall_s": 176.4582121372223,
+ "attempts": 1,
+ "stop_reason": "STOP",
+ "models": [
+  "gemini-4-neon"
+ ],
+ "usage": {
+  "input_tokens": 389920,
+  "cache_creation_input_tokens": null,
+  "cache_read_input_tokens": 327440,
+  "output_tokens": 24968,
+  "thinking_tokens": 10622
+ },
+ "cost_usd": 0.611076,
+ "tools": "numpy",
+ "max_tool_calls": 8,
+ "num_turns": 9,
+ "tool_calls": 8,
+ "ce_candidate": 0.5787851968870082,
+ "summary": "Rebalance over-inflated positive and topical weights, soften standalone contrast negations, fix the over-aggressive double-negative gate (removing 'without'/'no' and lowering its weight), and add a 'tries/trying/try' + positive-word negative interaction gate in h8-h10.",
+ "error": null,
+ "n_params_changed": 318,
+ "n_ops": 9,
+ "outcome": "accepted",
+ "ce_after": 0.5787851968870082
+}

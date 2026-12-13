@@ -1,0 +1,34 @@
+{
+ "round": 3,
+ "arch": "mlp",
+ "ce_before": 0.5861814599510671,
+ "prompt_sha256": "d2b34a8a4516c0b4ee4ff8d719c6384c38c019df967d776a330b9b786baac905",
+ "prompt_chars": 36207,
+ "editor_model": "gemini-4-neon",
+ "editor_effort": "medium",
+ "wall_s": 143.7130479812622,
+ "attempts": 1,
+ "stop_reason": "STOP",
+ "models": [
+  "gemini-4-neon"
+ ],
+ "usage": {
+  "input_tokens": 358225,
+  "cache_creation_input_tokens": null,
+  "cache_read_input_tokens": 300851,
+  "output_tokens": 17892,
+  "thinking_tokens": 9354
+ },
+ "cost_usd": 0.48563,
+ "tools": "numpy",
+ "max_tool_calls": 8,
+ "num_turns": 9,
+ "tool_calls": 8,
+ "ce_candidate": 0.5627306217493317,
+ "summary": "Calibrate W2 upward to fix under-confidence while preserving soft saturation above 2.0, scale negation gates accordingly, and apply conservative lexical refinements to over-weighted neutral/ambiguous words and missed mild negative cues.",
+ "error": null,
+ "n_params_changed": 66,
+ "n_ops": 6,
+ "outcome": "accepted",
+ "ce_after": 0.5627306217493317
+}

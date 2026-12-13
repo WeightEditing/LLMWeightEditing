@@ -1,0 +1,34 @@
+{
+ "round": 2,
+ "arch": "attn640",
+ "ce_before": 0.6128779351502034,
+ "prompt_sha256": "4a0d7b11a1b497f030cb7d8c4b690c79c571ac6f160ccabac77faaaa2df2dee0",
+ "prompt_chars": 52790,
+ "editor_model": "gemini-4-neon",
+ "editor_effort": "medium",
+ "wall_s": 124.00015211105347,
+ "attempts": 1,
+ "stop_reason": "STOP",
+ "models": [
+  "gemini-4-neon"
+ ],
+ "usage": {
+  "input_tokens": 41208,
+  "cache_creation_input_tokens": null,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 19419,
+  "thinking_tokens": 17205
+ },
+ "cost_usd": 0.414909,
+ "tools": null,
+ "max_tool_calls": null,
+ "num_turns": 1,
+ "tool_calls": 0,
+ "ce_candidate": 0.5448119841245485,
+ "summary": "Add sinusoidal+linear positional encodings in d5-d7 so normal tokens self-attend and negation tokens attend only to the next 1-3 tokens, recalibrate W2, and refine ambiguous/missing sentiment lexicon weights.",
+ "error": null,
+ "n_params_changed": 129,
+ "n_ops": 14,
+ "outcome": "accepted",
+ "ce_after": 0.5448119841245485
+}

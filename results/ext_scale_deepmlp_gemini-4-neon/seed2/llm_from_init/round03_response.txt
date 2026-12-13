@@ -1,0 +1,29 @@
+In this final round, I refine lexical calibration and negation handling to reduce remaining high-loss errors while preserving generalization:
+
+1. **Recalibrate ambiguous/idiomatic sentiment words**: Soften `best`, `love`, `clever`, `performance`, `original`, and `welcome` on the positive channel (which frequently appear in negative idioms or plot descriptions such as "at best", "love story", "wears out her welcome", "too clever"), and soften `just` and `movie` on the negative channel.
+2. **Prune noisy topical/neutral weights**: Zero out or trim weak 0.15 weights on largely topical or neutral words (e.g., `american`, `films`, `dialogue`, `watch`, `fans`) so single-feature sentences are not pushed away from 0.5 unnecessarily.
+3. **Improve negation cancellation and bare-negation calibration**: Increase the negative coupling from the negator unit `h2` into the positive-cancellation units `u3` and `u5` (`-1.0` -> `-1.5`) so `not`/`never` more reliably cancels strong positive words, while slightly softening the bare-negation penalty in `W3` (`0.275` -> `0.225`).
+4. **Tighten saturation slightly**: Lower the saturation threshold in `b2[5..6]` (`-0.90` -> `-0.85`) and adjust `W3[:, 5..6]` slightly to temper extreme probabilities on single/double-word matches.
+
+```json
+{
+  "summary": "Recalibrate ambiguous sentiment words, prune noisy topical weights, strengthen positive-negation cancellation in layer 2, and slightly soften bare-negation and saturation logits.",
+  "ops": [
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["best", "love"], "value": 0.65},
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["clever"], "value": 0.75},
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["original"], "value": 0.30},
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["performance"], "value": 0.25},
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["welcome"], "value": 0.20},
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["study", "american", "films", "look", "takes", "watch", "fans", "actually", "home", "ways", "black", "recent", "turn", "urban"], "value": 0.00},
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["film", "story", "makes", "drama", "sense", "picture", "style", "filmmaker"], "value": 0.08},
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["new", "character", "young", "feature", "feeling", "children", "screen", "war", "women", "able", "easy", "psychological"], "value": 0.05},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["just"], "value": 0.25},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["movie"], "value": 0.12},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["little", "action", "bit", "piece", "genre", "need", "project"], "value": 0.10},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["does", "really", "watching", "know", "dialogue", "end", "screenplay", "simply", "title", "did", "series", "writing", "sort", "want", "level"], "value": 0.05},
+    {"param": "W2", "op": "set", "rows": [3, 5], "cols": 2, "value": -1.50},
+    {"param": "b2", "op": "set", "idx": [5, 6], "value": -0.85},
+    {"param": "W3", "op": "set", "rows": [0, 1], "cols": [2, 5, 6], "value": [[0.225, 0.600, -0.625], [-0.225, -0.600, 0.625]]}
+  ]
+}
+```

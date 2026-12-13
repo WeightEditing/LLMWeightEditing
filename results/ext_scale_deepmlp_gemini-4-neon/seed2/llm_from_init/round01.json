@@ -1,0 +1,34 @@
+{
+ "round": 1,
+ "arch": "deepmlp",
+ "ce_before": 0.6927495193774649,
+ "prompt_sha256": "477a7490533d5c1951660750f7061877afca80a94bf2f84877444d24badf4f1a",
+ "prompt_chars": 38879,
+ "editor_model": "gemini-4-neon",
+ "editor_effort": "medium",
+ "wall_s": 114.77140927314758,
+ "attempts": 1,
+ "stop_reason": "STOP",
+ "models": [
+  "gemini-4-neon"
+ ],
+ "usage": {
+  "input_tokens": 30565,
+  "cache_creation_input_tokens": null,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 18490,
+  "thinking_tokens": 16672
+ },
+ "cost_usd": 0.369045,
+ "tools": null,
+ "max_tool_calls": null,
+ "num_turns": 1,
+ "tool_calls": 0,
+ "ce_candidate": 0.5866730239799929,
+ "summary": "Zero out random weights and build a calibrated 3-channel (positive, negative, negation) network with ReLU negation-cancellation interactions.",
+ "error": null,
+ "n_params_changed": 4418,
+ "n_ops": 23,
+ "outcome": "accepted",
+ "ce_after": 0.5866730239799929
+}

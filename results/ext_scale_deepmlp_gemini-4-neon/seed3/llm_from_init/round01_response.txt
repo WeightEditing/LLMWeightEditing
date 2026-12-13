@@ -1,0 +1,53 @@
+The current network is essentially at random initialization (cross-entropy 0.6925, accuracy 52.3%, predicting ~0.508 positive on almost everything). In Round 1, I will zero out the random weights and construct a clean, calibrated sentiment classifier with explicit negation gating:
+
+1. **Layer 1 (`W1`, `b1`)**:
+   - `h0`: tiered positive sentiment lexicon score (`b1[0]=0`).
+   - `h1`: tiered negative sentiment lexicon score (`b1[1]=0`).
+   - `h2`: shifted copy of `h0` (`b1[2]=-2.5`), so `h0 - h2 = min(h0, 2.5)`.
+   - `h3`, `h4`: negation detector (`10.0` on all 16 negation/negative-quantifier features) and its shifted copy (`b1[4]=-2.5`), so `h3 - h4 = min(h3, 2.5)` saturates at `2.5` whenever a negation token has TF-IDF `>= 0.25`.
+   - `h5`, `h6`: negatable negative-adjective detector and its shifted copy (`b1[6]=-2.5`).
+2. **Layer 2 (`W2`, `b2`)**:
+   - `u0 = h0` (positive evidence), `u1 = h1` (negative evidence).
+   - `u2 = ReLU((h0 - h2) + (h3 - h4) - 2.5)` (exact gated negated-positive detector: zero unless both negation and positive words are present).
+   - `u3 = ReLU((h5 - h6) + (h3 - h4) - 2.5)` (gated negated-negative detector, e.g., "not bad", "never dull").
+3. **Layer 3 (`W3`, `b3`)**:
+   - Combines `u0` (+1.0 net logit), `u1` (-1.0 net), `u2` (-1.4 net to flip negated positives), `u3` (+0.7 net to soften negated negatives), with a slight positive prior `b3 = [0.0, 0.06]`.
+
+```json
+{"summary": "Replace random initialization with a tiered sentiment lexicon MLP featuring exact ReLU-gated negation interactions for negated positive and negative terms.",
+ "ops": [
+   {"param": "W1", "op": "set", "rows": "all", "cols": "all", "value": 0.0},
+   {"param": "b1", "op": "set", "idx": "all", "value": 0.0},
+   {"param": "W2", "op": "set", "rows": "all", "cols": "all", "value": 0.0},
+   {"param": "b2", "op": "set", "idx": "all", "value": 0.0},
+   {"param": "W3", "op": "set", "rows": "all", "cols": "all", "value": 0.0},
+   {"param": "b3", "op": "set", "idx": [0, 1], "value": [0.0, 0.06]},
+
+   {"param": "W1", "op": "set", "rows": [0, 2], "cols": ["best", "great", "excellent", "hilarious", "beautiful", "beautifully", "powerful", "fascinating", "compelling", "entertaining", "engaging", "fun", "moving", "touching"], "value": 2.6},
+   {"param": "W1", "op": "set", "rows": [0, 2], "cols": ["funny", "smart", "intelligent", "solid", "charm", "sweet", "wit", "amusing", "worth", "surprisingly", "rare"], "value": 2.0},
+   {"param": "W1", "op": "set", "rows": [0, 2], "cols": ["good", "love", "works", "clever", "heart", "original", "performances", "interesting", "emotional", "laughs", "manages", "entertainment", "complex", "classic"], "value": 1.5},
+   {"param": "W1", "op": "set", "rows": [0, 2], "cols": ["humor", "performance", "human", "real", "special", "documentary", "visual", "cinematic", "power", "quirky", "welcome", "storytelling", "true", "debut", "proves", "satire"], "value": 1.0},
+   {"param": "W1", "op": "set", "rows": [0, 2], "cols": ["cast", "cinema", "gives", "offers", "filmmaking", "study", "comic", "tale", "right", "makes", "life", "year", "sense", "images", "animation", "music", "filmmaker", "psychological", "world", "films", "family", "children", "moments", "feeling", "stories", "able", "easily"], "value": 0.6},
+   {"param": "W1", "op": "set", "rows": [0, 2], "cols": ["film", "story", "drama", "new", "character", "look", "thriller", "quite", "despite", "picture", "young", "romantic", "history", "lot", "dark", "takes", "style", "actually", "home", "easy", "war", "women", "years", "writer-director", "american", "feature", "fans", "screen", "turn", "urban", "black"], "value": 0.3},
+
+   {"param": "W1", "op": "set", "rows": [1], "cols": ["worst", "bad", "dull", "boring", "tired", "cliches", "lacks"], "value": 2.8},
+   {"param": "W1", "op": "set", "rows": [1], "cols": ["nothing", "lack", "silly", "neither", "nor", "nowhere", "barely", "hardly", "none"], "value": 2.1},
+   {"param": "W1", "op": "set", "rows": [1], "cols": ["does n't", "'s not", "ca n't", "nobody", "never", "tries", "exercise", "trying", "tv"], "value": 1.5},
+   {"param": "W1", "op": "set", "rows": [1], "cols": ["n't", "not", "no", "without", "just", "'s just", "feels like", "minutes", "video", "lost", "short", "try"], "value": 1.1},
+   {"param": "W1", "op": "set", "rows": [1], "cols": ["plot", "script", "long", "flick", "hollywood", "familiar", "idea", "premise", "half", "point", "instead", "ca", "'ve seen", "care", "hard", "ultimately", "material", "dialogue", "piece", "need", "effort", "project", "straight", "seen"], "value": 0.7},
+   {"param": "W1", "op": "set", "rows": [1], "cols": ["movie", "movie 's", "like", "does", "little", "feels", "really", "watching", "far", "thing", "horror", "bit", "old", "simply", "title", "did", "probably", "looks", "writing", "sort", "leave", "left", "goes", "got", "want", "direction", "screenplay", "end", "going"], "value": 0.35},
+
+   {"param": "W1", "op": "set", "rows": [3, 4], "cols": ["n't", "not", "no", "never", "does n't", "nothing", "without", "ca n't", "'s not", "neither", "barely", "none", "nor", "nowhere", "hardly", "nobody"], "value": 10.0},
+   {"param": "W1", "op": "set", "rows": [5, 6], "cols": ["bad", "dull", "boring", "tired", "silly", "cliches", "worst", "hard", "long", "short", "old", "familiar", "lost"], "value": 2.0},
+
+   {"param": "b1", "op": "set", "idx": [2, 4, 6], "value": -2.5},
+
+   {"param": "W2", "op": "set", "rows": [0], "cols": [0], "value": [[1.0]]},
+   {"param": "W2", "op": "set", "rows": [1], "cols": [1], "value": [[1.0]]},
+   {"param": "W2", "op": "set", "rows": [2], "cols": [0, 2, 3, 4], "value": [[1.0, -1.0, 1.0, -1.0]]},
+   {"param": "W2", "op": "set", "rows": [3], "cols": [5, 6, 3, 4], "value": [[1.0, -1.0, 1.0, -1.0]]},
+   {"param": "b2", "op": "set", "idx": [2, 3], "value": -2.5},
+
+   {"param": "W3", "op": "set", "rows": [0, 1], "cols": [0, 1, 2, 3], "value": [[-0.5, 0.5, 0.7, -0.35], [0.5, -0.5, -0.7, 0.35]]}
+ ]}
+```

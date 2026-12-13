@@ -1,0 +1,31 @@
+### Reasoning
+1. **Linearized sentiment geometry & underconfidence**: Computing $\Delta w = W_2[1] - W_2[0] = [0.389, 0.860, -0.623, 0.929, 0.473, 0.666, -0.901, 0.518]$ and its pull-back through the residual value layer $g = \Delta w^\top (I + W_V) \approx [-2.47, 2.56, -2.79, 2.83, 0.85, 1.28, -2.75, 2.96]$ shows that the model has a clean rank-1 sentiment direction in embedding space. However, with 78.9% accuracy (101/128) and mean cross-entropy 0.5353 (where errors beyond rank 4 have $P(\text{wrong}) \in [0.50, 0.65]$ and average $P(\text{correct})$ on the 101 hits is only ~0.64), the classifier is markedly underconfident. Scaling `W2` and `b2` by `1.45` sharpens the logits to improve calibration and strictly reduce cross-entropy.
+2. **Vocabulary sentiment alignment**: Several clearly positive words (`clever`, `crafted`, `classic`, `wit`, `charm`, `interesting`, `engaging`, `excellent`, `hilarious`, `intriguing`, `memorable`, `perfect`, `exciting`, `refreshing`, `strong`, `affecting`, `endearing`, `masterpiece`, `nice`) currently have near-zero or wrong-sign projections onto $g$ (causing errors such as *"well crafted"* and *"clever"*). Conversely, clearly negative words (`lacks`, `derivative`, `fails`, `uneven`, `amateurish`, `dumb`, `laughable`, `annoying`, `cliches`, `clichés`, `listless`, `slow`, `formula`) have very weak negative projections. Pushing these along $\pm g$ improves both feedback-set accuracy and out-of-sample generalization.
+3. **Damping noisy neutral nouns**: Neutral nouns `audience` (strongly negative, unlike `audiences`), `things` (strongly negative), and `year` (strongly positive) carry spurious sentiment weights; scaling them by `0.4` reduces false positives/negatives.
+
+```json
+{
+  "summary": "Scale W2 and b2 by 1.45 to correct underconfidence, align under-weighted/mis-signed positive and negative sentiment tokens along the model's sentiment direction, and damp three noisy neutral nouns.",
+  "ops": [
+    {"param": "W2", "op": "scale", "rows": "all", "cols": "all", "value": 1.45},
+    {"param": "b2", "op": "scale", "idx": "all", "value": 1.45},
+    {"op": "add", "tensor": "E", "tokens": ["clever", "crafted", "classic", "wit", "charm", "interesting", "engaging", "excellent", "hilarious", "intriguing", "memorable", "perfect", "exciting", "refreshing", "strong", "affecting", "endearing", "masterpiece", "nice"], "dim": 0, "value": -0.20},
+    {"op": "add", "tensor": "E", "tokens": ["clever", "crafted", "classic", "wit", "charm", "interesting", "engaging", "excellent", "hilarious", "intriguing", "memorable", "perfect", "exciting", "refreshing", "strong", "affecting", "endearing", "masterpiece", "nice"], "dim": 1, "value": 0.20},
+    {"op": "add", "tensor": "E", "tokens": ["clever", "crafted", "classic", "wit", "charm", "interesting", "engaging", "excellent", "hilarious", "intriguing", "memorable", "perfect", "exciting", "refreshing", "strong", "affecting", "endearing", "masterpiece", "nice"], "dim": 2, "value": -0.20},
+    {"op": "add", "tensor": "E", "tokens": ["clever", "crafted", "classic", "wit", "charm", "interesting", "engaging", "excellent", "hilarious", "intriguing", "memorable", "perfect", "exciting", "refreshing", "strong", "affecting", "endearing", "masterpiece", "nice"], "dim": 3, "value": 0.20},
+    {"op": "add", "tensor": "E", "tokens": ["clever", "crafted", "classic", "wit", "charm", "interesting", "engaging", "excellent", "hilarious", "intriguing", "memorable", "perfect", "exciting", "refreshing", "strong", "affecting", "endearing", "masterpiece", "nice"], "dim": 4, "value": 0.08},
+    {"op": "add", "tensor": "E", "tokens": ["clever", "crafted", "classic", "wit", "charm", "interesting", "engaging", "excellent", "hilarious", "intriguing", "memorable", "perfect", "exciting", "refreshing", "strong", "affecting", "endearing", "masterpiece", "nice"], "dim": 5, "value": 0.12},
+    {"op": "add", "tensor": "E", "tokens": ["clever", "crafted", "classic", "wit", "charm", "interesting", "engaging", "excellent", "hilarious", "intriguing", "memorable", "perfect", "exciting", "refreshing", "strong", "affecting", "endearing", "masterpiece", "nice"], "dim": 6, "value": -0.20},
+    {"op": "add", "tensor": "E", "tokens": ["clever", "crafted", "classic", "wit", "charm", "interesting", "engaging", "excellent", "hilarious", "intriguing", "memorable", "perfect", "exciting", "refreshing", "strong", "affecting", "endearing", "masterpiece", "nice"], "dim": 7, "value": 0.20},
+    {"op": "add", "tensor": "E", "tokens": ["lacks", "derivative", "fails", "uneven", "amateurish", "dumb", "laughable", "annoying", "cliches", "clichés", "listless", "slow", "formula"], "dim": 0, "value": 0.20},
+    {"op": "add", "tensor": "E", "tokens": ["lacks", "derivative", "fails", "uneven", "amateurish", "dumb", "laughable", "annoying", "cliches", "clichés", "listless", "slow", "formula"], "dim": 1, "value": -0.20},
+    {"op": "add", "tensor": "E", "tokens": ["lacks", "derivative", "fails", "uneven", "amateurish", "dumb", "laughable", "annoying", "cliches", "clichés", "listless", "slow", "formula"], "dim": 2, "value": 0.20},
+    {"op": "add", "tensor": "E", "tokens": ["lacks", "derivative", "fails", "uneven", "amateurish", "dumb", "laughable", "annoying", "cliches", "clichés", "listless", "slow", "formula"], "dim": 3, "value": -0.20},
+    {"op": "add", "tensor": "E", "tokens": ["lacks", "derivative", "fails", "uneven", "amateurish", "dumb", "laughable", "annoying", "cliches", "clichés", "listless", "slow", "formula"], "dim": 4, "value": -0.08},
+    {"op": "add", "tensor": "E", "tokens": ["lacks", "derivative", "fails", "uneven", "amateurish", "dumb", "laughable", "annoying", "cliches", "clichés", "listless", "slow", "formula"], "dim": 5, "value": -0.12},
+    {"op": "add", "tensor": "E", "tokens": ["lacks", "derivative", "fails", "uneven", "amateurish", "dumb", "laughable", "annoying", "cliches", "clichés", "listless", "slow", "formula"], "dim": 6, "value": 0.20},
+    {"op": "add", "tensor": "E", "tokens": ["lacks", "derivative", "fails", "uneven", "amateurish", "dumb", "laughable", "annoying", "cliches", "clichés", "listless", "slow", "formula"], "dim": 7, "value": -0.20},
+    {"op": "scale", "tensor": "E", "tokens": ["audience", "things", "year"], "dim": "all", "value": 0.4}
+  ]
+}
+```

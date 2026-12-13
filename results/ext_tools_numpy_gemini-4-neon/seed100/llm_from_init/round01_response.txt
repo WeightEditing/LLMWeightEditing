@@ -1,0 +1,123 @@
+The current parameters are near-zero random weights with a slight negative output bias (`b2 = [-0.010, -0.129]`), causing almost all predictions to sit near `P(pos) ≈ 0.45`.
+
+In Round 1, I reset the network and construct an interpretable sentiment classifier in hidden units `h0..h5` (reserving `h6..h15` for later rounds):
+- **`h0` (positive) and `h1` (negative):** A calibrated movie-review sentiment lexicon over the 256 TF-IDF features (92 positive-leaning, 86 negative-leaning, 78 neutral), with de-duplicated weights for overlapping bigrams (`does n't`, `ca n't`, `'s not`, `'s just`, `feels like`, `'ve seen`) and moderate magnitudes to avoid overconfident cross-entropy penalties.
+- **`h2` & `h3` (negated-positive ReLU AND-gate):** `ReLU(10·neg + pos - 2.5) - ReLU(10·neg - 2.5)` cancels and flips positive adjectives/nouns (e.g., `not good`, `no humor`, `nothing special`, `doesn't work`) only when a negator is active (`neg ≥ 0.25`), without firing on unnegated positive words or standalone negators.
+- **`h4` & `h5` (negated-negative ReLU AND-gate):** Same construction to flip negated negative adjectives (e.g., `not bad`, `never dull`, `never boring`) back toward positive.
+- **`b2 = [0.0, 0.05]`:** Near-neutral prior for all-zero inputs (~9% of sentences).
+
+```json
+{
+  "summary": "Replace random weights with a calibrated positive/negative sentiment lexicon in h0/h1, two ReLU negation-interaction pairs in h2/h3 (negated positives) and h4/h5 (negated negatives), and a near-neutral output bias.",
+  "ops": [
+    {"param": "W1", "op": "set", "rows": "all", "cols": "all", "value": 0.0},
+    {"param": "b1", "op": "set", "idx": "all", "value": 0.0},
+    {"param": "W2", "op": "set", "rows": "all", "cols": "all", "value": 0.0},
+    {"param": "b2", "op": "set", "idx": [0, 1], "value": [0.0, 0.05]},
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [0],
+      "cols": [
+        "excellent", "hilarious", "beautifully", "compelling", "fascinating", "beautiful", "powerful", "engaging", "touching", "best",
+        "great", "entertaining", "intelligent", "moving", "funny", "fun", "charm", "smart", "clever", "solid",
+        "amusing", "wit", "sweet", "worth", "classic", "surprisingly", "rare", "welcome", "love", "works",
+        "good", "heart", "performances", "humor", "manages", "original", "entertainment", "special", "interesting", "laughs",
+        "performance", "human", "emotional", "storytelling", "power", "proves", "quirky", "cinematic", "complex", "documentary",
+        "easily", "psychological", "study", "true", "right", "offers", "satire", "comic", "real", "gives",
+        "visual", "cinema", "filmmaking", "history", "music", "makes", "life", "work", "world", "family",
+        "moments", "fans", "style", "able", "quite", "year", "tale", "animation", "audiences", "movies",
+        "children", "despite", "actually", "new", "years", "drama", "comedy", "romantic", "film", "films",
+        "straight", "ways"
+      ],
+      "value": [[
+        2.2, 2.2, 2.2, 2.1, 2.1, 2.1, 2.1, 2.0, 2.0, 1.9,
+        1.9, 1.9, 1.9, 1.9, 1.7, 1.7, 1.7, 1.7, 1.7, 1.7,
+        1.7, 1.7, 1.5, 1.5, 1.5, 1.5, 1.5, 1.5, 1.4, 1.2,
+        1.1, 1.1, 1.1, 1.0, 1.0, 1.0, 1.0, 0.9, 0.9, 0.9,
+        0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.7,
+        0.7, 0.6, 0.6, 0.6, 0.6, 0.6, 0.6, 0.6, 0.5, 0.5,
+        0.5, 0.5, 0.5, 0.5, 0.4, 0.5, 0.4, 0.4, 0.4, 0.4,
+        0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.3, 0.3,
+        0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.2, 0.2,
+        0.2, 0.2
+      ]]
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [1],
+      "cols": [
+        "worst", "boring", "dull", "bad", "cliches", "lacks", "tired", "nowhere", "lack", "nothing",
+        "neither", "nor", "silly", "barely", "hardly", "none", "nobody", "never", "without", "does n't",
+        "ca n't", "'s not", "'s just", "feels like", "tries", "exercise", "trying", "no", "tv", "lost",
+        "n't", "flick", "not", "try", "video", "instead", "hollywood", "familiar", "half", "just",
+        "minutes", "long", "plot", "script", "premise", "hard", "ca", "material", "project", "effort",
+        "probably", "ultimately", "looks", "point", "away", "leave", "need", "care", "'ve seen", "feels",
+        "bit", "thing", "things", "left", "want", "does", "old", "horror", "better", "did",
+        "action", "genre", "kids", "series", "short", "got", "idea", "sort", "movie", "movie 's",
+        "seen", "writing", "acting", "end", "sure", "going"
+      ],
+      "value": [[
+        2.4, 2.2, 2.2, 2.1, 1.9, 1.9, 1.9, 1.9, 1.7, 1.7,
+        1.7, 1.7, 1.5, 1.5, 1.5, 1.5, 1.4, 1.3, 1.3, 1.2,
+        1.0, 0.9, 0.9, 0.9, 1.2, 1.2, 1.1, 1.1, 1.0, 1.0,
+        1.0, 0.9, 0.9, 0.8, 0.8, 0.8, 0.7, 0.7, 0.7, 0.7,
+        0.7, 0.7, 0.7, 0.7, 0.7, 0.7, 0.5, 0.6, 0.6, 0.6,
+        0.6, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.4,
+        0.4, 0.4, 0.4, 0.4, 0.4, 0.3, 0.4, 0.4, 0.4, 0.3,
+        0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.2, 0.2, 0.2,
+        0.2, 0.2, 0.2, 0.2, 0.2, 0.2
+      ]]
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [2, 3],
+      "cols": [
+        "n't", "not", "no", "never", "does n't", "ca n't", "'s not", "without", "nothing", "neither",
+        "nor", "barely", "hardly", "none", "lack", "lacks", "ca"
+      ],
+      "value": 10.0
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [2],
+      "cols": [
+        "good", "funny", "fun", "great", "best", "worth", "work", "works", "interesting", "entertaining",
+        "engaging", "clever", "smart", "intelligent", "original", "real", "true", "compelling", "amusing", "hilarious",
+        "beautiful", "solid", "sweet", "charm", "heart", "humor", "laughs", "wit", "special", "moving",
+        "touching", "powerful", "excellent", "new", "right", "sense"
+      ],
+      "value": 1.0
+    },
+    {"param": "b1", "op": "set", "idx": [2, 3], "value": [-2.5, -2.5]},
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [4, 5],
+      "cols": ["n't", "not", "no", "never", "'s not", "without"],
+      "value": 10.0
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [4],
+      "cols": ["bad", "boring", "dull", "silly", "tired", "cliches", "worst", "long", "hard"],
+      "value": 1.0
+    },
+    {"param": "b1", "op": "set", "idx": [4, 5], "value": [-2.5, -2.5]},
+    {
+      "param": "W2",
+      "op": "set",
+      "rows": [0, 1],
+      "cols": [0, 1, 2, 3, 4, 5],
+      "value": [
+        [-0.5, 0.5, 0.9, -0.9, -2.0, 2.0],
+        [0.5, -0.5, -0.9, 0.9, 2.0, -2.0]
+      ]
+    }
+  ]
+}
+```

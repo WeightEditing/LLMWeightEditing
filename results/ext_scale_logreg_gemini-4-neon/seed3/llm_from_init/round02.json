@@ -1,0 +1,34 @@
+{
+ "round": 2,
+ "arch": "logreg",
+ "ce_before": 0.5933526490649419,
+ "prompt_sha256": "19cc106261e95699f21cc86d223cbe410d06f3a8c34c150b2c5a8b5b958c6851",
+ "prompt_chars": 13170,
+ "editor_model": "gemini-4-neon",
+ "editor_effort": "medium",
+ "wall_s": 64.25524592399597,
+ "attempts": 1,
+ "stop_reason": "STOP",
+ "models": [
+  "gemini-4-neon"
+ ],
+ "usage": {
+  "input_tokens": 6892,
+  "cache_creation_input_tokens": null,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 10113,
+  "thinking_tokens": 7802
+ },
+ "cost_usd": 0.172371,
+ "tools": null,
+ "max_tool_calls": null,
+ "num_turns": 1,
+ "tool_calls": 0,
+ "ce_candidate": 0.5574921728949906,
+ "summary": "Sharpen weights on high-precision positive and negative sentiment words while dampening overconfident ambiguous words, genre terms, and standalone negations.",
+ "error": null,
+ "n_params_changed": 172,
+ "n_ops": 42,
+ "outcome": "accepted",
+ "ce_after": 0.5574921728949906
+}

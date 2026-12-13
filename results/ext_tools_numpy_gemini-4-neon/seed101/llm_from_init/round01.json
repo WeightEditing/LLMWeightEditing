@@ -1,0 +1,34 @@
+{
+ "round": 1,
+ "arch": "mlp",
+ "ce_before": 0.7005591715803638,
+ "prompt_sha256": "375e85e869c01d0dd0a1a203cd77a9fe52243ccdab1e07a249171222c77b0c34",
+ "prompt_chars": 37832,
+ "editor_model": "gemini-4-neon",
+ "editor_effort": "medium",
+ "wall_s": 175.90207505226135,
+ "attempts": 1,
+ "stop_reason": "STOP",
+ "models": [
+  "gemini-4-neon"
+ ],
+ "usage": {
+  "input_tokens": 216760,
+  "cache_creation_input_tokens": null,
+  "cache_read_input_tokens": 160381,
+  "output_tokens": 27226,
+  "thinking_tokens": 14492
+ },
+ "cost_usd": 0.601584,
+ "tools": "numpy",
+ "max_tool_calls": 8,
+ "num_turns": 5,
+ "tool_calls": 4,
+ "ce_candidate": 0.6053755201007455,
+ "summary": "Initialize a calibrated linear sentiment lexicon in h0-h1 plus exact ReLU soft-AND negation-flipping gates for negated positives (h2-h4) and double negatives (h5-h7), zeroing unused units h8-h15.",
+ "error": null,
+ "n_params_changed": 4146,
+ "n_ops": 12,
+ "outcome": "accepted",
+ "ce_after": 0.6053755201007455
+}

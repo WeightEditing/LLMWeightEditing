@@ -1,0 +1,34 @@
+{
+ "round": 2,
+ "arch": "mlp",
+ "ce_before": 0.5091537467681129,
+ "prompt_sha256": "149025e60690182d0a486059470a343ac747b8d633d1054edf39bacfc1dff099",
+ "prompt_chars": 37697,
+ "editor_model": "gemini-4-neon",
+ "editor_effort": "medium",
+ "wall_s": 154.43202424049377,
+ "attempts": 1,
+ "stop_reason": "STOP",
+ "models": [
+  "gemini-4-neon"
+ ],
+ "usage": {
+  "input_tokens": 411441,
+  "cache_creation_input_tokens": null,
+  "cache_read_input_tokens": 351539,
+  "output_tokens": 20231,
+  "thinking_tokens": 12904
+ },
+ "cost_usd": 0.535902,
+ "tools": "numpy",
+ "max_tool_calls": 8,
+ "num_turns": 10,
+ "tool_calls": 9,
+ "ce_candidate": 0.5074019677030612,
+ "summary": "Shrink over-weighted neutral, hedging, and contradictory words in W1, and boost under-weighted clear sentiment words along the positive/negative hidden-unit split while leaving the well-calibrated W2 unchanged.",
+ "error": null,
+ "n_params_changed": 1104,
+ "n_ops": 14,
+ "outcome": "accepted",
+ "ce_after": 0.5074019677030612
+}

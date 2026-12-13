@@ -1,0 +1,181 @@
+The hidden units cleanly partition into 9 negative-class units (`[0, 1, 2, 6, 9, 10, 11, 12, 14]`, where `W2[1] - W2[0] < 0`) and 7 positive-class units (`[3, 4, 5, 7, 8, 13, 15]`, where `W2[1] - W2[0] > 0`). Inspecting `W1` and the misclassified feedback sentences reveals three systematic issues:
+
+1. **Over-weighted neutral words:** Function words and neutral nouns/verbs (`movie`, `characters`, `year`, `things`, `study`, `despite`, `likely`, `'ve`, `'ll`, `seen`, `'ve seen`, `come`) carry large spurious weights (e.g., `movie=1.0` alone gives `P(pos)=0.295`, `year=1.0` gives `0.700`, `things=1.0` gives `0.336`). Dampening these by `0.3` and zeroing out wrong-signed `classic`/`emotional` reduces variance and directly helps multiple high-loss errors.
+2. **Wrong-signed or near-zero sentiment words:** Unambiguously positive words (`clever`, `excellent`, `engaging`, `charm`, `interesting`) and negative words (`without`, `never`, `lacks`, `barely`) have near-zero or inverted weights. Setting them to clean sentiment-aligned magnitudes fixes errors like #12 (`without`), #15 (`clever`), and #16 (`never`) and should generalize well.
+3. **Under-confident clear sentiment words:** Strong, high-precision positive (`good`, `great`, `hilarious`, `amusing`, `funny`, `entertaining`, `compelling`, `fascinating`, `smart`, `intelligent`, `touching`, `moving`, `powerful`, `beautiful`, `sweet`, `worth`, `laughs`, `surprisingly`) and negative (`worst`, `cliches`, `boring`, `dull`, `silly`, `tired`, `lack`, `bad`, `nothing`, `hardly`, `neither`, `none`, `nowhere`, `nobody`) features are slightly under-weighted; moderately boosting them sharpens confident predictions without amplifying noisy features.
+
+```json
+{
+  "summary": "Dampen over-weighted neutral features in W1, fix near-zero or wrong-signed sentiment words (clever, excellent, engaging, charm, interesting, without, never, lacks, barely), and moderately boost unambiguous positive and negative sentiment words.",
+  "ops": [
+    {
+      "param": "W1",
+      "op": "scale",
+      "rows": "all",
+      "cols": ["movie", "characters", "year", "things", "study", "despite", "likely", "'ve", "'ll", "seen", "'ve seen", "come"],
+      "value": 0.3
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": "all",
+      "cols": ["classic", "emotional"],
+      "value": 0.0
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [0, 1, 2, 6, 9, 10, 11, 12, 14],
+      "cols": ["clever", "engaging"],
+      "value": -0.12
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [3, 4, 5, 7, 8, 13, 15],
+      "cols": ["clever", "engaging"],
+      "value": 0.16
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [0, 1, 2, 6, 9, 10, 11, 12, 14],
+      "cols": ["excellent"],
+      "value": -0.16
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [3, 4, 5, 7, 8, 13, 15],
+      "cols": ["excellent"],
+      "value": 0.22
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [0, 1, 2, 6, 9, 10, 11, 12, 14],
+      "cols": ["charm"],
+      "value": -0.11
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [3, 4, 5, 7, 8, 13, 15],
+      "cols": ["charm"],
+      "value": 0.14
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [0, 1, 2, 6, 9, 10, 11, 12, 14],
+      "cols": ["interesting"],
+      "value": -0.08
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [3, 4, 5, 7, 8, 13, 15],
+      "cols": ["interesting"],
+      "value": 0.11
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [0, 1, 2, 6, 9, 10, 11, 12, 14],
+      "cols": ["without", "barely"],
+      "value": 0.12
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [3, 4, 5, 7, 8, 13, 15],
+      "cols": ["without", "barely"],
+      "value": -0.12
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [0, 1, 2, 6, 9, 10, 11, 12, 14],
+      "cols": ["never"],
+      "value": 0.07
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [3, 4, 5, 7, 8, 13, 15],
+      "cols": ["never"],
+      "value": -0.07
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [0, 1, 2, 6, 9, 10, 11, 12, 14],
+      "cols": ["lacks"],
+      "value": 0.15
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [3, 4, 5, 7, 8, 13, 15],
+      "cols": ["lacks"],
+      "value": -0.14
+    },
+    {
+      "param": "W1",
+      "op": "add",
+      "rows": [0, 1, 2, 6, 9, 10, 11, 12, 14],
+      "cols": ["good", "great", "hilarious", "amusing"],
+      "value": -0.045
+    },
+    {
+      "param": "W1",
+      "op": "add",
+      "rows": [3, 4, 5, 7, 8, 13, 15],
+      "cols": ["good", "great", "hilarious", "amusing"],
+      "value": 0.06
+    },
+    {
+      "param": "W1",
+      "op": "add",
+      "rows": [0, 1, 2, 6, 9, 10, 11, 12, 14],
+      "cols": ["funny", "entertaining", "compelling", "fascinating", "smart", "intelligent", "touching", "moving", "powerful", "beautiful", "sweet", "worth", "laughs", "surprisingly"],
+      "value": -0.03
+    },
+    {
+      "param": "W1",
+      "op": "add",
+      "rows": [3, 4, 5, 7, 8, 13, 15],
+      "cols": ["funny", "entertaining", "compelling", "fascinating", "smart", "intelligent", "touching", "moving", "powerful", "beautiful", "sweet", "worth", "laughs", "surprisingly"],
+      "value": 0.04
+    },
+    {
+      "param": "W1",
+      "op": "add",
+      "rows": [0, 1, 2, 6, 9, 10, 11, 12, 14],
+      "cols": ["worst", "cliches", "boring", "dull", "silly", "lack"],
+      "value": 0.06
+    },
+    {
+      "param": "W1",
+      "op": "add",
+      "rows": [3, 4, 5, 7, 8, 13, 15],
+      "cols": ["worst", "cliches", "boring", "dull", "silly", "lack"],
+      "value": -0.06
+    },
+    {
+      "param": "W1",
+      "op": "add",
+      "rows": [0, 1, 2, 6, 9, 10, 11, 12, 14],
+      "cols": ["tired", "bad", "nothing", "hardly", "neither", "none", "nowhere", "nobody"],
+      "value": 0.04
+    },
+    {
+      "param": "W1",
+      "op": "add",
+      "rows": [3, 4, 5, 7, 8, 13, 15],
+      "cols": ["tired", "bad", "nothing", "hardly", "neither", "none", "nowhere", "nobody"],
+      "value": -0.04
+    }
+  ]
+}
+```

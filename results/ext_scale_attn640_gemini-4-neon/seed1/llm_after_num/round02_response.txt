@@ -1,0 +1,67 @@
+### Reasoning
+1. **Logit temperature calibration**: Even after Round 1's 1.45x scaling, the average predicted probability on the 103 correctly classified feedback sentences is only ~0.685 (`avg loss ≈ 0.378`), while the total gradient of cross-entropy with respect to logit scaling is still strongly negative (`≈ -0.148` per sentence). Scaling `W2` and `b2` by an additional `1.38` brings average confidence on correct predictions to ~0.75—well-calibrated for a ~78–80% accuracy classifier without hurting unseen accuracy.
+2. **Neutralizing overfitted neutral tokens**: Computing the effective linear sentiment direction through `I + W_V` and `W2[1] - W2[0]` (`s_pos ≈ [-4.14, +2.87, -4.21, -1.76, -3.62, -0.79, +2.53, -2.84]`) reveals several genuinely neutral words with large spurious sentiment weights that also drive errors on the feedback set: `probably` (+3.00), `half` (+2.40), `recent` (+2.12), `study` (+1.72), `tragedy` (+1.67), `maybe` (+1.65), `audience` (-3.63), `likely` (-2.76), and `characters` (-0.89). Shrinking these embeddings toward zero removes overfitting noise.
+3. **Fixing under-weighted/misaligned sentiment tokens**: Along the normalized sentiment axis `u_pos = [-0.47, 0.33, -0.48, -0.20, -0.41, -0.09, 0.29, -0.32]`, we strengthen `interesting` and fix negative `entertainment`, and shift `uneven`, `odd`, and `slow` further in the negative direction.
+
+```json
+{
+  "summary": "Further calibrate logit temperature (scale W2 and b2 by 1.38), shrink spuriously weighted neutral tokens toward zero, and adjust a few under-weighted sentiment tokens along the model's effective sentiment axis.",
+  "ops": [
+    {
+      "param": "W2",
+      "op": "scale",
+      "rows": "all",
+      "cols": "all",
+      "value": 1.38
+    },
+    {
+      "param": "b2",
+      "op": "scale",
+      "idx": "all",
+      "value": 1.38
+    },
+    {
+      "op": "scale",
+      "tensor": "E",
+      "tokens": ["probably", "half", "recent", "maybe", "tragedy"],
+      "dim": "all",
+      "value": 0.2
+    },
+    {
+      "op": "scale",
+      "tensor": "E",
+      "tokens": ["audience", "likely"],
+      "dim": "all",
+      "value": 0.25
+    },
+    {
+      "op": "scale",
+      "tensor": "E",
+      "tokens": ["study", "characters"],
+      "dim": "all",
+      "value": 0.3
+    },
+    {
+      "param": "E",
+      "op": "add",
+      "rows": ["interesting", "entertainment"],
+      "cols": "all",
+      "value": [
+        [-0.094, 0.066, -0.096, -0.040, -0.082, -0.018, 0.058, -0.064],
+        [-0.094, 0.066, -0.096, -0.040, -0.082, -0.018, 0.058, -0.064]
+      ]
+    },
+    {
+      "param": "E",
+      "op": "add",
+      "rows": ["uneven", "odd", "slow"],
+      "cols": "all",
+      "value": [
+        [0.118, -0.083, 0.120, 0.050, 0.103, 0.023, -0.073, 0.080],
+        [0.094, -0.066, 0.096, 0.040, 0.082, 0.018, -0.058, 0.064],
+        [0.085, -0.059, 0.086, 0.036, 0.074, 0.016, -0.052, 0.058]
+      ]
+    }
+  ]
+}
+```

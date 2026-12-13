@@ -1,0 +1,37 @@
+### Reasoning
+The Round 1 lexicon MLP cut feedback cross-entropy from 0.7093 to 0.5918 (66.4% accuracy), and the highest-loss errors point to three generalizable calibration issues:
+
+1. **Over-weighted ambiguous positive words & neutral topic nouns:** Several words that frequently appear in negative or contrastive movie-review contexts (`best` as in *"at best"*, `welcome` as in *"wears out its welcome"*, `original` as in *"the original"*, `love`, `study`, `performance`/`performances`, `documentary`, `clever`) were weighted too strongly, producing overconfident false positives (P(pos) up to 0.96). Likewise, assigning 0.20 to neutral topic words (`year`, `american`, `films`, etc.) yields P(pos) = 0.62 when they appear as the sole active feature. Zeroing neutral topic nouns and dialing back ambiguous positive/weak-negative cues will improve calibration.
+2. **Missing negative cues:** Adding `better` (0.25, common in *"would have been better"* / *"seen better"*) and `away` (0.15) to the negative channel `h1`, and slightly strengthening `half` and `tv`.
+3. **Negation calibration & litotes suppression:** Slightly softening the standalone negative weight of `u2` (`W3[:, 2]` from ±0.65 to ±0.55) reduces overconfidence on contrastive positive sentences containing `not`/`never` while preserving full positive suppression in `u0`. Moving core negative adjectives/nouns (`bad`, `dull`, `boring`, `tired`, `silly`, `cliches`) into a new channel `h4 -> u4` suppressed by `h2` prevents double-counting negative sentiment in litotes (*"not bad"*, *"never dull"*).
+
+```json
+{
+  "summary": "Calibrate ambiguous positive and neutral topic feature weights, add negative cues ('better', 'away'), soften standalone negation weight, and add a negation-suppressed channel for negative adjectives (litotes).",
+  "ops": [
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["work", "drama", "films", "new", "character", "year", "cast", "actors", "picture", "young", "history", "dark", "gives", "takes", "fans", "study", "children", "home", "screen", "stories", "war", "ways", "women", "writer-director", "years", "able", "easy", "filmmaker", "recent", "urban"], "value": 0.0},
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["film", "makes", "life", "real", "world", "quite", "romantic", "cinema", "family", "special", "tale", "music", "style", "easily"], "value": 0.10},
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["performance", "documentary", "comic", "psychological"], "value": 0.20},
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["welcome", "original", "offers", "right", "true", "proves", "power", "debut", "filmmaking", "storytelling", "satire", "visual", "images", "animation"], "value": 0.25},
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["performances", "laughs", "human"], "value": 0.30},
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["best"], "value": 0.40},
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["love", "humor", "emotional", "interesting", "classic", "complex", "cinematic", "quirky"], "value": 0.45},
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["good", "charm", "manages"], "value": 0.50},
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["clever"], "value": 0.75},
+
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["bad", "dull", "cliches", "boring", "tired", "silly"], "value": 0.0},
+    {"param": "W1", "op": "set", "rows": 4, "cols": ["bad", "dull", "cliches", "boring", "tired"], "value": 1.15},
+    {"param": "W1", "op": "set", "rows": 4, "cols": ["silly"], "value": 0.70},
+
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["movie", "does", "seen", "bit", "end", "title", "sort"], "value": 0.08},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["away"], "value": 0.15},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["just", "far", "hard", "thing", "ultimately", "old", "did", "idea", "need", "looks", "point", "project", "effort", "leave", "left", "straight"], "value": 0.20},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["better", "plot", "script", "long", "hollywood", "material", "flick", "familiar", "premise", "probably", "'ve seen"], "value": 0.25},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["half"], "value": 0.35},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["tv"], "value": 0.55},
+
+    {"param": "W2", "op": "set", "rows": [4], "cols": [2, 4], "value": [[-1.0, 1.0]]},
+    {"param": "W3", "op": "set", "rows": [0, 1], "cols": [2, 4], "value": [[0.55, 1.10], [-0.55, -1.10]]}
+  ]
+}
+```

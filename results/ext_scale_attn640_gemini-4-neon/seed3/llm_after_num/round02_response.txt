@@ -1,0 +1,91 @@
+After Round 1's 2.4x logit scaling and embedding alignment, cross-entropy dropped from 0.5747 to 0.4801 (accuracy 79.7%). However, the model is still underconfident on correctly classified sentences: the 26 errors account for ~26.0 of the 61.45 total feedback loss, leaving ~35.5 across the 102 correct examples (mean correct probability ~0.71). Estimating the cross-entropy gradient with respect to a further uniform logit scale `s` gives `d(CE)/ds ≈ -0.11` at `s = 1`, so scaling `W2` and `b2` by an additional `1.4` improves calibration while staying safe against overconfidence on unseen data.
+
+In addition, a full scan of `E` reveals 28 remaining unambiguous sentiment words whose embeddings are still weak, mixed-sign, or inverted relative to the learned sentiment axis (`d0,d1,d2,d6,d7 < 0` and `d3,d4,d5 > 0` for positive):
+- **Positive words to align/strengthen**: `terrific`, `impressive`, `gem`, `splendid`, `touching`, `satisfying`, `heartfelt`, `endearing`, `amusing`, `intriguing`, `appealing`, `interesting`, `classic`, `honest`.
+- **Negative words to align/strengthen**: `predictable`, `contrived`, `shallow`, `devoid`, `dumb`, `laughable`, `clichés` (566), `generic`, `manipulative`, `cheap`, `drag`, `barely`, `wrong`, `obvious`.
+
+```json
+{
+  "summary": "Scale W2 and b2 by 1.4 to further fix logit underconfidence, and align 28 remaining weak or mixed-sign unambiguous sentiment word embeddings with the learned sentiment axis.",
+  "ops": [
+    {
+      "param": "W2",
+      "op": "scale",
+      "rows": "all",
+      "cols": "all",
+      "value": 1.4
+    },
+    {
+      "param": "b2",
+      "op": "scale",
+      "idx": "all",
+      "value": 1.4
+    },
+    {
+      "param": "E",
+      "op": "set",
+      "rows": [
+        "terrific",
+        "impressive",
+        "gem",
+        "splendid",
+        "touching",
+        "satisfying",
+        "heartfelt",
+        "endearing",
+        "amusing",
+        "intriguing",
+        "appealing",
+        "interesting",
+        "classic",
+        "honest",
+        "predictable",
+        "contrived",
+        "shallow",
+        "devoid",
+        "dumb",
+        "laughable",
+        566,
+        "generic",
+        "manipulative",
+        "cheap",
+        "drag",
+        "barely",
+        "wrong",
+        "obvious"
+      ],
+      "cols": "all",
+      "value": [
+        [-0.22, -0.28, -0.24, 0.22, 0.28, 0.28, -0.20, -0.09],
+        [-0.20, -0.25, -0.22, 0.20, 0.25, 0.25, -0.18, -0.08],
+        [-0.20, -0.25, -0.22, 0.20, 0.25, 0.25, -0.18, -0.08],
+        [-0.20, -0.25, -0.22, 0.20, 0.25, 0.25, -0.18, -0.08],
+        [-0.18, -0.22, -0.20, 0.18, 0.22, 0.22, -0.15, -0.07],
+        [-0.18, -0.22, -0.20, 0.18, 0.22, 0.22, -0.15, -0.07],
+        [-0.18, -0.22, -0.20, 0.18, 0.22, 0.22, -0.15, -0.07],
+        [-0.18, -0.22, -0.20, 0.18, 0.22, 0.22, -0.15, -0.07],
+        [-0.16, -0.20, -0.18, 0.16, 0.20, 0.20, -0.14, -0.07],
+        [-0.16, -0.20, -0.18, 0.16, 0.20, 0.20, -0.14, -0.07],
+        [-0.16, -0.20, -0.18, 0.16, 0.20, 0.20, -0.14, -0.07],
+        [-0.14, -0.18, -0.16, 0.14, 0.18, 0.18, -0.13, -0.06],
+        [-0.14, -0.18, -0.16, 0.14, 0.18, 0.18, -0.13, -0.06],
+        [-0.14, -0.18, -0.16, 0.14, 0.18, 0.18, -0.13, -0.06],
+        [0.20, 0.25, 0.22, -0.20, -0.25, -0.25, 0.18, 0.08],
+        [0.20, 0.25, 0.22, -0.20, -0.25, -0.25, 0.18, 0.08],
+        [0.20, 0.25, 0.22, -0.20, -0.25, -0.25, 0.18, 0.08],
+        [0.20, 0.25, 0.22, -0.20, -0.25, -0.25, 0.18, 0.08],
+        [0.20, 0.25, 0.22, -0.20, -0.25, -0.25, 0.18, 0.08],
+        [0.20, 0.25, 0.22, -0.20, -0.25, -0.25, 0.18, 0.08],
+        [0.20, 0.25, 0.22, -0.20, -0.25, -0.25, 0.18, 0.08],
+        [0.20, 0.25, 0.22, -0.20, -0.25, -0.25, 0.18, 0.08],
+        [0.18, 0.22, 0.20, -0.18, -0.22, -0.22, 0.15, 0.07],
+        [0.16, 0.20, 0.18, -0.16, -0.20, -0.20, 0.14, 0.07],
+        [0.16, 0.20, 0.18, -0.16, -0.20, -0.20, 0.14, 0.07],
+        [0.14, 0.18, 0.16, -0.14, -0.18, -0.18, 0.13, 0.06],
+        [0.14, 0.18, 0.16, -0.14, -0.18, -0.18, 0.13, 0.06],
+        [0.14, 0.18, 0.16, -0.14, -0.18, -0.18, 0.13, 0.06]
+      ]
+    }
+  ]
+}
+```

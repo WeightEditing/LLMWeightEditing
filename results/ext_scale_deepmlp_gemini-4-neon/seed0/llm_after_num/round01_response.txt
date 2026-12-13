@@ -1,0 +1,44 @@
+The network has a very clean polarized structure:
+- **Positive layer-1 units**: `h1, h4, h5, h8, h10, h12, h14` (feeding positive layer-2 units `u3, u4, u13, u14`).
+- **Negative layer-1 units**: `h0, h2, h3, h6, h7, h9, h11, h13, h15` (feeding negative layer-2 units `u0, u9, u10, u11, u12`).
+
+Inspecting `W1` and the misclassified feedback sentences reveals two generalizable issues:
+1. **Mis-signed or under-weighted sentiment words**: `without` is currently net-positive instead of negative; `excellent`, `lacks`, `cliches`, `clever`, `engaging`, `charm`, `hilarious`, `great`, and `boring` are under-weighted or have wrong-signed entries on key units (such as `h14`); `emotional` and `classic` have spurious negative weights.
+2. **Overfitted neutral/domain words**: Neutral words like `things`, `director`, `despite`, `psychological`, `watching`, `characters`, `dialogue`, `likely`, and overly extreme domain words like `movie` (predicting P(pos)=0.265 alone), `year` (P(pos)=0.757 alone), and `like` carry disproportionately strong sentiment weights that cause high-loss errors on both the feedback set and unseen sentences.
+
+This patch fixes the sentiment polarity/magnitude of the clear sentiment words along the existing POS/NEG `h1` subspaces and shrinks the spurious weights of the overfitted neutral/domain words toward zero.
+
+```json
+{
+  "summary": "Fix mis-signed or under-weighted sentiment features (without, excellent, lacks, cliches, clever, engaging, charm, hilarious, great, boring) and shrink overfitted neutral/domain features (movie, things, director, despite, year, psychological, watching, characters, dialogue, likely, like, emotional, classic) in W1.",
+  "ops": [
+    {"param": "W1", "op": "set", "rows": [1, 4, 5, 8, 10, 12, 14], "cols": ["without"], "value": -0.11},
+    {"param": "W1", "op": "set", "rows": [0, 2, 3, 6, 7, 9, 11, 13, 15], "cols": ["without"], "value": 0.11},
+    {"param": "W1", "op": "set", "rows": [1, 4, 5, 8, 10, 12, 14], "cols": ["excellent"], "value": 0.15},
+    {"param": "W1", "op": "set", "rows": [0, 2, 3, 6, 7, 9, 11, 13, 15], "cols": ["excellent"], "value": -0.15},
+    {"param": "W1", "op": "set", "rows": [1, 4, 5, 8, 10, 12, 14], "cols": ["lacks"], "value": -0.13},
+    {"param": "W1", "op": "set", "rows": [0, 2, 3, 6, 7, 9, 11, 13, 15], "cols": ["lacks"], "value": 0.13},
+    {"param": "W1", "op": "set", "rows": [1, 4, 5, 8, 10, 12, 14], "cols": ["cliches"], "value": -0.12},
+    {"param": "W1", "op": "set", "rows": [0, 2, 3, 6, 7, 9, 11, 13, 15], "cols": ["cliches"], "value": 0.12},
+    {"param": "W1", "op": "set", "rows": [1, 4, 5, 8, 10, 12, 14], "cols": ["clever"], "value": 0.10},
+    {"param": "W1", "op": "set", "rows": [0, 2, 3, 6, 7, 9, 11, 13, 15], "cols": ["clever"], "value": -0.10},
+    {"param": "W1", "op": "set", "rows": [1, 4, 5, 8, 10, 12, 14], "cols": ["engaging"], "value": 0.12},
+    {"param": "W1", "op": "set", "rows": [0, 2, 3, 6, 7, 9, 11, 13, 15], "cols": ["engaging"], "value": -0.12},
+    {"param": "W1", "op": "set", "rows": [1, 4, 5, 8, 10, 12, 14], "cols": ["charm"], "value": 0.11},
+    {"param": "W1", "op": "set", "rows": [0, 2, 3, 6, 7, 9, 11, 13, 15], "cols": ["charm"], "value": -0.11},
+    {"param": "W1", "op": "set", "rows": [1, 4, 5, 8, 10, 12, 14], "cols": ["hilarious"], "value": 0.14},
+    {"param": "W1", "op": "set", "rows": [0, 2, 3, 6, 7, 9, 11, 13, 15], "cols": ["hilarious"], "value": -0.14},
+    {"param": "W1", "op": "add", "rows": [1, 4, 5, 8, 10, 12, 14], "cols": ["great"], "value": 0.04},
+    {"param": "W1", "op": "add", "rows": [0, 2, 3, 6, 7, 9, 11, 13, 15], "cols": ["great"], "value": -0.04},
+    {"param": "W1", "op": "add", "rows": [1, 4, 5, 8, 10, 12, 14], "cols": ["boring"], "value": -0.04},
+    {"param": "W1", "op": "add", "rows": [0, 2, 3, 6, 7, 9, 11, 13, 15], "cols": ["boring"], "value": 0.04},
+    {"param": "W1", "op": "scale", "rows": "all", "cols": ["movie", "likely"], "value": 0.35},
+    {"param": "W1", "op": "scale", "rows": "all", "cols": ["things", "director", "watching"], "value": 0.20},
+    {"param": "W1", "op": "scale", "rows": "all", "cols": ["despite"], "value": 0.0},
+    {"param": "W1", "op": "scale", "rows": "all", "cols": ["year"], "value": 0.40},
+    {"param": "W1", "op": "scale", "rows": "all", "cols": ["psychological", "emotional", "classic"], "value": 0.15},
+    {"param": "W1", "op": "scale", "rows": "all", "cols": ["characters", "dialogue"], "value": 0.25},
+    {"param": "W1", "op": "scale", "rows": "all", "cols": ["like"], "value": 0.65}
+  ]
+}
+```

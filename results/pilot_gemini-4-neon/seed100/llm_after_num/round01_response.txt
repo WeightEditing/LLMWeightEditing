@@ -1,0 +1,41 @@
+The 16 hidden units cleanly partition into 7 positive units (`[0, 1, 4, 7, 10, 12, 14]`, where `W2[1] - W2[0] > 0`) and 9 negative units (`[2, 3, 5, 6, 8, 9, 11, 13, 15]`, where `W2[1] - W2[0] < 0`). Three main issues limit accuracy and cross-entropy:
+
+1. **Under-weighted or sign-flipped sentiment words**: Clear positive words (`excellent`, `engaging`, `hilarious`, `great`, `charm`, `clever`, `amusing`, `interesting`) are weak or noisy, and `classic`, `emotional`, `wit` lean negative; clear negative words (`worst`, `boring`, `dull`, `lacks`, `cliches`, `barely`, `hardly`, `'s not`, `silly`, `nobody`, `neither`, `nor`) are under-weighted, and `without` leans positive.
+2. **Over-weighted neutral/generic words**: Words like `movie`, `plot`, `like`, `just`, `year`, `study`, `things`, `director`, `characters`, `welcome`, `original`, `despite`, `likely`, `urban`, `american`, `children`, `title`, `series`, and `michael` carry large spurious weights that overpower real sentiment cues.
+3. **Under-confident logits**: Mean loss on the 93 correct feedback examples is ~0.38 (geometric mean confidence ~0.68), so scaling `W2` by `1.35` improves calibration and cross-entropy without distorting decision boundaries.
+
+```json
+{
+  "summary": "Strengthen under-weighted/sign-flipped sentiment words in W1, shrink spurious weights on neutral/generic words, and scale W2 by 1.35 to fix under-confidence.",
+  "ops": [
+    {"param": "W1", "op": "set", "rows": [0, 1, 4, 7, 10, 12, 14], "cols": ["excellent", "hilarious", "great"], "value": 0.19},
+    {"param": "W1", "op": "set", "rows": [2, 3, 5, 6, 8, 9, 11, 13, 15], "cols": ["excellent", "hilarious", "great"], "value": -0.16},
+    {"param": "W1", "op": "set", "rows": [0, 1, 4, 7, 10, 12, 14], "cols": ["engaging", "amusing"], "value": 0.15},
+    {"param": "W1", "op": "set", "rows": [2, 3, 5, 6, 8, 9, 11, 13, 15], "cols": ["engaging", "amusing"], "value": -0.13},
+    {"param": "W1", "op": "set", "rows": [0, 1, 4, 7, 10, 12, 14], "cols": ["charm", "clever"], "value": 0.12},
+    {"param": "W1", "op": "set", "rows": [2, 3, 5, 6, 8, 9, 11, 13, 15], "cols": ["charm", "clever"], "value": -0.10},
+    {"param": "W1", "op": "set", "rows": [0, 1, 4, 7, 10, 12, 14], "cols": ["classic", "emotional", "interesting", "wit"], "value": 0.06},
+    {"param": "W1", "op": "set", "rows": [2, 3, 5, 6, 8, 9, 11, 13, 15], "cols": ["classic", "emotional", "interesting", "wit"], "value": -0.05},
+    {"param": "W1", "op": "add", "rows": [0, 1, 4, 7, 10, 12, 14], "cols": ["good"], "value": 0.03},
+    {"param": "W1", "op": "add", "rows": [2, 3, 5, 6, 8, 9, 11, 13, 15], "cols": ["good"], "value": -0.03},
+
+    {"param": "W1", "op": "set", "rows": [0, 1, 4, 7, 10, 12, 14], "cols": ["worst", "boring", "dull"], "value": -0.21},
+    {"param": "W1", "op": "set", "rows": [2, 3, 5, 6, 8, 9, 11, 13, 15], "cols": ["worst", "boring", "dull"], "value": 0.23},
+    {"param": "W1", "op": "set", "rows": [0, 1, 4, 7, 10, 12, 14], "cols": ["lacks", "cliches"], "value": -0.16},
+    {"param": "W1", "op": "set", "rows": [2, 3, 5, 6, 8, 9, 11, 13, 15], "cols": ["lacks", "cliches"], "value": 0.18},
+    {"param": "W1", "op": "set", "rows": [0, 1, 4, 7, 10, 12, 14], "cols": ["barely", "hardly"], "value": -0.12},
+    {"param": "W1", "op": "set", "rows": [2, 3, 5, 6, 8, 9, 11, 13, 15], "cols": ["barely", "hardly"], "value": 0.14},
+    {"param": "W1", "op": "set", "rows": [0, 1, 4, 7, 10, 12, 14], "cols": ["'s not", "silly", "nobody", "neither", "nor"], "value": -0.10},
+    {"param": "W1", "op": "set", "rows": [2, 3, 5, 6, 8, 9, 11, 13, 15], "cols": ["'s not", "silly", "nobody", "neither", "nor"], "value": 0.11},
+    {"param": "W1", "op": "set", "rows": [0, 1, 4, 7, 10, 12, 14], "cols": ["without"], "value": -0.07},
+    {"param": "W1", "op": "set", "rows": [2, 3, 5, 6, 8, 9, 11, 13, 15], "cols": ["without"], "value": 0.08},
+
+    {"param": "W1", "op": "scale", "rows": "all", "cols": ["movie", "plot", "like"], "value": 0.5},
+    {"param": "W1", "op": "scale", "rows": "all", "cols": ["just"], "value": 0.4},
+    {"param": "W1", "op": "scale", "rows": "all", "cols": ["year", "study", "things", "director", "characters", "welcome", "original", "despite", "likely", "urban", "american", "children", "title", "series"], "value": 0.25},
+    {"param": "W1", "op": "scale", "rows": "all", "cols": ["michael"], "value": 0.0},
+
+    {"param": "W2", "op": "scale", "rows": "all", "cols": "all", "value": 1.35}
+  ]
+}
+```

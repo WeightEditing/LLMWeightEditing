@@ -1,0 +1,328 @@
+## Task
+Binary sentiment classification of English movie-review sentences (Stanford Sentiment Treebank). Class 0 = negative, class 1 = positive. The goal is high accuracy on unseen sentences from the same distribution.
+
+## Input representation
+256 TF-IDF features over lower-cased tokens (stop words removed except negations such as not / n't / no / never; unigrams plus a few bigrams; vocabulary and IDF fitted on the training pool). Each input vector is L2-normalised, so values lie in [0, 1]; a typical sentence has about 2-6 non-zero features with values around 0.3-0.8, and about 9% of sentences have no active feature at all (all-zero input).
+
+## Architecture
+logits = W1 @ x + b1 with W1 of shape [2, 256] and b1 of shape [2]; P = softmax(logits); prediction = argmax. Linear logistic classifier (no hidden layers), 514 parameters in total.
+
+## Protocol
+This is round 2 of 2. Each round you submit exactly one patch. The harness applies it to the current parameters and evaluates the candidate ONCE on a fixed feedback set of 128 labelled training sentences. The patch is kept only if the mean cross-entropy on the feedback set strictly decreases; otherwise it is discarded and the parameters stay as they are. Invalid patches are discarded. Every round counts against the budget whatever the outcome. The parameters after the last round are the final classifier, which is then judged on unseen sentences.
+
+## Patch format
+Return one JSON object:
+```json
+{"summary": "<one or two sentences describing the edit>",
+ "ops": [ <op>, <op>, ... ]}
+```
+Each op is applied in order to the current parameters:
+- Matrix op: {"param": "W1", "op": "set" | "add" | "scale", "rows": R, "cols": C, "value": V}
+- Vector op: {"param": "b1", "op": "set" | "add" | "scale", "idx": I, "value": V}
+R / C / I are an integer, a list of integers, or "all". For W1, "cols" may also use feature names (strings) instead of indices, e.g. "cols": ["great", "dull"]. W1 rows are classes (0 = negative, 1 = positive) and cols are input features 0-255; b1 indices are classes (0 = negative, 1 = positive).
+V is a number (broadcast to the whole selection) or a nested list whose shape matches the selection (len(rows) x len(cols) for matrices, len(idx) for vectors). "set" overwrites, "add" adds, "scale" multiplies. All resulting values must be finite with |value| <= 100.
+An empty "ops" list is allowed (a no-op round).
+
+## Your previous rounds in this run
+
+- Round 1: ACCEPTED. Feedback CE 0.5919 -> candidate 0.5452.  Your summary: Scale W1 by 1.7 to fix underconfidence, boost underweighted or wrong-sign sentiment words, and dampen noisy non-sentiment words.
+
+## Current state
+Feedback set: cross-entropy 0.5452, accuracy 0.703 (90/128).
+
+### Parameters
+b1 (neg, pos) = [-0.020 0.047]
+W1, one line per input feature: `index | feature | weight_neg weight_pos`
+
+0 | 's | -0.245 0.283
+1 | film | -0.315 0.360
+2 | movie | 0.596 -0.472
+3 | n't | 0.833 -0.774
+4 | not | 0.062 -0.039
+5 | like | 0.735 -0.757
+6 | story | -0.139 0.157
+7 | does | 0.068 -0.067
+8 | good | -0.600 0.600
+9 | just | 0.198 -0.263
+10 | no | 0.852 -0.920
+11 | comedy | -0.074 -0.003
+12 | little | 0.025 -0.010
+13 | characters | 0.050 -0.050
+14 | movies | -0.129 0.172
+15 | never | 0.400 -0.400
+16 | way | 0.221 -0.208
+17 | best | -0.926 0.866
+18 | bad | 1.012 -1.146
+19 | make | -0.020 0.053
+20 | funny | -0.845 0.743
+21 | love | -0.619 0.587
+22 | work | -0.346 0.321
+23 | makes | -0.023 0.159
+24 | life | -0.281 0.310
+25 | director | 0.305 -0.299
+26 | does n't | 0.477 -0.517
+27 | time | 0.206 -0.342
+28 | films | -0.014 0.008
+29 | drama | -0.316 0.190
+30 | feels | 0.409 -0.473
+31 | performances | -0.614 0.526
+32 | audience | 0.482 -0.375
+33 | film 's | 0.059 -0.057
+34 | really | 0.372 -0.436
+35 | action | 0.464 -0.501
+36 | new | 0.172 -0.122
+37 | better | 0.365 -0.452
+38 | comes | 0.150 -0.150
+39 | great | -0.850 0.850
+40 | nothing | 0.637 -0.613
+41 | plot | 0.677 -0.724
+42 | character | -0.289 0.310
+43 | fun | -0.859 0.937
+44 | humor | 0.177 -0.174
+45 | look | -0.691 0.663
+46 | real | -0.163 0.278
+47 | heart | -0.644 0.621
+48 | long | 0.407 -0.411
+49 | sense | -0.100 0.212
+50 | world | -0.647 0.806
+51 | 're | 0.190 -0.197
+52 | come | -0.214 0.262
+53 | people | -0.452 0.574
+54 | script | 0.529 -0.490
+55 | year | -0.150 0.150
+56 | big | -0.516 0.417
+57 | without | 0.350 -0.350
+58 | 've | -0.075 0.014
+59 | cast | -0.527 0.702
+60 | hard | 0.396 -0.424
+61 | thriller | -0.265 0.112
+62 | actors | -0.145 0.217
+63 | quite | 0.351 -0.191
+64 | american | 0.100 -0.100
+65 | despite | 0.130 -0.194
+66 | feel | 0.275 -0.199
+67 | performance | -0.653 0.588
+68 | picture | 0.060 -0.066
+69 | things | 0.100 -0.100
+70 | young | -0.495 0.366
+71 | 'll | -0.153 0.206
+72 | kind | -0.031 -0.038
+73 | man | -0.230 0.358
+74 | minutes | 0.280 -0.361
+75 | romantic | -0.224 0.242
+76 | seen | -0.235 0.286
+77 | watching | 0.037 -0.077
+78 | charm | -0.600 0.600
+79 | cinema | -0.456 0.393
+80 | family | -0.311 0.485
+81 | far | -0.243 0.161
+82 | hollywood | -0.130 0.091
+83 | scenes | 0.055 -0.045
+84 | thing | 0.349 -0.208
+85 | times | 0.104 -0.243
+86 | ultimately | 0.524 -0.515
+87 | acting | 0.236 -0.113
+88 | ca | 0.016 -0.006
+89 | ca n't | 0.450 -0.450
+90 | documentary | -0.433 0.336
+91 | history | -0.605 0.533
+92 | horror | 0.354 -0.340
+93 | lot | -0.137 0.212
+94 | material | 0.228 -0.220
+95 | special | 0.092 -0.023
+96 | works | -0.437 0.263
+97 | bit | -0.001 -0.066
+98 | compelling | -0.615 0.636
+99 | dark | -0.480 0.502
+100 | dull | 0.950 -0.950
+101 | entertaining | -0.722 0.642
+102 | fascinating | -0.772 0.760
+103 | feature | -0.282 0.274
+104 | flick | -0.140 0.298
+105 | human | -0.610 0.556
+106 | making | 0.352 -0.337
+107 | piece | -0.230 0.277
+108 | sweet | -0.561 0.474
+109 | 's not | 0.176 -0.102
+110 | gives | -0.130 0.251
+111 | interesting | -0.450 0.450
+112 | know | -0.304 0.173
+113 | moments | -0.309 0.272
+114 | movie 's | 0.154 -0.270
+115 | narrative | 0.297 -0.381
+116 | say | 0.434 -0.384
+117 | smart | -0.700 0.700
+118 | takes | -0.313 0.249
+119 | tale | -0.060 0.168
+120 | viewers | 0.524 -0.518
+121 | watch | -0.194 0.179
+122 | clever | -0.600 0.600
+123 | dialogue | 0.257 -0.108
+124 | direction | 0.094 0.031
+125 | emotional | 0.105 -0.252
+126 | end | 0.134 -0.247
+127 | fans | 0.093 0.015
+128 | feeling | -0.175 0.064
+129 | filmmaking | -0.380 0.298
+130 | genre | -0.247 0.178
+131 | gets | 0.225 -0.268
+132 | intelligent | -0.697 0.636
+133 | kids | -0.270 0.141
+134 | laughs | -0.251 0.274
+135 | music | -0.572 0.693
+136 | offers | -0.596 0.536
+137 | old | 0.113 -0.194
+138 | right | -0.528 0.736
+139 | screenplay | 0.270 -0.373
+140 | simply | 0.033 -0.096
+141 | study | -0.080 0.080
+142 | style | -0.206 0.335
+143 | sure | 0.457 -0.351
+144 | title | 0.150 -0.150
+145 | true | 0.100 0.019
+146 | trying | 0.392 -0.476
+147 | actually | 0.280 -0.104
+148 | children | -0.315 0.318
+149 | did | 0.123 -0.133
+150 | familiar | -0.435 0.393
+151 | feels like | 0.508 -0.621
+152 | going | -0.085 0.095
+153 | idea | 0.748 -0.728
+154 | manages | -0.709 0.615
+155 | need | -0.119 -0.072
+156 | premise | 0.308 -0.407
+157 | probably | -0.339 0.318
+158 | solid | -0.712 0.803
+159 | visual | 0.156 -0.149
+160 | worth | -0.579 0.538
+161 | 'm | 0.492 -0.347
+162 | away | -0.066 -0.011
+163 | half | -0.222 0.077
+164 | home | 0.148 -0.053
+165 | likely | 0.100 -0.100
+166 | looks | 0.321 -0.298
+167 | original | -0.128 0.102
+168 | past | 0.146 -0.169
+169 | point | 0.295 -0.434
+170 | satire | 0.066 -0.076
+171 | screen | 0.032 -0.008
+172 | series | 0.150 -0.150
+173 | set | 0.348 -0.267
+174 | short | 0.251 -0.442
+175 | storytelling | 0.147 -0.056
+176 | video | 0.711 -0.732
+177 | writing | 0.450 -0.460
+178 | amusing | -0.650 0.650
+179 | beautiful | -0.596 0.727
+180 | beautifully | -0.523 0.500
+181 | classic | -0.250 0.250
+182 | cliches | 0.750 -0.750
+183 | comic | 0.045 -0.120
+184 | crime | -0.277 0.132
+185 | debut | -0.432 0.352
+186 | engaging | -0.750 0.750
+187 | entertainment | 0.081 0.020
+188 | face | 0.148 -0.148
+189 | images | -0.212 0.314
+190 | lost | 0.386 -0.309
+191 | michael | -0.128 0.073
+192 | place | 0.065 -0.094
+193 | power | -0.540 0.507
+194 | powerful | -0.791 0.744
+195 | project | 0.162 -0.162
+196 | proves | -0.230 0.235
+197 | quirky | 0.144 -0.235
+198 | sort | -0.018 0.070
+199 | stories | 0.140 -0.051
+200 | surprisingly | -0.373 0.290
+201 | tries | 0.488 -0.545
+202 | tv | 0.746 -0.846
+203 | want | -0.138 0.137
+204 | war | -0.267 0.261
+205 | ways | -0.420 0.539
+206 | wit | 0.199 -0.247
+207 | women | -0.133 0.066
+208 | worst | 1.050 -1.050
+209 | writer-director | 0.154 -0.270
+210 | years | -0.623 0.543
+211 | 's just | 0.618 -0.704
+212 | 've seen | -0.309 0.283
+213 | able | -0.436 0.387
+214 | animation | -0.161 -0.003
+215 | audiences | -0.348 0.413
+216 | black | -0.171 0.253
+217 | boring | 0.950 -0.950
+218 | care | -0.275 0.297
+219 | cinematic | 0.058 0.017
+220 | complex | -0.416 0.325
+221 | easily | -0.097 0.002
+222 | easy | 0.073 0.113
+223 | effort | 0.159 -0.068
+224 | excellent | -0.850 0.850
+225 | exercise | 0.371 -0.321
+226 | filmmaker | -0.606 0.593
+227 | goes | 0.079 0.096
+228 | got | 0.261 -0.290
+229 | hilarious | -0.850 0.850
+230 | instead | 0.236 -0.149
+231 | lack | 0.750 -0.750
+232 | lacks | 0.750 -0.750
+233 | leave | -0.287 0.377
+234 | left | 0.234 -0.342
+235 | level | 0.177 -0.142
+236 | mind | 0.089 -0.224
+237 | moving | -0.776 0.661
+238 | psychological | 0.200 -0.350
+239 | rare | -0.768 0.635
+240 | recent | -0.218 0.126
+241 | silly | 0.550 -0.550
+242 | straight | 0.103 -0.266
+243 | tired | 0.591 -0.747
+244 | touching | -0.552 0.692
+245 | try | 0.279 -0.143
+246 | turn | -0.163 0.276
+247 | urban | -0.100 0.100
+248 | welcome | -0.083 -0.020
+249 | neither | 0.399 -0.410
+250 | barely | 0.500 -0.500
+251 | none | 0.575 -0.669
+252 | nor | 0.410 -0.425
+253 | nowhere | 0.462 -0.463
+254 | hardly | 0.550 -0.550
+255 | nobody | 0.431 -0.460
+
+### Misclassified feedback sentences (16 shown, highest loss first)
+
+- gold=neg, P(pos)=0.889 | "` Synthetic ' is the best description of this well-meaning , beautifully produced film that sacrifices its promise for a high-powered star pedigree ." | active features: film[1]=0.35, best[17]=0.57, beautifully[180]=0.74
+
+- gold=neg, P(pos)=0.875 | "At best this is a film for the under-7 crowd ." | active features: film[1]=0.53, best[17]=0.85
+
+- gold=pos, P(pos)=0.269 | "The movie is well crafted , and well executed ." | active features: movie[2]=1.00
+
+- gold=neg, P(pos)=0.719 | "Diaz wears out her welcome in her most charmless performance" | active features: performance[67]=0.67, welcome[248]=0.74
+
+- gold=pos, P(pos)=0.306 | "It 's Burns ' visuals , characters and his punchy dialogue , not his plot , that carry waydowntown ." | active features: 's[0]=0.24, not[4]=0.37, characters[13]=0.45, plot[41]=0.51, dialogue[123]=0.58
+
+- gold=pos, P(pos)=0.306 | "A few nonbelievers may rethink their attitudes when they see the joy the characters take in this creed , but skeptics are n't likely to enter the theater ." | active features: n't[3]=0.43, characters[13]=0.55, likely[165]=0.72
+
+- gold=pos, P(pos)=0.312 | "I 've never bought from telemarketers , but I bought this movie ." | active features: movie[2]=0.41, never[15]=0.60, 've[58]=0.69
+
+- gold=pos, P(pos)=0.315 | "Soderbergh , like Kubrick before him , may not touch the planet 's skin , but understands the workings of its spirit ." | active features: 's[0]=0.40, not[4]=0.63, like[5]=0.67
+
+- gold=neg, P(pos)=0.675 | "While the performances are often engaging , this loose collection of largely improvised numbers would probably have worked better as a one-hour TV documentary ." | active features: performances[31]=0.36, better[37]=0.37, documentary[90]=0.41, probably[157]=0.43, engaging[186]=0.44, tv[202]=0.44
+
+- gold=neg, P(pos)=0.662 | "Less a study in madness or love than a study in schoolgirl obsession ." | active features: love[21]=0.38, study[141]=0.93
+
+- gold=neg, P(pos)=0.661 | "Writer-director Stephen Gaghan has made the near-fatal mistake of being what the English call ` too clever by half . '" | active features: clever[122]=0.57, half[163]=0.58, writer-director[209]=0.59
+
+- gold=neg, P(pos)=0.629 | "Although the sequel has all the outward elements of the original , the first film 's lovely flakiness is gone , replaced by the forced funniness found in the dullest kiddie flicks ." | active features: 's[0]=0.28, film[1]=0.33, film 's[33]=0.58, original[167]=0.69
+
+- gold=pos, P(pos)=0.400 | "In all fairness , I must report that the children of varying ages in my audience never coughed , fidgeted or romped up and down the aisles for bathroom breaks ." | active features: never[15]=0.51, audience[32]=0.56, children[148]=0.65
+
+- gold=pos, P(pos)=0.403 | "Congrats Disney on a job well done , I enjoyed it just as much !" | active features: just[9]=1.00
+
+- gold=neg, P(pos)=0.591 | "This is one of the biggest disappointments of the year ." | active features: year[55]=1.00
+
+- gold=neg, P(pos)=0.571 | "In all the annals of the movies , few films have been this odd , inexplicable and unpleasant ." | active features: movies[14]=0.68, films[28]=0.73
+
+Write your reasoning briefly, then the JSON patch.

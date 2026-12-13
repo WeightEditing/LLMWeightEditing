@@ -1,0 +1,34 @@
+{
+ "round": 2,
+ "arch": "logreg",
+ "ce_before": 0.5933592511273806,
+ "prompt_sha256": "6277943b98155f9aab7fd35f063a80d7329c296b959076e2722a558f762bee51",
+ "prompt_chars": 13338,
+ "editor_model": "gemini-4-neon",
+ "editor_effort": "medium",
+ "wall_s": 63.463382959365845,
+ "attempts": 1,
+ "stop_reason": "STOP",
+ "models": [
+  "gemini-4-neon"
+ ],
+ "usage": {
+  "input_tokens": 6945,
+  "cache_creation_input_tokens": null,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 10260,
+  "thinking_tokens": 8422
+ },
+ "cost_usd": 0.174735,
+ "tools": null,
+ "max_tool_calls": null,
+ "num_turns": 1,
+ "tool_calls": 0,
+ "ce_candidate": 0.5441568856189185,
+ "summary": "Scale existing sentiment weights by 1.35 to reduce under-confidence, neutralize noisy features, dial back ambiguous positives/negations, and add modest weights to informative zero-weight critic features.",
+ "error": null,
+ "n_params_changed": 322,
+ "n_ops": 38,
+ "outcome": "accepted",
+ "ce_after": 0.5441568856189185
+}

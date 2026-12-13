@@ -1,0 +1,222 @@
+In Round 3, we address the three main failure modes visible in the current errors while keeping all changes generalizable:
+
+1. **Separate grammatical negators from privatives**: Seven of the top 16 errors are positive sentences containing `not`, `n't`, or `never` that get pushed strongly negative by `m5`. We lower the standalone negation weight in `W2[:, 5]` (`±0.45`), add a ReLU threshold `b1[5] = -0.20`, soften `d2` on grammatical negators (`not`, `n't`, `never`, `without`), and move inherently negative privatives (`nothing`, `lack`, `lacks`, `lacking`, `devoid`, `none`, `nowhere`, `nobody`, `neither`, `nor`, `barely`, `hardly`, `rarely`) directly onto the negative sentiment channel `d1`.
+2. **Calibrate logit confidence**: With many out-of-vocabulary tokens mapped to `[UNK]`, `W2 = ±1.20` and `W_K[0, 6] = 2.50` produce overconfident predictions (e.g., `P(pos) = 0.925`) on short or mixed sentences. Scaling `W2[:, 3:5]` to `±1.00` and `W_K[0, 6]` to `2.20` improves probability calibration and cross-entropy.
+3. **Refine ambiguous lexicon entries**: Moderate context-dependent tokens (`best`, `good`, `love`, `welcome`, `just`, `sentimental`, `sad`, `odd`), neutralize noisy tokens (`better`, `fat`, `sandler`, `damned`, `weird`), and add mild positive weights for `entertainment` and `power`.
+
+```json
+{
+  "summary": "Calibrate W2/W_K confidence, add a b1[5] threshold to prevent standalone grammatical negators (not/n't/never/without) from over-penalizing positive reviews while moving privatives to d1, and refine ambiguous lexicon weights in E.",
+  "ops": [
+    {
+      "param": "W2",
+      "op": "set",
+      "rows": "all",
+      "cols": "all",
+      "value": [
+        [0.0, 0.0, 0.0, -1.0, 1.0, 0.45, 0.0, 0.0],
+        [0.0, 0.0, 0.0, 1.0, -1.0, -0.45, 0.0, 0.0]
+      ]
+    },
+    {
+      "param": "W_K",
+      "op": "set",
+      "rows": 0,
+      "cols": 6,
+      "value": 2.2
+    },
+    {
+      "param": "b1",
+      "op": "set",
+      "idx": 5,
+      "value": -0.2
+    },
+    {
+      "param": "W_V",
+      "op": "set",
+      "rows": [3, 4, 5],
+      "cols": [0, 1, 2],
+      "value": [
+        [1.0, 0.0, -1.1],
+        [0.0, 1.0, -1.0],
+        [0.0, -1.0, 1.0]
+      ]
+    },
+    {
+      "op": "set",
+      "tensor": "E",
+      "tokens": ["not", "n't", "never", "without"],
+      "dim": 2,
+      "value": 0.65
+    },
+    {
+      "op": "set",
+      "tensor": "E",
+      "tokens": ["not", "n't", "never", "without"],
+      "dim": 6,
+      "value": 0.8
+    },
+    {
+      "op": "set",
+      "tensor": "E",
+      "tokens": ["no"],
+      "dim": 2,
+      "value": 0.85
+    },
+    {
+      "op": "set",
+      "tensor": "E",
+      "tokens": ["no"],
+      "dim": 6,
+      "value": 0.9
+    },
+    {
+      "op": "set",
+      "tensor": "E",
+      "tokens": ["nothing", "lack", "lacks", "lacking", "devoid", "none", "nowhere", "nobody", "neither", "nor"],
+      "dim": 2,
+      "value": 0.0
+    },
+    {
+      "op": "set",
+      "tensor": "E",
+      "tokens": ["nothing", "lack", "lacks", "lacking", "devoid", "none", "nowhere", "nobody", "neither", "nor"],
+      "dim": 1,
+      "value": 1.1
+    },
+    {
+      "op": "set",
+      "tensor": "E",
+      "tokens": ["nothing", "lack", "lacks", "lacking", "devoid", "none", "nowhere", "nobody", "neither", "nor"],
+      "dim": 6,
+      "value": 1.15
+    },
+    {
+      "op": "set",
+      "tensor": "E",
+      "tokens": ["barely", "hardly", "rarely"],
+      "dim": 2,
+      "value": 0.0
+    },
+    {
+      "op": "set",
+      "tensor": "E",
+      "tokens": ["barely", "hardly", "rarely"],
+      "dim": 1,
+      "value": 0.8
+    },
+    {
+      "op": "set",
+      "tensor": "E",
+      "tokens": ["barely", "hardly", "rarely"],
+      "dim": 6,
+      "value": 0.9
+    },
+    {
+      "op": "set",
+      "tensor": "E",
+      "tokens": ["best"],
+      "dim": 0,
+      "value": 0.95
+    },
+    {
+      "op": "set",
+      "tensor": "E",
+      "tokens": ["best"],
+      "dim": 6,
+      "value": 1.0
+    },
+    {
+      "op": "set",
+      "tensor": "E",
+      "tokens": ["good"],
+      "dim": 0,
+      "value": 0.75
+    },
+    {
+      "op": "set",
+      "tensor": "E",
+      "tokens": ["good"],
+      "dim": 6,
+      "value": 0.85
+    },
+    {
+      "op": "set",
+      "tensor": "E",
+      "tokens": ["love"],
+      "dim": 0,
+      "value": 0.5
+    },
+    {
+      "op": "set",
+      "tensor": "E",
+      "tokens": ["love"],
+      "dim": 6,
+      "value": 0.65
+    },
+    {
+      "op": "set",
+      "tensor": "E",
+      "tokens": ["welcome", "entertainment"],
+      "dim": 0,
+      "value": 0.45
+    },
+    {
+      "op": "set",
+      "tensor": "E",
+      "tokens": ["welcome", "entertainment"],
+      "dim": 6,
+      "value": 0.6
+    },
+    {
+      "op": "set",
+      "tensor": "E",
+      "tokens": ["power"],
+      "dim": 0,
+      "value": 0.4
+    },
+    {
+      "op": "set",
+      "tensor": "E",
+      "tokens": ["power"],
+      "dim": 6,
+      "value": 0.55
+    },
+    {
+      "op": "set",
+      "tensor": "E",
+      "tokens": ["better", "fat", "sandler", "damned", "weird"],
+      "dim": "all",
+      "value": 0.0
+    },
+    {
+      "op": "set",
+      "tensor": "E",
+      "tokens": ["just", "sad", "odd"],
+      "dim": 1,
+      "value": 0.25
+    },
+    {
+      "op": "set",
+      "tensor": "E",
+      "tokens": ["just", "sad", "odd"],
+      "dim": 6,
+      "value": 0.4
+    },
+    {
+      "op": "set",
+      "tensor": "E",
+      "tokens": ["sentimental"],
+      "dim": 1,
+      "value": 0.65
+    },
+    {
+      "op": "set",
+      "tensor": "E",
+      "tokens": ["sentimental"],
+      "dim": 6,
+      "value": 0.8
+    }
+  ]
+}
+```

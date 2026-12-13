@@ -1,0 +1,26 @@
+### Reasoning
+1. **Temperature calibration (`W2`, `b2`)**: At 79.7% feedback accuracy (102/128), the 26 misclassified sentences contribute ~26.3 to total CE while the 102 correctly classified sentences still average ~0.35 CE (`P(correct) ~ 0.71`), leaving a negative CE gradient with respect to output logit scale (`d(CE)/d(alpha) < 0`). Scaling `W2` and `b2` by `1.20` sharpens underconfident correct predictions without overshooting, and adding `[0.02, -0.02]` to `b2` gently offsets the mild false-positive skew (10 of the top 16 errors are false positives).
+2. **Strengthening under-weighted / mis-signed sentiment tokens (`E`)**: Along the model's embedding-space positive direction `[-, +, -, +, +, +, -, +]` (which `W_V` maps into the positive `W2` dimensions), 19 clearly positive words (`good`, `sweet`, `original`, `touching`, `enjoyable`, `thoughtful`, `honest`, `pleasure`, `remarkable`, `terrific`, `gentle`, `impressive`, `satisfying`, `warm`, `heartfelt`, `splendid`, `watchable`, `extraordinary`, `genuine`) and 16 clearly negative words (`dull`, `worst`, `boring`, `silly`, `predictable`, `wrong`, `lacking`, `contrived`, `pretentious`, `shallow`, `bland`, `devoid`, `endless`, `manipulative`, `cheap`, `forgettable`) have weak or mis-signed components. Nudging them along the sentiment axis (with extra weight on `worst`, `boring`, `predictable`, `bland`, and fixing `thoughtful`'s inverted `d2`) improves generalization cleanly.
+3. **Damping noisy neutral tokens (`E`)**: Five neutral/topic tokens (`study`, `odd`, `sex`, `spectacle`, `burns`) carry spurious sentiment norms that contribute to errors; scaling their embeddings by `0.2` reduces noise.
+
+```json
+{
+  "summary": "Scale W2 and b2 by 1.20 with a slight negative bias correction, strengthen under-weighted/mis-signed positive and negative sentiment tokens along the embedding sentiment axis, and damp five noisy neutral tokens.",
+  "ops": [
+    {"param": "W2", "op": "scale", "rows": "all", "cols": "all", "value": 1.2},
+    {"param": "b2", "op": "scale", "idx": "all", "value": 1.2},
+    {"param": "b2", "op": "add", "idx": "all", "value": [0.02, -0.02]},
+    {"op": "add", "tensor": "E", "tokens": ["good", "sweet", "original", "touching", "enjoyable", "thoughtful", "honest", "pleasure", "remarkable", "terrific", "gentle", "impressive", "satisfying", "warm", "heartfelt", "splendid", "watchable", "extraordinary", "genuine"], "dim": [0, 2, 6], "value": -0.1},
+    {"op": "add", "tensor": "E", "tokens": ["good", "sweet", "original", "touching", "enjoyable", "thoughtful", "honest", "pleasure", "remarkable", "terrific", "gentle", "impressive", "satisfying", "warm", "heartfelt", "splendid", "watchable", "extraordinary", "genuine"], "dim": [1, 3, 7], "value": 0.1},
+    {"op": "add", "tensor": "E", "tokens": ["good", "sweet", "original", "touching", "enjoyable", "thoughtful", "honest", "pleasure", "remarkable", "terrific", "gentle", "impressive", "satisfying", "warm", "heartfelt", "splendid", "watchable", "extraordinary", "genuine"], "dim": [4, 5], "value": 0.08},
+    {"op": "add", "tensor": "E", "tokens": "thoughtful", "dim": 2, "value": -0.2},
+    {"op": "add", "tensor": "E", "tokens": ["dull", "worst", "boring", "silly", "predictable", "wrong", "lacking", "contrived", "pretentious", "shallow", "bland", "devoid", "endless", "manipulative", "cheap", "forgettable"], "dim": [0, 2, 6], "value": 0.1},
+    {"op": "add", "tensor": "E", "tokens": ["dull", "worst", "boring", "silly", "predictable", "wrong", "lacking", "contrived", "pretentious", "shallow", "bland", "devoid", "endless", "manipulative", "cheap", "forgettable"], "dim": [1, 3, 7], "value": -0.1},
+    {"op": "add", "tensor": "E", "tokens": ["dull", "worst", "boring", "silly", "predictable", "wrong", "lacking", "contrived", "pretentious", "shallow", "bland", "devoid", "endless", "manipulative", "cheap", "forgettable"], "dim": [4, 5], "value": -0.08},
+    {"op": "add", "tensor": "E", "tokens": ["worst", "boring", "predictable", "bland"], "dim": [0, 2, 6], "value": 0.08},
+    {"op": "add", "tensor": "E", "tokens": ["worst", "boring", "predictable", "bland"], "dim": [1, 3, 7], "value": -0.08},
+    {"op": "add", "tensor": "E", "tokens": ["worst", "boring", "predictable", "bland"], "dim": [4, 5], "value": -0.06},
+    {"op": "scale", "tensor": "E", "tokens": ["study", "odd", "sex", "spectacle", "burns"], "dim": "all", "value": 0.2}
+  ]
+}
+```

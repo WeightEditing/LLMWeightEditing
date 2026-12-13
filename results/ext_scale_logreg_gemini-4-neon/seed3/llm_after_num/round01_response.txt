@@ -1,0 +1,40 @@
+The current classifier is noticeably under-confident: even the strongest sentiment features have small weights (e.g., `bad` at ±0.67, `dull`/`worst` at ±0.41), and the highest-loss errors on the feedback set only have P(wrong) ≈ 0.75, implying an average predicted probability of only ~0.62 on correctly classified examples. This indicates the weight vector direction is already well-aligned with SST sentiment, but its norm is shrunk (over-regularized / under-scaled).
+
+In round 1, I will:
+1. Scale `W1` uniformly by `1.8` (leaving `b1` unchanged to preserve the ~52% positive prior on all-zero inputs) to sharpen calibration and reduce cross-entropy.
+2. Strengthen clearly under-weighted strong sentiment words (`excellent`, `engaging`, `clever`, `charm`, `great`, `hilarious`, `interesting`, `lacks`, `worst`, `boring`, `dull`, `cliches`, `barely`, `ca n't`) and correct wrong-sign sentiment features (`classic`, `never`, `without`).
+
+```json
+{
+  "summary": "Scale W1 by 1.8 to fix under-confident logits, and strengthen/correct clearly under-weighted or wrong-sign sentiment words.",
+  "ops": [
+    {
+      "param": "W1",
+      "op": "scale",
+      "rows": "all",
+      "cols": "all",
+      "value": 1.8
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [0, 1],
+      "cols": ["excellent", "engaging", "clever", "charm", "great", "hilarious", "classic", "interesting"],
+      "value": [
+        [-0.80, -0.55, -0.45, -0.45, -0.85, -0.85, -0.20, -0.25],
+        [ 0.80,  0.55,  0.45,  0.45,  0.85,  0.85,  0.20,  0.25]
+      ]
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [0, 1],
+      "cols": ["never", "without", "ca n't", "lacks", "worst", "boring", "dull", "cliches", "barely"],
+      "value": [
+        [ 0.35,  0.20,  0.35,  0.60,  1.10,  1.00,  1.00,  0.75,  0.45],
+        [-0.35, -0.20, -0.35, -0.60, -1.10, -1.00, -1.00, -0.75, -0.45]
+      ]
+    }
+  ]
+}
+```

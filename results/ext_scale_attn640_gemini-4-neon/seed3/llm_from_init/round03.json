@@ -1,0 +1,34 @@
+{
+ "round": 3,
+ "arch": "attn640",
+ "ce_before": 0.5448119841245485,
+ "prompt_sha256": "a30bcaf74c251b77d1082ce587369c8d667c83dfacdfc1b131d6fad0c2835257",
+ "prompt_chars": 53175,
+ "editor_model": "gemini-4-neon",
+ "editor_effort": "medium",
+ "wall_s": 96.45413708686829,
+ "attempts": 1,
+ "stop_reason": "STOP",
+ "models": [
+  "gemini-4-neon"
+ ],
+ "usage": {
+  "input_tokens": 41243,
+  "cache_creation_input_tokens": null,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 14783,
+  "thinking_tokens": 13554
+ },
+ "cost_usd": 0.345474,
+ "tools": null,
+ "max_tool_calls": null,
+ "num_turns": 1,
+ "tool_calls": 0,
+ "ce_candidate": 0.5256252814654659,
+ "summary": "Calibrate W2 with stronger negative-sentiment precision and slightly softer standalone negation, wire lack/lacks/lacking/devoid as forward-negating negative cues, and refine ambiguous lexicon weights.",
+ "error": null,
+ "n_params_changed": 36,
+ "n_ops": 15,
+ "outcome": "accepted",
+ "ce_after": 0.5256252814654659
+}

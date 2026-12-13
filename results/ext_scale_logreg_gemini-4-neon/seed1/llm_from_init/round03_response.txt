@@ -1,0 +1,41 @@
+Round 2's 1.55x scaling reduced cross-entropy substantially (0.6022 -> 0.5605), showing that the classifier was still underconfident on clear sentiment features given L2-normalized TF-IDF inputs. However, the highest-loss errors reveal several overweighted context-dependent words:
+- `best` ("at best", "best description"), `beautifully` (concessive "beautifully produced, but..."), `performances`/`performance`, `documentary`, `welcome` ("wears out her welcome"), and `original` (sequel comparisons) are too strongly positive.
+- `project` is largely neutral in movie reviews, and broad negations (`not`, `just`, `never`, `n't`) should stay mild so they do not overwhelm positive sentences with concessive negation.
+- Conversely, `without`, `tv`, `half`, `lack`, and `nothing` are reliable negative cues that warrant stronger weights.
+
+For the final round, I will apply a modest 1.22x global scale to `W1` to further sharpen probabilities on high-precision sentiment features, then recalibrate those specific context-dependent positive and negative features while keeping `b1` at zero for balanced generalization.
+
+```json
+{
+  "summary": "Scale W1 by 1.22 to sharpen calibration on high-precision sentiment features, dampen context-dependent words (best, beautifully, performance(s), documentary, welcome, original, project, broad negations), and strengthen reliable negative cues (without, tv, half, lack, nothing).",
+  "ops": [
+    {
+      "param": "W1",
+      "op": "scale",
+      "rows": "all",
+      "cols": "all",
+      "value": 1.22
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [0, 1],
+      "cols": ["best", "beautifully", "performances", "performance", "documentary", "welcome", "original", "film"],
+      "value": [
+        [-0.35, -1.40, -0.45, -0.20, -0.30, -0.05, -0.15, -0.15],
+        [0.35, 1.40, 0.45, 0.20, 0.30, 0.05, 0.15, 0.15]
+      ]
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [0, 1],
+      "cols": ["project", "not", "just", "never", "n't", "movie", "without", "tv", "half", "lack", "nothing"],
+      "value": [
+        [0.05, 0.25, 0.20, 0.25, 0.42, 0.15, 0.80, 1.15, 0.55, 1.65, 1.45],
+        [-0.05, -0.25, -0.20, -0.25, -0.42, -0.15, -0.80, -1.15, -0.55, -1.65, -1.45]
+      ]
+    }
+  ]
+}
+```

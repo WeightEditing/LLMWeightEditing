@@ -1,0 +1,34 @@
+{
+ "round": 1,
+ "arch": "logreg",
+ "ce_before": 0.6986874676863121,
+ "prompt_sha256": "e9b7449bac4e792b67fca0de860ac398ccb3145113b06eb306de950647a21407",
+ "prompt_chars": 12965,
+ "editor_model": "gemini-4-neon",
+ "editor_effort": "medium",
+ "wall_s": 80.2704210281372,
+ "attempts": 1,
+ "stop_reason": "STOP",
+ "models": [
+  "gemini-4-neon"
+ ],
+ "usage": {
+  "input_tokens": 6767,
+  "cache_creation_input_tokens": null,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 13626,
+  "thinking_tokens": 11257
+ },
+ "cost_usd": 0.224691,
+ "tools": null,
+ "max_tool_calls": null,
+ "num_turns": 1,
+ "tool_calls": 0,
+ "ce_candidate": 0.5888330265829624,
+ "summary": "Zero out random initial weights and bias, then initialize W1 symmetrically across 256 features using tiered movie-review sentiment polarity weights.",
+ "error": null,
+ "n_params_changed": 514,
+ "n_ops": 26,
+ "outcome": "accepted",
+ "ce_after": 0.5888330265829624
+}

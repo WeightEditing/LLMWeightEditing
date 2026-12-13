@@ -1,0 +1,34 @@
+{
+ "round": 2,
+ "arch": "attn640",
+ "ce_before": 0.4983457376453425,
+ "prompt_sha256": "f0bf07d463ad8bbb0996e37ea3bdb2b2dd42b79cb1786e63bd95cfdc3972fd8f",
+ "prompt_chars": 54612,
+ "editor_model": "gemini-4-neon",
+ "editor_effort": "medium",
+ "wall_s": 93.5540919303894,
+ "attempts": 1,
+ "stop_reason": "STOP",
+ "models": [
+  "gemini-4-neon"
+ ],
+ "usage": {
+  "input_tokens": 40849,
+  "cache_creation_input_tokens": null,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 15107,
+  "thinking_tokens": 12917
+ },
+ "cost_usd": 0.349152,
+ "tools": null,
+ "max_tool_calls": null,
+ "num_turns": 1,
+ "tool_calls": 0,
+ "ce_candidate": 0.495109448092113,
+ "summary": "Dampen extreme spurious polarities on high-frequency neutral words and [UNK], realign inverted/weak sentiment words along the effective sentiment axis, and apply mild logit calibration.",
+ "error": null,
+ "n_params_changed": 298,
+ "n_ops": 16,
+ "outcome": "accepted",
+ "ce_after": 0.495109448092113
+}

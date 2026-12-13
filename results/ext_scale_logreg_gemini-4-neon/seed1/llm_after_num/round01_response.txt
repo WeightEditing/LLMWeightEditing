@@ -1,0 +1,28 @@
+The current classifier is noticeably under-confident (heavily shrunk): even the highest-loss misclassification has probability only 0.781, and the 89 correctly classified sentences average ~0.62 predicted probability, yielding a high cross-entropy (0.5923) relative to its 69.5% accuracy. Estimating the first and second derivatives of cross-entropy with respect to a global logit scale indicates an optimal scaling factor around 1.8x on `W1` (leaving `b1` unchanged since it already matches the slight positive prior).
+
+In addition to scaling `W1` by 1.8, several unambiguously sentiment-bearing features are severely underweighted or mis-signed (`clever`, `excellent`, `engaging`, `hilarious`, `great`, `lacks`, `lack`, `cliches`, `boring`, `worst`, `without`, `never`). We set these to clean, symmetric sentiment weights after scaling.
+
+```json
+{
+  "summary": "Scale W1 by 1.8 to fix under-confidence and set stronger, properly signed weights on clearly underweighted sentiment words.",
+  "ops": [
+    {
+      "param": "W1",
+      "op": "scale",
+      "rows": "all",
+      "cols": "all",
+      "value": 1.8
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [0, 1],
+      "cols": ["clever", "excellent", "engaging", "hilarious", "great", "lacks", "lack", "cliches", "boring", "worst", "without", "never"],
+      "value": [
+        [-0.55, -0.85, -0.65, -0.75, -0.80, 0.65, 0.65, 0.65, 0.85, 0.95, 0.25, 0.15],
+        [ 0.55,  0.85,  0.65,  0.75,  0.80,-0.65,-0.65,-0.65,-0.85,-0.95,-0.25,-0.15]
+      ]
+    }
+  ]
+}
+```

@@ -1,0 +1,33 @@
+In Round 3, I refine calibration and lexicon weights without altering the working position-local negation attention:
+
+1. **Earlier positive saturation (`b1`, `W2`)**: The highest-loss errors are overconfident false positives (`P(pos) ~ 0.85`) on short or concessive negative sentences containing a single positive word. Shifting the positive saturation threshold `b1[3]` from `-0.20` to `-0.15` (and `b1[5]` to `-0.18`) with `W2[:, 3/5] = ±3.2` curbs single-word overconfidence while preserving strong confidence when multiple sentiment cues align.
+2. **Negation base penalty**: Reducing the standalone negative weight of `n't`, `not`, and `never` from `0.35` to `0.25` (keeping `d2 = 1.0` so attention still flips negated positives strongly) reduces false negatives when negations appear in positive sentences without negating a positive cue.
+3. **Lexicon cleanup and expansion (`E`)**: Moderating overweighted/ambiguous negative tokens (`damned`, `fat`, `downright`, `fall`, `impossible`, `weird`, `goofy`, `dry`, `lost`, `dead`, `sad`, `strange`, `sentimental`), slightly tempering `best` and `welcome`, and adding missing review cues (`episode`, `mile`, `gone`, `bag`, `occasionally`, `short`, `largely`, `probably`, `effort`, `remains`, `impact`, `different`, `ride`).
+
+```json
+{
+  "summary": "Lower positive saturation threshold to curb false-positive overconfidence, soften standalone negation penalties, moderate overweighted ambiguous words, and add missing review sentiment cues.",
+  "ops": [
+    {"param": "b1", "op": "set", "idx": [3, 5], "value": [-0.15, -0.18]},
+    {"param": "W2", "op": "set", "rows": [0, 1], "cols": [3, 5], "value": [[3.2, -3.2], [-3.2, 3.2]]},
+    {"op": "set", "tensor": "E", "tokens": ["n't", "not", "never"], "dim": [1, 5], "value": 0.25},
+    {"op": "set", "tensor": "E", "tokens": ["damned", "fat"], "dim": [1, 5], "value": 0.0},
+    {"op": "set", "tensor": "E", "tokens": ["downright", "strange"], "dim": [1, 5], "value": 0.35},
+    {"op": "set", "tensor": "E", "tokens": ["fall", "goofy", "sentimental"], "dim": [1, 5], "value": 0.45},
+    {"op": "set", "tensor": "E", "tokens": ["impossible", "dry"], "dim": [1, 5], "value": 0.5},
+    {"op": "set", "tensor": "E", "tokens": ["weird"], "dim": [1, 5], "value": 0.55},
+    {"op": "set", "tensor": "E", "tokens": ["lost", "dead"], "dim": [1, 5], "value": 0.6},
+    {"op": "set", "tensor": "E", "tokens": ["sad"], "dim": [1, 5], "value": 0.3},
+    {"op": "set", "tensor": "E", "tokens": ["best"], "dim": [0, 3], "value": 0.85},
+    {"op": "set", "tensor": "E", "tokens": ["welcome"], "dim": [0, 3], "value": 0.45},
+    {"op": "set", "tensor": "E", "tokens": ["episode"], "dim": [1, 5], "value": 0.45},
+    {"op": "set", "tensor": "E", "tokens": ["mile"], "dim": [1, 5], "value": 0.4},
+    {"op": "set", "tensor": "E", "tokens": ["gone", "bag"], "dim": [1, 5], "value": 0.35},
+    {"op": "set", "tensor": "E", "tokens": ["occasionally"], "dim": [1, 5], "value": 0.3},
+    {"op": "set", "tensor": "E", "tokens": ["short", "largely"], "dim": [1, 5], "value": 0.25},
+    {"op": "set", "tensor": "E", "tokens": ["probably", "effort"], "dim": [1, 5], "value": 0.2},
+    {"op": "set", "tensor": "E", "tokens": ["remains", "impact"], "dim": [0, 3], "value": 0.3},
+    {"op": "set", "tensor": "E", "tokens": ["different", "ride"], "dim": [0, 3], "value": 0.25}
+  ]
+}
+```

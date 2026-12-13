@@ -1,0 +1,34 @@
+{
+ "round": 3,
+ "arch": "mlp",
+ "ce_before": 0.5721749032484668,
+ "prompt_sha256": "ba1a17ccfea88ae91edc5b505f94720527646bc3e08093ed25270bdda52c1ef0",
+ "prompt_chars": 36270,
+ "editor_model": "gemini-4-neon",
+ "editor_effort": "medium",
+ "wall_s": 143.5948748588562,
+ "attempts": 1,
+ "stop_reason": "STOP",
+ "models": [
+  "gemini-4-neon"
+ ],
+ "usage": {
+  "input_tokens": 398323,
+  "cache_creation_input_tokens": null,
+  "cache_read_input_tokens": 341575,
+  "output_tokens": 18433,
+  "thinking_tokens": 11426
+ },
+ "cost_usd": 0.497975,
+ "tools": "numpy",
+ "max_tool_calls": 8,
+ "num_turns": 10,
+ "tool_calls": 9,
+ "ce_candidate": 0.550437698005023,
+ "summary": "Calibrate logit temperature (~1.35x) with tighter soft saturation in h6/h7, widen the negation-trigger safety margin in h2-h5, and apply conservative generalizable lexicon refinements.",
+ "error": null,
+ "n_params_changed": 107,
+ "n_ops": 7,
+ "outcome": "accepted",
+ "ce_after": 0.550437698005023
+}

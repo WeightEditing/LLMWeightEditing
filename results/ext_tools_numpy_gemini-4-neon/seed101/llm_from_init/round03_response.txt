@@ -1,0 +1,69 @@
+### Reasoning
+1. **Global probability calibration**: Comparing the exact gradient $\frac{d\text{CE}}{ds}$ on the 16 highest-loss errors ($+6.55$) and the 23 low-margin unshown errors ($\approx +1.38$) against the 83 non-empty correctly classified sentences (average CE $\approx 0.43$, $\frac{d\text{CE}}{ds} \approx -16$) shows the classifier is under-confident overall. Scaling `W2` up by `1.25x` sharpens well-calibrated logits without shifting decision boundaries.
+2. **Targeted lexicon refinements**:
+   - Soften standalone contrast/hedging negations (`never`, `not`, `n't`, `just`) and near-neutral words (`watching`, `project`) that frequently appear in positive reviews ("never boring", "may not X, but Y"), while increasing `not`'s weight in the negated-positive gate (`h2-h3`) from `0.70` to `0.80` so negated positives still flip cleanly.
+   - Moderate positive words commonly used in concessive or idiomatic negative reviews (`best` in "at best", `beautifully` in "beautifully shot, but...", `engaging`, `clever` in "too clever", `original` in sequel comparisons, `love`, `welcome` in "wears out her welcome", `performances`/`performance`, `study`).
+3. **Interaction gates**:
+   - Strengthen the double-negative gate (`h5-h7`) in `W2` to `[4.0, -4.0, -4.0]` so `never boring`/`never dull`/`not bad` actually neutralize instead of remaining negative.
+   - Add a modest `not`/`n't`/`'s not` + `just` soft-AND gate in `h11-h13` (`W2 = [2.2, -2.2, -2.2]`) to cancel the double-negative linear penalty on positive framings like "not just a comedy".
+
+```json
+{
+  "summary": "Calibrate overall logit scale by 1.25x in W2, soften standalone contrast negations and concessive/idiomatic positive weights, strengthen the double-negative gate in h5-h7, and add a not+just positive framing gate in h11-h13.",
+  "ops": [
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [0, 1],
+      "cols": [
+        "never", "not", "n't", "just", "watching", "project",
+        "best", "beautifully", "engaging", "clever", "original",
+        "love", "welcome", "performances", "performance", "study"
+      ],
+      "value": [
+        [-0.50, -0.35, -0.75, -0.35, -0.10, -0.20, 0.55, 1.60, 1.60, 0.85, 0.50, 0.55, 0.30, 0.45, 0.25, 0.10],
+        [ 0.50,  0.35,  0.75,  0.35,  0.10,  0.20, -0.55, -1.60, -1.60, -0.85, -0.50, -0.55, -0.30, -0.45, -0.25, -0.10]
+      ]
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [2, 3],
+      "cols": ["not"],
+      "value": 0.80
+    },
+    {
+      "param": "b1",
+      "op": "set",
+      "idx": [11, 12, 13],
+      "value": -0.35
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [11, 12],
+      "cols": ["not", "n't", "'s not"],
+      "value": [
+        [1.0, 1.0, 0.7],
+        [1.0, 1.0, 0.7]
+      ]
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [11, 13],
+      "cols": ["just"],
+      "value": 1.0
+    },
+    {
+      "param": "W2",
+      "op": "set",
+      "rows": [1],
+      "cols": "all",
+      "value": [
+        [1.25, -1.25, -4.75, 4.75, 4.75, 4.0, -4.0, -4.0, -4.0, 4.0, 4.0, 2.2, -2.2, -2.2, 0.0, 0.0]
+      ]
+    }
+  ]
+}
+```

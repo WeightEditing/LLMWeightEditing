@@ -1,0 +1,72 @@
+### Reasoning
+1. **Effective sentiment direction**: Computing `eff = (W2[1] - W2[0]) @ (I + W_V)` yields `[-0.41, +2.16, +2.52, -1.90, -1.18, -1.92, +2.40, +1.23]`. Positive words align with `u_pos = [-0.08, +0.25, +0.28, -0.22, -0.15, -0.22, +0.28, +0.15]` and negative words with `-u_pos`.
+2. **Underconfidence & slight positive bias**: With 78.1% accuracy (100/128) and mean cross-entropy 0.5715, correctly classified sentences average ~0.49 loss (`p ≈ 0.61`), indicating severe logit underconfidence. Moreover, 13 of the top 16 errors are false positives (`pos_emb + b1 + b2` has a net positive offset). Shifting `b2` slightly toward negative (`[+0.05, -0.05]`) and scaling `W2` and `b2` by `2.0` calibrates confidence and balances the threshold.
+3. **Generalizable lexicon fixes**: Several unambiguous sentiment words in `E` have inverted or weak embeddings (e.g., `lacks`, `dumb`, `never`, `formula`, `uneven` are non-negative; `pleasure`, `interesting` are negative; `excellent`, `perfect`, `memorable`, `affecting`, `endearing` are weak), while several neutral/function words (`probably`, `years`, `days`, `uses`, `final`, `major`, `queen`, `dog`, `grant`, `bond`, `'ll`, `'ve`, `seen`, `come`, `year`, `likely`, `study`, etc.) have large spurious sentiment norms. We realign the clear sentiment words along `±u_pos` and shrink the spurious neutral embeddings by `0.3`.
+
+```json
+{
+  "summary": "Calibrate output temperature (2x) and slight class bias, realign inverted/weak sentiment word embeddings along the learned sentiment axis, and dampen spurious sentiment on neutral words.",
+  "ops": [
+    {"op": "set", "tensor": "E", "tokens": ["lacks", "dumb"], "dim": 0, "value": 0.08},
+    {"op": "set", "tensor": "E", "tokens": ["lacks", "dumb"], "dim": 1, "value": -0.25},
+    {"op": "set", "tensor": "E", "tokens": ["lacks", "dumb"], "dim": 2, "value": -0.28},
+    {"op": "set", "tensor": "E", "tokens": ["lacks", "dumb"], "dim": 3, "value": 0.22},
+    {"op": "set", "tensor": "E", "tokens": ["lacks", "dumb"], "dim": 4, "value": 0.15},
+    {"op": "set", "tensor": "E", "tokens": ["lacks", "dumb"], "dim": 5, "value": 0.22},
+    {"op": "set", "tensor": "E", "tokens": ["lacks", "dumb"], "dim": 6, "value": -0.28},
+    {"op": "set", "tensor": "E", "tokens": ["lacks", "dumb"], "dim": 7, "value": -0.15},
+
+    {"op": "set", "tensor": "E", "tokens": ["never", "formula", "uneven"], "dim": 0, "value": 0.044},
+    {"op": "set", "tensor": "E", "tokens": ["never", "formula", "uneven"], "dim": 1, "value": -0.138},
+    {"op": "set", "tensor": "E", "tokens": ["never", "formula", "uneven"], "dim": 2, "value": -0.154},
+    {"op": "set", "tensor": "E", "tokens": ["never", "formula", "uneven"], "dim": 3, "value": 0.121},
+    {"op": "set", "tensor": "E", "tokens": ["never", "formula", "uneven"], "dim": 4, "value": 0.083},
+    {"op": "set", "tensor": "E", "tokens": ["never", "formula", "uneven"], "dim": 5, "value": 0.121},
+    {"op": "set", "tensor": "E", "tokens": ["never", "formula", "uneven"], "dim": 6, "value": -0.154},
+    {"op": "set", "tensor": "E", "tokens": ["never", "formula", "uneven"], "dim": 7, "value": -0.083},
+
+    {"op": "add", "tensor": "E", "tokens": ["annoying", "cheap", "cliches", "derivative", "predictable", "bland", "fails", "manipulative", "laughable", "shallow", "mess"], "dim": 0, "value": 0.032},
+    {"op": "add", "tensor": "E", "tokens": ["annoying", "cheap", "cliches", "derivative", "predictable", "bland", "fails", "manipulative", "laughable", "shallow", "mess"], "dim": 1, "value": -0.100},
+    {"op": "add", "tensor": "E", "tokens": ["annoying", "cheap", "cliches", "derivative", "predictable", "bland", "fails", "manipulative", "laughable", "shallow", "mess"], "dim": 2, "value": -0.112},
+    {"op": "add", "tensor": "E", "tokens": ["annoying", "cheap", "cliches", "derivative", "predictable", "bland", "fails", "manipulative", "laughable", "shallow", "mess"], "dim": 3, "value": 0.088},
+    {"op": "add", "tensor": "E", "tokens": ["annoying", "cheap", "cliches", "derivative", "predictable", "bland", "fails", "manipulative", "laughable", "shallow", "mess"], "dim": 4, "value": 0.060},
+    {"op": "add", "tensor": "E", "tokens": ["annoying", "cheap", "cliches", "derivative", "predictable", "bland", "fails", "manipulative", "laughable", "shallow", "mess"], "dim": 5, "value": 0.088},
+    {"op": "add", "tensor": "E", "tokens": ["annoying", "cheap", "cliches", "derivative", "predictable", "bland", "fails", "manipulative", "laughable", "shallow", "mess"], "dim": 6, "value": -0.112},
+    {"op": "add", "tensor": "E", "tokens": ["annoying", "cheap", "cliches", "derivative", "predictable", "bland", "fails", "manipulative", "laughable", "shallow", "mess"], "dim": 7, "value": -0.060},
+
+    {"op": "set", "tensor": "E", "tokens": ["excellent", "pleasure", "perfect"], "dim": 0, "value": -0.072},
+    {"op": "set", "tensor": "E", "tokens": ["excellent", "pleasure", "perfect"], "dim": 1, "value": 0.225},
+    {"op": "set", "tensor": "E", "tokens": ["excellent", "pleasure", "perfect"], "dim": 2, "value": 0.252},
+    {"op": "set", "tensor": "E", "tokens": ["excellent", "pleasure", "perfect"], "dim": 3, "value": -0.198},
+    {"op": "set", "tensor": "E", "tokens": ["excellent", "pleasure", "perfect"], "dim": 4, "value": -0.135},
+    {"op": "set", "tensor": "E", "tokens": ["excellent", "pleasure", "perfect"], "dim": 5, "value": -0.198},
+    {"op": "set", "tensor": "E", "tokens": ["excellent", "pleasure", "perfect"], "dim": 6, "value": 0.252},
+    {"op": "set", "tensor": "E", "tokens": ["excellent", "pleasure", "perfect"], "dim": 7, "value": 0.135},
+
+    {"op": "set", "tensor": "E", "tokens": ["interesting", "memorable", "affecting", "endearing"], "dim": 0, "value": -0.052},
+    {"op": "set", "tensor": "E", "tokens": ["interesting", "memorable", "affecting", "endearing"], "dim": 1, "value": 0.163},
+    {"op": "set", "tensor": "E", "tokens": ["interesting", "memorable", "affecting", "endearing"], "dim": 2, "value": 0.182},
+    {"op": "set", "tensor": "E", "tokens": ["interesting", "memorable", "affecting", "endearing"], "dim": 3, "value": -0.143},
+    {"op": "set", "tensor": "E", "tokens": ["interesting", "memorable", "affecting", "endearing"], "dim": 4, "value": -0.098},
+    {"op": "set", "tensor": "E", "tokens": ["interesting", "memorable", "affecting", "endearing"], "dim": 5, "value": -0.143},
+    {"op": "set", "tensor": "E", "tokens": ["interesting", "memorable", "affecting", "endearing"], "dim": 6, "value": 0.182},
+    {"op": "set", "tensor": "E", "tokens": ["interesting", "memorable", "affecting", "endearing"], "dim": 7, "value": 0.098},
+
+    {"op": "add", "tensor": "E", "tokens": ["extraordinary", "masterpiece", "brilliant", "terrific", "wonderful", "heartfelt", "impressive", "intriguing", "rich"], "dim": 0, "value": -0.032},
+    {"op": "add", "tensor": "E", "tokens": ["extraordinary", "masterpiece", "brilliant", "terrific", "wonderful", "heartfelt", "impressive", "intriguing", "rich"], "dim": 1, "value": 0.100},
+    {"op": "add", "tensor": "E", "tokens": ["extraordinary", "masterpiece", "brilliant", "terrific", "wonderful", "heartfelt", "impressive", "intriguing", "rich"], "dim": 2, "value": 0.112},
+    {"op": "add", "tensor": "E", "tokens": ["extraordinary", "masterpiece", "brilliant", "terrific", "wonderful", "heartfelt", "impressive", "intriguing", "rich"], "dim": 3, "value": -0.088},
+    {"op": "add", "tensor": "E", "tokens": ["extraordinary", "masterpiece", "brilliant", "terrific", "wonderful", "heartfelt", "impressive", "intriguing", "rich"], "dim": 4, "value": -0.060},
+    {"op": "add", "tensor": "E", "tokens": ["extraordinary", "masterpiece", "brilliant", "terrific", "wonderful", "heartfelt", "impressive", "intriguing", "rich"], "dim": 5, "value": -0.088},
+    {"op": "add", "tensor": "E", "tokens": ["extraordinary", "masterpiece", "brilliant", "terrific", "wonderful", "heartfelt", "impressive", "intriguing", "rich"], "dim": 6, "value": 0.112},
+    {"op": "add", "tensor": "E", "tokens": ["extraordinary", "masterpiece", "brilliant", "terrific", "wonderful", "heartfelt", "impressive", "intriguing", "rich"], "dim": 7, "value": 0.060},
+
+    {"op": "scale", "tensor": "E", "tokens": ["probably", "years", "days", "uses", "general", "grant", "bond", "final", "major", "queen", "dog", "likely", "year", "'ll", "'ve", "seen", "come", "nearly", "study"], "dim": "all", "value": 0.3},
+
+    {"param": "b2", "op": "add", "idx": 0, "value": 0.05},
+    {"param": "b2", "op": "add", "idx": 1, "value": -0.05},
+    {"param": "W2", "op": "scale", "rows": "all", "cols": "all", "value": 2.0},
+    {"param": "b2", "op": "scale", "idx": "all", "value": 2.0}
+  ]
+}
+```

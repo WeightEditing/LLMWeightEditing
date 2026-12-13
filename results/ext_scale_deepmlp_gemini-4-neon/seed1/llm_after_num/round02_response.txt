@@ -1,0 +1,41 @@
+The remaining misclassified feedback sentences show several neutral/function words that still carry strong overfit polarity weights (`study`, `recent`, `probably`, `come`, `'ve seen`, `seen`, `'ll`, `watching`, `movies`, `film`, `plot`), as well as `never` (a negation word with net positive weights) and `classic` (strongly negative in W1). Additionally, `without` is still weakly negative with a wrong-sign weight on `h14`.
+
+This patch:
+1. Scales down overfit weights on neutral words (`study`, `recent`, `probably`, `come`, `'ve seen`, `seen`, `'ll`, `watching`, `never`, `classic` by 0.2; `movies` by 0.25; `film` and `plot` by 0.5).
+2. Adds a modest negative polarity shift (`0.04` along the layer-1 negative axis) to `without`.
+
+```json
+{
+  "summary": "Shrink overfit weights on neutral/mis-signed words (study, recent, probably, come, 've seen, seen, 'll, watching, never, classic, movies, film, plot) and slightly strengthen the negative polarity of without.",
+  "ops": [
+    {
+      "param": "W1",
+      "op": "scale",
+      "rows": "all",
+      "cols": ["study", "recent", "probably", "come", "'ve seen", "seen", "'ll", "watching", "never", "classic"],
+      "value": 0.2
+    },
+    {
+      "param": "W1",
+      "op": "scale",
+      "rows": "all",
+      "cols": ["movies"],
+      "value": 0.25
+    },
+    {
+      "param": "W1",
+      "op": "scale",
+      "rows": "all",
+      "cols": ["film", "plot"],
+      "value": 0.5
+    },
+    {
+      "param": "W1",
+      "op": "add",
+      "rows": "all",
+      "cols": ["without"],
+      "value": [[-0.04], [-0.04], [0.04], [0.04], [-0.04], [-0.04], [-0.04], [0.04], [0.04], [-0.04], [-0.04], [-0.04], [0.04], [-0.04], [0.04], [0.04]]
+    }
+  ]
+}
+```

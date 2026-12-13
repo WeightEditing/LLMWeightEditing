@@ -1,0 +1,803 @@
+[2026-12-13T08:09:55Z] Overnight runner started in /Users/mishazher/Projects/NLP/FinalProject (PID 9608)
+[2026-12-13T08:09:55Z] === START: Step 1/6: Option C pilot (mlp, no tools, k_init=3, k_post=2) ===
+[2026-12-13T08:09:55Z] CMD: /Users/mishazher/Projects/NLP/FinalProject/.venv/bin/python scripts/run_editing.py pilot --arch mlp --k-init 3 --k-post 2 --editor gemini --editor-model gemini-4-neon --editor-thinking medium --max-workers 1
+arch=mlp 6 trajectories (K_init=3, K_post=2, lr=0.0003, wd=0.01, G=1000, workers=1) -> /Users/mishazher/Projects/NLP/FinalProject/results/pilot_gemini-4-neon
+[seed100/llm_from_init] round 1/3: accepted CE 0.6994 -> 0.5814 (changed 4146, 91s, $0.31)
+[seed100/llm_from_init] round 2/3: accepted CE 0.5814 -> 0.5620 (changed 199, 110s, $0.35)
+[seed100/llm_from_init] round 3/3: accepted CE 0.5620 -> 0.5417 (changed 67, 94s, $0.30)
+DONE /Users/mishazher/Projects/NLP/FinalProject/results/pilot_gemini-4-neon/seed100/llm_from_init
+[seed100/llm_after_num] round 1/2: accepted CE 0.5388 -> 0.5040 (changed 736, 117s, $0.37)
+[seed100/llm_after_num] round 2/2: accepted CE 0.5040 -> 0.4884 (changed 562, 84s, $0.29)
+DONE /Users/mishazher/Projects/NLP/FinalProject/results/pilot_gemini-4-neon/seed100/llm_after_num
+[seed101/llm_from_init] round 1/3: accepted CE 0.7006 -> 0.6044 (changed 4146, 92s, $0.32)
+[seed101/llm_from_init] round 2/3: accepted CE 0.6044 -> 0.5544 (changed 452, 94s, $0.30)
+[seed101/llm_from_init] round 3/3: rejected CE 0.5544 -> 0.5544 (changed 234, 91s, $0.31)
+DONE /Users/mishazher/Projects/NLP/FinalProject/results/pilot_gemini-4-neon/seed101/llm_from_init
+[seed101/llm_after_num] round 1/2: accepted CE 0.5338 -> 0.5091 (changed 610, 141s, $0.42)
+[seed101/llm_after_num] round 2/2: accepted CE 0.5091 -> 0.4938 (changed 194, 67s, $0.25)
+DONE /Users/mishazher/Projects/NLP/FinalProject/results/pilot_gemini-4-neon/seed101/llm_after_num
+[seed102/llm_from_init] round 1/3: accepted CE 0.7093 -> 0.6020 (changed 4146, 86s, $0.30)
+[seed102/llm_from_init] round 2/3: accepted CE 0.6020 -> 0.5874 (changed 174, 85s, $0.29)
+[seed102/llm_from_init] round 3/3: accepted CE 0.5874 -> 0.5669 (changed 42, 79s, $0.28)
+DONE /Users/mishazher/Projects/NLP/FinalProject/results/pilot_gemini-4-neon/seed102/llm_from_init
+[seed102/llm_after_num] round 1/2: accepted CE 0.5407 -> 0.5170 (changed 880, 127s, $0.41)
+[seed102/llm_after_num] round 2/2: rejected CE 0.5170 -> 0.5170 (changed 768, 71s, $0.26)
+DONE /Users/mishazher/Projects/NLP/FinalProject/results/pilot_gemini-4-neon/seed102/llm_after_num
+total wall 1431s
+[2026-12-13T08:33:48Z] === DONE: Step 1/6: Option C pilot (mlp, no tools, k_init=3, k_post=2) (status 0) ===
+[2026-12-13T08:33:48Z] === START: Step 2/6: Option C pilot (mlp, numpy max-tool-calls=8, k_init=3, k_post=2) ===
+[2026-12-13T08:33:48Z] CMD: /Users/mishazher/Projects/NLP/FinalProject/.venv/bin/python scripts/run_editing.py pilot --arch mlp --tools numpy --max-tool-calls 8 --k-init 3 --k-post 2 --editor gemini --editor-model gemini-4-neon --editor-thinking medium --max-workers 1
+arch=mlp 6 trajectories (K_init=3, K_post=2, lr=0.0003, wd=0.01, G=1000, workers=1) -> /Users/mishazher/Projects/NLP/FinalProject/results/ext_tools_numpy_gemini-4-neon
+[seed100/llm_from_init] round 1/3: accepted CE 0.6994 -> 0.6110 (changed 4146, 195s, $0.68)
+[seed100/llm_from_init] round 2/3: accepted CE 0.6110 -> 0.5722 (changed 325, 189s, $0.60)
+[seed100/llm_from_init] round 3/3: accepted CE 0.5722 -> 0.5504 (changed 107, 144s, $0.50)
+DONE /Users/mishazher/Projects/NLP/FinalProject/results/ext_tools_numpy_gemini-4-neon/seed100/llm_from_init
+[seed100/llm_after_num] round 1/2: rejected CE 0.5388 -> 0.5388 (changed 1744, 227s, $0.73)
+[seed100/llm_after_num] round 2/2: accepted CE 0.5388 -> 0.5193 (changed 544, 164s, $0.57)
+DONE /Users/mishazher/Projects/NLP/FinalProject/results/ext_tools_numpy_gemini-4-neon/seed100/llm_after_num
+[seed101/llm_from_init] round 1/3: accepted CE 0.7006 -> 0.6054 (changed 4146, 176s, $0.60)
+[seed101/llm_from_init] round 2/3: accepted CE 0.6054 -> 0.5788 (changed 318, 176s, $0.61)
+[seed101/llm_from_init] round 3/3: accepted CE 0.5788 -> 0.5600 (changed 59, 144s, $0.49)
+DONE /Users/mishazher/Projects/NLP/FinalProject/results/ext_tools_numpy_gemini-4-neon/seed101/llm_from_init
+[seed101/llm_after_num] round 1/2: accepted CE 0.5338 -> 0.5092 (changed 688, 176s, $0.55)
+[seed101/llm_after_num] round 2/2: accepted CE 0.5092 -> 0.5074 (changed 1104, 154s, $0.54)
+DONE /Users/mishazher/Projects/NLP/FinalProject/results/ext_tools_numpy_gemini-4-neon/seed101/llm_after_num
+[seed102/llm_from_init] round 1/3: accepted CE 0.7093 -> 0.5862 (changed 4146, 212s, $0.75)
+[seed102/llm_from_init] round 2/3: rejected CE 0.5862 -> 0.5862 (changed 282, 233s, $0.76)
+[seed102/llm_from_init] round 3/3: accepted CE 0.5862 -> 0.5627 (changed 66, 144s, $0.49)
+DONE /Users/mishazher/Projects/NLP/FinalProject/results/ext_tools_numpy_gemini-4-neon/seed102/llm_from_init
+[seed102/llm_after_num] round 1/2: accepted CE 0.5407 -> 0.5352 (changed 1376, 201s, $0.64)
+[seed102/llm_after_num] round 2/2: accepted CE 0.5352 -> 0.5205 (changed 418, 118s, $0.40)
+DONE /Users/mishazher/Projects/NLP/FinalProject/results/ext_tools_numpy_gemini-4-neon/seed102/llm_after_num
+total wall 2653s
+[2026-12-13T09:18:03Z] === DONE: Step 2/6: Option C pilot (mlp, numpy max-tool-calls=8, k_init=3, k_post=2) (status 0) ===
+[2026-12-13T09:18:03Z] === START: Step 3/6: Option B Rung 1 (logreg, k_init=3, k_post=2) ===
+[2026-12-13T09:18:03Z] CMD: /Users/mishazher/Projects/NLP/FinalProject/.venv/bin/python scripts/run_editing.py main --arch logreg --k-init 3 --k-post 2 --editor gemini --editor-model gemini-4-neon --editor-thinking medium --max-workers 1
+arch=logreg 10 trajectories (K_init=3, K_post=2, lr=0.001, wd=0, G=1000, workers=1) -> /Users/mishazher/Projects/NLP/FinalProject/results/ext_scale_logreg_gemini-4-neon
+[seed0/llm_from_init] round 1/3: accepted CE 0.6946 -> 0.5960 (changed 514, 76s, $0.20)
+[seed0/llm_from_init] round 2/3: accepted CE 0.5960 -> 0.5405 (changed 144, 71s, $0.19)
+[seed0/llm_from_init] round 3/3: accepted CE 0.5405 -> 0.5081 (changed 196, 72s, $0.22)
+DONE /Users/mishazher/Projects/NLP/FinalProject/results/ext_scale_logreg_gemini-4-neon/seed0/llm_from_init
+[seed0/llm_after_num] round 1/2: accepted CE 0.5925 -> 0.5357 (changed 512, 93s, $0.24)
+[seed0/llm_after_num] round 2/2: accepted CE 0.5357 -> 0.4932 (changed 510, 70s, $0.22)
+DONE /Users/mishazher/Projects/NLP/FinalProject/results/ext_scale_logreg_gemini-4-neon/seed0/llm_after_num
+[seed1/llm_from_init] round 1/3: accepted CE 0.6915 -> 0.6022 (changed 514, 73s, $0.20)
+[seed1/llm_from_init] round 2/3: accepted CE 0.6022 -> 0.5605 (changed 320, 59s, $0.16)
+[seed1/llm_from_init] round 3/3: accepted CE 0.5605 -> 0.5282 (changed 322, 61s, $0.17)
+DONE /Users/mishazher/Projects/NLP/FinalProject/results/ext_scale_logreg_gemini-4-neon/seed1/llm_from_init
+[seed1/llm_after_num] round 1/2: accepted CE 0.5923 -> 0.5509 (changed 512, 76s, $0.22)
+[seed1/llm_after_num] round 2/2: accepted CE 0.5509 -> 0.5307 (changed 512, 73s, $0.19)
+DONE /Users/mishazher/Projects/NLP/FinalProject/results/ext_scale_logreg_gemini-4-neon/seed1/llm_after_num
+[seed2/llm_from_init] round 1/3: accepted CE 0.6987 -> 0.5888 (changed 514, 80s, $0.22)
+[seed2/llm_from_init] round 2/3: accepted CE 0.5888 -> 0.5403 (changed 252, 70s, $0.19)
+[seed2/llm_from_init] round 3/3: accepted CE 0.5403 -> 0.5121 (changed 188, 46s, $0.13)
+DONE /Users/mishazher/Projects/NLP/FinalProject/results/ext_scale_logreg_gemini-4-neon/seed2/llm_from_init
+[seed2/llm_after_num] round 1/2: accepted CE 0.5919 -> 0.5452 (changed 512, 87s, $0.24)
+[seed2/llm_after_num] round 2/2: accepted CE 0.5452 -> 0.5278 (changed 128, 58s, $0.16)
+DONE /Users/mishazher/Projects/NLP/FinalProject/results/ext_scale_logreg_gemini-4-neon/seed2/llm_after_num
+[seed3/llm_from_init] round 1/3: accepted CE 0.6920 -> 0.5934 (changed 514, 59s, $0.16)
+[seed3/llm_from_init] round 2/3: accepted CE 0.5934 -> 0.5575 (changed 172, 64s, $0.17)
+[seed3/llm_from_init] round 3/3: accepted CE 0.5575 -> 0.5351 (changed 168, 63s, $0.17)
+DONE /Users/mishazher/Projects/NLP/FinalProject/results/ext_scale_logreg_gemini-4-neon/seed3/llm_from_init
+[seed3/llm_after_num] round 1/2: accepted CE 0.5906 -> 0.5473 (changed 512, 67s, $0.18)
+[seed3/llm_after_num] round 2/2: accepted CE 0.5473 -> 0.5156 (changed 510, 78s, $0.21)
+DONE /Users/mishazher/Projects/NLP/FinalProject/results/ext_scale_logreg_gemini-4-neon/seed3/llm_after_num
+[seed4/llm_from_init] round 1/3: accepted CE 0.6902 -> 0.5934 (changed 514, 65s, $0.17)
+[seed4/llm_from_init] round 2/3: accepted CE 0.5934 -> 0.5442 (changed 322, 63s, $0.17)
+[seed4/llm_from_init] round 3/3: accepted CE 0.5442 -> 0.5200 (changed 298, 63s, $0.16)
+DONE /Users/mishazher/Projects/NLP/FinalProject/results/ext_scale_logreg_gemini-4-neon/seed4/llm_from_init
+[seed4/llm_after_num] round 1/2: accepted CE 0.5898 -> 0.5412 (changed 512, 95s, $0.25)
+[seed4/llm_after_num] round 2/2: accepted CE 0.5412 -> 0.5302 (changed 160, 74s, $0.20)
+DONE /Users/mishazher/Projects/NLP/FinalProject/results/ext_scale_logreg_gemini-4-neon/seed4/llm_after_num
+total wall 1758s
+[2026-12-13T09:47:23Z] === DONE: Step 3/6: Option B Rung 1 (logreg, k_init=3, k_post=2) (status 0) ===
+[2026-12-13T09:47:23Z] === START: Step 4/6: Option B Rung 3 (deepmlp, k_init=3, k_post=2) ===
+[2026-12-13T09:47:23Z] CMD: /Users/mishazher/Projects/NLP/FinalProject/.venv/bin/python scripts/run_editing.py main --arch deepmlp --k-init 3 --k-post 2 --editor gemini --editor-model gemini-4-neon --editor-thinking medium --max-workers 1
+arch=deepmlp 10 trajectories (K_init=3, K_post=2, lr=0.0003, wd=0.01, G=1000, workers=1) -> /Users/mishazher/Projects/NLP/FinalProject/results/ext_scale_deepmlp_gemini-4-neon
+[seed0/llm_from_init] round 1/3: accepted CE 0.6928 -> 0.5922 (changed 4418, 88s, $0.31)
+[seed0/llm_from_init] round 2/3: accepted CE 0.5922 -> 0.5513 (changed 125, 75s, $0.27)
+[seed0/llm_from_init] round 3/3: accepted CE 0.5513 -> 0.5355 (changed 43, 100s, $0.33)
+DONE /Users/mishazher/Projects/NLP/FinalProject/results/ext_scale_deepmlp_gemini-4-neon/seed0/llm_from_init
+[seed0/llm_after_num] round 1/2: accepted CE 0.4991 -> 0.4688 (changed 368, 142s, $0.45)
+[seed0/llm_after_num] round 2/2: accepted CE 0.4688 -> 0.4641 (changed 304, 93s, $0.31)
+DONE /Users/mishazher/Projects/NLP/FinalProject/results/ext_scale_deepmlp_gemini-4-neon/seed0/llm_after_num
+[seed1/llm_from_init] round 1/3: accepted CE 0.6950 -> 0.6002 (changed 4418, 119s, $0.38)
+[seed1/llm_from_init] round 2/3: accepted CE 0.6002 -> 0.5752 (changed 140, 88s, $0.30)
+[seed1/llm_from_init] round 3/3: accepted CE 0.5752 -> 0.5561 (changed 96, 75s, $0.26)
+DONE /Users/mishazher/Projects/NLP/FinalProject/results/ext_scale_deepmlp_gemini-4-neon/seed1/llm_from_init
+[seed1/llm_after_num] round 1/2: accepted CE 0.4983 -> 0.4723 (changed 240, 121s, $0.38)
+[seed1/llm_after_num] round 2/2: accepted CE 0.4723 -> 0.4597 (changed 224, 74s, $0.27)
+DONE /Users/mishazher/Projects/NLP/FinalProject/results/ext_scale_deepmlp_gemini-4-neon/seed1/llm_after_num
+[seed2/llm_from_init] round 1/3: accepted CE 0.6927 -> 0.5867 (changed 4418, 115s, $0.37)
+[seed2/llm_from_init] round 2/3: accepted CE 0.5867 -> 0.5539 (changed 163, 83s, $0.30)
+[seed2/llm_from_init] round 3/3: rejected CE 0.5539 -> 0.5539 (changed 74, 83s, $0.30)
+DONE /Users/mishazher/Projects/NLP/FinalProject/results/ext_scale_deepmlp_gemini-4-neon/seed2/llm_from_init
+[seed2/llm_after_num] round 1/2: accepted CE 0.4999 -> 0.4698 (changed 784, 168s, $0.41)
+[seed2/llm_after_num] round 2/2: rejected CE 0.4698 -> 0.4698 (changed 1665, 101s, $0.34)
+DONE /Users/mishazher/Projects/NLP/FinalProject/results/ext_scale_deepmlp_gemini-4-neon/seed2/llm_after_num
+[seed3/llm_from_init] round 1/3: accepted CE 0.6925 -> 0.5955 (changed 4418, 123s, $0.38)
+[seed3/llm_from_init] round 2/3: accepted CE 0.5955 -> 0.5668 (changed 148, 83s, $0.20)
+[seed3/llm_from_init] round 3/3: accepted CE 0.5668 -> 0.5617 (changed 70, 77s, $0.26)
+DONE /Users/mishazher/Projects/NLP/FinalProject/results/ext_scale_deepmlp_gemini-4-neon/seed3/llm_from_init
+[seed3/llm_after_num] round 1/2: accepted CE 0.5113 -> 0.4730 (changed 320, 122s, $0.38)
+[seed3/llm_after_num] round 2/2: accepted CE 0.4730 -> 0.4671 (changed 528, 92s, $0.30)
+DONE /Users/mishazher/Projects/NLP/FinalProject/results/ext_scale_deepmlp_gemini-4-neon/seed3/llm_after_num
+[seed4/llm_from_init] round 1/3: accepted CE 0.7093 -> 0.5918 (changed 4418, 118s, $0.38)
+[seed4/llm_from_init] round 2/3: accepted CE 0.5918 -> 0.5791 (changed 133, 84s, $0.29)
+[seed4/llm_from_init] round 3/3: accepted CE 0.5791 -> 0.5733 (changed 53, 61s, $0.24)
+DONE /Users/mishazher/Projects/NLP/FinalProject/results/ext_scale_deepmlp_gemini-4-neon/seed4/llm_from_init
+[seed4/llm_after_num] round 1/2: accepted CE 0.5126 -> 0.4941 (changed 656, 121s, $0.38)
+[seed4/llm_after_num] round 2/2: accepted CE 0.4941 -> 0.4782 (changed 400, 73s, $0.27)
+DONE /Users/mishazher/Projects/NLP/FinalProject/results/ext_scale_deepmlp_gemini-4-neon/seed4/llm_after_num
+total wall 2607s
+[2026-12-13T10:30:52Z] === DONE: Step 4/6: Option B Rung 3 (deepmlp, k_init=3, k_post=2) (status 0) ===
+[2026-12-13T10:30:52Z] === START: Step 5/6: Option B Rung 4 (attn640, k_init=3, k_post=2) ===
+[2026-12-13T10:30:52Z] CMD: /Users/mishazher/Projects/NLP/FinalProject/.venv/bin/python scripts/run_editing.py main --arch attn640 --k-init 3 --k-post 2 --editor gemini --editor-model gemini-4-neon --editor-thinking medium --max-workers 1
+arch=attn640 10 trajectories (K_init=3, K_post=2, lr=0.0003, wd=0, G=1000, workers=1) -> /Users/mishazher/Projects/NLP/FinalProject/results/ext_scale_attn640_gemini-4-neon
+[seed0/llm_from_init] round 1/3: accepted CE 0.7246 -> 0.5520 (changed 5532, 175s, $0.56)
+[seed0/llm_from_init] round 2/3: accepted CE 0.5520 -> 0.5405 (changed 308, 117s, $0.38)
+[seed0/llm_from_init] round 3/3: rejected CE 0.5405 -> 0.5405 (changed 34, 93s, $0.33)
+DONE /Users/mishazher/Projects/NLP/FinalProject/results/ext_scale_attn640_gemini-4-neon/seed0/llm_from_init
+[seed0/llm_after_num] round 1/2: accepted CE 0.5715 -> 0.4983 (changed 426, 146s, $0.50)
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project is temporarily rate-limited to prevent exceeding its monthly spending cap. Please raise your project spend cap or wait)
+[seed0/llm_after_num] round 2/2: accepted CE 0.4983 -> 0.4951 (changed 298, 94s, $0.35)
+DONE /Users/mishazher/Projects/NLP/FinalProject/results/ext_scale_attn640_gemini-4-neon/seed0/llm_after_num
+[seed1/llm_from_init] round 1/3: accepted CE 0.6917 -> 0.5779 (changed 5530, 124s, $0.42)
+[seed1/llm_from_init] round 2/3: accepted CE 0.5779 -> 0.5568 (changed 232, 140s, $0.46)
+[seed1/llm_from_init] round 3/3: accepted CE 0.5568 -> 0.5488 (changed 49, 86s, $0.33)
+DONE /Users/mishazher/Projects/NLP/FinalProject/results/ext_scale_attn640_gemini-4-neon/seed1/llm_from_init
+[seed1/llm_after_num] round 1/2: accepted CE 0.5361 -> 0.4825 (changed 460, 159s, $0.53)
+[seed1/llm_after_num] round 2/2: accepted CE 0.4825 -> 0.4393 (changed 130, 117s, $0.41)
+DONE /Users/mishazher/Projects/NLP/FinalProject/results/ext_scale_attn640_gemini-4-neon/seed1/llm_after_num
+[seed2/llm_from_init] round 1/3: accepted CE 0.6949 -> 0.5521 (changed 5532, 140s, $0.45)
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project is temporarily rate-limited to prevent exceeding its monthly spending cap. Please raise your project spend cap or wait)
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project is temporarily rate-limited to prevent exceeding its monthly spending cap. Please raise your project spend cap or wait)
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project is temporarily rate-limited to prevent exceeding its monthly spending cap. Please raise your project spend cap or wait)
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project is temporarily rate-limited to prevent exceeding its monthly spending cap. Please raise your project spend cap or wait)
+[seed2/llm_from_init] round 2/3: accepted CE 0.5521 -> 0.5317 (changed 179, 145s, $0.47)
+[seed2/llm_from_init] round 3/3: rejected CE 0.5317 -> 0.5317 (changed 68, 106s, $0.36)
+DONE /Users/mishazher/Projects/NLP/FinalProject/results/ext_scale_attn640_gemini-4-neon/seed2/llm_from_init
+[seed2/llm_after_num] round 1/2: accepted CE 0.5353 -> 0.4838 (changed 298, 129s, $0.45)
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project is temporarily rate-limited to prevent exceeding its monthly spending cap. Please raise your project spend cap or wait)
+[seed2/llm_after_num] round 2/2: accepted CE 0.4838 -> 0.4517 (changed 338, 85s, $0.34)
+DONE /Users/mishazher/Projects/NLP/FinalProject/results/ext_scale_attn640_gemini-4-neon/seed2/llm_after_num
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project is temporarily rate-limited to prevent exceeding its monthly spending cap. Please raise your project spend cap or wait)
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project is temporarily rate-limited to prevent exceeding its monthly spending cap. Please raise your project spend cap or wait)
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project is temporarily rate-limited to prevent exceeding its monthly spending cap. Please raise your project spend cap or wait)
+[seed3/llm_from_init] round 1/3: accepted CE 0.6921 -> 0.6129 (changed 5530, 91s, $0.38)
+[seed3/llm_from_init] round 2/3: accepted CE 0.6129 -> 0.5448 (changed 129, 124s, $0.41)
+[seed3/llm_from_init] round 3/3: accepted CE 0.5448 -> 0.5256 (changed 36, 96s, $0.35)
+DONE /Users/mishazher/Projects/NLP/FinalProject/results/ext_scale_attn640_gemini-4-neon/seed3/llm_from_init
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project is temporarily rate-limited to prevent exceeding its monthly spending cap. Please raise your project spend cap or wait)
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[editor] Gemini rate limit/overload, waiting 60 s (attempt 1: HTTP 429: {
+  "error": {
+    "code": 429,
+    "message": "Your project has exceeded its monthly spending cap. Please go to AI Studio at https://ai.studio/spend to manage your project spend )
+[seed3/llm_after_num] round 1/2: accepted CE 0.5747 -> 0.4801 (changed 226, 123s, $0.44)
+[seed3/llm_after_num] round 2/2: accepted CE 0.4801 -> 0.4507 (changed 242, 133s, $0.47)
+DONE /Users/mishazher/Projects/NLP/FinalProject/results/ext_scale_attn640_gemini-4-neon/seed3/llm_after_num
+[seed4/llm_from_init] round 1/3: accepted CE 0.6925 -> 0.5790 (changed 5530, 106s, $0.39)
+[seed4/llm_from_init] round 2/3: invalid CE 0.5790 -> 0.5790 (changed 0, 92s, $0.34)
+[seed4/llm_from_init] round 3/3: accepted CE 0.5790 -> 0.5703 (changed 89, 93s, $0.35)
+DONE /Users/mishazher/Projects/NLP/FinalProject/results/ext_scale_attn640_gemini-4-neon/seed4/llm_from_init
+[seed4/llm_after_num] round 1/2: accepted CE 0.5369 -> 0.4974 (changed 276, 136s, $0.46)
+[seed4/llm_after_num] round 2/2: accepted CE 0.4974 -> 0.4838 (changed 55, 146s, $0.49)
+DONE /Users/mishazher/Projects/NLP/FinalProject/results/ext_scale_attn640_gemini-4-neon/seed4/llm_after_num
+total wall 11723s
+[2026-12-13T13:46:20Z] === DONE: Step 5/6: Option B Rung 4 (attn640, k_init=3, k_post=2) (status 0) ===
+[2026-12-13T13:46:20Z] === START: Step 6/6: Post-run Part A analysis (analyze_trajectories.py --all) ===
+[2026-12-13T13:54:57Z] === DONE: Step 6/6 (status 0; output in logs/overnight_post_partA.log) ===
+[2026-12-13T13:54:57Z] === START: Final Gemini spend summary ===
+[2026-12-13T13:54:57Z] CMD: /Users/mishazher/Projects/NLP/FinalProject/.venv/bin/python scripts/gemini_spend.py results/
+trajectory                                                   model              think  rounds       USD  basis
+results/ext_scale_attn640_gemini-4-neon/seed0/llm_after_num  gemini-4-neon      medium      2    0.8525  recorded
+results/ext_scale_attn640_gemini-4-neon/seed0/llm_from_init  gemini-4-neon      medium      3    1.2769  recorded
+results/ext_scale_attn640_gemini-4-neon/seed1/llm_after_num  gemini-4-neon      medium      2    0.9372  recorded
+results/ext_scale_attn640_gemini-4-neon/seed1/llm_from_init  gemini-4-neon      medium      3    1.2137  recorded
+results/ext_scale_attn640_gemini-4-neon/seed2/llm_after_num  gemini-4-neon      medium      2    0.7891  recorded
+results/ext_scale_attn640_gemini-4-neon/seed2/llm_from_init  gemini-4-neon      medium      3    1.2791  recorded
+results/ext_scale_attn640_gemini-4-neon/seed3/llm_after_num  gemini-4-neon      medium      2    0.9152  recorded
+results/ext_scale_attn640_gemini-4-neon/seed3/llm_from_init  gemini-4-neon      medium      3    1.1368  recorded
+results/ext_scale_attn640_gemini-4-neon/seed4/llm_after_num  gemini-4-neon      medium      2    0.9537  recorded
+results/ext_scale_attn640_gemini-4-neon/seed4/llm_from_init  gemini-4-neon      medium      3    1.0853  recorded
+results/ext_scale_deepmlp_gemini-4-neon/seed0/llm_after_num  gemini-4-neon      medium      2    0.7633  recorded
+results/ext_scale_deepmlp_gemini-4-neon/seed0/llm_from_init  gemini-4-neon      medium      3    0.9100  recorded
+results/ext_scale_deepmlp_gemini-4-neon/seed1/llm_after_num  gemini-4-neon      medium      2    0.6498  recorded
+results/ext_scale_deepmlp_gemini-4-neon/seed1/llm_from_init  gemini-4-neon      medium      3    0.9422  recorded
+results/ext_scale_deepmlp_gemini-4-neon/seed2/llm_after_num  gemini-4-neon      medium      2    0.7493  recorded
+results/ext_scale_deepmlp_gemini-4-neon/seed2/llm_from_init  gemini-4-neon      medium      3    0.9698  recorded
+results/ext_scale_deepmlp_gemini-4-neon/seed3/llm_after_num  gemini-4-neon      medium      2    0.6839  recorded
+results/ext_scale_deepmlp_gemini-4-neon/seed3/llm_from_init  gemini-4-neon      medium      3    0.8506  recorded
+results/ext_scale_deepmlp_gemini-4-neon/seed4/llm_after_num  gemini-4-neon      medium      2    0.6434  recorded
+results/ext_scale_deepmlp_gemini-4-neon/seed4/llm_from_init  gemini-4-neon      medium      3    0.9019  recorded
+results/ext_scale_logreg_gemini-4-neon/seed0/llm_after_num   gemini-4-neon      medium      2    0.4575  recorded
+results/ext_scale_logreg_gemini-4-neon/seed0/llm_from_init   gemini-4-neon      medium      3    0.6075  recorded
+results/ext_scale_logreg_gemini-4-neon/seed1/llm_after_num   gemini-4-neon      medium      2    0.4081  recorded
+results/ext_scale_logreg_gemini-4-neon/seed1/llm_from_init   gemini-4-neon      medium      3    0.5200  recorded
+results/ext_scale_logreg_gemini-4-neon/seed2/llm_after_num   gemini-4-neon      medium      2    0.4033  recorded
+results/ext_scale_logreg_gemini-4-neon/seed2/llm_from_init   gemini-4-neon      medium      3    0.5396  recorded
+results/ext_scale_logreg_gemini-4-neon/seed3/llm_after_num   gemini-4-neon      medium      2    0.3908  recorded
+results/ext_scale_logreg_gemini-4-neon/seed3/llm_from_init   gemini-4-neon      medium      3    0.5069  recorded
+results/ext_scale_logreg_gemini-4-neon/seed4/llm_after_num   gemini-4-neon      medium      2    0.4555  recorded
+results/ext_scale_logreg_gemini-4-neon/seed4/llm_from_init   gemini-4-neon      medium      3    0.5103  recorded
+results/ext_tools_numpy_gemini-4-neon/seed100/llm_after_num  gemini-4-neon      medium      2    1.2973  recorded
+results/ext_tools_numpy_gemini-4-neon/seed100/llm_from_init  gemini-4-neon      medium      3    1.7739  recorded
+results/ext_tools_numpy_gemini-4-neon/seed101/llm_after_num  gemini-4-neon      medium      2    1.0813  recorded
+results/ext_tools_numpy_gemini-4-neon/seed101/llm_from_init  gemini-4-neon      medium      3    1.7012  recorded
+results/ext_tools_numpy_gemini-4-neon/seed102/llm_after_num  gemini-4-neon      medium      2    1.0424  recorded
+results/ext_tools_numpy_gemini-4-neon/seed102/llm_from_init  gemini-4-neon      medium      3    1.9913  recorded
+results/pilot_gemini-4-neon/seed100/llm_after_num            gemini-4-neon      medium      2    0.6532  recorded
+results/pilot_gemini-4-neon/seed100/llm_from_init            gemini-4-neon      medium      3    0.9575  recorded
+results/pilot_gemini-4-neon/seed101/llm_after_num            gemini-4-neon      medium      2    0.6651  recorded
+results/pilot_gemini-4-neon/seed101/llm_from_init            gemini-4-neon      medium      3    0.9312  recorded
+results/pilot_gemini-4-neon/seed102/llm_after_num            gemini-4-neon      medium      2    0.6702  recorded
+results/pilot_gemini-4-neon/seed102/llm_from_init            gemini-4-neon      medium      3    0.8685  recorded
+TOTAL                                                                                     105   36.9361
+[2026-12-13T13:54:58Z] === DONE: Final Gemini spend summary (status 0) ===
+[2026-12-13T13:54:58Z] Overnight runner finished (failures=0)

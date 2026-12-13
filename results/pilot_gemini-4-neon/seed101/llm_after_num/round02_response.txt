@@ -1,0 +1,22 @@
+Round 1 reduced feedback cross-entropy from 0.5338 to 0.5091 (75.8% accuracy). Inspecting the remaining errors and weights reveals three targeted refinements:
+
+1. **Dampen over-weighted neutral and ambiguous features**: Neutral nouns `movie`, `year`, `things`, `study`, and `half` carry overly strong polarity weights (e.g. `year` alone gives P(pos)=0.675 and `movie` alone gives P(pos)=0.366). Additionally, `never` was set too strongly negative in Round 1 (in movie reviews it often appears in positive constructions like "never boring" / "never fails"), and `best` / `clever` are slightly overconfident on negative idioms ("at best", "too clever by half").
+2. **Slightly strengthen pure positive anchors**: `great` and `excellent` are among the purest positive words and can be nudged up slightly by 1.12×.
+3. **Modest final temperature sharpening**: Estimating the loss gradient on the feedback set indicates the classifier is still slightly under-confident on its ~76% correct predictions; scaling `W2` and `b2` by 1.12× sharpens calibration without over-penalizing the dampened error cases.
+
+```json
+{
+  "summary": "Dampen overly strong neutral and ambiguous features (movie, year, things, study, half, never, best, clever), slightly boost pure positive anchors (great, excellent), and apply a modest 1.12x temperature sharpening to W2 and b2.",
+  "ops": [
+    {"param": "W1", "op": "scale", "rows": "all", "cols": ["never", "study"], "value": 0.5},
+    {"param": "W1", "op": "scale", "rows": "all", "cols": ["movie"], "value": 0.55},
+    {"param": "W1", "op": "scale", "rows": "all", "cols": ["year", "things"], "value": 0.4},
+    {"param": "W1", "op": "scale", "rows": "all", "cols": ["half"], "value": 0.3},
+    {"param": "W1", "op": "scale", "rows": "all", "cols": ["best"], "value": 0.85},
+    {"param": "W1", "op": "scale", "rows": "all", "cols": ["clever"], "value": 0.75},
+    {"param": "W1", "op": "scale", "rows": "all", "cols": ["great", "excellent"], "value": 1.12},
+    {"param": "W2", "op": "scale", "rows": "all", "cols": "all", "value": 1.12},
+    {"param": "b2", "op": "scale", "idx": "all", "value": 1.12}
+  ]
+}
+```

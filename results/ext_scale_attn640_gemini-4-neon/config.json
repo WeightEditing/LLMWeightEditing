@@ -1,0 +1,23 @@
+{
+ "phase": "main",
+ "arch": "attn640",
+ "seeds": [
+  0,
+  1,
+  2,
+  3,
+  4
+ ],
+ "k_init": 3,
+ "k_post": 2,
+ "G": 1000,
+ "lr": 0.0003,
+ "wd": 0.0,
+ "batch_size": 64,
+ "tools": null,
+ "max_tool_calls": null,
+ "mask_names": false,
+ "editor": "gemini",
+ "editor_model": "gemini-4-neon",
+ "editor_thinking": "medium"
+}

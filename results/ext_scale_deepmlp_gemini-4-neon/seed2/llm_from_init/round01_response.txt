@@ -1,0 +1,46 @@
+I will replace the random initialization with a clean, calibrated lexical + negation-interaction subnetwork using 3 layer-1 units (`h0` = positive cues, `h1` = negative cues, `h2` = negation cues) and 5 layer-2 units (`u0=h0`, `u1=h1`, `u2=h2`, `u3=ReLU(h0-h2)`, `u4=ReLU(h1-h2)`). Using `ReLU(h0-h2)` allows negation to cleanly cancel and slightly flip positive sentiment (`h0 - ReLU(h0-h2) = min(h0, h2)`) without arbitrary thresholds, while keeping logits moderately scaled for low cross-entropy and leaving the remaining hidden units free for later rounds.
+
+```json
+{
+  "summary": "Zero out random weights and build a calibrated 3-channel (positive, negative, negation) network with ReLU negation-cancellation interactions.",
+  "ops": [
+    {"param": "W1", "op": "set", "rows": "all", "cols": "all", "value": 0.0},
+    {"param": "b1", "op": "set", "idx": "all", "value": 0.0},
+    {"param": "W2", "op": "set", "rows": "all", "cols": "all", "value": 0.0},
+    {"param": "b2", "op": "set", "idx": "all", "value": 0.0},
+    {"param": "W3", "op": "set", "rows": "all", "cols": "all", "value": 0.0},
+    {"param": "b3", "op": "set", "idx": [0, 1], "value": [0.0, 0.05]},
+
+    {"param": "W1", "op": "set", "rows": [0], "cols": ["best", "great", "fascinating", "beautiful", "beautifully", "powerful", "excellent", "hilarious"], "value": 1.5},
+    {"param": "W1", "op": "set", "rows": [0], "cols": ["funny", "fun", "compelling", "entertaining", "smart", "intelligent", "solid", "engaging", "moving", "touching"], "value": 1.3},
+    {"param": "W1", "op": "set", "rows": [0], "cols": ["good", "love", "charm", "works", "sweet", "clever", "original", "amusing", "wit", "rare"], "value": 1.0},
+    {"param": "W1", "op": "set", "rows": [0], "cols": ["performances", "humor", "heart", "performance", "documentary", "interesting", "emotional", "worth", "classic", "entertainment", "quirky", "surprisingly", "complex", "welcome"], "value": 0.8},
+    {"param": "W1", "op": "set", "rows": [0], "cols": ["real", "cast", "cinema", "history", "human", "laughs", "music", "right", "study", "true", "manages", "visual", "satire", "storytelling", "comic", "debut", "power", "proves", "animation", "cinematic"], "value": 0.5},
+    {"param": "W1", "op": "set", "rows": [0], "cols": ["life", "year", "world", "family", "special", "dark", "gives", "tale", "filmmaking", "offers", "images", "stories", "years"], "value": 0.3},
+    {"param": "W1", "op": "set", "rows": [0], "cols": ["film", "story", "makes", "films", "drama", "new", "character", "look", "sense", "american", "picture", "young", "feature", "takes", "watch", "fans", "feeling", "style", "actually", "children", "home", "screen", "war", "ways", "women", "able", "black", "easy", "filmmaker", "psychological", "recent", "turn", "urban"], "value": 0.15},
+
+    {"param": "W1", "op": "set", "rows": [1], "cols": ["bad", "dull", "worst", "boring"], "value": 1.6},
+    {"param": "W1", "op": "set", "rows": [1], "cols": ["cliches", "tired"], "value": 1.3},
+    {"param": "W1", "op": "set", "rows": [1], "cols": ["trying", "tries", "video", "tv", "exercise", "silly"], "value": 1.0},
+    {"param": "W1", "op": "set", "rows": [1], "cols": ["just", "hard", "minutes", "hollywood", "feels like", "familiar", "premise", "half", "short", "lost", "instead", "care", "'s just", "lack", "lacks", "nothing"], "value": 0.7},
+    {"param": "W1", "op": "set", "rows": [1], "cols": ["feels", "plot", "long", "script", "seen", "far", "thing", "ultimately", "material", "flick", "dialogue", "old", "idea", "probably", "looks", "point", "project", "'ve seen", "effort", "leave", "left", "straight", "try", "neither", "barely", "none", "nor", "nowhere", "hardly", "nobody"], "value": 0.45},
+    {"param": "W1", "op": "set", "rows": [1], "cols": ["movie", "like", "does", "little", "really", "watching", "horror", "bit", "piece", "know", "end", "genre", "screenplay", "simply", "title", "did", "need", "series", "writing", "sort", "want", "level"], "value": 0.2},
+
+    {"param": "W1", "op": "set", "rows": [2], "cols": ["n't", "not", "no", "never", "does n't", "without", "ca n't", "'s not", "nothing", "lack", "lacks", "neither", "barely", "none", "nor", "nowhere", "hardly", "nobody"], "value": 1.1},
+    {"param": "W1", "op": "set", "rows": [2], "cols": ["ca"], "value": 0.3},
+
+    {"param": "W2", "op": "set", "rows": [0, 1, 2, 3, 4], "cols": [0, 1, 2], "value": [
+      [1.0, 0.0, 0.0],
+      [0.0, 1.0, 0.0],
+      [0.0, 0.0, 1.0],
+      [1.0, 0.0, -1.0],
+      [0.0, 1.0, -1.0]
+    ]},
+
+    {"param": "W3", "op": "set", "rows": [0, 1], "cols": [0, 1, 2, 3, 4], "value": [
+      [0.3, 0.7, 0.55, -1.3, 0.3],
+      [-0.3, -0.7, -0.55, 1.3, -0.3]
+    ]}
+  ]
+}
+```

@@ -1,0 +1,34 @@
+{
+ "round": 3,
+ "arch": "mlp",
+ "ce_before": 0.5787851968870082,
+ "prompt_sha256": "1cfbedebf80d76ab15e249a4ae1aa81e12f00b8ffac3bd681096aace59dce63c",
+ "prompt_chars": 36528,
+ "editor_model": "gemini-4-neon",
+ "editor_effort": "medium",
+ "wall_s": 143.6982581615448,
+ "attempts": 1,
+ "stop_reason": "STOP",
+ "models": [
+  "gemini-4-neon"
+ ],
+ "usage": {
+  "input_tokens": 409976,
+  "cache_creation_input_tokens": null,
+  "cache_read_input_tokens": 352873,
+  "output_tokens": 17618,
+  "thinking_tokens": 11634
+ },
+ "cost_usd": 0.48851,
+ "tools": "numpy",
+ "max_tool_calls": 8,
+ "num_turns": 10,
+ "tool_calls": 9,
+ "ce_candidate": 0.5600290845202771,
+ "summary": "Calibrate overall logit scale by 1.25x in W2, soften standalone contrast negations and concessive/idiomatic positive weights, strengthen the double-negative gate in h5-h7, and add a not+just positive framing gate in h11-h13.",
+ "error": null,
+ "n_params_changed": 59,
+ "n_ops": 6,
+ "outcome": "accepted",
+ "ce_after": 0.5600290845202771
+}

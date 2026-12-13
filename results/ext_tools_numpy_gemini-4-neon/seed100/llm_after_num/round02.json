@@ -1,0 +1,34 @@
+{
+ "round": 2,
+ "arch": "mlp",
+ "ce_before": 0.5387623975476195,
+ "prompt_sha256": "80402a0ebfa0fff8c091e3c0c721d5c92bacd54c4dc3c08ce71a80dcc9696951",
+ "prompt_chars": 37627,
+ "editor_model": "gemini-4-neon",
+ "editor_effort": "medium",
+ "wall_s": 164.2824079990387,
+ "attempts": 1,
+ "stop_reason": "STOP",
+ "models": [
+  "gemini-4-neon"
+ ],
+ "usage": {
+  "input_tokens": 425587,
+  "cache_creation_input_tokens": null,
+  "cache_read_input_tokens": 361473,
+  "output_tokens": 21357,
+  "thinking_tokens": 13798
+ },
+ "cost_usd": 0.566918,
+ "tools": "numpy",
+ "max_tool_calls": 8,
+ "num_turns": 10,
+ "tool_calls": 9,
+ "ce_candidate": 0.5192796656199807,
+ "summary": "Conservatively dampen overfitted neutral words causing high-loss errors, zero wrong-sign 'classic', and shift wrong-sign negations and underweighted unambiguous sentiment words along the positive/negative hidden-unit direction.",
+ "error": null,
+ "n_params_changed": 544,
+ "n_ops": 18,
+ "outcome": "accepted",
+ "ce_after": 0.5192796656199807
+}

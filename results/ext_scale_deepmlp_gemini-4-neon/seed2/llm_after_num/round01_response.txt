@@ -1,0 +1,63 @@
+### Reasoning
+
+Inspecting `W3` and `W2` reveals a clean rank-1 sentiment axis:
+- **Positive layer-1 units**: `h0, h1, h2, h3, h4, h6, h8, h10, h14` (feed positively into positive layer-2 units `u1, u3, u9, u10, u13, u14` and negatively into negative layer-2 units `u0, u7, u11, u15`).
+- **Negative layer-1 units**: `h5, h7, h9, h11, h12, h13, h15` (opposite signs).
+
+Overall temperature/calibration is already reasonable (the 101 correct predictions average ~0.30 loss), so the main errors and generalization gaps come from `W1`:
+1. **Overfitted neutral/content words**: Neutral tokens such as `year`, `things`, `movie`, `despite`, `director`, `characters`, `likely`, `study`, `psychological`, `project`, `dialogue`, `familiar`, `come`, `seen`, `'ve seen`, `'ll`, `comes`, `viewers`, `set`, `series`, `american`, `look`, `world`, `people`, `offers`, `filmmaker`, and `audiences` carry large spurious sentiment weights, causing high-loss errors when they appear alone or with weak context. Scaling these columns down preserves any mild corpus correlation while removing extreme false confidence.
+2. **Wrong-sign or underweighted sentiment words**: Clearly positive words (`excellent`, `classic`, `clever`, `engaging`, `original`, `wit`, `emotional`, `interesting`, `charm`, `quirky`, `good`) currently have negative or near-zero weights, while clearly negative words (`without`, `cliches`, `lacks`, `barely`, `silly`, `never`, `ca n't`) are near-zero, weak, or positive. Aligning them with the layer-1 sentiment axis directly improves unseen generalization.
+3. **Mild damping of `best`**: `best` currently produces ~+2.8 logits on its own (causing ~3.0 loss on concessive/sarcastic uses like "At best..."), so scaling it to `0.75` improves calibration without flipping true positives.
+
+```json
+{
+  "summary": "Dampen overfitted neutral/content words in W1, slightly calibrate 'best', and align wrong-sign or underweighted sentiment words with the layer-1 sentiment axis.",
+  "ops": [
+    {"param": "W1", "op": "scale", "rows": "all", "cols": ["despite", "familiar"], "value": 0.0},
+    {"param": "W1", "op": "scale", "rows": "all", "cols": ["'ve seen"], "value": 0.1},
+    {"param": "W1", "op": "scale", "rows": "all", "cols": ["year", "things", "director", "characters", "study", "psychological", "project", "dialogue", "come", "seen", "'ll"], "value": 0.2},
+    {"param": "W1", "op": "scale", "rows": "all", "cols": ["likely"], "value": 0.25},
+    {"param": "W1", "op": "scale", "rows": "all", "cols": ["movie", "welcome", "american", "set", "series", "viewers", "comes"], "value": 0.3},
+    {"param": "W1", "op": "scale", "rows": "all", "cols": ["look", "people", "filmmaker", "audiences"], "value": 0.5},
+    {"param": "W1", "op": "scale", "rows": "all", "cols": ["like", "world", "offers"], "value": 0.6},
+    {"param": "W1", "op": "scale", "rows": "all", "cols": ["plot"], "value": 0.7},
+    {"param": "W1", "op": "scale", "rows": "all", "cols": ["best"], "value": 0.75},
+
+    {"param": "W1", "op": "set", "rows": [0, 1, 2, 3, 4, 6, 8, 10, 14], "cols": ["excellent"], "value": 0.10},
+    {"param": "W1", "op": "set", "rows": [5, 7, 9, 11, 12, 13, 15], "cols": ["excellent"], "value": -0.08},
+
+    {"param": "W1", "op": "set", "rows": [0, 1, 2, 3, 4, 6, 8, 10, 14], "cols": ["engaging", "charm"], "value": 0.08},
+    {"param": "W1", "op": "set", "rows": [5, 7, 9, 11, 12, 13, 15], "cols": ["engaging", "charm"], "value": -0.07},
+
+    {"param": "W1", "op": "set", "rows": [0, 1, 2, 3, 4, 6, 8, 10, 14], "cols": ["classic", "clever", "wit"], "value": 0.06},
+    {"param": "W1", "op": "set", "rows": [5, 7, 9, 11, 12, 13, 15], "cols": ["classic", "clever", "wit"], "value": -0.05},
+
+    {"param": "W1", "op": "set", "rows": [0, 1, 2, 3, 4, 6, 8, 10, 14], "cols": ["original", "interesting"], "value": 0.05},
+    {"param": "W1", "op": "set", "rows": [5, 7, 9, 11, 12, 13, 15], "cols": ["original", "interesting"], "value": -0.04},
+
+    {"param": "W1", "op": "set", "rows": [0, 1, 2, 3, 4, 6, 8, 10, 14], "cols": ["emotional"], "value": 0.04},
+    {"param": "W1", "op": "set", "rows": [5, 7, 9, 11, 12, 13, 15], "cols": ["emotional"], "value": -0.03},
+
+    {"param": "W1", "op": "set", "rows": [0, 1, 2, 3, 4, 6, 8, 10, 14], "cols": ["quirky"], "value": 0.03},
+    {"param": "W1", "op": "set", "rows": [5, 7, 9, 11, 12, 13, 15], "cols": ["quirky"], "value": -0.02},
+
+    {"param": "W1", "op": "add", "rows": [0, 1, 2, 3, 4, 6, 8, 10, 14], "cols": ["good"], "value": 0.02},
+    {"param": "W1", "op": "add", "rows": [5, 7, 9, 11, 12, 13, 15], "cols": ["good"], "value": -0.02},
+
+    {"param": "W1", "op": "set", "rows": [0, 1, 2, 3, 4, 6, 8, 10, 14], "cols": ["cliches", "lacks"], "value": -0.09},
+    {"param": "W1", "op": "set", "rows": [5, 7, 9, 11, 12, 13, 15], "cols": ["cliches", "lacks"], "value": 0.09},
+
+    {"param": "W1", "op": "set", "rows": [0, 1, 2, 3, 4, 6, 8, 10, 14], "cols": ["barely"], "value": -0.07},
+    {"param": "W1", "op": "set", "rows": [5, 7, 9, 11, 12, 13, 15], "cols": ["barely"], "value": 0.07},
+
+    {"param": "W1", "op": "set", "rows": [0, 1, 2, 3, 4, 6, 8, 10, 14], "cols": ["without", "silly"], "value": -0.06},
+    {"param": "W1", "op": "set", "rows": [5, 7, 9, 11, 12, 13, 15], "cols": ["without", "silly"], "value": 0.06},
+
+    {"param": "W1", "op": "set", "rows": [0, 1, 2, 3, 4, 6, 8, 10, 14], "cols": ["never"], "value": -0.05},
+    {"param": "W1", "op": "set", "rows": [5, 7, 9, 11, 12, 13, 15], "cols": ["never"], "value": 0.05},
+
+    {"param": "W1", "op": "set", "rows": [0, 1, 2, 3, 4, 6, 8, 10, 14], "cols": ["ca n't"], "value": -0.03},
+    {"param": "W1", "op": "set", "rows": [5, 7, 9, 11, 12, 13, 15], "cols": ["ca n't"], "value": 0.03}
+  ]
+}
+```

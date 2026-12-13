@@ -1,0 +1,105 @@
+In Round 1, cross-entropy dropped from 0.6928 to 0.5922 (71.1% accuracy). Inspecting the highest-loss errors reveals three main opportunities to improve calibration and generalization:
+
+1. **Decouple soft negation from strong negative negators**: Six of the 16 worst errors are positive sentences containing `not`, `n't`, or `never` with no negative sentiment words, because `h1[2]` currently carries a large direct negative weight (`W2[2,2] = 0.90`). I will halve `W2[2,2]` to `0.45` (while strengthening positive-suppression `W2[0,2]` to `-1.70`) so standalone `not`/`n't`/`never` produce only a mild negative lean while still flipping negated positives. Strong negative negators (`nothing`, `without`, `no`, `neither`, `nor`, `none`, `nowhere`, `barely`, `hardly`, `nobody`, `does n't`, `ca n't`, `'s not`) are split between `h1[1]` (direct negative) and `h1[2]` (negation).
+2. **Refine feature weights**: Moderate noisy/context-dependent features that caused high-loss errors (`year`, `watching`, `study`, `just`, `best`, `original`, `performance`, `documentary`, `welcome`, `plot`, `dialogue`), add reliable missing cues (`better` as negative; subtle `film`/`movie`, `quite`, `despite`, `fans` priors), and boost clear, high-precision sentiment words.
+3. **Sharpen moderate logits with concave saturation**: Increase `W3` magnitude from `0.60` to `0.78` for sharper predictions on clear single-feature sentences, while adding two thresholded layer-2 ReLU units (`u3`, `u4`, bias `-1.2`) that partially cancel the slope above `1.2` to prevent overconfident log-loss spikes on multi-feature exceptions.
+
+```json
+{
+  "summary": "Decouple soft negators from strong negative negators, refine noisy and high-precision lexicon weights, and sharpen W3 with piecewise-linear concave saturation via layer-2 units u3/u4.",
+  "ops": [
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [0],
+      "cols": [
+        "film", "good", "best", "funny", "love", "performances", "great",
+        "fun", "humor", "heart", "year", "quite", "despite", "performance",
+        "charm", "documentary", "works", "compelling", "entertaining",
+        "fascinating", "sweet", "interesting", "smart", "clever", "emotional",
+        "fans", "intelligent", "laughs", "study", "manages", "solid", "worth",
+        "original", "amusing", "beautiful", "beautifully", "classic",
+        "engaging", "entertainment", "powerful", "quirky", "surprisingly",
+        "wit", "complex", "excellent", "hilarious", "moving", "rare",
+        "touching", "welcome"
+      ],
+      "value": [[
+        0.15, 0.90, 0.95, 1.25, 1.05, 0.70, 1.45,
+        1.25, 0.85, 0.95, 0.10, 0.25, 0.20, 0.50,
+        1.15, 0.45, 1.00, 1.45, 1.45,
+        1.45, 1.10, 0.85, 1.30, 0.90, 0.90,
+        0.20, 1.35, 0.85, 0.25, 0.80, 1.25, 1.00,
+        0.70, 1.25, 1.45, 1.35, 0.90,
+        1.45, 0.90, 1.45, 1.00, 1.10,
+        1.20, 0.90, 1.60, 1.60, 1.35, 1.10,
+        1.45, 0.75
+      ]]
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [1],
+      "cols": [
+        "movie", "just", "no", "bad", "does n't", "better", "nothing", "plot",
+        "without", "watching", "ca", "ca n't", "dull", "flick", "'s not",
+        "dialogue", "trying", "familiar", "feels like", "half", "short",
+        "video", "cliches", "tries", "tv", "worst", "boring", "exercise",
+        "instead", "lack", "lacks", "silly", "tired", "try",
+        "neither", "barely", "none", "nor", "nowhere", "hardly", "nobody"
+      ],
+      "value": [[
+        0.15, 0.25, 0.50, 1.50, 0.55, 0.35, 0.95, 0.35,
+        0.60, 0.10, 0.20, 0.45, 1.55, 0.70, 0.50,
+        0.25, 0.90, 0.55, 0.80, 0.65, 0.55,
+        1.00, 1.40, 0.95, 1.00, 1.70, 1.70, 0.95,
+        0.65, 1.30, 1.40, 1.25, 1.40, 0.80,
+        1.00, 0.90, 0.95, 0.90, 1.00, 0.90, 0.90
+      ]]
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [2],
+      "cols": [
+        "n't", "not", "no", "never", "does n't", "nothing", "without",
+        "ca", "ca n't", "'s not",
+        "neither", "barely", "none", "nor", "nowhere", "hardly", "nobody"
+      ],
+      "value": [[
+        0.85, 0.75, 0.70, 0.65, 0.55, 0.50, 0.65,
+        0.30, 0.45, 0.50,
+        0.50, 0.40, 0.50, 0.40, 0.40, 0.40, 0.40
+      ]]
+    },
+    {
+      "param": "W2",
+      "op": "set",
+      "rows": [0, 1, 2, 3, 4],
+      "cols": [0, 1, 2],
+      "value": [
+        [1.0, 0.0, -1.7],
+        [0.0, 1.0,  0.0],
+        [0.0, 0.0,  0.45],
+        [1.0, 0.0, -1.7],
+        [0.0, 1.0,  0.0]
+      ]
+    },
+    {
+      "param": "b2",
+      "op": "set",
+      "idx": [3, 4],
+      "value": [-1.2, -1.2]
+    },
+    {
+      "param": "W3",
+      "op": "set",
+      "rows": [0, 1],
+      "cols": [0, 1, 2, 3, 4],
+      "value": [
+        [-0.78,  0.78,  0.78,  0.38, -0.38],
+        [ 0.78, -0.78, -0.78, -0.38,  0.38]
+      ]
+    }
+  ]
+}
+```

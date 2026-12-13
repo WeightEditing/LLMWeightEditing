@@ -1,0 +1,36 @@
+### Reasoning
+Inspecting `W3` and `W2` reveals that the network operates largely along a single sentiment axis: layer-1 units `H_pos = [0, 1, 2, 3, 5, 8, 10, 11, 12, 13]` excite the positive layer-2 units (`u0, u1, u6, u7, u8, u10, u12`) and inhibit the negative layer-2 units (`u13, u15`), while `H_neg = [4, 6, 7, 9, 14, 15]` do the opposite. Class bias and global temperature are already well-balanced (8 false positives and 8 false negatives among the top 16 errors), so the main generalizable improvements lie in `W1`:
+
+1. **Shrink spurious weights on neutral/function words**: Several neutral nouns, verbs, and function tokens (`year`, `things`, `movie`, `characters`, `director`, `despite`, `psychological`, `likely`, `study`, `'s`, `film 's`, `'ve`, `'ll`, `seen`, `'ve seen`, `come`, `welcome`, `american`, `title`, `set`, `series`, `past`) carry overly strong sentiment weights that cause high-confidence errors on the feedback set and hurt generalization.
+2. **Temper extreme overconfidence on `best`**: Scaling `best` by `0.75` keeps it strongly positive while reducing extreme losses on sarcastic/qualified uses (e.g., `"At best..."`).
+3. **Fix wrong-sign and underweighted true sentiment words**: Set `without` to mildly negative; boost clearly positive words that are currently weak or negative (`excellent`, `clever`, `engaging`, `charm`, `amusing`, `emotional`, `classic`, `wit`, `good`); and boost clearly negative words that are currently weak (`cliches`, `lacks`, `boring`, `dull`, `silly`, `neither`, `barely`, `nor`).
+
+```json
+{
+  "summary": "Shrink spurious W1 weights on neutral/function tokens, slightly temper 'best', and strengthen or correct wrong-sign weights on clear sentiment words.",
+  "ops": [
+    {"param": "W1", "op": "scale", "rows": "all", "cols": ["things", "characters", "director", "despite", "psychological", "likely", "come", "'ve", "'ll", "seen", "'ve seen", "american"], "value": 0.15},
+    {"param": "W1", "op": "scale", "rows": "all", "cols": ["year", "movie", "study", "'s", "film 's", "title", "set", "series", "past"], "value": 0.3},
+    {"param": "W1", "op": "scale", "rows": "all", "cols": ["welcome"], "value": 0.5},
+    {"param": "W1", "op": "scale", "rows": "all", "cols": ["best"], "value": 0.75},
+    {"param": "W1", "op": "set", "rows": [0, 1, 2, 3, 5, 8, 10, 11, 12, 13], "cols": ["without"], "value": -0.06},
+    {"param": "W1", "op": "set", "rows": [4, 6, 7, 9, 14, 15], "cols": ["without"], "value": 0.06},
+    {"param": "W1", "op": "set", "rows": [0, 1, 2, 3, 5, 8, 10, 11, 12, 13], "cols": ["excellent"], "value": 0.16},
+    {"param": "W1", "op": "set", "rows": [4, 6, 7, 9, 14, 15], "cols": ["excellent"], "value": -0.14},
+    {"param": "W1", "op": "set", "rows": [0, 1, 2, 3, 5, 8, 10, 11, 12, 13], "cols": ["engaging"], "value": 0.13},
+    {"param": "W1", "op": "set", "rows": [4, 6, 7, 9, 14, 15], "cols": ["engaging"], "value": -0.11},
+    {"param": "W1", "op": "set", "rows": [0, 1, 2, 3, 5, 8, 10, 11, 12, 13], "cols": ["clever", "amusing"], "value": 0.11},
+    {"param": "W1", "op": "set", "rows": [4, 6, 7, 9, 14, 15], "cols": ["clever", "amusing"], "value": -0.09},
+    {"param": "W1", "op": "set", "rows": [0, 1, 2, 3, 5, 8, 10, 11, 12, 13], "cols": ["charm", "good"], "value": 0.10},
+    {"param": "W1", "op": "set", "rows": [4, 6, 7, 9, 14, 15], "cols": ["charm", "good"], "value": -0.07},
+    {"param": "W1", "op": "set", "rows": [0, 1, 2, 3, 5, 8, 10, 11, 12, 13], "cols": ["emotional", "classic", "wit"], "value": 0.06},
+    {"param": "W1", "op": "set", "rows": [4, 6, 7, 9, 14, 15], "cols": ["emotional", "classic", "wit"], "value": -0.05},
+    {"param": "W1", "op": "set", "rows": [0, 1, 2, 3, 5, 8, 10, 11, 12, 13], "cols": ["boring", "dull"], "value": -0.15},
+    {"param": "W1", "op": "set", "rows": [4, 6, 7, 9, 14, 15], "cols": ["boring", "dull"], "value": 0.17},
+    {"param": "W1", "op": "set", "rows": [0, 1, 2, 3, 5, 8, 10, 11, 12, 13], "cols": ["cliches", "lacks"], "value": -0.14},
+    {"param": "W1", "op": "set", "rows": [4, 6, 7, 9, 14, 15], "cols": ["cliches", "lacks"], "value": 0.14},
+    {"param": "W1", "op": "set", "rows": [0, 1, 2, 3, 5, 8, 10, 11, 12, 13], "cols": ["silly", "neither", "barely", "nor"], "value": -0.09},
+    {"param": "W1", "op": "set", "rows": [4, 6, 7, 9, 14, 15], "cols": ["silly", "neither", "barely", "nor"], "value": 0.10}
+  ]
+}
+```

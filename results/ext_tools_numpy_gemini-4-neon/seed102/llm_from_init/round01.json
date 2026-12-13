@@ -1,0 +1,34 @@
+{
+ "round": 1,
+ "arch": "mlp",
+ "ce_before": 0.7092667007790481,
+ "prompt_sha256": "126c1b40cbcd5dfad4e9c67801270535a15ab7db6ba23dca8d03b7dbab38973a",
+ "prompt_chars": 37791,
+ "editor_model": "gemini-4-neon",
+ "editor_effort": "medium",
+ "wall_s": 211.85584712028503,
+ "attempts": 1,
+ "stop_reason": "STOP",
+ "models": [
+  "gemini-4-neon"
+ ],
+ "usage": {
+  "input_tokens": 375238,
+  "cache_creation_input_tokens": null,
+  "cache_read_input_tokens": 311533,
+  "output_tokens": 34102,
+  "thinking_tokens": 15459
+ },
+ "cost_usd": 0.749375,
+ "tools": "numpy",
+ "max_tool_calls": 8,
+ "num_turns": 8,
+ "tool_calls": 7,
+ "ce_candidate": 0.5861814599510671,
+ "summary": "Replace random initialization with a calibrated lexical sentiment MLP: linear positive/negative channels (h0, h1), soft saturation above 2.0 (h8, h9), and bounded ReLU soft-AND gates for negated positives (h2-h4) and double negatives (h5-h7).",
+ "error": null,
+ "n_params_changed": 4146,
+ "n_ops": 12,
+ "outcome": "accepted",
+ "ce_after": 0.5861814599510671
+}

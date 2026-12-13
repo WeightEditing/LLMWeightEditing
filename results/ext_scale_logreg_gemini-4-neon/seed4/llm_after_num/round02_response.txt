@@ -1,0 +1,96 @@
+After Round 1's global scaling reduced cross-entropy from 0.5898 to 0.5412, the remaining errors are largely driven by two effects: (1) over-weighted neutral or topical words (`movie`, `look`, `familiar`, `year`, `study`, `history`, `urban`, `years`, `ways`, `audience`, `probably`, etc.) and idiomatic false positives like `best` ("at best"), and (2) slightly under-confident weights on high-precision sentiment words and negative-polarity items (`excellent`, `hilarious`, `great`, `worst`, `boring`, `dull`, `bad`, `cliches`, `lack`/`lacks`, `barely`, `hardly`, etc.).
+
+In Round 2, I dampen the over-weighted neutral/topical features (and slightly moderate `best` and `movie`) while boosting clear, generalizable sentiment and negation features by ~20–25% to sharpen calibrated probabilities without overfitting to individual feedback errors.
+
+```json
+{
+  "summary": "Dampen over-weighted neutral/topical features and moderate 'best'/'movie', while strengthening high-precision positive, negative, and negation features.",
+  "ops": [
+    {
+      "param": "W1",
+      "op": "scale",
+      "rows": "all",
+      "cols": ["year", "study", "familiar", "probably", "half", "quirky"],
+      "value": 0.2
+    },
+    {
+      "param": "W1",
+      "op": "scale",
+      "rows": "all",
+      "cols": ["come", "young", "'ll", "seen", "history", "ways", "years", "'ve seen", "leave", "left", "urban"],
+      "value": 0.4
+    },
+    {
+      "param": "W1",
+      "op": "scale",
+      "rows": "all",
+      "cols": ["audience", "look", "big", "say", "viewers", "sure", "title", "set"],
+      "value": 0.5
+    },
+    {
+      "param": "W1",
+      "op": "scale",
+      "rows": "all",
+      "cols": ["movie", "right"],
+      "value": 0.65
+    },
+    {
+      "param": "W1",
+      "op": "scale",
+      "rows": "all",
+      "cols": ["film", "just", "best", "performance"],
+      "value": 0.8
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [0, 1],
+      "cols": [
+        "good", "funny", "love", "great", "fun", "heart", "charm",
+        "compelling", "entertaining", "fascinating", "sweet", "interesting",
+        "smart", "emotional", "intelligent", "laughs", "solid", "worth",
+        "amusing", "beautiful", "powerful", "surprisingly", "wit",
+        "excellent", "hilarious", "moving", "rare", "touching"
+      ],
+      "value": [
+        [
+          -0.55, -0.90, -0.75, -1.05, -1.05, -0.85, -0.65,
+          -0.95, -1.00, -0.90, -0.55, -0.40,
+          -0.65, -0.35, -0.75, -0.40, -1.00, -0.60,
+          -0.80, -1.00, -0.85, -0.40, -0.40,
+          -1.20, -1.10, -0.95, -0.75, -1.00
+        ],
+        [
+          0.55, 0.90, 0.75, 1.05, 1.05, 0.85, 0.65,
+          0.95, 1.00, 0.90, 0.55, 0.40,
+          0.65, 0.35, 0.75, 0.40, 1.00, 0.60,
+          0.80, 1.00, 0.85, 0.40, 0.40,
+          1.20, 1.10, 0.95, 0.75, 1.00
+        ]
+      ]
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [0, 1],
+      "cols": [
+        "bad", "does n't", "nothing", "without", "ca n't", "dull", "'s not",
+        "cliches", "worst", "boring", "lack", "lacks", "silly", "tired",
+        "neither", "barely", "none", "nor", "nowhere", "hardly", "nobody"
+      ],
+      "value": [
+        [
+          1.25, 0.65, 0.80, 0.45, 0.35, 1.25, 0.45,
+          1.00, 1.35, 1.30, 0.95, 0.95, 0.80, 0.85,
+          0.65, 0.70, 0.70, 0.70, 0.70, 0.80, 0.70
+        ],
+        [
+          -1.25, -0.65, -0.80, -0.45, -0.35, -1.25, -0.45,
+          -1.00, -1.35, -1.30, -0.95, -0.95, -0.80, -0.85,
+          -0.65, -0.70, -0.70, -0.70, -0.70, -0.80, -0.70
+        ]
+      ]
+    }
+  ]
+}
+```

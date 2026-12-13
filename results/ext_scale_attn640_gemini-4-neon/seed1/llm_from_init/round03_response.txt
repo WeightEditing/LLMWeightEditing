@@ -1,0 +1,42 @@
+For the final round, I will make three targeted, generalizable refinements:
+
+1. **Calibrate negation weights (`d2`)**: Five of the nine highest-loss positive misclassifications stem from standalone negation markers (`never`, `not`, `n't`) pushing neutral/positive sentences too far negative. I reduce `never` (`0.65 -> 0.35`, since it frequently appears in positive phrases like "never boring"), slightly trim `not`/`n't` (`0.65 -> 0.55`) and `no` (`0.90 -> 0.80`), and lower `W2[:, 2]` (`0.32 -> 0.26`).
+2. **Sharpen attention for long-sentence invariance**: Increase `W_K[0, 0..2]` (`7.5 -> 8.5`) and `W_V[0..2, 0..2]` (`1.8 -> 2.0`) while adjusting `W2[:, 0..1]` (`0.45 -> 0.42`) and adding a tiny positive prior `b2 = [-0.02, 0.02]`, improving confidence on longer sentences while keeping short sentences calibrated.
+3. **Lexicon refinements**: Lower over-confident ambiguous positives (`best`, `good`, `love`, `original`, `clever`, and polarity-neutral intensifiers `thoroughly`, `truly`, `absolutely`, `incredibly`), boost under-weighted positives (`welcome`, `right`, `debut`, `true`), add missing negative cues (`occasionally`, `hard`, `gone`, `probably`, `care`, `largely`, `bit`), and soften noisy negatives (`just`, `little`, `plot`, `script`, `sad`, `slow`, `weird`, `odd`, `dead`, `guilty`, `bad`).
+
+```json
+{
+  "summary": "Calibrate standalone negation weights, sharpen attention pooling for better long-sentence invariance, and refine ambiguous positive and negative lexicon entries.",
+  "ops": [
+    {"param": "W_K", "op": "set", "rows": 0, "cols": [0, 1, 2], "value": 8.5},
+    {"param": "W_V", "op": "set", "rows": [0, 1, 2], "cols": [0, 1, 2], "value": [[2.0, 0.0, 0.0], [0.0, 2.0, 0.0], [0.0, 0.0, 2.0]]},
+    {"param": "W2", "op": "set", "rows": [0, 1], "cols": [0, 1, 2], "value": [[-0.42, 0.42, 0.26], [0.42, -0.42, -0.26]]},
+    {"param": "b2", "op": "set", "idx": [0, 1], "value": [-0.02, 0.02]},
+
+    {"op": "set", "tensor": "E", "tokens": ["never"], "dim": 2, "value": 0.35},
+    {"op": "set", "tensor": "E", "tokens": ["not", "n't"], "dim": 2, "value": 0.55},
+    {"op": "set", "tensor": "E", "tokens": ["no"], "dim": 2, "value": 0.80},
+
+    {"op": "set", "tensor": "E", "tokens": ["best", "good"], "dim": 0, "value": 0.70},
+    {"op": "set", "tensor": "E", "tokens": ["welcome", "clever"], "dim": 0, "value": 0.65},
+    {"op": "set", "tensor": "E", "tokens": ["original"], "dim": 0, "value": 0.55},
+    {"op": "set", "tensor": "E", "tokens": ["love"], "dim": 0, "value": 0.45},
+    {"op": "set", "tensor": "E", "tokens": ["right", "debut"], "dim": 0, "value": 0.25},
+    {"op": "set", "tensor": "E", "tokens": ["true", "truly"], "dim": 0, "value": 0.20},
+    {"op": "set", "tensor": "E", "tokens": ["thoroughly"], "dim": 0, "value": 0.15},
+    {"op": "set", "tensor": "E", "tokens": ["absolutely", "incredibly"], "dim": 0, "value": 0.10},
+
+    {"op": "set", "tensor": "E", "tokens": ["bad"], "dim": 1, "value": 1.05},
+    {"op": "set", "tensor": "E", "tokens": ["slow"], "dim": 1, "value": 0.65},
+    {"op": "set", "tensor": "E", "tokens": ["occasionally"], "dim": 1, "value": 0.45},
+    {"op": "set", "tensor": "E", "tokens": ["hard", "dead"], "dim": 1, "value": 0.40},
+    {"op": "set", "tensor": "E", "tokens": ["gone", "weird"], "dim": 1, "value": 0.35},
+    {"op": "set", "tensor": "E", "tokens": ["probably", "odd"], "dim": 1, "value": 0.30},
+    {"op": "set", "tensor": "E", "tokens": ["care", "largely"], "dim": 1, "value": 0.25},
+    {"op": "set", "tensor": "E", "tokens": ["bit"], "dim": 1, "value": 0.20},
+    {"op": "set", "tensor": "E", "tokens": ["just", "plot", "script"], "dim": 1, "value": 0.15},
+    {"op": "set", "tensor": "E", "tokens": ["little", "sad"], "dim": 1, "value": 0.10},
+    {"op": "set", "tensor": "E", "tokens": ["guilty"], "dim": 1, "value": 0.0}
+  ]
+}
+```

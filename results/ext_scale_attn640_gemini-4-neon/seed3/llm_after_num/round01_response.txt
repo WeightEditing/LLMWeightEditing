@@ -1,0 +1,100 @@
+### Reasoning
+1. **Temperature / confidence calibration (`W2`, `b2`)**: The model already achieves 79.7% accuracy (102/128), yet its cross-entropy is high (0.5747) because the logits are severely underconfident—even the highest-loss misclassification has $P(\text{wrong}) = 0.662$, and correct predictions average $P(\text{correct}) \approx 0.60$. Scaling `W2` and `b2` by `2.4` sharpens the probability distribution without distorting existing decision boundaries, substantially reducing cross-entropy while keeping margins moderate for generalization.
+2. **Lexical embedding fixes (`E`)**: Inspecting `W2`, `W_V`, and high-frequency sentiment words reveals a clean dominant sentiment axis in embedding space: positive words lie along $u_{\text{pos}} \approx [-0.20, -0.25, -0.22, +0.20, +0.25, +0.25, -0.18, -0.08]$ and negative words along $-u_{\text{pos}}$. Several unambiguously polar words currently have near-zero or wrong-signed embeddings (e.g. `excellent`, `perfect`, `pleasure`, `extraordinary`, `engaging`, `exciting`, `memorable`, `refreshing`, `crafted`, `masterpiece`, `genuine`, `strong`, `affecting`, `nice` on the positive side; `fails`, `lacks`, `annoying`, `bland`, `amateurish`, `mess`, `derivative`, `cliches`, `uneven`, `worst` on the negative side, plus a gentle positive boost to `good` and `wonderful`). Aligning these with the learned sentiment axis improves both accuracy and generalization to unseen sentences.
+
+```json
+{
+  "summary": "Scale W2 and b2 by 2.4 to fix severe logit underconfidence, and align weak or wrong-signed unambiguous sentiment word embeddings with the learned sentiment axis.",
+  "ops": [
+    {
+      "param": "W2",
+      "op": "scale",
+      "rows": "all",
+      "cols": "all",
+      "value": 2.4
+    },
+    {
+      "param": "b2",
+      "op": "scale",
+      "idx": "all",
+      "value": 2.4
+    },
+    {
+      "param": "E",
+      "op": "set",
+      "rows": [
+        "excellent",
+        "masterpiece",
+        "extraordinary",
+        "perfect",
+        "pleasure",
+        "engaging",
+        "exciting",
+        "memorable",
+        "refreshing",
+        "crafted",
+        "genuine",
+        "strong",
+        "affecting",
+        "nice"
+      ],
+      "cols": "all",
+      "value": [
+        [-0.24, -0.30, -0.26, 0.24, 0.30, 0.30, -0.22, -0.10],
+        [-0.24, -0.30, -0.26, 0.24, 0.30, 0.30, -0.22, -0.10],
+        [-0.22, -0.28, -0.24, 0.22, 0.28, 0.28, -0.20, -0.09],
+        [-0.20, -0.25, -0.22, 0.20, 0.25, 0.25, -0.18, -0.08],
+        [-0.20, -0.25, -0.22, 0.20, 0.25, 0.25, -0.18, -0.08],
+        [-0.20, -0.25, -0.22, 0.20, 0.25, 0.25, -0.18, -0.08],
+        [-0.20, -0.25, -0.22, 0.20, 0.25, 0.25, -0.18, -0.08],
+        [-0.20, -0.25, -0.22, 0.20, 0.25, 0.25, -0.18, -0.08],
+        [-0.20, -0.25, -0.22, 0.20, 0.25, 0.25, -0.18, -0.08],
+        [-0.18, -0.22, -0.20, 0.20, 0.22, 0.22, -0.15, -0.08],
+        [-0.18, -0.22, -0.20, 0.18, 0.22, 0.22, -0.15, -0.08],
+        [-0.16, -0.20, -0.18, 0.16, 0.20, 0.20, -0.14, -0.06],
+        [-0.16, -0.20, -0.18, 0.16, 0.20, 0.20, -0.14, -0.06],
+        [-0.12, -0.15, -0.13, 0.12, 0.15, 0.15, -0.10, -0.05]
+      ]
+    },
+    {
+      "param": "E",
+      "op": "add",
+      "rows": ["good", "wonderful"],
+      "cols": "all",
+      "value": [
+        [-0.08, -0.10, -0.10, 0.08, 0.15, 0.05, -0.05, -0.08],
+        [-0.08, -0.10, -0.10, 0.10, 0.08, 0.05, -0.08, -0.10]
+      ]
+    },
+    {
+      "param": "E",
+      "op": "set",
+      "rows": [
+        "worst",
+        "fails",
+        "lacks",
+        "annoying",
+        "bland",
+        "amateurish",
+        "mess",
+        "derivative",
+        "cliches",
+        "uneven"
+      ],
+      "cols": "all",
+      "value": [
+        [0.26, 0.32, 0.28, -0.26, -0.32, -0.32, 0.24, 0.10],
+        [0.24, 0.30, 0.26, -0.24, -0.30, -0.30, 0.22, 0.10],
+        [0.22, 0.28, 0.24, -0.22, -0.28, -0.28, 0.20, 0.09],
+        [0.22, 0.28, 0.24, -0.22, -0.28, -0.28, 0.20, 0.09],
+        [0.22, 0.28, 0.24, -0.22, -0.28, -0.28, 0.20, 0.09],
+        [0.22, 0.28, 0.24, -0.22, -0.28, -0.28, 0.20, 0.09],
+        [0.22, 0.28, 0.24, -0.22, -0.28, -0.28, 0.20, 0.09],
+        [0.20, 0.25, 0.22, -0.20, -0.25, -0.25, 0.18, 0.08],
+        [0.20, 0.25, 0.22, -0.20, -0.25, -0.25, 0.18, 0.08],
+        [0.18, 0.22, 0.20, -0.18, -0.22, -0.22, 0.16, 0.07]
+      ]
+    }
+  ]
+}
+```

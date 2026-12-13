@@ -1,0 +1,34 @@
+{
+ "round": 1,
+ "arch": "mlp",
+ "ce_before": 0.6993766016092258,
+ "prompt_sha256": "27c3616735da873e3082f955a2571133ef2a5e3fc174f62fb6b6d947e3d6b7c2",
+ "prompt_chars": 37350,
+ "editor_model": "gemini-4-neon",
+ "editor_effort": "medium",
+ "wall_s": 195.02527785301208,
+ "attempts": 1,
+ "stop_reason": "STOP",
+ "models": [
+  "gemini-4-neon"
+ ],
+ "usage": {
+  "input_tokens": 277626,
+  "cache_creation_input_tokens": null,
+  "cache_read_input_tokens": 217722,
+  "output_tokens": 30845,
+  "thinking_tokens": 16106
+ },
+ "cost_usd": 0.675045,
+ "tools": "numpy",
+ "max_tool_calls": 8,
+ "num_turns": 6,
+ "tool_calls": 5,
+ "ce_candidate": 0.6110051246822543,
+ "summary": "Replace random weights with a calibrated positive/negative sentiment lexicon in h0/h1, two ReLU negation-interaction pairs in h2/h3 (negated positives) and h4/h5 (negated negatives), and a near-neutral output bias.",
+ "error": null,
+ "n_params_changed": 4146,
+ "n_ops": 13,
+ "outcome": "accepted",
+ "ce_after": 0.6110051246822543
+}

@@ -1,0 +1,20 @@
+In Round 2, I target remaining mis-signed negation features and overfitted neutral/domain words in `W1` (using the same layer-1 polarity structure: negative-leaning units `[0, 2, 3, 6, 7, 9, 11, 13, 15]` and positive-leaning units `[1, 4, 5, 8, 10, 12, 14]`):
+
+1. **Fix mis-signed / noisy negations**: `ca n't` currently has positive-leaning weights and `never` has noisy negative weights on both unit groups; I set both to clean mild negative weights (`+0.07` / `-0.07`).
+2. **Regularize overfitted neutral, function, and domain words**: Shrink neutral words with strong spurious polarity that drive high-loss errors (`study`, `half`, `probably` by `0.1`; `ca`, `flick`, `come`, `'ll`, `seen`, `'ve seen` by `0.2`; `welcome`, `like`, `film` by `0.4`; `plot`, `documentary` by `0.55`).
+3. **Slightly boost clear sentiment words**: Scale `worst`, `barely`, and `amusing` by `1.3`.
+
+```json
+{
+  "summary": "Fix mis-signed/noisy negation features (ca n't, never), shrink overfitted neutral/domain words (study, half, probably, ca, flick, come, 'll, seen, 've seen, welcome, like, film, plot, documentary), and slightly strengthen clear sentiment features (worst, barely, amusing) in W1.",
+  "ops": [
+    {"param": "W1", "op": "set", "rows": [0, 2, 3, 6, 7, 9, 11, 13, 15], "cols": ["ca n't", "never"], "value": 0.07},
+    {"param": "W1", "op": "set", "rows": [1, 4, 5, 8, 10, 12, 14], "cols": ["ca n't", "never"], "value": -0.07},
+    {"param": "W1", "op": "scale", "rows": "all", "cols": ["study", "half", "probably"], "value": 0.1},
+    {"param": "W1", "op": "scale", "rows": "all", "cols": ["ca", "flick", "come", "'ll", "seen", "'ve seen"], "value": 0.2},
+    {"param": "W1", "op": "scale", "rows": "all", "cols": ["welcome", "like", "film"], "value": 0.4},
+    {"param": "W1", "op": "scale", "rows": "all", "cols": ["plot", "documentary"], "value": 0.55},
+    {"param": "W1", "op": "scale", "rows": "all", "cols": ["worst", "barely", "amusing"], "value": 1.3}
+  ]
+}
+```

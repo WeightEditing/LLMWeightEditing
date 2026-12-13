@@ -1,0 +1,34 @@
+{
+ "round": 3,
+ "arch": "deepmlp",
+ "ce_before": 0.5752144902348147,
+ "prompt_sha256": "f5f9c2be920c1947c2cffa5cfb84ab9d77b3faa6d64d8c6ac334cd5c77b3fc29",
+ "prompt_chars": 37003,
+ "editor_model": "gemini-4-neon",
+ "editor_effort": "medium",
+ "wall_s": 74.75846195220947,
+ "attempts": 1,
+ "stop_reason": "STOP",
+ "models": [
+  "gemini-4-neon"
+ ],
+ "usage": {
+  "input_tokens": 30623,
+  "cache_creation_input_tokens": null,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 11305,
+  "thinking_tokens": 9790
+ },
+ "cost_usd": 0.261444,
+ "tools": null,
+ "max_tool_calls": null,
+ "num_turns": 1,
+ "tool_calls": 0,
+ "ce_candidate": 0.5561120497863374,
+ "summary": "Boost unambiguous positive and negative sentiment tiers with a slightly higher saturation threshold, trim overweighted ambiguous/function words on both sides, and slightly rebalance negation gates u2/u3.",
+ "error": null,
+ "n_params_changed": 96,
+ "n_ops": 13,
+ "outcome": "accepted",
+ "ce_after": 0.5561120497863374
+}

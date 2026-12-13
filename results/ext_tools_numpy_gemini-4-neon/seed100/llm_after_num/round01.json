@@ -1,0 +1,34 @@
+{
+ "round": 1,
+ "arch": "mlp",
+ "ce_before": 0.5387623975476195,
+ "prompt_sha256": "434585a7f6cc4751ff8fdcbbaa37e142fcc03110f1d55b780a82969f1b039fc8",
+ "prompt_chars": 37325,
+ "editor_model": "gemini-4-neon",
+ "editor_effort": "medium",
+ "wall_s": 226.91169834136963,
+ "attempts": 1,
+ "stop_reason": "STOP",
+ "models": [
+  "gemini-4-neon"
+ ],
+ "usage": {
+  "input_tokens": 489734,
+  "cache_creation_input_tokens": null,
+  "cache_read_input_tokens": 418418,
+  "output_tokens": 30243,
+  "thinking_tokens": 21857
+ },
+ "cost_usd": 0.730356,
+ "tools": "numpy",
+ "max_tool_calls": 8,
+ "num_turns": 10,
+ "tool_calls": 9,
+ "ce_candidate": 0.5405907183840242,
+ "summary": "Shrink overfitted neutral and mildly domain-skewed features in W1, and correct under-weighted or wrong-sign sentiment and negation words along the positive/negative hidden-unit direction.",
+ "error": null,
+ "n_params_changed": 1744,
+ "n_ops": 16,
+ "outcome": "rejected",
+ "ce_after": 0.5387623975476195
+}

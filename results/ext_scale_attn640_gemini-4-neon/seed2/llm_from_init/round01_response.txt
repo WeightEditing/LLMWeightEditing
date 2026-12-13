@@ -1,0 +1,99 @@
+In Round 1, I reset the randomly initialized weights and build a clean, interpretable sentiment classifier with self-attention negation handling and ReLU saturation:
+
+1. **Embedding subspace design (`E`)**:
+   - `d0`, `d3`: positive sentiment score (tiers: 1.5 strong, 1.0 standard, 0.55 mild).
+   - `d1`, `d5`: negative sentiment score (tiers: 1.5 strong, 1.0 standard, 0.55 mild).
+   - `d2`: negation marker (1.0 for negation tokens such as `not`, `n't`, `no`, `never`, `without`, `hardly`, `barely`, `nothing`, `lacks`, `devoid`, etc., paired with a mild-to-moderate negative score in `d1`/`d5`).
+   - `d4`: attention output slot for negated positive sentiment.
+   - `d7`: constant `1.0` for all tokens (acts as a bias input for `W_Q`).
+   - `pos_emb` is zeroed out for now so length/position noise does not interfere.
+
+2. **Negation via self-attention (`W_Q`, `W_K`, `W_V`)**:
+   - `W_Q[0, 0] = 32.0, W_Q[0, 7] = -8.0` produces a strongly positive query for positive tokens (`d0 >= 0.5`) and a strongly negative query (`-8.0`) for all other tokens.
+   - `W_K[0, 2] = 2.0` gives negation tokens a positive key, and `W_V[4, 2] = 1.0` emits `1.0` into `d4` only from negation tokens.
+   - Consequently, when no negation is present, `m[4] = 0` identically; when a negation is present, positive tokens attend to it so `m[4]` tracks the fraction of positive tokens and scales with `1/L` just like `m[0]`.
+
+3. **Calibrated piecewise-linear readout (`b1`, `W2`, `b2`)**:
+   - `b1 = [0, 0, 0, -0.25, 0, -0.25, 0, 0]` with opposite-signed `W2` weights on `d3`/`d5` softens the slope above `0.25` to prevent overconfident cross-entropy penalties on short sentences, while `d4` flips negated positive sentiment toward class 0 (negative).
+
+```json
+{
+  "summary": "Initialize semantic embeddings for positive, negative, and negation tokens, wire self-attention so positive tokens attend to negations to flip sentiment, and add a piecewise-linear calibrated readout.",
+  "ops": [
+    {"op": "set", "tensor": "E", "tokens": "all", "dim": "all", "value": 0.0},
+    {"param": "pos_emb", "op": "set", "rows": "all", "cols": "all", "value": 0.0},
+    {"param": "W_Q", "op": "set", "rows": "all", "cols": "all", "value": 0.0},
+    {"param": "W_K", "op": "set", "rows": "all", "cols": "all", "value": 0.0},
+    {"param": "W_V", "op": "set", "rows": "all", "cols": "all", "value": 0.0},
+    {"param": "b1", "op": "set", "idx": "all", "value": [0.0, 0.0, 0.0, -0.25, 0.0, -0.25, 0.0, 0.0]},
+    {"param": "b2", "op": "set", "idx": "all", "value": [0.0, 0.0]},
+    {"param": "W2", "op": "set", "rows": "all", "cols": "all", "value": [
+      [-4.5, 4.5, 0.0, 3.0, 6.5, -3.0, 0.0, 0.0],
+      [4.5, -4.5, 0.0, -3.0, -6.5, 3.0, 0.0, 0.0]
+    ]},
+    {"op": "set", "tensor": "E", "tokens": "all", "dim": 7, "value": 1.0},
+    {"op": "set", "tensor": "E", "tokens": [
+      "best", "great", "compelling", "entertaining", "fascinating", "beautifully",
+      "engaging", "powerful", "excellent", "hilarious", "touching", "enjoyable",
+      "brilliant", "gorgeous", "memorable", "perfect", "remarkable", "terrific",
+      "impressive", "perfectly", "refreshing", "satisfying", "wonderful", "charming",
+      "delightful", "gem", "heartfelt", "intoxicating", "splendid", "endearing",
+      "extraordinary", "masterpiece"
+    ], "dim": [0, 3], "value": 1.5},
+    {"op": "set", "tensor": "E", "tokens": [
+      "good", "funny", "love", "fun", "humor", "heart", "charm", "works", "sweet",
+      "interesting", "smart", "clever", "intelligent", "laughs", "solid", "worth",
+      "original", "amusing", "beautiful", "classic", "surprisingly", "wit", "moving",
+      "rare", "welcome", "enjoy", "fine", "passion", "sophisticated", "surprising",
+      "thoughtful", "cool", "honest", "intriguing", "pleasure", "rich", "thanks",
+      "exciting", "warm", "appealing", "beauty", "crafted", "soul", "spirit",
+      "strong", "subtle", "watchable", "winning", "affecting", "believable",
+      "genuine", "humanity", "nice"
+    ], "dim": [0, 3], "value": 1.0},
+    {"op": "set", "tensor": "E", "tokens": [
+      "performances", "better", "real", "special", "emotional", "true", "power",
+      "quirky", "complex", "portrait", "emotionally", "energy", "gentle", "important",
+      "overcome", "surprises", "appeal", "chemistry", "colorful", "deeply", "epic",
+      "imagination", "intelligence", "poetry", "sexy", "talent", "vision",
+      "ambitious", "master"
+    ], "dim": [0, 3], "value": 0.55},
+    {"op": "set", "tensor": "E", "tokens": [
+      "bad", "dull", "cliches", "worst", "boring", "silly", "tired", "flat", "mess",
+      "predictable", "derivative", "contrived", "fails", "pretentious", "shallow",
+      "suffers", "unfunny", "amateurish", "bland", "dumb", "laughable",
+      "manipulative", "annoying", "cheap", "clichés", "forgettable", "generic",
+      "listless"
+    ], "dim": [1, 5], "value": 1.5},
+    {"op": "set", "tensor": "E", "tokens": [
+      "lost", "cold", "melodrama", "wrong", "flaws", "sentimental", "fall", "formula",
+      "loud", "obvious", "slow", "trouble", "uneven", "weird", "endless", "falls",
+      "impossible", "problem", "damned", "dead", "downright", "drag", "dry",
+      "forgotten", "goofy", "holes", "loses"
+    ], "dim": [1, 5], "value": 1.0},
+    {"op": "set", "tensor": "E", "tokens": [
+      "long", "hard", "minutes", "flick", "old", "trying", "familiar", "half",
+      "video", "tries", "tv", "exercise", "instead", "try", "attempt", "sad",
+      "sequel", "difficult", "gags", "heavy", "usual", "jokes", "somewhat",
+      "strange", "low", "odd", "remake", "attempts", "fat", "guilty"
+    ], "dim": [1, 5], "value": 0.55},
+    {"op": "set", "tensor": "E", "tokens": [
+      "n't", "not", "no", "never", "without", "neither", "barely", "none",
+      "nor", "nowhere", "hardly", "nobody", "rarely"
+    ], "dim": 2, "value": 1.0},
+    {"op": "set", "tensor": "E", "tokens": [
+      "n't", "not", "no", "never", "without", "neither", "barely", "none",
+      "nor", "nowhere", "hardly", "nobody", "rarely"
+    ], "dim": [1, 5], "value": 0.35},
+    {"op": "set", "tensor": "E", "tokens": [
+      "nothing", "lack", "lacks", "lacking", "devoid"
+    ], "dim": 2, "value": 1.0},
+    {"op": "set", "tensor": "E", "tokens": [
+      "nothing", "lack", "lacks", "lacking", "devoid"
+    ], "dim": [1, 5], "value": 0.9},
+    {"param": "W_Q", "op": "set", "rows": 0, "cols": 0, "value": 32.0},
+    {"param": "W_Q", "op": "set", "rows": 0, "cols": 7, "value": -8.0},
+    {"param": "W_K", "op": "set", "rows": 0, "cols": 2, "value": 2.0},
+    {"param": "W_V", "op": "set", "rows": 4, "cols": 2, "value": 1.0}
+  ]
+}
+```

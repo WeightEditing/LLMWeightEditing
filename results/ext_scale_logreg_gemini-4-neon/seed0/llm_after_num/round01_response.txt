@@ -1,0 +1,48 @@
+The current classifier is substantially under-confident: with 70.3% accuracy (90/128) and cross-entropy 0.5925, even the correctly classified sentences average only ~0.62 predicted probability, while the largest weights in `W1` are around ±0.5. Scaling `W1` up by 2.0 (while keeping `b1` fixed so the class prior on all-zero inputs stays calibrated) should significantly lower cross-entropy by sharpening well-aligned logits.
+
+In addition, several lower-frequency, high-precision sentiment words are under-weighted relative to frequent words (e.g., `excellent`, `clever`, `charm`, `hilarious`, `lacks`, `barely`, `boring`, `worst`, `cliches`), while a few words have counter-intuitive or overly strong neutral weights (`without`, `classic`, `wit`, `emotional`, `year`, `things`, `study`). After scaling `W1`, I boost those clear sentiment features and dampen the noisy ones.
+
+```json
+{
+  "summary": "Scale W1 by 2.0 to fix global under-confidence, boost under-weighted high-precision sentiment words, and dampen noisy or wrong-sign neutral features.",
+  "ops": [
+    {
+      "param": "W1",
+      "op": "scale",
+      "rows": "all",
+      "cols": "all",
+      "value": 2.0
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [0, 1],
+      "cols": ["excellent", "clever", "charm", "hilarious", "amusing", "engaging", "great", "good", "interesting"],
+      "value": [
+        [-0.95, -0.65, -0.60, -0.90, -0.60, -0.50, -0.85, -0.60, -0.25],
+        [0.95, 0.65, 0.60, 0.90, 0.60, 0.50, 0.85, 0.60, 0.25]
+      ]
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [0, 1],
+      "cols": ["worst", "boring", "lacks", "cliches", "barely", "silly", "without"],
+      "value": [
+        [1.10, 1.05, 0.70, 0.75, 0.55, 0.60, 0.10],
+        [-1.10, -1.05, -0.70, -0.75, -0.55, -0.60, -0.10]
+      ]
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [0, 1],
+      "cols": ["classic", "wit", "emotional", "year", "study", "things"],
+      "value": [
+        [0.0, 0.0, 0.0, -0.25, -0.05, 0.10],
+        [0.0, 0.0, 0.0, 0.25, 0.05, -0.10]
+      ]
+    }
+  ]
+}
+```

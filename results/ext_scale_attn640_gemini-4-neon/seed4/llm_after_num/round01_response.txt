@@ -1,0 +1,22 @@
+### Reasoning
+1. **Effective sentiment axis**: Computing the combined residual + value-projection logit direction `u = (W2[1] - W2[0]) @ (I + W_V)` yields `u ≈ [+0.56, -3.16, +3.24, -0.57, +2.19, -2.73, -3.64, +2.97]`. Positive words align with `(+d2, +d4, +d7)` and `(-d1, -d5, -d6)`, while negative words align with the opposite signs.
+2. **Fixing inverted and under-trained sentiment embeddings**: Auditing the 640-word vocabulary along `u` reveals several unambiguously positive words that are currently inverted or near-zero (`clever`, `excellent`, `perfect`, `exciting`, `pleasure`, `intriguing`, `heartfelt`, `classic`, `affecting`, `nice`), several weakly positive words (`masterpiece`, `engaging`, `refreshing`, `endearing`, `warm`, `genuine`, `intoxicating`, `memorable`, `interesting`, `strong`, `subtle`, `impressive`, `appealing`), several inverted/near-zero negative words (`fails`, `lacks`, `dumb`), and several under-weighted negative/privative words (`without`, `cliches`, `worst`, `predictable`, `wrong`, `derivative`, `contrived`, `formula`, `shallow`, `uneven`, `unfunny`, `bland`, `devoid`, `laughable`, `manipulative`, `annoying`, `listless`). Shifting these along the model's existing sentiment axis improves generalization without overfitting to individual feedback examples.
+3. **Logit calibration**: At 75% accuracy with CE = 0.5369, even the worst misclassified example has only `P(wrong) = 0.744`, implying the 96 correct examples average only ~66% confidence. Scaling `W2` and `b2` by `1.45` corrects this under-confidence while preserving the learned decision boundary.
+
+```json
+{
+  "summary": "Shift inverted and under-trained sentiment word embeddings along the learned sentiment axis and calibrate under-confident output logits by scaling W2 and b2 by 1.45.",
+  "ops": [
+    {"op": "add", "tensor": "E", "tokens": ["clever", "excellent", "perfect", "exciting", "pleasure", "intriguing", "heartfelt", "classic", "affecting", "nice"], "dim": [2, 4, 7], "value": 0.18},
+    {"op": "add", "tensor": "E", "tokens": ["clever", "excellent", "perfect", "exciting", "pleasure", "intriguing", "heartfelt", "classic", "affecting", "nice"], "dim": [1, 5, 6], "value": -0.18},
+    {"op": "add", "tensor": "E", "tokens": ["masterpiece", "engaging", "refreshing", "endearing", "warm", "genuine", "intoxicating", "memorable", "interesting", "strong", "subtle", "impressive", "appealing"], "dim": [2, 4, 7], "value": 0.12},
+    {"op": "add", "tensor": "E", "tokens": ["masterpiece", "engaging", "refreshing", "endearing", "warm", "genuine", "intoxicating", "memorable", "interesting", "strong", "subtle", "impressive", "appealing"], "dim": [1, 5, 6], "value": -0.12},
+    {"op": "add", "tensor": "E", "tokens": ["fails", "lacks", "dumb"], "dim": [2, 4, 7], "value": -0.18},
+    {"op": "add", "tensor": "E", "tokens": ["fails", "lacks", "dumb"], "dim": [1, 5, 6], "value": 0.18},
+    {"op": "add", "tensor": "E", "tokens": ["without", "cliches", "worst", "predictable", "wrong", "derivative", "contrived", "formula", "shallow", "uneven", "unfunny", "bland", "devoid", "laughable", "manipulative", "annoying", "listless"], "dim": [2, 4, 7], "value": -0.12},
+    {"op": "add", "tensor": "E", "tokens": ["without", "cliches", "worst", "predictable", "wrong", "derivative", "contrived", "formula", "shallow", "uneven", "unfunny", "bland", "devoid", "laughable", "manipulative", "annoying", "listless"], "dim": [1, 5, 6], "value": 0.12},
+    {"param": "W2", "op": "scale", "rows": "all", "cols": "all", "value": 1.45},
+    {"param": "b2", "op": "scale", "idx": "all", "value": 1.45}
+  ]
+}
+```

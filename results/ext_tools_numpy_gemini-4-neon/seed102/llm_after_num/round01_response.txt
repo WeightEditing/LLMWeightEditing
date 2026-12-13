@@ -1,0 +1,107 @@
+The network is effectively rank-1 in `W1` (the top singular value explains 79.3% of variance and aligns with `W2[1] - W2[0]` at r = 0.95), partitioning the 16 hidden units cleanly into 7 positive units (`[3, 4, 5, 7, 8, 13, 15]`) and 9 negative units (`[0, 1, 2, 6, 9, 10, 11, 12, 14]`), with a well-calibrated all-zero prior (`P(pos) = 0.516`).
+
+Auditing all 256 feature polarities reveals three systematic error sources that hurt both cross-entropy and generalization:
+1. **Underweighted or wrong-sign positive words** (e.g., `clever` +0.16, `excellent` +0.65, `classic` -0.64, `engaging` +0.50, `wit` -0.26, `emotional` -0.32, `humor` -0.28, `quirky` -0.42, `hilarious` +1.11, `charm` +0.42, `interesting` +0.21).
+2. **Underweighted or wrong-sign negative/negation words** (e.g., `lacks` -0.38, `familiar` +0.91, `without` +0.33, `barely` -0.44, `worst` -1.37, `'s not` -0.31, `does n't` -0.77, `not` +0.06, `never` +0.25, `cliches` -0.92).
+3. **Overfitted neutral words** with large spurious weights (including contradictory pairs like `audiences` +1.04 vs `audience` -0.89, `comes` -1.24 vs `come` +0.70, `leave` +0.71 vs `left` -0.62, plus `year`, `urban`, `title`, `series`, `american`, `study`, `things`, `despite`, etc.).
+
+In this first round, I shift the misweighted sentiment words along the positive/negative hidden-unit subspaces (preserving genuine Rotten Tomatoes / SST domain signals like `film`, `movie`, `plot`, `tv`, `video`, `cast`, `manages`) and gently damp (`* 0.55`) the clearly neutral overfitted features to reduce variance and overconfident errors.
+
+```json
+{
+  "summary": "Correct wrong-sign and underweighted sentiment/negation features along the positive/negative hidden-unit subspaces and gently damp overfitted neutral features in W1.",
+  "ops": [
+    {
+      "param": "W1",
+      "op": "add",
+      "rows": [3, 4, 5, 7, 8, 13, 15],
+      "cols": ["clever", "excellent", "classic"],
+      "value": 0.1
+    },
+    {
+      "param": "W1",
+      "op": "add",
+      "rows": [0, 1, 2, 6, 9, 10, 11, 12, 14],
+      "cols": ["clever", "excellent", "classic"],
+      "value": -0.1
+    },
+    {
+      "param": "W1",
+      "op": "add",
+      "rows": [3, 4, 5, 7, 8, 13, 15],
+      "cols": ["engaging", "hilarious", "charm", "interesting", "wit", "emotional", "humor", "quirky"],
+      "value": 0.065
+    },
+    {
+      "param": "W1",
+      "op": "add",
+      "rows": [0, 1, 2, 6, 9, 10, 11, 12, 14],
+      "cols": ["engaging", "hilarious", "charm", "interesting", "wit", "emotional", "humor", "quirky"],
+      "value": -0.065
+    },
+    {
+      "param": "W1",
+      "op": "add",
+      "rows": [3, 4, 5, 7, 8, 13, 15],
+      "cols": ["great", "good", "amusing", "funny", "entertaining", "fascinating", "beautiful", "powerful", "moving", "intelligent", "compelling", "touching", "smart", "original", "laughs", "surprisingly", "entertainment"],
+      "value": 0.03
+    },
+    {
+      "param": "W1",
+      "op": "add",
+      "rows": [0, 1, 2, 6, 9, 10, 11, 12, 14],
+      "cols": ["great", "good", "amusing", "funny", "entertaining", "fascinating", "beautiful", "powerful", "moving", "intelligent", "compelling", "touching", "smart", "original", "laughs", "surprisingly", "entertainment"],
+      "value": -0.03
+    },
+    {
+      "param": "W1",
+      "op": "add",
+      "rows": [3, 4, 5, 7, 8, 13, 15],
+      "cols": ["lacks", "familiar"],
+      "value": -0.095
+    },
+    {
+      "param": "W1",
+      "op": "add",
+      "rows": [0, 1, 2, 6, 9, 10, 11, 12, 14],
+      "cols": ["lacks", "familiar"],
+      "value": 0.095
+    },
+    {
+      "param": "W1",
+      "op": "add",
+      "rows": [3, 4, 5, 7, 8, 13, 15],
+      "cols": ["worst", "barely", "without", "cliches", "'s not"],
+      "value": -0.07
+    },
+    {
+      "param": "W1",
+      "op": "add",
+      "rows": [0, 1, 2, 6, 9, 10, 11, 12, 14],
+      "cols": ["worst", "barely", "without", "cliches", "'s not"],
+      "value": 0.07
+    },
+    {
+      "param": "W1",
+      "op": "add",
+      "rows": [3, 4, 5, 7, 8, 13, 15],
+      "cols": ["lack", "silly", "does n't", "not", "dull", "boring", "hardly", "neither", "nor", "nobody", "never"],
+      "value": -0.04
+    },
+    {
+      "param": "W1",
+      "op": "add",
+      "rows": [0, 1, 2, 6, 9, 10, 11, 12, 14],
+      "cols": ["lack", "silly", "does n't", "not", "dull", "boring", "hardly", "neither", "nor", "nobody", "never"],
+      "value": 0.04
+    },
+    {
+      "param": "W1",
+      "op": "scale",
+      "rows": "all",
+      "cols": ["year", "years", "urban", "audiences", "audience", "title", "series", "american", "set", "say", "viewers", "comes", "come", "things", "thing", "study", "probably", "know", "leave", "left", "'ve seen", "'ll", "seen", "despite", "likely", "characters", "making", "sure", "'m", "point", "got", "did", "actually", "past", "old", "minutes", "end", "ways", "big", "looks"],
+      "value": 0.55
+    }
+  ]
+}
+```

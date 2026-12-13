@@ -1,0 +1,71 @@
+### Reasoning
+
+Round 2's soft-saturation units and calibration dropped feedback CE from 0.5955 to 0.5668 (70.3% accuracy). Looking at the remaining high-loss errors reveals three clear, generalizable calibration issues:
+
+1. **Positive-vs-negative confidence asymmetry**: The worst false positives reach `P(pos) = 0.895` and `0.835`, whereas no false negative exceeds `P(neg) = 0.675`. In movie reviews, positive terms frequently appear in concessive negative sentences ("beautifully produced, but...", "at best..."), whereas strong negative terms are higher precision. Lowering the positive saturation threshold `b2[4]` from `-1.5` to `-1.2` and increasing `u4` damping (`±0.28 -> ±0.32`), while slightly easing negative saturation `u5` (`±0.28 -> ±0.22`) and trimming `b3[1]` (`0.04 -> 0.02`), better matches this asymmetry.
+2. **Over-weighted standalone negators**: Six of the top 16 errors are positive sentences containing `not`, `n't`, or `never` without strong negative terms. Because `u2` already handles negated positive words, reducing standalone negative weights for `not` (`0.75 -> 0.50`), `n't` (`0.85 -> 0.65`), and `never` (`0.95 -> 0.65`) improves calibration on positive concessive/idiomatic sentences.
+3. **Lexicon refinement & removing neutral topic noise**: Moderating positive words that commonly appear in negative/concessive reviews (`best`, `performances`, `performance`, `welcome`, `documentary`, `original`, `clever`, `love`, `good`, `visual`, `film`, `story`), refining `better`, `half`, `just`, `dialogue`, `plot`, and `characters`, and zeroing out spurious weights on neutral topic words (`american`, `study`, `writer-director`, `children`, `war`, `women`, `black`, `urban`, `psychological`, `turn`, `takes`, `look`, `home`, `year`, `years`) reduces overconfident errors and improves generalization.
+
+```json
+{
+  "summary": "Tighten positive soft-saturation and slightly relax negative saturation, lower standalone negator weights, moderate concessive positive lexicon terms, and zero out neutral topic words.",
+  "ops": [
+    {
+      "param": "b2",
+      "op": "set",
+      "idx": 4,
+      "value": -1.2
+    },
+    {
+      "param": "b3",
+      "op": "set",
+      "idx": 1,
+      "value": 0.02
+    },
+    {
+      "param": "W3",
+      "op": "set",
+      "rows": [0, 1],
+      "cols": [4, 5],
+      "value": [
+        [0.32, -0.22],
+        [-0.32, 0.22]
+      ]
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [0, 2],
+      "cols": [
+        "best", "performances", "performance", "welcome", "documentary",
+        "original", "clever", "love", "good", "visual",
+        "film", "story", "characters"
+      ],
+      "value": [
+        [1.35, 0.85, 0.55, 0.40, 0.55, 0.50, 1.00, 0.85, 1.25, 0.75, 0.20, 0.20, 0.15],
+        [1.35, 0.85, 0.55, 0.40, 0.55, 0.50, 1.00, 0.85, 1.25, 0.75, 0.20, 0.20, 0.15]
+      ]
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [1],
+      "cols": ["not", "n't", "never", "better", "half", "just", "dialogue", "plot"],
+      "value": [
+        [0.50, 0.65, 0.65, 0.45, 0.70, 0.45, 0.25, 0.30]
+      ]
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [0, 2],
+      "cols": [
+        "american", "study", "writer-director", "children", "war",
+        "women", "black", "urban", "psychological", "turn",
+        "takes", "look", "home", "year", "years"
+      ],
+      "value": 0.0
+    }
+  ]
+}
+```

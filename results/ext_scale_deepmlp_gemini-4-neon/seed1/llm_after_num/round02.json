@@ -1,0 +1,34 @@
+{
+ "round": 2,
+ "arch": "deepmlp",
+ "ce_before": 0.47232152603186156,
+ "prompt_sha256": "7b6277fa0d20ef229cf1cb28ca4597bce05c1c174fd29d8fe20d05da70fff2cd",
+ "prompt_chars": 39265,
+ "editor_model": "gemini-4-neon",
+ "editor_effort": "medium",
+ "wall_s": 73.81832480430603,
+ "attempts": 1,
+ "stop_reason": "STOP",
+ "models": [
+  "gemini-4-neon"
+ ],
+ "usage": {
+  "input_tokens": 30633,
+  "cache_creation_input_tokens": null,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 11602,
+  "thinking_tokens": 11007
+ },
+ "cost_usd": 0.265929,
+ "tools": null,
+ "max_tool_calls": null,
+ "num_turns": 1,
+ "tool_calls": 0,
+ "ce_candidate": 0.45973670461897986,
+ "summary": "Shrink overfit weights on neutral/mis-signed words (study, recent, probably, come, 've seen, seen, 'll, watching, never, classic, movies, film, plot) and slightly strengthen the negative polarity of without.",
+ "error": null,
+ "n_params_changed": 224,
+ "n_ops": 4,
+ "outcome": "accepted",
+ "ce_after": 0.45973670461897986
+}

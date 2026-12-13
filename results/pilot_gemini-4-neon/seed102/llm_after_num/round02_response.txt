@@ -1,0 +1,104 @@
+In this final round, I will make targeted, generalizable refinements to `W1` without overfitting to the hard/ironic feedback errors:
+1. **Fix zeroed, weak, or wrong-signed sentiment features**: assign positive polarity to zeroed features `classic` and `emotional`, as well as `true` and `wit` (currently neutral/negative), and strengthen the negative bigram `'s not`.
+2. **Dampen noisy neutral features**: scale down over-weighted neutral or mis-signed words (`comes`, `american`, `say`, `viewers`, `title`, `series`, `set`, `psychological`, `urban` by 0.4x; `familiar` and `quirky` by 0.2x).
+3. **Sharpen unambiguous sentiment words**: moderately boost (`1.2x`) high-precision positive (`great`, `funny`, `fun`, `compelling`, `entertaining`, `fascinating`, `smart`, `intelligent`, `solid`, `amusing`, `beautiful`, `powerful`, `hilarious`, `moving`, `touching`, `good`) and negative (`does n't`, `nothing`, `dull`, `cliches`, `worst`, `boring`, `lack`, `lacks`, `silly`, `tired`, `neither`, `none`, `nor`, `nowhere`, `hardly`, `nobody`) features to improve confidence where signal is reliable.
+
+```json
+{
+  "summary": "Fix zeroed/wrong-signed sentiment features (classic, emotional, true, wit, 's not), dampen noisy neutral features, and moderately boost unambiguous positive and negative sentiment words in W1.",
+  "ops": [
+    {
+      "param": "W1",
+      "op": "scale",
+      "rows": "all",
+      "cols": ["comes", "american", "say", "viewers", "title", "series", "set", "psychological", "urban"],
+      "value": 0.4
+    },
+    {
+      "param": "W1",
+      "op": "scale",
+      "rows": "all",
+      "cols": ["familiar", "quirky"],
+      "value": 0.2
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [0, 1, 2, 6, 9, 10, 11, 12, 14],
+      "cols": ["classic"],
+      "value": -0.09
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [3, 4, 5, 7, 8, 13, 15],
+      "cols": ["classic"],
+      "value": 0.12
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [0, 1, 2, 6, 9, 10, 11, 12, 14],
+      "cols": ["emotional", "true"],
+      "value": -0.05
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [3, 4, 5, 7, 8, 13, 15],
+      "cols": ["emotional", "true"],
+      "value": 0.07
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [0, 1, 2, 6, 9, 10, 11, 12, 14],
+      "cols": ["wit"],
+      "value": -0.06
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [3, 4, 5, 7, 8, 13, 15],
+      "cols": ["wit"],
+      "value": 0.08
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [0, 1, 2, 6, 9, 10, 11, 12, 14],
+      "cols": ["'s not"],
+      "value": 0.10
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [3, 4, 5, 7, 8, 13, 15],
+      "cols": ["'s not"],
+      "value": -0.10
+    },
+    {
+      "param": "W1",
+      "op": "scale",
+      "rows": "all",
+      "cols": [
+        "good", "funny", "great", "fun", "compelling", "entertaining",
+        "fascinating", "smart", "intelligent", "solid", "amusing",
+        "beautiful", "powerful", "hilarious", "moving", "touching"
+      ],
+      "value": 1.2
+    },
+    {
+      "param": "W1",
+      "op": "scale",
+      "rows": "all",
+      "cols": [
+        "does n't", "nothing", "dull", "cliches", "worst", "boring",
+        "lack", "lacks", "silly", "tired", "neither", "none", "nor",
+        "nowhere", "hardly", "nobody"
+      ],
+      "value": 1.2
+    }
+  ]
+}
+```

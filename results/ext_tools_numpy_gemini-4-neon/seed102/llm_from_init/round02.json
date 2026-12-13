@@ -1,0 +1,34 @@
+{
+ "round": 2,
+ "arch": "mlp",
+ "ce_before": 0.5861814599510671,
+ "prompt_sha256": "541cf6b6b534b867cbb637b3c85e3aada8794b656ff2ba14c74a0a27c592531b",
+ "prompt_chars": 35865,
+ "editor_model": "gemini-4-neon",
+ "editor_effort": "medium",
+ "wall_s": 232.63879919052124,
+ "attempts": 1,
+ "stop_reason": "STOP",
+ "models": [
+  "gemini-4-neon"
+ ],
+ "usage": {
+  "input_tokens": 435042,
+  "cache_creation_input_tokens": null,
+  "cache_read_input_tokens": 368578,
+  "output_tokens": 33442,
+  "thinking_tokens": 16397
+ },
+ "cost_usd": 0.756309,
+ "tools": "numpy",
+ "max_tool_calls": 8,
+ "num_turns": 10,
+ "tool_calls": 9,
+ "ce_candidate": 0.587087128323263,
+ "summary": "Rebalance positive and negative lexical weights by trimming over-weighted neutral/ambiguous positive terms, adding missed negative cues (better, straight, want, likely, goes), tightening soft saturation (h8, h9), and strengthening the double-negative gate (h5-h7).",
+ "error": null,
+ "n_params_changed": 282,
+ "n_ops": 14,
+ "outcome": "rejected",
+ "ce_after": 0.5861814599510671
+}

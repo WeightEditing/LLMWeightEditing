@@ -1,0 +1,34 @@
+{
+ "round": 2,
+ "arch": "logreg",
+ "ce_before": 0.602220978061939,
+ "prompt_sha256": "576094e00a5f7f6e7da60eac91e930dee3289dffc1ea83f39738b0fb64447294",
+ "prompt_chars": 13159,
+ "editor_model": "gemini-4-neon",
+ "editor_effort": "medium",
+ "wall_s": 59.212037801742554,
+ "attempts": 1,
+ "stop_reason": "STOP",
+ "models": [
+  "gemini-4-neon"
+ ],
+ "usage": {
+  "input_tokens": 6878,
+  "cache_creation_input_tokens": null,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 9201,
+  "thinking_tokens": 7521
+ },
+ "cost_usd": 0.158649,
+ "tools": null,
+ "max_tool_calls": null,
+ "num_turns": 1,
+ "tool_calls": 0,
+ "ce_candidate": 0.5605303334567198,
+ "summary": "Scale W1 by 1.55 for better probability calibration, boost the highest-precision sentiment words, and dampen noisy negations and context-dependent words.",
+ "error": null,
+ "n_params_changed": 320,
+ "n_ops": 33,
+ "outcome": "accepted",
+ "ce_after": 0.5605303334567198
+}

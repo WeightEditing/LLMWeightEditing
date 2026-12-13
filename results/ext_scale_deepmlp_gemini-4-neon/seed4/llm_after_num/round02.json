@@ -1,0 +1,34 @@
+{
+ "round": 2,
+ "arch": "deepmlp",
+ "ce_before": 0.4940982631375449,
+ "prompt_sha256": "9e7ecf879986dcdeefb0f0798fbac075345d401f61b5b11a8ede79b234b72bc7",
+ "prompt_chars": 39009,
+ "editor_model": "gemini-4-neon",
+ "editor_effort": "medium",
+ "wall_s": 72.95072674751282,
+ "attempts": 1,
+ "stop_reason": "STOP",
+ "models": [
+  "gemini-4-neon"
+ ],
+ "usage": {
+  "input_tokens": 30589,
+  "cache_creation_input_tokens": null,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 11619,
+  "thinking_tokens": 10768
+ },
+ "cost_usd": 0.266052,
+ "tools": null,
+ "max_tool_calls": null,
+ "num_turns": 1,
+ "tool_calls": 0,
+ "ce_candidate": 0.47819951672968497,
+ "summary": "Shrink spurious W1 weights on neutral/domain/function tokens, slightly temper 'best' and 'clever', and clean up the noisy weights on 'interesting'.",
+ "error": null,
+ "n_params_changed": 400,
+ "n_ops": 8,
+ "outcome": "accepted",
+ "ce_after": 0.47819951672968497
+}

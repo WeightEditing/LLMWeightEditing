@@ -1,0 +1,39 @@
+In Round 1, cross-entropy dropped from 0.6925 to 0.5790 (69.5% accuracy), and the highest-loss errors point to three clear, generalizable issues:
+1. **Overconfident logits**: A single strong positive word (e.g., `best` in "At best...") currently yields P(pos) > 0.92, incurring severe CE penalties when negated or qualified by `[UNK]` tokens. Scaling `W2` down from ±1.2/±0.8 to ±0.95/±0.65 improves probability calibration.
+2. **Over-penalizing grammatical negators**: Standalone `not`/`n't`/`no`/`never` currently trigger P(neg) ≈ 0.71–0.76, causing many false negatives on positive sentences with concessive clauses. Lowering `d2`/`d6` on grammatical negators (`not`, `n't`, `no`, `never`, `without`) while keeping privatives (`lack`, `lacks`, `lacking`, `devoid`, `nothing`, `nowhere`, `none`, `neither`, `nor`, `nobody`) strong, increasing `W_V` suppression (`W_V[3,2]=-1.6`, `W_V[4,2]=-1.4`), and adding a small ReLU threshold `b1[5] = -0.12` preserves negation of sentiment words while softening lone negators.
+3. **Lexicon refinement**: Toning down topical/ambiguous words (`best`, `love`, `welcome`, `better`, `sentimental`, `just`, `little`, `hard`, `premise`, `long`, `half`, and zeroing noisy tokens like `material`, `sad`, `weird`, `odd`, `damned`, `fat`, `sandler`), and adding mild/moderate sentiment cues currently at zero (`entertainment`, `power`, `job`, `ride`, `hit`, `touch`, `old-fashioned`, `frank`, `overcome`, `adventure`, `edge`; `lost`, `gags`, `fall`, `logic`, `needs`, `effort`).
+
+```json
+{
+  "summary": "Calibrate W2 logits, separate mild grammatical negators from strong privatives with a b1[5] threshold and sharper W_V negation gating, and refine ambiguous/missing lexicon entries in E.",
+  "ops": [
+    {"param": "W2", "op": "set", "rows": 0, "cols": [3, 4, 5], "value": [-0.95, 0.95, 0.65]},
+    {"param": "W2", "op": "set", "rows": 1, "cols": [3, 4, 5], "value": [0.95, -0.95, -0.65]},
+    {"param": "W_V", "op": "set", "rows": [3, 4], "cols": 2, "value": [-1.6, -1.4]},
+    {"param": "b1", "op": "set", "idx": 5, "value": -0.12},
+
+    {"op": "set", "tensor": "E", "tokens": ["not", "n't", "no", "never", "without", "barely", "hardly", "rarely"], "dim": 2, "value": 0.70},
+    {"op": "set", "tensor": "E", "tokens": ["not", "n't", "no", "never", "without", "barely", "hardly", "rarely"], "dim": 6, "value": 0.75},
+
+    {"op": "set", "tensor": "E", "tokens": ["best"], "dim": 0, "value": 0.85},
+    {"op": "set", "tensor": "E", "tokens": ["best"], "dim": 6, "value": 0.95},
+    {"op": "set", "tensor": "E", "tokens": ["good"], "dim": 0, "value": 0.75},
+    {"op": "set", "tensor": "E", "tokens": ["good"], "dim": 6, "value": 0.85},
+    {"op": "set", "tensor": "E", "tokens": ["welcome", "entertainment"], "dim": 0, "value": 0.55},
+    {"op": "set", "tensor": "E", "tokens": ["welcome", "entertainment"], "dim": 6, "value": 0.70},
+    {"op": "set", "tensor": "E", "tokens": ["love", "power", "job", "ride", "hit", "touch", "old-fashioned", "frank", "overcome", "adventure", "edge"], "dim": 0, "value": 0.40},
+    {"op": "set", "tensor": "E", "tokens": ["love", "power", "job", "ride", "hit", "touch", "old-fashioned", "frank", "overcome", "adventure", "edge"], "dim": 6, "value": 0.55},
+
+    {"op": "set", "tensor": "E", "tokens": ["sentimental"], "dim": 1, "value": 0.45},
+    {"op": "set", "tensor": "E", "tokens": ["sentimental"], "dim": 6, "value": 0.60},
+    {"op": "set", "tensor": "E", "tokens": ["lost", "gags", "fall", "logic", "needs", "effort"], "dim": 1, "value": 0.40},
+    {"op": "set", "tensor": "E", "tokens": ["lost", "gags", "fall", "logic", "needs", "effort"], "dim": 6, "value": 0.55},
+    {"op": "set", "tensor": "E", "tokens": ["long", "half"], "dim": 1, "value": 0.30},
+    {"op": "set", "tensor": "E", "tokens": ["long", "half"], "dim": 6, "value": 0.45},
+    {"op": "set", "tensor": "E", "tokens": ["just", "little", "hard", "premise"], "dim": 1, "value": 0.25},
+    {"op": "set", "tensor": "E", "tokens": ["just", "little", "hard", "premise"], "dim": 6, "value": 0.40},
+
+    {"op": "set", "tensor": "E", "tokens": ["better", "material", "sad", "weird", "odd", "damned", "fat", "sandler"], "dim": "all", "value": 0.0}
+  ]
+}
+```

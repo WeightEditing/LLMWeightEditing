@@ -1,0 +1,69 @@
+### Reasoning
+
+1. **Global logit calibration + tighter soft saturation (`W2`, `b1[6:8]`, `b2`)**: With 85/128 accuracy (0.664) and mean CE 0.5722, almost all misclassified sentences have low confidence (`P(wrong) <= 0.61` on 38/43 errors), while the correctly classified non-zero sentences average only `P(correct) ≈ 0.67`. The model is under-confident on clear sentiment signals. Scaling the linear sentiment and negation weights in `W2` up by ~1.35× (`±0.50 -> ±0.675`, `±1.15 -> ±1.50`, `±1.35 -> ±1.75`) improves probability calibration on clear reviews, while tightening the `h6`/`h7` soft saturation knee (`b1 = -1.65`, `W2[:, 6:8] = ±0.425`, reducing slope from 1.35 to 0.50 above `h = 1.65`) caps extreme probabilities on ironic or multi-cue outliers.
+2. **Negation-trigger safety margin (`W1[2:6]`, `b1[2:6]`)**: Raising negation trigger weights from `15.0` to `20.0` and biases from `-2.50` to `-3.20` preserves the same activation threshold (`x >= 0.16`) while preventing false triggers if multiple target words co-occur without a negation token.
+3. **Generalizable lexicon refinements (`W1[0,1,6,7]`)**: Modestly dampen ambiguous/concessive positives (`best`, `beautifully`, `love`, `clever`, `original`, `performance`, `welcome`, `study`, `documentary`) and overly harsh mostly-neutral negatives (`project`, `things`, `never`, `just`), while sharpening reliable movie-review cues (`tv`, `half`, `better`, `debut`, `far`, `straight`), keeping `h0`/`h6` and `h1`/`h7` synchronized.
+
+```json
+{
+  "summary": "Calibrate logit temperature (~1.35x) with tighter soft saturation in h6/h7, widen the negation-trigger safety margin in h2-h5, and apply conservative generalizable lexicon refinements.",
+  "ops": [
+    {
+      "param": "W2",
+      "op": "set",
+      "rows": [0, 1],
+      "cols": [0, 1, 2, 3, 4, 5, 6, 7],
+      "value": [
+        [-0.675, 0.675, 1.5, -1.5, -1.75, 1.75, 0.425, -0.425],
+        [0.675, -0.675, -1.5, 1.5, 1.75, -1.75, -0.425, 0.425]
+      ]
+    },
+    {
+      "param": "b1",
+      "op": "set",
+      "idx": [2, 3, 4, 5, 6, 7],
+      "value": [-3.2, -3.2, -3.2, -3.2, -1.65, -1.65]
+    },
+    {
+      "param": "b2",
+      "op": "set",
+      "idx": [1],
+      "value": [0.04]
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [2, 3],
+      "cols": ["n't", "not", "no", "never", "does n't", "nothing", "without", "ca", "ca n't", "'s not", "lack", "lacks", "neither", "barely", "none", "nor", "hardly"],
+      "value": 20.0
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [4, 5],
+      "cols": ["n't", "not", "no", "never", "without", "'s not"],
+      "value": 20.0
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [0, 6],
+      "cols": ["best", "beautifully", "love", "clever", "original", "performance", "welcome", "study", "documentary", "debut"],
+      "value": [
+        [0.85, 1.95, 1.2, 1.2, 0.3, 0.35, 0.35, 0.0, 0.45, 0.25],
+        [0.85, 1.95, 1.2, 1.2, 0.3, 0.35, 0.35, 0.0, 0.45, 0.25]
+      ]
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [1, 7],
+      "cols": ["project", "things", "never", "just", "tv", "half", "better", "far", "straight"],
+      "value": [
+        [0.35, 0.2, 0.55, 0.25, 1.35, 0.85, 0.45, 0.25, 0.2],
+        [0.35, 0.2, 0.55, 0.25, 1.35, 0.85, 0.45, 0.25, 0.2]
+      ]
+    }
+  ]
+}
+```

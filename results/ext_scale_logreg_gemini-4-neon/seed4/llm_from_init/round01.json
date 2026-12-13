@@ -1,0 +1,34 @@
+{
+ "round": 1,
+ "arch": "logreg",
+ "ce_before": 0.6902286871200449,
+ "prompt_sha256": "4057718ac3de27e71a4814dc9a91fcd3d1c1b5b0bfa7435828714a8f2aabc1a5",
+ "prompt_chars": 12820,
+ "editor_model": "gemini-4-neon",
+ "editor_effort": "medium",
+ "wall_s": 64.90432596206665,
+ "attempts": 1,
+ "stop_reason": "STOP",
+ "models": [
+  "gemini-4-neon"
+ ],
+ "usage": {
+  "input_tokens": 6809,
+  "cache_creation_input_tokens": null,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 10192,
+  "thinking_tokens": 8368
+ },
+ "cost_usd": 0.173307,
+ "tools": null,
+ "max_tool_calls": null,
+ "num_turns": 1,
+ "tool_calls": 0,
+ "ce_candidate": 0.5933592511273806,
+ "summary": "Zero out random initialization noise in W1 and b1, then assign tiered symmetric sentiment weights to clearly positive and negative movie-review features.",
+ "error": null,
+ "n_params_changed": 514,
+ "n_ops": 22,
+ "outcome": "accepted",
+ "ce_after": 0.5933592511273806
+}

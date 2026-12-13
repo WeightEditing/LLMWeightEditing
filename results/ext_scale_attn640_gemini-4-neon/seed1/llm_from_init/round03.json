@@ -1,0 +1,34 @@
+{
+ "round": 3,
+ "arch": "attn640",
+ "ce_before": 0.5568406118178586,
+ "prompt_sha256": "ed1d1add1661829aa01a5e80397f08c98fb446ed49b79dadc06a204c9a7a7ed9",
+ "prompt_chars": 53441,
+ "editor_model": "gemini-4-neon",
+ "editor_effort": "medium",
+ "wall_s": 85.9153459072113,
+ "attempts": 1,
+ "stop_reason": "STOP",
+ "models": [
+  "gemini-4-neon"
+ ],
+ "usage": {
+  "input_tokens": 41339,
+  "cache_creation_input_tokens": null,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 13798,
+  "thinking_tokens": 12281
+ },
+ "cost_usd": 0.330987,
+ "tools": null,
+ "max_tool_calls": null,
+ "num_turns": 1,
+ "tool_calls": 0,
+ "ce_candidate": 0.548815622305476,
+ "summary": "Calibrate standalone negation weights, sharpen attention pooling for better long-sentence invariance, and refine ambiguous positive and negative lexicon entries.",
+ "error": null,
+ "n_params_changed": 49,
+ "n_ops": 26,
+ "outcome": "accepted",
+ "ce_after": 0.548815622305476
+}

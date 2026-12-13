@@ -1,0 +1,67 @@
+Analysis of the current parameters reveals two clear, generalizable improvements:
+
+1. **Overweighted neutral/generic features & underweighted positive terms in `W1`**: Several high-frequency or topic-generic words still carry disproportionately large sentiment magnitudes (e.g., `plot` at -1.79, `like` at -1.36 despite `feels like` being a separate bigram, `look` at +1.40, `movie` at -0.94, `really` at -0.91, and neutral terms like `title`, `series`, `american`, `year`, `years`, `recent`, `things`, `just`, `project`, `half`, `study`, `likely`, `writer-director`, `way`, `time`). Gently shrinking these toward zero reduces variance on unseen sentences while preserving genuine corpus priors. Conversely, clearly positive review words `humor` (+0.42), `wit` (+0.40), and `classic` (+0.42) are underweighted and are nudged mildly along the positive/negative hidden-unit subspaces (`[3, 4, 5, 7, 8, 13, 15]` vs. `[0, 1, 2, 6, 9, 10, 11, 12, 14]`).
+2. **Underconfidence calibration in `W2` / `b2`**: With 72.7% accuracy (93/128) and mean CE 0.5352 (estimated mean predicted probability on correct examples ~0.69), the classifier is mildly underconfident. Scaling `W2` and `b2` by `1.20` preserves the decision boundary while improving probability calibration and cross-entropy.
+
+```json
+{
+  "summary": "Gently shrink overweighted neutral/generic features in W1, mildly boost underweighted positive words (humor, wit, classic), and apply conservative 1.20x logit temperature scaling to W2 and b2 to correct underconfidence.",
+  "ops": [
+    {
+      "param": "W1",
+      "op": "scale",
+      "rows": "all",
+      "cols": ["plot", "movie", "like", "look"],
+      "value": 0.75
+    },
+    {
+      "param": "W1",
+      "op": "scale",
+      "rows": "all",
+      "cols": ["really"],
+      "value": 0.80
+    },
+    {
+      "param": "W1",
+      "op": "scale",
+      "rows": "all",
+      "cols": ["film"],
+      "value": 0.85
+    },
+    {
+      "param": "W1",
+      "op": "scale",
+      "rows": "all",
+      "cols": ["year", "years", "recent", "things", "just", "title", "series", "american", "project", "half", "study", "likely", "writer-director", "way", "time"],
+      "value": 0.60
+    },
+    {
+      "param": "W1",
+      "op": "add",
+      "rows": [3, 4, 5, 7, 8, 13, 15],
+      "cols": ["humor", "wit", "classic"],
+      "value": 0.025
+    },
+    {
+      "param": "W1",
+      "op": "add",
+      "rows": [0, 1, 2, 6, 9, 10, 11, 12, 14],
+      "cols": ["humor", "wit", "classic"],
+      "value": -0.025
+    },
+    {
+      "param": "W2",
+      "op": "scale",
+      "rows": "all",
+      "cols": "all",
+      "value": 1.20
+    },
+    {
+      "param": "b2",
+      "op": "scale",
+      "idx": "all",
+      "value": 1.20
+    }
+  ]
+}
+```

@@ -1,0 +1,77 @@
+In Round 1, we replace the random initialization with a clean, interpretable sentiment + negation attention architecture:
+
+- **Embedding roles (`E`)**: We zero out all embeddings and `pos_emb` to remove noise, then assign `d0` to positive sentiment (tiered at `1.2`, `0.8`, `0.5`), `d1` to negative sentiment (tiered at `1.2`, `0.8`, `0.5`), and `d2 = 1.0` to negation markers (`not`, `n't`, `no`, `never`, etc.).
+- **Negation attention (`W_Q`, `W_K`, `W_V`)**: Only negation tokens (`d2 = 1`) emit a non-zero query (`W_Q[0, 2] = 6.0`), attending sharply to sentiment tokens (`W_K[0, 0] = W_K[0, 1] = 6.0`). `W_V` copies `d0 -> d3` and `d1 -> d4`. When no negation token is present, uniform attention gives `m[3] = m[0]` and `m[4] = m[1]` identically; when a negation token is present, `m[3] - m[0] > 0` (for positive words) or `m[4] - m[1] > 0` (for negative words).
+- **Classifier head (`W2`, `b1`, `b2`)**: `W2` scores `+8.0 * m[0] - 16.0 * (m[3] - m[0]) - 8.0 * m[1] + 14.4 * (m[4] - m[1]) - 2.5 * m[2]`, preserving exact bag-of-words sentiment when unnegated while flipping negated sentiment and giving standalone negations a mild negative prior.
+
+```json
+{
+  "summary": "Initialize a clean sentiment lexicon in E (d0=pos, d1=neg, d2=negation), wire single-head attention so negation tokens attend to sentiment words into d3/d4, and calibrate W2 to flip negated sentiment.",
+  "ops": [
+    {"param": "pos_emb", "op": "set", "rows": "all", "cols": "all", "value": 0.0},
+    {"param": "W_Q", "op": "set", "rows": "all", "cols": "all", "value": 0.0},
+    {"param": "W_K", "op": "set", "rows": "all", "cols": "all", "value": 0.0},
+    {"param": "W_V", "op": "set", "rows": "all", "cols": "all", "value": 0.0},
+    {"param": "W2", "op": "set", "rows": "all", "cols": "all", "value": 0.0},
+    {"param": "b1", "op": "set", "idx": "all", "value": 0.0},
+    {"param": "b2", "op": "set", "idx": "all", "value": 0.0},
+    {"op": "set", "tensor": "E", "tokens": "all", "dim": "all", "value": 0.0},
+
+    {"param": "W_Q", "op": "set", "rows": 0, "cols": 2, "value": 6.0},
+    {"param": "W_K", "op": "set", "rows": 0, "cols": [0, 1], "value": 6.0},
+    {"param": "W_V", "op": "set", "rows": 3, "cols": 0, "value": 1.0},
+    {"param": "W_V", "op": "set", "rows": 4, "cols": 1, "value": 1.0},
+    {"param": "W2", "op": "set", "rows": [0, 1], "cols": "all", "value": [
+      [-12.0, 11.2, 1.25, 8.0, -7.2, 0.0, 0.0, 0.0],
+      [12.0, -11.2, -1.25, -8.0, 7.2, 0.0, 0.0, 0.0]
+    ]},
+
+    {"op": "set", "tensor": "E", "dim": 0, "value": 1.2, "tokens": [
+      "best", "great", "compelling", "entertaining", "fascinating", "intelligent",
+      "beautiful", "beautifully", "engaging", "powerful", "excellent", "hilarious",
+      "moving", "touching", "enjoyable", "thoughtful", "brilliant", "gorgeous",
+      "intriguing", "memorable", "perfect", "pleasure", "remarkable", "terrific",
+      "exciting", "impressive", "perfectly", "refreshing", "satisfying", "wonderful",
+      "appealing", "charming", "delightful", "gem", "heartfelt", "intoxicating",
+      "splendid", "winning", "affecting", "endearing", "extraordinary", "masterpiece"
+    ]},
+    {"op": "set", "tensor": "E", "dim": 0, "value": 0.8, "tokens": [
+      "good", "funny", "love", "fun", "humor", "charm", "sweet", "interesting",
+      "smart", "clever", "solid", "worth", "original", "amusing", "classic",
+      "surprisingly", "wit", "rare", "welcome", "enjoy", "fine", "passion",
+      "sophisticated", "surprising", "cool", "honest", "rich", "gentle", "warm",
+      "beauty", "colorful", "crafted", "deeply", "imagination", "intelligence",
+      "poetry", "strong", "subtle", "talent", "watchable", "believable", "genuine",
+      "humanity", "master", "nice"
+    ]},
+    {"op": "set", "tensor": "E", "dim": 0, "value": 0.5, "tokens": [
+      "heart", "special", "works", "emotional", "laughs", "true", "manages",
+      "entertainment", "power", "quirky", "complex", "suspense", "emotionally",
+      "thanks", "energy", "important", "laugh", "surprises", "thoroughly", "truly",
+      "appeal", "chemistry", "sexy", "soul", "spirit", "ambitious"
+    ]},
+
+    {"op": "set", "tensor": "E", "dim": 1, "value": 1.2, "tokens": [
+      "bad", "dull", "cliches", "worst", "boring", "lack", "lacks", "tired",
+      "flat", "mess", "predictable", "derivative", "lacking", "contrived", "fails",
+      "pretentious", "shallow", "suffers", "unfunny", "amateurish", "bland",
+      "devoid", "dumb", "laughable", "manipulative", "annoying", "cheap",
+      "clichés", "drag", "forgettable", "generic", "listless"
+    ]},
+    {"op": "set", "tensor": "E", "dim": 1, "value": 0.8, "tokens": [
+      "silly", "wrong", "formula", "obvious", "slow", "uneven", "endless",
+      "falls", "problem", "forgotten", "holes", "loses"
+    ]},
+    {"op": "set", "tensor": "E", "dim": 1, "value": 0.5, "tokens": [
+      "hard", "trying", "familiar", "lost", "tries", "instead", "try", "attempt",
+      "cold", "melodrama", "difficult", "flaws", "heavy", "sentimental", "fall",
+      "loud", "trouble", "low", "odd", "attempts", "dead", "dry"
+    ]},
+
+    {"op": "set", "tensor": "E", "dim": 2, "value": 1.0, "tokens": [
+      "n't", "not", "no", "never", "nothing", "without", "neither", "barely",
+      "none", "nor", "nowhere", "hardly", "nobody", "rarely"
+    ]}
+  ]
+}
+```

@@ -1,0 +1,24 @@
+Inspecting `W3` and `W2` shows that layer 1 is organized along a clean polarity axis: hidden units `{0, 1, 4, 5, 6, 9, 10, 11, 13}` drive positive-class layer-2 units (`u2, u4, u7, u8`), while `{2, 3, 7, 8, 12, 14, 15}` drive negative-class layer-2 units (`u0, u1, u5, u6, u9, u14`). The overall gain from `W1` to the logit difference is high (`~24 * avg_weight` in the active ReLU regime), so moderate spurious weights on neutral words produce confident errors (e.g., `movie`, `year`, `things`, `despite`, `director`, `likely`, `psychological`, `characters`, `dialogue`, and over-strong `like` and `plot`). Meanwhile, `without` is nearly zero-weighted despite being a privative/negative cue, and clearly sentiment-bearing words `engaging`, `excellent`, and `lacks` are under-weighted or noisy.
+
+In this round, I shrink the spurious/over-strong weights on those neutral and topic words in `W1`, and reinforce the polarity of `without`, `engaging`, `excellent`, and `lacks` along the layer-1 polarity axis.
+
+```json
+{
+  "summary": "Shrink overfit weights on neutral/topic words (movie, year, things, despite, director, likely, psychological, characters, dialogue, like, plot) and strengthen under-weighted sentiment cues (without, engaging, excellent, lacks) along the layer-1 polarity axis.",
+  "ops": [
+    {"param": "W1", "op": "scale", "rows": "all", "cols": ["movie"], "value": 0.35},
+    {"param": "W1", "op": "scale", "rows": "all", "cols": ["year", "characters", "dialogue"], "value": 0.3},
+    {"param": "W1", "op": "scale", "rows": "all", "cols": ["things", "director", "likely"], "value": 0.25},
+    {"param": "W1", "op": "scale", "rows": "all", "cols": ["despite", "psychological"], "value": 0.2},
+    {"param": "W1", "op": "scale", "rows": "all", "cols": ["like"], "value": 0.5},
+    {"param": "W1", "op": "scale", "rows": "all", "cols": ["plot"], "value": 0.55},
+    {"param": "W1", "op": "add", "rows": [0, 1, 4, 5, 6, 9, 10, 11, 13], "cols": ["without", "lacks"], "value": -0.05},
+    {"param": "W1", "op": "add", "rows": [2, 3, 7, 8, 12, 14, 15], "cols": ["without"], "value": 0.05},
+    {"param": "W1", "op": "add", "rows": [2, 3, 7, 8, 12, 14, 15], "cols": ["lacks"], "value": 0.06},
+    {"param": "W1", "op": "add", "rows": [0, 1, 4, 5, 6, 9, 10, 11, 13], "cols": ["engaging"], "value": 0.08},
+    {"param": "W1", "op": "add", "rows": [2, 3, 7, 8, 12, 14, 15], "cols": ["engaging"], "value": -0.07},
+    {"param": "W1", "op": "add", "rows": [0, 1, 4, 5, 6, 9, 10, 11, 13], "cols": ["excellent"], "value": 0.06},
+    {"param": "W1", "op": "add", "rows": [2, 3, 7, 8, 12, 14, 15], "cols": ["excellent"], "value": -0.05}
+  ]
+}
+```

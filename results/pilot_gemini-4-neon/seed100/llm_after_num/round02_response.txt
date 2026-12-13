@@ -1,0 +1,60 @@
+The Round 1 patch reduced feedback cross-entropy from 0.5388 to 0.5040. Two clear opportunities remain for Round 2:
+
+1. **Shrink spurious weights on neutral/generic words in W1**: Several function words, contractions, and generic review terms still carry substantial, often contradictory weights (e.g., `movie` alone predicts P(pos)=0.360 while `movies` is positive; `come` is strongly positive while `comes` is strongly negative; `audience` and `viewers` are negative while `audiences` is positive; `'ll`, `'ve`, `seen`, `'ve seen`, `probably`, `year`, and `psychological` carry noticeable spurious polarity). Shrinking these reduces overfitting and directly fixes several misclassified feedback examples.
+2. **Modest confidence calibration and sentiment reinforcement**: Estimating the cross-entropy gradient with respect to output logit scale shows the model is still slightly under-confident (correct predictions average ~0.73 probability, outweighing the loss increase on high-confidence errors). Scaling `W2` and `b2` by `1.12` and mildly boosting a few unambiguous sentiment words (`compelling`, `lack`, `nothing`, `entertaining`, `fascinating`, `intelligent`, `moving`, `touching`, `tired`, `none`, `nowhere`) should further lower CE while generalizing well.
+
+```json
+{
+  "summary": "Shrink spurious W1 weights on neutral/generic words and contractions, mildly boost unambiguous sentiment words, and scale W2/b2 by 1.12 for better calibration.",
+  "ops": [
+    {
+      "param": "W1",
+      "op": "scale",
+      "rows": "all",
+      "cols": ["'ll", "'ve seen", "probably", "half", "year", "psychological"],
+      "value": 0.25
+    },
+    {
+      "param": "W1",
+      "op": "scale",
+      "rows": "all",
+      "cols": ["'ve", "likely", "movies", "come", "seen"],
+      "value": 0.35
+    },
+    {
+      "param": "W1",
+      "op": "scale",
+      "rows": "all",
+      "cols": ["movie", "comes", "audience", "viewers", "audiences", "familiar", "know", "say", "set", "sure", "'m"],
+      "value": 0.5
+    },
+    {
+      "param": "W1",
+      "op": "scale",
+      "rows": "all",
+      "cols": ["compelling", "lack", "nothing"],
+      "value": 1.2
+    },
+    {
+      "param": "W1",
+      "op": "scale",
+      "rows": "all",
+      "cols": ["entertaining", "fascinating", "intelligent", "moving", "touching", "tired", "none", "nowhere"],
+      "value": 1.15
+    },
+    {
+      "param": "W2",
+      "op": "scale",
+      "rows": "all",
+      "cols": "all",
+      "value": 1.12
+    },
+    {
+      "param": "b2",
+      "op": "scale",
+      "idx": "all",
+      "value": 1.12
+    }
+  ]
+}
+```

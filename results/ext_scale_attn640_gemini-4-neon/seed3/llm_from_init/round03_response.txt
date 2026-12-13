@@ -1,0 +1,121 @@
+In this final round, I will make three principled, generalizable refinements:
+
+1. **Asymmetric sentiment calibration in `W2`**: In movie reviews, negative sentiment words have higher precision than positive words (critics often include concessions like "good intentions" or "engaging performances" inside negative reviews). I will increase the net weight on negative sentiment (`d1`/`d4`) from `-9.6/L` to `-13.0/L`, modestly increase positive sentiment (`d0`/`d3`) from `+9.6/L` to `+10.5/L` (keeping negated sentiment flipping cleanly), and slightly soften the standalone negation prior (`d2`) from `0.75` to `0.60`.
+2. **Negation-aware `lack`/`lacks`/`lacking`/`devoid`**: These words are almost always followed by positive nouns (e.g., "lacks charm/humor/heart"). Setting `d2 = 1.0` and `d1 = 0.45` lets them attend forward to negate following positive words while retaining full negative weight on their own.
+3. **Lexicon precision refinement**: Soften positive words that frequently appear in negative idioms or concessions (`best`, `good`, `love`, `clever`, `welcome`, `intelligence`, `perfect`), remove/soften ambiguous negative words (`sentimental`, `usual`, `hard`, `heavy`, `odd`, `dry`), and add `cinematic` as a mild positive cue.
+
+```json
+{
+  "summary": "Calibrate W2 with stronger negative-sentiment precision and slightly softer standalone negation, wire lack/lacks/lacking/devoid as forward-negating negative cues, and refine ambiguous lexicon weights.",
+  "ops": [
+    {
+      "param": "W2",
+      "op": "set",
+      "rows": [0, 1],
+      "cols": "all",
+      "value": [
+        [-14.0, 14.5, 0.6, 8.75, -8.0, 0.0, 0.0, 0.0],
+        [14.0, -14.5, -0.6, -8.75, 8.0, 0.0, 0.0, 0.0]
+      ]
+    },
+    {
+      "op": "set",
+      "tensor": "E",
+      "tokens": ["lack", "lacks", "lacking", "devoid"],
+      "dim": [1, 2],
+      "value": [0.45, 1.0]
+    },
+    {
+      "op": "set",
+      "tensor": "E",
+      "tokens": "best",
+      "dim": 0,
+      "value": 0.5
+    },
+    {
+      "op": "set",
+      "tensor": "E",
+      "tokens": "good",
+      "dim": 0,
+      "value": 0.65
+    },
+    {
+      "op": "set",
+      "tensor": "E",
+      "tokens": "perfect",
+      "dim": 0,
+      "value": 0.95
+    },
+    {
+      "op": "set",
+      "tensor": "E",
+      "tokens": ["clever", "intelligence"],
+      "dim": 0,
+      "value": 0.45
+    },
+    {
+      "op": "set",
+      "tensor": "E",
+      "tokens": "welcome",
+      "dim": 0,
+      "value": 0.3
+    },
+    {
+      "op": "set",
+      "tensor": "E",
+      "tokens": ["love", "human"],
+      "dim": 0,
+      "value": 0.25
+    },
+    {
+      "op": "set",
+      "tensor": "E",
+      "tokens": "cinematic",
+      "dim": 0,
+      "value": 0.35
+    },
+    {
+      "op": "set",
+      "tensor": "E",
+      "tokens": "sentimental",
+      "dim": 1,
+      "value": 0.0
+    },
+    {
+      "op": "set",
+      "tensor": "E",
+      "tokens": "usual",
+      "dim": 1,
+      "value": 0.15
+    },
+    {
+      "op": "set",
+      "tensor": "E",
+      "tokens": ["hard", "odd"],
+      "dim": 1,
+      "value": 0.2
+    },
+    {
+      "op": "set",
+      "tensor": "E",
+      "tokens": "dry",
+      "dim": 1,
+      "value": 0.25
+    },
+    {
+      "op": "set",
+      "tensor": "E",
+      "tokens": ["heavy", "half"],
+      "dim": 1,
+      "value": 0.35
+    },
+    {
+      "op": "set",
+      "tensor": "E",
+      "tokens": ["tv", "video"],
+      "dim": 1,
+      "value": 0.45
+    }
+  ]
+}
+```

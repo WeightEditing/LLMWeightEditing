@@ -1,0 +1,47 @@
+To move from random initialization to a well-calibrated sentiment classifier in Round 1, I zero out all random weights and assign clean semantic roles to the 8 embedding dimensions:
+- **`d0`**: Positive sentiment strength (4 tiers: 1.15, 0.90, 0.60, 0.35).
+- **`d1`**: Negative sentiment strength (4 tiers: 1.15, 0.90, 0.60, 0.30).
+- **`d2`**: Negation markers (`not`, `n't`, `no`, `never`, `nothing`, `without`, etc. at 1.0; `barely`, `hardly`, `rarely` at 0.65).
+- **`d7`**: Constant `1.0` on all tokens to serve as a uniform attention query.
+
+I wire `W_Q`, `W_K`, and `W_V` so every token attends preferentially to sentiment-bearing and negation tokens (`W_Q[0,7]=1.0`, `W_K[0,0..2]=5.5`, `W_V[0..2,0..2]=1.5`), preventing dilution from long sentences while keeping activations bounded. Finally, `W2` reads `d0` positively and `d1`/`d2` negatively with moderate gain (`±0.55` on sentiment, `±0.50` on negation) for well-calibrated cross-entropy, with `b1=0` and `b2=0`.
+
+```json
+{
+  "summary": "Zero out random weights, build a 4-tier positive/negative/negation lexicon in E[:, 0..2] with constant query E[:, 7]=1, and wire attention and W2 for length-invariant sentiment and negation pooling.",
+  "ops": [
+    {"op": "set", "tensor": "E", "tokens": "all", "dim": "all", "value": 0.0},
+    {"param": "pos_emb", "op": "set", "rows": "all", "cols": "all", "value": 0.0},
+    {"param": "W_Q", "op": "set", "rows": "all", "cols": "all", "value": 0.0},
+    {"param": "W_K", "op": "set", "rows": "all", "cols": "all", "value": 0.0},
+    {"param": "W_V", "op": "set", "rows": "all", "cols": "all", "value": 0.0},
+    {"param": "W2", "op": "set", "rows": "all", "cols": "all", "value": 0.0},
+    {"param": "b1", "op": "set", "idx": "all", "value": 0.0},
+    {"param": "b2", "op": "set", "idx": "all", "value": 0.0},
+
+    {"op": "set", "tensor": "E", "tokens": "all", "dim": 7, "value": 1.0},
+
+    {"op": "set", "tensor": "E", "tokens": ["best", "great", "excellent", "hilarious", "brilliant", "gorgeous", "perfect", "remarkable", "terrific", "wonderful", "delightful", "extraordinary", "masterpiece", "splendid", "gem"], "dim": 0, "value": 1.15},
+    {"op": "set", "tensor": "E", "tokens": ["good", "funny", "love", "fun", "compelling", "entertaining", "fascinating", "smart", "clever", "intelligent", "solid", "worth", "amusing", "beautiful", "beautifully", "engaging", "powerful", "moving", "touching", "enjoy", "enjoyable", "thoughtful", "intriguing", "memorable", "pleasure", "rich", "exciting", "impressive", "perfectly", "refreshing", "satisfying", "warm", "appealing", "charming", "heartfelt", "intoxicating", "winning", "endearing", "affecting", "genuine", "master"], "dim": 0, "value": 0.90},
+    {"op": "set", "tensor": "E", "tokens": ["heart", "charm", "special", "works", "sweet", "interesting", "original", "classic", "surprisingly", "wit", "rare", "fine", "sophisticated", "surprising", "cool", "honest", "gentle", "strong", "subtle", "talent", "beauty", "crafted", "colorful", "believable", "nice"], "dim": 0, "value": 0.60},
+    {"op": "set", "tensor": "E", "tokens": ["better", "welcome", "emotional", "human", "complex", "cinematic", "passion", "vision", "poetry", "spirit", "soul", "imagination", "intelligence", "chemistry", "deeply", "truly", "thoroughly", "emotionally", "thanks", "important", "humanity", "energy", "appeal", "entertainment", "laughs", "laugh", "humor", "quirky", "watchable", "sexy", "surprises", "manages", "portrait", "documentary", "epic", "power", "incredibly", "definitely", "absolutely"], "dim": 0, "value": 0.35},
+
+    {"op": "set", "tensor": "E", "tokens": ["bad", "worst", "dull", "boring", "mess", "fails", "unfunny", "amateurish", "bland", "dumb", "laughable", "annoying", "forgettable", "listless", "pretentious", "contrived", "derivative", "predictable", "flat", "shallow", "tired", "silly", "cliches", "clichés", "generic", "cheap", "manipulative", "devoid"], "dim": 1, "value": 1.15},
+    {"op": "set", "tensor": "E", "tokens": ["lack", "lacks", "lacking", "suffers", "uneven", "slow", "obvious", "flaws", "wrong"], "dim": 1, "value": 0.90},
+    {"op": "set", "tensor": "E", "tokens": ["trying", "tries", "attempt", "attempts", "instead", "exercise", "lost", "difficult", "falls", "needs", "sentimental", "melodrama", "dead", "low", "odd", "weird", "goofy", "holes", "formula", "downright", "loud", "problem", "trouble", "loses", "drag", "dry", "forgotten", "endless"], "dim": 1, "value": 0.60},
+    {"op": "set", "tensor": "E", "tokens": ["try", "just", "little", "half", "long", "short", "familiar", "usual", "somewhat", "maybe", "tv", "video", "remake", "sequel", "flick", "stuff", "gags", "sad", "heavy", "cold", "strange", "impossible", "need", "fall", "damned", "guilty", "plot", "script", "nearly", "minutes", "hour", "hours", "sandler"], "dim": 1, "value": 0.30},
+
+    {"op": "set", "tensor": "E", "tokens": ["n't", "not", "no", "never", "nothing", "neither", "nor", "none", "nowhere", "nobody", "without"], "dim": 2, "value": 1.0},
+    {"op": "set", "tensor": "E", "tokens": ["barely", "hardly", "rarely"], "dim": 2, "value": 0.65},
+
+    {"param": "W_Q", "op": "set", "rows": 0, "cols": 7, "value": 1.0},
+    {"param": "W_K", "op": "set", "rows": 0, "cols": [0, 1, 2], "value": 5.5},
+    {"param": "W_V", "op": "set", "rows": 0, "cols": 0, "value": 1.5},
+    {"param": "W_V", "op": "set", "rows": 1, "cols": 1, "value": 1.5},
+    {"param": "W_V", "op": "set", "rows": 2, "cols": 2, "value": 1.5},
+
+    {"param": "W2", "op": "set", "rows": 0, "cols": [0, 1, 2], "value": [-0.55, 0.55, 0.50]},
+    {"param": "W2", "op": "set", "rows": 1, "cols": [0, 1, 2], "value": [0.55, -0.55, -0.50]}
+  ]
+}
+```

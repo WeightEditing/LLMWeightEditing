@@ -1,0 +1,30 @@
+### Reasoning
+On the feedback set (CE 0.5752, 90/128 accuracy), the 90 correctly classified sentences have a relatively high average loss (~0.425, corresponding to average $P(\text{correct}) \approx 0.65$), while the highest-loss errors are driven primarily by:
+1. **Overweighted neutral/ambiguous words** on both sides: frequent negative-leaning function/topic words (`not`, `never`, `just`, `movie`, `plot`, `dialogue`, `things`, `really`, `seen`, `know`, `say`, `going`) causing false negatives when appearing alone or with mild positives, and ambiguous positives (`best`, `love`, `original`, `welcome`, `study`, `writer-director`, `documentary`, `performance`, `performances`, `film`) causing false positives in ironic or contrastive sentences.
+2. **Underconfidence on unambiguous strong sentiment words**: none of the core high-polarity lexicon terms (`great`, `hilarious`, `excellent`, `compelling`, `touching`, `bad`, `boring`, `dull`, `worst`, `cliches`, `tired`, etc.) are driving high-loss errors.
+
+To improve both probability calibration (CE) and generalization to unseen sentences:
+- **Sharpen unambiguous sentiment tiers** in `W1` rows `0` and `1` (+15–20% across strong/clear positive and negative words) and raise the `u4`/`u5` saturation threshold in `b2` from `-1.60` to `-1.85` so strong sentiment terms can reach higher confidence while extreme sums remain bounded.
+- **Trim overweighted ambiguous/function words** in `W1` rows `0` and `1` (e.g., `not`/`never` `0.85 -> 0.60`, `just` `0.70 -> 0.50`, `movie` `0.35 -> 0.20`, `best` `1.50 -> 1.15`, `love` `1.85 -> 1.45`, `original` `0.70 -> 0.45`, `welcome` `0.45 -> 0.20`, `study` `0.25 -> 0.00`).
+- **Slightly rebalance negation gates** in `W3`: soften `u2` (`1.60 -> 1.50`) so weak `not` co-occurrences don't overpower strong positives, and strengthen `u3` (`2.40 -> 2.50`) to match the boosted negative lexicon.
+
+```json
+{
+  "summary": "Boost unambiguous positive and negative sentiment tiers with a slightly higher saturation threshold, trim overweighted ambiguous/function words on both sides, and slightly rebalance negation gates u2/u3.",
+  "ops": [
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["great", "compelling", "entertaining", "fascinating", "beautiful", "powerful", "excellent", "hilarious", "moving", "touching"], "value": 2.75},
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["beautifully", "engaging"], "value": 2.40},
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["funny", "fun", "smart", "intelligent", "solid", "amusing", "rare"], "value": 2.15},
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["good", "humor", "heart", "charm", "works", "human", "sweet", "interesting", "emotional", "laughs", "worth", "classic", "entertainment", "surprisingly", "wit", "complex"], "value": 1.55},
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["love", "best", "performances", "documentary", "original", "performance", "writer-director", "film", "welcome", "study"], "value": [[1.45, 1.15, 0.60, 0.55, 0.45, 0.40, 0.25, 0.20, 0.20, 0.00]]},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["bad", "dull", "cliches", "worst", "boring", "tired"], "value": 2.90},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["nothing", "trying", "tries", "lack", "lacks", "silly", "neither", "barely", "none", "nor", "nowhere", "hardly"], "value": 2.25},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["does n't", "minutes", "'s not", "feels like", "video", "tv", "'s just", "exercise", "nobody"], "value": 1.75},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["long", "ca n't", "flick", "premise", "lost", "instead"], "value": 1.15},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["n't", "not", "never", "just", "plot", "does", "movie", "really", "going", "know", "say", "seen", "things", "dialogue"], "value": [[0.75, 0.60, 0.60, 0.50, 0.45, 0.25, 0.20, 0.20, 0.20, 0.20, 0.20, 0.20, 0.15, 0.15]]},
+    {"param": "b2", "op": "set", "idx": [4, 5], "value": -1.85},
+    {"param": "W3", "op": "set", "rows": 0, "cols": 2, "value": 1.50},
+    {"param": "W3", "op": "set", "rows": 1, "cols": 3, "value": 2.50}
+  ]
+}
+```

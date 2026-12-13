@@ -1,0 +1,63 @@
+Our Round 1 initialization achieved 0.6022 CE and 67.2% accuracy, but the weight magnitudes (max ±0.95) are under-confident for L2-normalized TF-IDF features, leaving cross-entropy on the table for clear sentiment cues. At the same time, the top misclassifications show that generic negations (`not`, `never`, `n't`) and ambiguous context-dependent words (`year`, `study`, `welcome`, `original`, `best`, `straight`, `writer-director`, `dialogue`) are over-weighted relative to their true sentiment precision.
+
+In this patch, we:
+1. Scale `W1` globally by `1.55` to sharpen probability calibration across informative sentiment features.
+2. Further boost the highest-precision unambiguous sentiment adjectives (`great`, `hilarious`, `excellent`, `dull`, `boring`, `worst`, `bad`, etc.) to ±1.65–1.70.
+3. Cap or reduce noisy/ambiguous features (`not`, `never`, `n't`, `no`, `just`, `best`, `welcome`, `original`, `performance`, `clever`, `film`, `movie`, `plot`, `dialogue`, `straight`) and zero out neutral words (`year`, `study`, `writer-director`).
+
+```json
+{
+  "summary": "Scale W1 by 1.55 for better probability calibration, boost the highest-precision sentiment words, and dampen noisy negations and context-dependent words.",
+  "ops": [
+    {"param": "W1", "op": "scale", "rows": "all", "cols": "all", "value": 1.55},
+
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["great", "hilarious", "excellent", "fascinating", "compelling", "entertaining", "beautiful", "beautifully", "engaging", "powerful", "moving", "touching"], "value": -1.65},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["great", "hilarious", "excellent", "fascinating", "compelling", "entertaining", "beautiful", "beautifully", "engaging", "powerful", "moving", "touching"], "value": 1.65},
+
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["dull", "boring", "worst", "bad", "lacks", "cliches", "tired"], "value": 1.70},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["dull", "boring", "worst", "bad", "lacks", "cliches", "tired"], "value": -1.70},
+
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["year", "study", "writer-director"], "value": 0.0},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["year", "study", "writer-director"], "value": 0.0},
+
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["straight", "dialogue"], "value": 0.05},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["straight", "dialogue"], "value": -0.05},
+
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["film"], "value": -0.15},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["film"], "value": 0.15},
+
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["movie"], "value": 0.15},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["movie"], "value": -0.15},
+
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["plot"], "value": 0.20},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["plot"], "value": -0.20},
+
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["just"], "value": 0.25},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["just"], "value": -0.25},
+
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["never"], "value": 0.30},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["never"], "value": -0.30},
+
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["not"], "value": 0.35},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["not"], "value": -0.35},
+
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["n't"], "value": 0.45},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["n't"], "value": -0.45},
+
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["no"], "value": 0.55},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["no"], "value": -0.55},
+
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["welcome", "original"], "value": -0.30},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["welcome", "original"], "value": 0.30},
+
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["performance"], "value": -0.35},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["performance"], "value": 0.35},
+
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["best"], "value": -0.65},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["best"], "value": 0.65},
+
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["clever"], "value": -0.70},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["clever"], "value": 0.70}
+  ]
+}
+```

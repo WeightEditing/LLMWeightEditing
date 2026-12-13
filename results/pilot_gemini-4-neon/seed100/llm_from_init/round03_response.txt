@@ -1,0 +1,28 @@
+The error distribution shows that the model is generally under-confident on its 89 correct predictions (average confidence ~0.64) while having zero high-confidence false negatives and only a few idiomatic false positives (`best`, `welcome`, `original`, `comedy`, `performances`, `clever`). To reduce cross-entropy and improve unseen generalization:
+
+1. **Calibrate output scaling and soft caps (`W2`, `b1[3]`)**: Boost `h0` (`1.0 -> 1.18`) and `h1` (`1.0 -> 1.25`) so confident lexicon matches earn lower log-loss, while tightening the `h3`/`h4` soft-cap slopes (`-0.78` from threshold `1.35` on positive, `-0.60` on negative) so extreme false positives do not blow up.
+2. **Refine noisy/idiomatic lexicon weights (`W1`)**: Trim idiomatic positive weights (`best`, `love`, `clever`, `performances`, `performance`, `welcome`, `original`, `comedy`) and overly broad negative weights (`just`, `movie`, `watching`), while strengthening reliable negative/absence cues (`bad`, `dull`, `worst`, `boring`, `cliches`, `tired`, `half`, `better`, `probably`, `tv`, `nothing`, `lack`/`lacks`, `without`, etc.).
+3. **Add a negated-negative AND-gate (`h5`)**: Using bias `-1.05` and unit weights on negations (`not`, `n't`, `never`, `'s not`) plus strong negative adjectives (`bad`, `boring`, `dull`, `silly`, `tired`, `cliches`), `h5` cannot fire on any single feature but offsets negative logits for litotes like "not bad" or "never dull".
+
+```json
+{
+  "summary": "Calibrate W2 scaling with tighter soft caps, trim idiomatic/noisy lexicon weights while strengthening high-precision negative/absence cues, and add a negated-negative AND-gate in h5.",
+  "ops": [
+    {"param": "W2", "op": "set", "rows": [0], "cols": [1, 4], "value": [[1.25, -0.60]]},
+    {"param": "W2", "op": "set", "rows": [1], "cols": [0, 3, 5], "value": [[1.18, -0.78, 2.00]]},
+    {"param": "b1", "op": "set", "idx": [3, 5], "value": [-1.35, -1.05]},
+
+    {"param": "W1", "op": "set", "rows": [0, 3], "cols": ["best", "love", "clever"], "value": [[1.00, 1.25, 1.30], [1.00, 1.25, 1.30]]},
+    {"param": "W1", "op": "set", "rows": [0], "cols": ["performances", "performance", "welcome", "original", "comedy"], "value": [[0.55, 0.40, 0.25, 0.15, 0.00]]},
+
+    {"param": "W1", "op": "set", "rows": [1], "cols": ["just", "movie", "watching", "half", "better", "probably"], "value": [[0.30, 0.18, 0.00, 1.15, 1.00, 0.65]]},
+    {"param": "W1", "op": "set", "rows": [1, 4], "cols": ["tv", "bad", "dull", "worst", "boring", "cliches", "tired"], "value": [[1.40, 2.85, 2.85, 2.85, 2.85, 2.55, 2.55], [1.40, 2.85, 2.85, 2.85, 2.85, 2.55, 2.55]]},
+    {"param": "W1", "op": "set", "rows": [1, 4], "cols": ["n't", "not", "never", "'s not"], "value": -1.25},
+
+    {"param": "W1", "op": "set", "rows": [2], "cols": ["nothing", "lack", "lacks", "neither", "barely", "none", "nor", "nowhere", "hardly", "nobody"], "value": 2.00},
+    {"param": "W1", "op": "set", "rows": [2], "cols": ["without"], "value": 1.35},
+
+    {"param": "W1", "op": "set", "rows": [5], "cols": ["n't", "not", "never", "'s not", "bad", "boring", "dull", "silly", "tired", "cliches"], "value": 1.00}
+  ]
+}
+```

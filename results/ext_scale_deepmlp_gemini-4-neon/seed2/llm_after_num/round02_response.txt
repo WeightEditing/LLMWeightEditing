@@ -1,0 +1,142 @@
+The Round 1 patch reduced feedback cross-entropy from 0.4999 to 0.4698 and raised accuracy to 79.7%. Inspecting the remaining errors and the full `W1` table shows three clear opportunities for further improvement that should also generalize well:
+
+1. **Prior calibration (`b3`)**: At `x = 0`, the negative layer-1 biases and `b3 = [0.264, 0.120]` yield `P(pos) ≈ 0.44` (matching neutral-word errors like `study` + `psychological` at `P(pos) = 0.442`, `movie` at `0.393`, `things` at `0.398`). Adding `+0.12` to `b3[1]` brings the neutral prior closer to 0.47–0.50 without overcorrecting.
+2. **Dampening remaining overfitted neutral/topic words in `W1`**: Many neutral or mildly informative movie-review words still carry large spurious weights (e.g., `performance`, `film`, `movie`, `'ve`, `like`, `audience`, `plot`, `music`, `history`, `title`, `idea`, `years`, `urban`, `world`, `character`, `way`, `half`). Scaling strongly neutral words by `0.2`, mildly biased topic words by `0.35`, and weak-cue words (`plot`, `performances`, `human`, `original`, etc.) by `0.45` reduces noise and directly lowers high-loss errors.
+3. **Calibrating overconfident/ambiguous sentiment cues and fixing missed ones**: `never` is often used in positive praise (e.g. "never coughed", "never bought"), so scaling it by `0.4` helps; slightly moderating `best` (`0.7`), `beautifully` (`0.8`), and `love` (`0.85`) tempers extreme false positives like "At best...". Finally, we align `humor`, `special`, `entertainment` (mildly positive) and `'s not` (mildly negative) with the layer-1 sentiment axis.
+
+```json
+{
+  "summary": "Dampen remaining overfitted neutral/topic features in W1, calibrate 'never'/'best'/'beautifully'/'love', align a few remaining sentiment words, and slightly raise b3[1] to correct the negative prior.",
+  "ops": [
+    {
+      "param": "W1",
+      "op": "scale",
+      "rows": "all",
+      "cols": [
+        "'s", "film", "movie", "story", "movies", "way", "films", "audience",
+        "film 's", "character", "look", "world", "people", "'ve", "young",
+        "man", "watching", "family", "history", "material", "feature", "flick",
+        "piece", "know", "narrative", "say", "takes", "watch", "end", "genre",
+        "gets", "music", "screenplay", "sure", "title", "actually", "going",
+        "visual", "'m", "half", "past", "sort", "war", "ways", "years",
+        "filmmaker", "goes", "leave", "left", "recent", "turn", "urban",
+        "welcome"
+      ],
+      "value": 0.2
+    },
+    {
+      "param": "W1",
+      "op": "scale",
+      "rows": "all",
+      "cols": [
+        "like", "life", "time", "really", "action", "big", "cast", "actors",
+        "performance", "cinema", "ultimately", "horror", "dark", "moments",
+        "style", "idea", "premise", "probably", "point", "short", "writing",
+        "debut", "images", "writer-director", "audiences", "care", "easily",
+        "easy", "effort", "straight"
+      ],
+      "value": 0.35
+    },
+    {
+      "param": "W1",
+      "op": "scale",
+      "rows": "all",
+      "cols": [
+        "performances", "plot", "script", "minutes", "documentary", "human",
+        "offers", "right", "children", "original", "proves", "able", "complex"
+      ],
+      "value": 0.45
+    },
+    {
+      "param": "W1",
+      "op": "scale",
+      "rows": "all",
+      "cols": ["never"],
+      "value": 0.4
+    },
+    {
+      "param": "W1",
+      "op": "scale",
+      "rows": "all",
+      "cols": ["best"],
+      "value": 0.7
+    },
+    {
+      "param": "W1",
+      "op": "scale",
+      "rows": "all",
+      "cols": ["beautifully"],
+      "value": 0.8
+    },
+    {
+      "param": "W1",
+      "op": "scale",
+      "rows": "all",
+      "cols": ["love"],
+      "value": 0.85
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [0, 1, 2, 3, 4, 6, 8, 10, 14],
+      "cols": ["humor"],
+      "value": 0.03
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [5, 7, 9, 11, 12, 13, 15],
+      "cols": ["humor"],
+      "value": -0.02
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [0, 1, 2, 3, 4, 6, 8, 10, 14],
+      "cols": ["special"],
+      "value": 0.04
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [5, 7, 9, 11, 12, 13, 15],
+      "cols": ["special"],
+      "value": -0.03
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [0, 1, 2, 3, 4, 6, 8, 10, 14],
+      "cols": ["entertainment"],
+      "value": 0.05
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [5, 7, 9, 11, 12, 13, 15],
+      "cols": ["entertainment"],
+      "value": -0.04
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [0, 1, 2, 3, 4, 6, 8, 10, 14],
+      "cols": ["'s not"],
+      "value": -0.04
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [5, 7, 9, 11, 12, 13, 15],
+      "cols": ["'s not"],
+      "value": 0.04
+    },
+    {
+      "param": "b3",
+      "op": "add",
+      "idx": 1,
+      "value": 0.12
+    }
+  ]
+}
+```

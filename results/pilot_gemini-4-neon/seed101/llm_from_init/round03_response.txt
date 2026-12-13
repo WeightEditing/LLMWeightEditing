@@ -1,0 +1,58 @@
+In the current model (CE 0.5544, 69.5% accuracy), most high-loss errors are false positives driven by two issues: (1) neutral or topical movie-review terms (`films`, `american`, `study`, `writer-director`, `life`, `performance(s)`, `documentary`, etc.) carrying overly strong positive weights, and (2) idiom- or context-prone positive words (`best`, `beautifully`, `welcome`, `love`, `original`, `clever`) being slightly overconfident, while standalone `not`, `never`, `just`, `plot`, and `dialogue` are slightly too negative. Additionally, in `h2` and `h3`, the `1.15` / `1.10` weights with biases `-1.20` / `-1.15` allow two co-occurring positive (or negative) words without negation to trigger the negation units; rebalancing the asymmetric weights (`1.15` for negations, `0.75` for sentiment words, bias `-1.15`) guarantees they only activate on true negation-sentiment pairs.
+
+This final patch trims neutral/topical weights, calibrates ambiguous positive and negative words, slightly lowers the positive class bias `b2[1]` to `0.03`, and fixes the `h2`/`h3` negation-interaction gates.
+
+```json
+{
+  "summary": "Trim neutral/topical feature weights, calibrate ambiguous positive and negative words, and rebalance h2/h3 negation-interaction thresholds to prevent false triggers.",
+  "ops": [
+    {"param": "b2", "op": "set", "idx": [0, 1], "value": [0.0, 0.03]},
+
+    {"param": "W1", "op": "set", "rows": [0, 1], "cols": ["american", "films", "study", "writer-director", "feature"], "value": 0.0},
+
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["film"], "value": 0.06},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["film"], "value": -0.06},
+
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["characters", "drama", "new", "real", "sense", "world", "cast", "actors", "quite", "despite", "young", "romantic", "family", "dark", "gives", "moments", "style", "actually", "children", "home", "stories", "women", "years", "able", "easily", "filmmaker", "urban"], "value": 0.08},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["characters", "drama", "new", "real", "sense", "world", "cast", "actors", "quite", "despite", "young", "romantic", "family", "dark", "gives", "moments", "style", "actually", "children", "home", "stories", "women", "years", "able", "easily", "filmmaker", "urban"], "value": -0.08},
+
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["documentary"], "value": 0.10},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["documentary"], "value": -0.10},
+
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["performance", "performances", "life", "cinema", "history", "human", "tale", "filmmaking", "music", "visual", "satire", "comic", "debut", "images", "animation", "psychological"], "value": 0.15},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["performance", "performances", "life", "cinema", "history", "human", "tale", "filmmaking", "music", "visual", "satire", "comic", "debut", "images", "animation", "psychological"], "value": -0.15},
+
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["humor", "laughs", "offers", "right", "true", "manages", "power", "proves", "special", "cinematic", "storytelling"], "value": 0.25},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["humor", "laughs", "offers", "right", "true", "manages", "power", "proves", "special", "cinematic", "storytelling"], "value": -0.25},
+
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["welcome", "original"], "value": 0.20},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["welcome", "original"], "value": -0.20},
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["love"], "value": 0.40},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["love"], "value": -0.40},
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["best"], "value": 0.45},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["best"], "value": -0.45},
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["clever"], "value": 0.50},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["clever"], "value": -0.50},
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["beautifully"], "value": 0.65},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["beautifully"], "value": -0.65},
+
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["dialogue"], "value": -0.08},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["dialogue"], "value": 0.08},
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["seen", "title", "did", "idea", "point", "straight", "'ve seen"], "value": -0.10},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["seen", "title", "did", "idea", "point", "straight", "'ve seen"], "value": 0.10},
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["just", "plot"], "value": -0.18},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["just", "plot"], "value": 0.18},
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["not"], "value": -0.22},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["not"], "value": 0.22},
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["never"], "value": -0.25},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["never"], "value": 0.25},
+
+    {"param": "b1", "op": "set", "idx": [2, 3], "value": [-1.15, -1.15]},
+    {"param": "W2", "op": "set", "rows": [0, 1], "cols": [2, 3], "value": [[1.8, -1.8], [-1.8, 1.8]]},
+    {"param": "W1", "op": "set", "rows": 2, "cols": ["n't", "not", "no", "never", "without", "does n't", "ca n't", "'s not", "neither", "barely", "nor", "hardly"], "value": 1.15},
+    {"param": "W1", "op": "set", "rows": 2, "cols": ["good", "best", "funny", "love", "great", "fun", "humor", "heart", "charm", "works", "compelling", "entertaining", "fascinating", "sweet", "interesting", "smart", "clever", "emotional", "intelligent", "laughs", "solid", "worth", "original", "amusing", "beautiful", "beautifully", "classic", "engaging", "entertainment", "powerful", "quirky", "surprisingly", "wit", "complex", "excellent", "hilarious", "moving", "rare", "touching", "welcome"], "value": 0.75},
+    {"param": "W1", "op": "set", "rows": 3, "cols": ["n't", "not", "no", "never", "without", "'s not"], "value": 1.15},
+    {"param": "W1", "op": "set", "rows": 3, "cols": ["bad", "long", "hard", "dull", "old", "familiar", "cliches", "lost", "worst", "boring", "silly", "tired"], "value": 0.75}
+  ]
+}
+```

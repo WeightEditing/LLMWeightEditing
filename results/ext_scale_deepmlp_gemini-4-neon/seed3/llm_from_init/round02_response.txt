@@ -1,0 +1,50 @@
+### Reasoning
+
+1. **Add soft saturation on high-magnitude scores (`u4`, `u5`)**: The highest-loss errors are overconfident false positives (e.g., `P(pos)=0.973` and `0.919` on sarcastic/concessive sentences containing `best`/`beautifully`). Adding layer-2 hinge units `u4 = ReLU(h0 - 1.5)` and `u5 = ReLU(h1 - 1.5)` with opposite-sign weights in `W3` (`±0.28`) reduces the logit slope from `1.00` to `0.44` above `1.5`, capping extreme predictions to a better-calibrated range without hurting moderate-confidence predictions.
+2. **Moderate the negation-of-positive interaction (`u2`)**: Currently `W3[:, 2] = [0.70, -0.70]` flips negated positives all the way past zero on top of the standalone negation weight in `h1`, causing false negatives on concessive/idiomatic sentences ("If not a home run, then at least a solid base hit"). Reducing `W3[:, 2]` to `[0.38, -0.38]` dampens positive terms by 76% under negation while letting strong positive cues survive mild negations.
+3. **Recalibrate ambiguous, weak, and function words**:
+   - Lower overly strong weights on context-dependent positive words (`best`, `original`, `love`, `performances`, `performance`, `clever`, `welcome`, `fun`, `documentary`) and neutral-leaning nouns (`films`, `year`, `study`, `world`, `life`, `children`, etc.) that produced confident errors when active alone.
+   - Lower standalone negative weights on frequent function/concessive words (`just`, `not`, `n't`, `no`, `never`, `like`, `really`) and mildly negative review nouns (`plot`, `dialogue`, `script`, `material`, etc.).
+
+```json
+{
+  "summary": "Add ReLU soft-saturation units for positive/negative scores to curb overconfidence, moderate the negation-of-positive interaction weight, and recalibrate ambiguous lexicon and function-word weights.",
+  "ops": [
+    {"param": "W2", "op": "set", "rows": 4, "cols": 0, "value": 1.0},
+    {"param": "W2", "op": "set", "rows": 5, "cols": 1, "value": 1.0},
+    {"param": "b2", "op": "set", "idx": [4, 5], "value": -1.5},
+    {"param": "W3", "op": "set", "rows": [0, 1], "cols": 2, "value": [[0.38], [-0.38]]},
+    {"param": "W3", "op": "set", "rows": [0, 1], "cols": 4, "value": [[0.28], [-0.28]]},
+    {"param": "W3", "op": "set", "rows": [0, 1], "cols": 5, "value": [[-0.28], [0.28]]},
+    {"param": "b3", "op": "set", "idx": 1, "value": 0.04},
+
+    {"param": "W1", "op": "set", "rows": [0, 2], "cols": ["great", "beautiful", "beautifully", "compelling", "entertaining", "fascinating", "engaging", "powerful", "excellent", "hilarious", "moving", "touching"], "value": 2.35},
+    {"param": "W1", "op": "set", "rows": [0, 2], "cols": ["fun"], "value": 2.1},
+    {"param": "W1", "op": "set", "rows": [0, 2], "cols": ["best"], "value": 1.8},
+    {"param": "W1", "op": "set", "rows": [0, 2], "cols": ["good", "works"], "value": 1.4},
+    {"param": "W1", "op": "set", "rows": [0, 2], "cols": ["manages", "interesting"], "value": 1.3},
+    {"param": "W1", "op": "set", "rows": [0, 2], "cols": ["clever"], "value": 1.2},
+    {"param": "W1", "op": "set", "rows": [0, 2], "cols": ["performances"], "value": 1.1},
+    {"param": "W1", "op": "set", "rows": [0, 2], "cols": ["love"], "value": 1.0},
+    {"param": "W1", "op": "set", "rows": [0, 2], "cols": ["performance", "documentary"], "value": 0.8},
+    {"param": "W1", "op": "set", "rows": [0, 2], "cols": ["original"], "value": 0.7},
+    {"param": "W1", "op": "set", "rows": [0, 2], "cols": ["welcome"], "value": 0.6},
+    {"param": "W1", "op": "set", "rows": [0, 2], "cols": ["makes"], "value": 0.5},
+    {"param": "W1", "op": "set", "rows": [0, 2], "cols": ["cast", "cinema", "filmmaking", "music", "offers", "able", "animation", "easily"], "value": 0.4},
+    {"param": "W1", "op": "set", "rows": [0, 2], "cols": ["gives", "tale", "right", "comic", "images", "filmmaker"], "value": 0.35},
+    {"param": "W1", "op": "set", "rows": [0, 2], "cols": ["life", "sense", "family", "moments", "stories", "psychological"], "value": 0.3},
+    {"param": "W1", "op": "set", "rows": [0, 2], "cols": ["world", "feeling", "children"], "value": 0.25},
+    {"param": "W1", "op": "set", "rows": [0, 2], "cols": ["films", "year", "study", "writer-director", "home", "years", "lot"], "value": 0.15},
+
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["never"], "value": 0.95},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["no"], "value": 0.9},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["n't"], "value": 0.85},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["not"], "value": 0.75},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["just"], "value": 0.55},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["script", "material", "effort", "project", "'ve seen", "half", "hard", "long"], "value": 0.5},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["plot", "dialogue", "premise", "idea", "point", "straight", "care", "seen"], "value": 0.45},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["does", "better"], "value": 0.25},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["like", "really"], "value": 0.15}
+  ]
+}
+```

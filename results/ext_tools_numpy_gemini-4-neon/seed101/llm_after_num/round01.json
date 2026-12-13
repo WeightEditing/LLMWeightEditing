@@ -1,0 +1,34 @@
+{
+ "round": 1,
+ "arch": "mlp",
+ "ce_before": 0.5338307203962214,
+ "prompt_sha256": "fd0ea478342bfc6aca2c8426f42763b07cfce329a5bd206d4312aa3324aeed47",
+ "prompt_chars": 37314,
+ "editor_model": "gemini-4-neon",
+ "editor_effort": "medium",
+ "wall_s": 176.34962677955627,
+ "attempts": 1,
+ "stop_reason": "STOP",
+ "models": [
+  "gemini-4-neon"
+ ],
+ "usage": {
+  "input_tokens": 432620,
+  "cache_creation_input_tokens": null,
+  "cache_read_input_tokens": 373711,
+  "output_tokens": 20841,
+  "thinking_tokens": 15180
+ },
+ "cost_usd": 0.545399,
+ "tools": "numpy",
+ "max_tool_calls": 8,
+ "num_turns": 10,
+ "tool_calls": 9,
+ "ce_candidate": 0.5091537467681129,
+ "summary": "Scale W2 by 1.25 to fix under-confidence, boost under-weighted or sign-flipped sentiment words in W1 along the positive/negative hidden-unit split, and shrink over-weighted neutral/function words by 0.6.",
+ "error": null,
+ "n_params_changed": 688,
+ "n_ops": 10,
+ "outcome": "accepted",
+ "ce_after": 0.5091537467681129
+}

@@ -1,0 +1,34 @@
+{
+ "round": 2,
+ "arch": "deepmlp",
+ "ce_before": 0.5866730239799929,
+ "prompt_sha256": "fad23ae42301464fbddf4e9ccc64f4a0bf5da7178fee174fdd3e0e15e4886a36",
+ "prompt_chars": 37052,
+ "editor_model": "gemini-4-neon",
+ "editor_effort": "medium",
+ "wall_s": 83.43461990356445,
+ "attempts": 1,
+ "stop_reason": "STOP",
+ "models": [
+  "gemini-4-neon"
+ ],
+ "usage": {
+  "input_tokens": 30630,
+  "cache_creation_input_tokens": null,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 14184,
+  "thinking_tokens": 12120
+ },
+ "cost_usd": 0.30465,
+ "tools": null,
+ "max_tool_calls": null,
+ "num_turns": 1,
+ "tool_calls": 0,
+ "ce_candidate": 0.5538791019948497,
+ "summary": "Add layer-2 ReLU saturation units to prevent overconfident logits, soften the direct negation penalty for bare not/n't/never, and recalibrate ambiguous lexical weights.",
+ "error": null,
+ "n_params_changed": 163,
+ "n_ops": 30,
+ "outcome": "accepted",
+ "ce_after": 0.5538791019948497
+}

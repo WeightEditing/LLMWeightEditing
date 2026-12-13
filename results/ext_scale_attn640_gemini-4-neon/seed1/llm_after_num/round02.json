@@ -1,0 +1,34 @@
+{
+ "round": 2,
+ "arch": "attn640",
+ "ce_before": 0.48254481573007113,
+ "prompt_sha256": "e985a0c2ed560207abf1a6500acd1d2fd36495354a62cd22da90048cce2f004a",
+ "prompt_chars": 55331,
+ "editor_model": "gemini-4-neon",
+ "editor_effort": "medium",
+ "wall_s": 116.51925110816956,
+ "attempts": 1,
+ "stop_reason": "STOP",
+ "models": [
+  "gemini-4-neon"
+ ],
+ "usage": {
+  "input_tokens": 41042,
+  "cache_creation_input_tokens": null,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 19247,
+  "thinking_tokens": 18086
+ },
+ "cost_usd": 0.411831,
+ "tools": null,
+ "max_tool_calls": null,
+ "num_turns": 1,
+ "tool_calls": 0,
+ "ce_candidate": 0.43927689337021225,
+ "summary": "Further calibrate logit temperature (scale W2 and b2 by 1.38), shrink spuriously weighted neutral tokens toward zero, and adjust a few under-weighted sentiment tokens along the model's effective sentiment axis.",
+ "error": null,
+ "n_params_changed": 130,
+ "n_ops": 7,
+ "outcome": "accepted",
+ "ce_after": 0.43927689337021225
+}

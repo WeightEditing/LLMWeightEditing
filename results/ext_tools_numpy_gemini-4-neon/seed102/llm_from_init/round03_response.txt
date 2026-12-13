@@ -1,0 +1,45 @@
+### Reasoning
+
+1. **Calibration (under-confidence diagnosis):** On the 128-sentence feedback set (CE `0.5862`, accuracy `86/128`), the 16 highest-loss errors account for `19.58` of total CE and the remaining 26 errors all have `P(wrong) <= 0.595`, implying the 86 correctly classified sentences have an average `P(correct) ~ 0.664`. Estimating `d(CE)/d(alpha)` with respect to logit scaling shows the model is under-confident (`d(mean CE)/d(alpha) ~ -0.035`). Increasing linear `W2` weights on `h0, h1` from `0.38` to `0.48` (1.26x) while raising soft saturation `h8, h9` from `0.19` to `0.28` sharpens clean 1–2 cue predictions while preserving the saturation slope (`~0.40`) above `2.0` to limit outlier loss. Negation gates `h2–h4` (`1.50 -> 1.90`) and `h5–h7` (`1.75 -> 2.40`) are scaled accordingly.
+2. **Targeted lexical refinements:** Trim over-weighted neutral/ambiguous positive terms (`films`, `year`, `study`, `writer-director`, `war`, `women`, and moderately `original`, `welcome`, `best`, `performance`, `documentary` along with their gate weights), slightly reduce standalone negative weights on frequent contrastive/mild words (`not`, `never`, `just`, `movie`) while keeping their negation gates intact, and add mild negative weights for missed negative-leaning cues (`better`, `straight`, `want`). Even on the 16 shown errors alone, CE drops from `1.2241` to `1.2101`.
+
+```json
+{"summary": "Calibrate W2 upward to fix under-confidence while preserving soft saturation above 2.0, scale negation gates accordingly, and apply conservative lexical refinements to over-weighted neutral/ambiguous words and missed mild negative cues.",
+ "ops": [
+   {"param": "W2", "op": "set", "rows": [0, 1], "cols": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "value": [
+      [-0.48,  0.48,  1.90, -1.90, -1.90, -2.40,  2.40,  2.40,  0.28, -0.28],
+      [ 0.48, -0.48, -1.90,  1.90,  1.90,  2.40, -2.40, -2.40, -0.28,  0.28]
+    ]},
+   {"param": "W1", "op": "set", "rows": [0, 8],
+    "cols": ["films", "year", "study", "writer-director", "war", "women"],
+    "value": [
+      [0.15, 0.00, 0.20, 0.10, 0.00, 0.00],
+      [0.15, 0.00, 0.20, 0.10, 0.00, 0.00]
+    ]},
+   {"param": "W1", "op": "set", "rows": [0, 8],
+    "cols": ["original", "welcome", "best", "performance", "documentary"],
+    "value": [
+      [1.10, 1.25, 1.90, 1.05, 1.00],
+      [1.10, 1.25, 1.90, 1.05, 1.00]
+    ]},
+   {"param": "W1", "op": "set", "rows": [2, 4],
+    "cols": ["original", "welcome", "best", "performance", "documentary"],
+    "value": [
+      [0.55, 0.625, 0.95, 0.525, 0.50],
+      [0.55, 0.625, 0.95, 0.525, 0.50]
+    ]},
+   {"param": "W1", "op": "set", "rows": [1, 9],
+    "cols": ["not", "never", "just", "movie"],
+    "value": [
+      [0.85, 1.25, 0.60, 0.10],
+      [0.85, 1.25, 0.60, 0.10]
+    ]},
+   {"param": "W1", "op": "set", "rows": [1, 9],
+    "cols": ["better", "straight", "want"],
+    "value": [
+      [0.40, 0.40, 0.30],
+      [0.40, 0.40, 0.30]
+    ]}
+ ]}
+```

@@ -1,0 +1,60 @@
+### Reasoning
+The current model achieves 65.6% accuracy (CE 0.5874), and the error profile shows two clear opportunities for better calibration and generalization:
+1. **Confidence calibration on high-precision lexicon units**: None of the top 16 highest-loss errors involve `h2` (strong negative), and almost all errors have mild confidence (0.55–0.66). Scaling `W2` up on `h2` (`1.0 -> 1.45`), `h0` (`1.0 -> 1.25`), and moderately on `h1`/`h3` (`0.5 -> 0.65`) will sharpen predictions on high-precision sentiment words while keeping probabilities well-calibrated. We scale the ReLU negation AND-gates (`h5–h9`) proportionally (preserving the exact cancellation `W2[:,5] + W2[:,7] + W2[:,8] = 0`) and lower their threshold `b1[5..9]` slightly to `-0.70`.
+2. **Recalibrating ambiguous features**:
+   - `best` ("at best", "best description") caused the top two highest-loss errors; reduce it in `h0` (`0.85 -> 0.35`), and slightly reduce `clever` (`0.85 -> 0.65`) and `sweet` (`0.80 -> 0.75`).
+   - `welcome` ("wears out its welcome") and `original` ("the original" in sequel reviews) are overly positive; reduce them in `h1` (`0.55 -> 0.20` and `0.75 -> 0.45`).
+   - Standalone `not`, `never`, and `n't` frequently appear in positive concessions/praise; reduce them in `h4` (`0.55 -> 0.40`, `0.45 -> 0.30`, `0.50 -> 0.40`) while strengthening the high-precision negative bigrams `does n't`, `ca n't`, and `'s not`.
+   - Soften `just` (`0.40 -> 0.30`) and `straight` (`0.30 -> 0.10`) in `h3`, and add mild positive weights in `h1` for `sense`, `makes`, `filmmaking`, `music`, `animation`, and `year`.
+
+```json
+{
+  "summary": "Calibrate W2 logit scales across lexicon and negation-gate units (sharpening high-precision strong negative/positive units), lower the AND-gate bias to -0.70, and recalibrate ambiguous words (best, welcome, original, clever, standalone negations, just, straight).",
+  "ops": [
+    {
+      "param": "W2",
+      "op": "set",
+      "rows": [0, 1],
+      "cols": [0, 1, 2, 3, 5, 6, 7, 8, 9],
+      "value": [
+        [-1.25, -0.65, 1.45, 0.65, 1.10, -1.10, 0.80, -1.90, 1.90],
+        [1.25, 0.65, -1.45, -0.65, -1.10, 1.10, -0.80, 1.90, -1.90]
+      ]
+    },
+    {
+      "param": "b1",
+      "op": "set",
+      "idx": [5, 6, 7, 8, 9],
+      "value": -0.70
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [0],
+      "cols": ["best", "clever", "sweet"],
+      "value": [[0.35, 0.65, 0.75]]
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [1],
+      "cols": ["welcome", "original", "sense", "makes", "filmmaking", "music", "animation", "year"],
+      "value": [[0.20, 0.45, 0.30, 0.25, 0.30, 0.25, 0.25, 0.20]]
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [3],
+      "cols": ["just", "straight"],
+      "value": [[0.30, 0.10]]
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [4],
+      "cols": ["not", "never", "n't", "does n't", "ca n't", "'s not"],
+      "value": [[0.40, 0.30, 0.40, 1.25, 1.15, 1.20]]
+    }
+  ]
+}
+```

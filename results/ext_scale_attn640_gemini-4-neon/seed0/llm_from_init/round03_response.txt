@@ -1,0 +1,36 @@
+Two structural issues stand out in the current parameters and errors:
+
+1. **Negation-head scaling and activation**: When both negation ReLU units (`d2`, `d3`) are active, `r[2] - r[3] = 2*S`, so `W2[:, 2:4] = ±1.23` flips `+1.76*S` all the way to `-3.16*S` (over-flipping negated negatives such as *"Don't even bother to rent this on video"* and *"bad, but certainly not without merit"*). Conversely, `W_V[2:4, 4] = 3.6` is too weak to clear the `b1 = -1.45` threshold in longer sentences where attention dilutes `N` below `0.40` (failing to flip *"heart ... without any passion"*). Raising `W_V[2:4, 4]` to `5.0` while lowering `W2[:, 2:4]` to `±0.78` makes negation trigger reliably in longer sentences and flip sentiment symmetrically (`+1.72*S` to `-1.40*S`) without affecting non-negated sentences (`N = 0`).
+2. **Positive-lexicon bias and ambiguous words**: The lexicon contains more positive than negative entries, and several positive words frequently appear in concessive or topical contexts in negative reviews (`best`, `love`, `good`, `welcome`, `clever`). Softening these entries, slightly softening `sentimental`/`usual`/`slow`/`video`, strengthening `never` and `half`, and adding a mild negative prior in `b2` (`[0.05, -0.05]`) improves calibration and reduces false positives.
+
+```json
+{
+  "summary": "Fix negation-head gain and threshold activation in W_V/W2, soften ambiguous concessive lexicon words, and add a small negative prior in b2 to counter lexicon positive bias.",
+  "ops": [
+    {"param": "W_V", "op": "set", "rows": [2, 3], "cols": 4, "value": 5.0},
+    {"param": "W2", "op": "set", "rows": [0, 1], "cols": [0, 1, 2, 3, 4], "value": [
+      [-0.86, 0.86, 0.78, -0.78, 0.18],
+      [0.86, -0.86, -0.78, 0.78, -0.18]
+    ]},
+    {"param": "b2", "op": "set", "idx": [0, 1], "value": [0.05, -0.05]},
+    {"op": "set", "tensor": "E", "tokens": "best", "dim": 5, "value": 0.55},
+    {"op": "set", "tensor": "E", "tokens": "best", "dim": 6, "value": 2.0},
+    {"op": "set", "tensor": "E", "tokens": ["love", "welcome"], "dim": 5, "value": 0.3},
+    {"op": "set", "tensor": "E", "tokens": ["love", "welcome"], "dim": 6, "value": 1.5},
+    {"op": "set", "tensor": "E", "tokens": "good", "dim": 5, "value": 0.65},
+    {"op": "set", "tensor": "E", "tokens": "good", "dim": 6, "value": 2.2},
+    {"op": "set", "tensor": "E", "tokens": "clever", "dim": 5, "value": 0.75},
+    {"op": "set", "tensor": "E", "tokens": "clever", "dim": 6, "value": 2.3},
+    {"op": "set", "tensor": "E", "tokens": "never", "dim": 4, "value": 0.9},
+    {"op": "set", "tensor": "E", "tokens": "never", "dim": 6, "value": 2.5},
+    {"op": "set", "tensor": "E", "tokens": ["sentimental", "usual"], "dim": 5, "value": -0.35},
+    {"op": "set", "tensor": "E", "tokens": ["sentimental", "usual"], "dim": 6, "value": 1.6},
+    {"op": "set", "tensor": "E", "tokens": "slow", "dim": 5, "value": -0.75},
+    {"op": "set", "tensor": "E", "tokens": "slow", "dim": 6, "value": 2.3},
+    {"op": "set", "tensor": "E", "tokens": "video", "dim": 5, "value": -0.45},
+    {"op": "set", "tensor": "E", "tokens": "video", "dim": 6, "value": 1.8},
+    {"op": "set", "tensor": "E", "tokens": "half", "dim": 5, "value": -0.65},
+    {"op": "set", "tensor": "E", "tokens": "half", "dim": 6, "value": 2.15}
+  ]
+}
+```

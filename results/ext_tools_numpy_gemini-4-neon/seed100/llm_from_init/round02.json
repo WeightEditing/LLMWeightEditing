@@ -1,0 +1,34 @@
+{
+ "round": 2,
+ "arch": "mlp",
+ "ce_before": 0.6110051246822543,
+ "prompt_sha256": "d9ce3fef8518d46a6bcf759750529b7f19ea59853806cfb6423818e7a18629cb",
+ "prompt_chars": 35847,
+ "editor_model": "gemini-4-neon",
+ "editor_effort": "medium",
+ "wall_s": 189.10818481445312,
+ "attempts": 1,
+ "stop_reason": "STOP",
+ "models": [
+  "gemini-4-neon"
+ ],
+ "usage": {
+  "input_tokens": 302273,
+  "cache_creation_input_tokens": null,
+  "cache_read_input_tokens": 241830,
+  "output_tokens": 25550,
+  "thinking_tokens": 14100
+ },
+ "cost_usd": 0.600853,
+ "tools": "numpy",
+ "max_tool_calls": 8,
+ "num_turns": 7,
+ "tool_calls": 6,
+ "ce_candidate": 0.5721749032484668,
+ "summary": "Recalibrate lexicon weights (dampen ambiguous positives/negations, sharpen unambiguous sentiment words), refine negation-interaction scales and trigger sensitivity in h2-h5, and add soft log-odds saturation in h6/h7.",
+ "error": null,
+ "n_params_changed": 325,
+ "n_ops": 10,
+ "outcome": "accepted",
+ "ce_after": 0.5721749032484668
+}

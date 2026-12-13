@@ -1,0 +1,27 @@
+In the current state (CE 0.5791, accuracy 68.8%), the highest-loss errors cluster into two patterns:
+1. **Overweighted neutral/topic and ambiguous positive words**: Topic/genre words like `american`, `performance`, `performances`, `documentary`, `animation`, `psychological`, `debut`, `images`, `comic`, and ambiguous words like `best` ("at best"), `original` ("the original"), and `welcome` ("wears out her welcome") push negative sentences into false positives.
+2. **Standalone negation over-penalization**: Five of the six positive-sentence errors in the top 16 are contrastive sentences containing `not`/`n't`/`never` without a negated positive cue. Softening `W3` on the standalone negation channel (`u2`) from `±0.55` to `±0.42` reduces these errors while preserving full negation suppression of positive cues via `W2[0, 2] = -1.2`, and adding a small direct negative weight to `no` and `without` keeps their stronger standalone negativity.
+3. **Sharpening unambiguous sentiment tiers**: Increasing weights slightly on clear, high-precision positive and negative lexicon tiers improves confidence calibration on clean sentiment sentences, and strengthening `W2[4, 2]` to `-1.4` improves suppression of negated negative adjectives ("not bad", "never dull").
+
+```json
+{
+  "summary": "Down-weight neutral topic and ambiguous positive words, soften standalone negation while keeping no/without negative, and sharpen unambiguous strong sentiment lexicon tiers.",
+  "ops": [
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["american"], "value": 0.0},
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["performance", "psychological"], "value": 0.05},
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["performances", "welcome", "documentary", "animation", "debut", "images", "comic"], "value": 0.1},
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["original", "filmmaking", "storytelling", "satire"], "value": 0.15},
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["best"], "value": 0.25},
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["compelling", "entertaining", "fascinating", "beautiful", "beautifully", "engaging", "powerful", "excellent", "hilarious"], "value": 1.25},
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["great", "fun", "smart", "solid", "amusing", "intelligent", "moving", "touching"], "value": 1.1},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["no", "without"], "value": 0.12},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["just"], "value": 0.15},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["worst"], "value": 1.3},
+    {"param": "W1", "op": "set", "rows": 3, "cols": ["nothing", "lack", "lacks", "neither", "barely", "none", "nor", "nowhere", "hardly"], "value": 1.1},
+    {"param": "W1", "op": "set", "rows": 4, "cols": ["bad", "dull", "cliches", "boring", "tired"], "value": 1.3},
+    {"param": "W2", "op": "set", "rows": 4, "cols": 2, "value": -1.4},
+    {"param": "W3", "op": "set", "rows": 0, "cols": 2, "value": 0.42},
+    {"param": "W3", "op": "set", "rows": 1, "cols": 2, "value": -0.42}
+  ]
+}
+```

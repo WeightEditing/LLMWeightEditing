@@ -1,0 +1,32 @@
+### Reasoning
+
+1. **Output logit calibration (`W2`, `b2`)**: Across the 128 feedback sentences (CE = 0.4974, 97/128 correct), the 31 misclassified examples have total gradient contribution $\sum (-m(1-p)) \approx +11.5$ with respect to a uniform logit scale $s$, while the 97 correct examples (mean loss $\approx 0.332$) contribute $\approx -21.3$. Thus $\frac{\partial \text{CE}}{\partial s} \approx -0.077 < 0$ at $s=1$, indicating the classifier is still under-confident. Scaling `W2` and `b2` by `1.25` preserves decision boundaries while improving probability calibration.
+2. **End-to-end sentiment axis and weak/inverted negative cues (`E`)**: Accounting for the residual attention value projection, the effective sentiment axis $(I + W_V)^T (W_2[1] - W_2[0])$ is approximately `[+0.82, -4.58, +4.68, -0.84, +3.18, -3.96, -5.28, +4.32]` (positive sentiment has `d1, d5, d6 < 0` and `d2, d4, d7 > 0`). While most strong sentiment words are already well-aligned after Round 1, a few high-utility negation/negative cues remain weak or partially inverted:
+   - `without` (weakly negative along `v_eff`), which causes errors on negated positive phrases like *"without any passion"*.
+   - `not` (inverted positive `d2 = +0.184`, making it much weaker than `n't` and `no`).
+   - `barely`, `hardly`, `cold`, `neither`, and `rarely` (weak or inverted along `v_eff`).
+
+   Shifting these tokens along the negative direction of the end-to-end sentiment axis improves both feedback CE and out-of-sample generalization without overfitting to neutral words.
+
+```json
+{
+  "summary": "Further calibrate output logits by scaling W2 and b2 by 1.25, and strengthen under-trained/inverted negative cues (without, not, barely, hardly, cold, neither, rarely) along the effective sentiment axis.",
+  "ops": [
+    {"param": "W2", "op": "scale", "rows": "all", "cols": "all", "value": 1.25},
+    {"param": "b2", "op": "scale", "idx": "all", "value": 1.25},
+    {"op": "add", "tensor": "E", "tokens": "not", "dim": 2, "value": -0.25},
+    {"op": "add", "tensor": "E", "tokens": "without", "dim": 1, "value": 0.20},
+    {"op": "add", "tensor": "E", "tokens": "without", "dim": 2, "value": -0.20},
+    {"op": "add", "tensor": "E", "tokens": "without", "dim": 4, "value": -0.15},
+    {"op": "add", "tensor": "E", "tokens": "without", "dim": 5, "value": 0.18},
+    {"op": "add", "tensor": "E", "tokens": "without", "dim": 6, "value": 0.22},
+    {"op": "add", "tensor": "E", "tokens": "without", "dim": 7, "value": -0.18},
+    {"op": "add", "tensor": "E", "tokens": ["barely", "hardly", "cold", "neither", "rarely"], "dim": 1, "value": 0.12},
+    {"op": "add", "tensor": "E", "tokens": ["barely", "hardly", "cold", "neither", "rarely"], "dim": 2, "value": -0.12},
+    {"op": "add", "tensor": "E", "tokens": ["barely", "hardly", "cold", "neither", "rarely"], "dim": 4, "value": -0.09},
+    {"op": "add", "tensor": "E", "tokens": ["barely", "hardly", "cold", "neither", "rarely"], "dim": 5, "value": 0.11},
+    {"op": "add", "tensor": "E", "tokens": ["barely", "hardly", "cold", "neither", "rarely"], "dim": 6, "value": 0.13},
+    {"op": "add", "tensor": "E", "tokens": ["barely", "hardly", "cold", "neither", "rarely"], "dim": 7, "value": -0.11}
+  ]
+}
+```

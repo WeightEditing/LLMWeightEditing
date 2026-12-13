@@ -1,0 +1,64 @@
+### Reasoning
+Round 1 reduced feedback cross-entropy from 0.6917 to 0.5779 (70.3% accuracy), and the remaining high-loss errors reveal three clear, generalizable improvements:
+
+1. **Separate soft negators from negative-polarity words**: Six of the 16 highest-loss errors are positive sentences containing `not`, `n't`, or `never` (e.g., *"may not mark... but his promise remains"*, *"never coughed"*). Currently all negation words share `d2 = 1.0` and `W2[1, 2] = -0.50`, making standalone `not`/`n't`/`never` overly confident negative predictions. We move direct negative-polarity words (`nothing`, `without`, `neither`, `none`, `nor`, `nowhere`, `nobody`, `barely`, `hardly`) into `d1` (negative sentiment) and keep `d2` for softer negators (`not`, `n't`, `never` at `0.65`, `no` at `0.90`, `rarely` at `0.40`) with a gentler classifier weight (`W2[1, 2] = -0.32`).
+2. **Sharper, better-calibrated length-invariant attention**: With `W_K[0, 0..2] = 5.5`, a single sentiment token in a 15-word sentence gets much less attention weight than in a 4-word sentence, causing underconfidence on long sentences and overconfidence on short ones. Increasing `W_K[0, 0..2]` to `7.5` and `W_V[0..2, 0..2]` to `1.8` while softening `W2[1, 0..1]` to `[0.45, -0.45]` makes attention more length-invariant and better calibrated.
+3. **Lexicon refinement**: Zero out ambiguous/comparative tokens (`better`, `damned`), tone down topic-heavy or mixed tokens (`love`, `best`, `good`, `clever`, `special`, `welcome`, `documentary`, `slow`, `flaws`, `silly`, `odd`, `goofy`, `dry`), and add/refine genuinely sentiment-bearing movie-review words (`visually`, `hollywood`, `jokes`, `deserve`, `ride`, `cinematography`, `old-fashioned`, `plenty`, `ambitious`, `artist`, `edge`, `fully`, `suspense`, `storytelling`).
+
+```json
+{
+  "summary": "Separate soft negators from direct negative-polarity words, sharpen attention keys and value scaling for better length invariance and calibration, and refine sentiment lexicon weights.",
+  "ops": [
+    {"param": "W_K", "op": "set", "rows": 0, "cols": [0, 1, 2], "value": 7.5},
+    {"param": "W_V", "op": "set", "rows": 0, "cols": 0, "value": 1.8},
+    {"param": "W_V", "op": "set", "rows": 1, "cols": 1, "value": 1.8},
+    {"param": "W_V", "op": "set", "rows": 2, "cols": 2, "value": 1.8},
+    {"param": "W2", "op": "set", "rows": 0, "cols": [0, 1, 2], "value": [-0.45, 0.45, 0.32]},
+    {"param": "W2", "op": "set", "rows": 1, "cols": [0, 1, 2], "value": [0.45, -0.45, -0.32]},
+
+    {"op": "set", "tensor": "E", "tokens": ["nothing", "without", "neither", "barely", "none", "nor", "nowhere", "hardly", "nobody"], "dim": 2, "value": 0.0},
+    {"op": "set", "tensor": "E", "tokens": ["nothing", "nowhere", "neither", "none", "nor"], "dim": 1, "value": 1.0},
+    {"op": "set", "tensor": "E", "tokens": ["without", "nobody", "barely", "hardly"], "dim": 1, "value": 0.85},
+    {"op": "set", "tensor": "E", "tokens": ["n't", "not", "never"], "dim": 2, "value": 0.65},
+    {"op": "set", "tensor": "E", "tokens": ["no"], "dim": 2, "value": 0.9},
+    {"op": "set", "tensor": "E", "tokens": ["rarely"], "dim": 2, "value": 0.4},
+
+    {"op": "set", "tensor": "E", "tokens": ["better"], "dim": 0, "value": 0.0},
+    {"op": "set", "tensor": "E", "tokens": ["damned"], "dim": 1, "value": 0.0},
+    {"op": "set", "tensor": "E", "tokens": ["welcome"], "dim": 0, "value": 0.15},
+    {"op": "set", "tensor": "E", "tokens": ["documentary", "storytelling"], "dim": 0, "value": 0.2},
+    {"op": "set", "tensor": "E", "tokens": ["definitely", "absolutely", "incredibly", "ride", "cinematography", "old-fashioned", "plenty", "ambitious", "artist", "edge", "fully", "suspense"], "dim": 0, "value": 0.25},
+    {"op": "set", "tensor": "E", "tokens": ["visually"], "dim": 0, "value": 0.3},
+    {"op": "set", "tensor": "E", "tokens": ["laughs", "chemistry"], "dim": 0, "value": 0.4},
+    {"op": "set", "tensor": "E", "tokens": ["humor", "special", "human", "emotional", "manages", "entertainment", "power", "quirky", "cinematic", "complex", "passion", "portrait", "emotionally", "thanks", "important", "surprises", "thoroughly", "truly", "appeal", "epic", "imagination", "watchable"], "dim": 0, "value": 0.45},
+    {"op": "set", "tensor": "E", "tokens": ["energy", "intelligence", "spirit", "vision"], "dim": 0, "value": 0.5},
+    {"op": "set", "tensor": "E", "tokens": ["interesting", "cool", "deeply", "poetry", "sexy", "soul", "talent", "humanity"], "dim": 0, "value": 0.55},
+    {"op": "set", "tensor": "E", "tokens": ["love"], "dim": 0, "value": 0.6},
+    {"op": "set", "tensor": "E", "tokens": ["heart", "works", "classic", "surprisingly", "fine", "colorful", "nice"], "dim": 0, "value": 0.65},
+    {"op": "set", "tensor": "E", "tokens": ["charm", "sweet", "original", "surprising", "gentle", "beauty", "crafted", "believable"], "dim": 0, "value": 0.7},
+    {"op": "set", "tensor": "E", "tokens": ["clever", "wit", "rare", "sophisticated", "honest", "strong", "subtle"], "dim": 0, "value": 0.75},
+    {"op": "set", "tensor": "E", "tokens": ["good", "worth"], "dim": 0, "value": 0.8},
+    {"op": "set", "tensor": "E", "tokens": ["best", "intriguing", "pleasure", "rich", "exciting", "warm", "appealing", "genuine"], "dim": 0, "value": 0.95},
+    {"op": "set", "tensor": "E", "tokens": ["compelling", "entertaining", "fascinating", "intelligent", "beautiful", "beautifully", "engaging", "moving", "touching", "enjoyable", "thoughtful", "memorable", "impressive", "perfectly", "satisfying", "charming", "heartfelt", "intoxicating", "winning", "affecting", "endearing"], "dim": 0, "value": 1.0},
+    {"op": "set", "tensor": "E", "tokens": ["powerful", "refreshing"], "dim": 0, "value": 1.05},
+    {"op": "set", "tensor": "E", "tokens": ["brilliant", "terrific", "wonderful", "delightful", "gem", "splendid", "extraordinary"], "dim": 0, "value": 1.2},
+    {"op": "set", "tensor": "E", "tokens": ["masterpiece"], "dim": 0, "value": 1.25},
+
+    {"op": "set", "tensor": "E", "tokens": ["little", "plot", "nearly", "strange", "guilty"], "dim": 1, "value": 0.2},
+    {"op": "set", "tensor": "E", "tokens": ["script", "hollywood", "sad", "somewhat", "impossible", "jokes", "deserve"], "dim": 1, "value": 0.25},
+    {"op": "set", "tensor": "E", "tokens": ["long", "minutes", "need", "half", "short", "try", "sequel", "hours", "stuff", "usual", "fall", "hour"], "dim": 1, "value": 0.35},
+    {"op": "set", "tensor": "E", "tokens": ["flick", "familiar", "cold", "heavy", "odd", "remake", "sandler", "goofy"], "dim": 1, "value": 0.4},
+    {"op": "set", "tensor": "E", "tokens": ["video", "tv", "difficult", "gags", "downright", "dry"], "dim": 1, "value": 0.45},
+    {"op": "set", "tensor": "E", "tokens": ["instead", "weird"], "dim": 1, "value": 0.5},
+    {"op": "set", "tensor": "E", "tokens": ["sentimental"], "dim": 1, "value": 0.55},
+    {"op": "set", "tensor": "E", "tokens": ["trying", "tries", "attempt", "melodrama", "trouble", "falls", "needs", "attempts"], "dim": 1, "value": 0.65},
+    {"op": "set", "tensor": "E", "tokens": ["exercise", "loud", "problem", "forgotten", "loses"], "dim": 1, "value": 0.7},
+    {"op": "set", "tensor": "E", "tokens": ["flaws", "formula", "slow", "endless", "drag", "holes"], "dim": 1, "value": 0.75},
+    {"op": "set", "tensor": "E", "tokens": ["wrong"], "dim": 1, "value": 0.85},
+    {"op": "set", "tensor": "E", "tokens": ["silly", "obvious"], "dim": 1, "value": 0.95},
+    {"op": "set", "tensor": "E", "tokens": ["lack", "lacks", "lacking", "suffers"], "dim": 1, "value": 1.0},
+    {"op": "set", "tensor": "E", "tokens": ["mess", "fails", "unfunny", "bland", "devoid", "dumb", "annoying", "forgettable", "generic", "listless"], "dim": 1, "value": 1.2},
+    {"op": "set", "tensor": "E", "tokens": ["worst", "boring"], "dim": 1, "value": 1.25}
+  ]
+}
+```

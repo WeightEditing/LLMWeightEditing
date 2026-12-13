@@ -1,0 +1,45 @@
+The main sources of cross-entropy loss after Round 1 are:
+1. **Overconfidence on multi-feature positive sentences** (e.g., P(pos) = 0.94–0.984 on false positives with two positive words): linear scaling of `h0`/`h1` in `W3` produces logits up to ±4.0 despite the irreducible ambiguity of a 256-word bag-of-words representation. Adding two ReLU saturation units in layer 2 (`u5 = ReLU(h0 - h2 - 0.9)` and `u6 = ReLU(h1 - h2 - 0.9)`) with opposing `W3` weights compresses extreme logits into a well-calibrated ~0.85–0.90 cap while preserving discrimination.
+2. **Overly strong bare negation penalty**: `not`, `n't`, and `never` alone caused most of the top false-negative errors (e.g., "may not ..., but ..."). Reducing the direct negative weight of `u2` (`h2`) from `-1.10` to `-0.55` in logit difference while giving explicit negative-negation words (`nothing`, `lack`, `lacks`, `without`, `does n't`, `ca n't`, `'s not`, `neither`, `barely`, etc.) direct `h1` weight preserves negation cancellation (`u3`) without over-penalizing bare `not`/`never`.
+3. **Lexical calibration**: Tempering ambiguous or context-dependent words (`best`, `original`, `performance`, `welcome`, `study`, `year`, `just`, `like`, `dialogue`, `plot`, `project`) and adding mild negative weights to `better` and `action`.
+
+```json
+{
+  "summary": "Add layer-2 ReLU saturation units to prevent overconfident logits, soften the direct negation penalty for bare not/n't/never, and recalibrate ambiguous lexical weights.",
+  "ops": [
+    {"param": "b3", "op": "set", "idx": [0, 1], "value": [0.0, 0.04]},
+    {"param": "W2", "op": "set", "rows": [5, 6], "cols": [0, 1, 2], "value": [[1.0, 0.0, -1.0], [0.0, 1.0, -1.0]]},
+    {"param": "b2", "op": "set", "idx": [5, 6], "value": [-0.9, -0.9]},
+    {"param": "W3", "op": "set", "rows": [0, 1], "cols": [0, 1, 2, 3, 4, 5, 6], "value": [
+      [0.175, 0.45, 0.275, -1.025, 0.425, 0.575, -0.6],
+      [-0.175, -0.45, -0.275, 1.025, -0.425, -0.575, 0.6]
+    ]},
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["great", "fascinating", "beautiful", "beautifully", "powerful", "excellent", "hilarious"], "value": 1.4},
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["funny", "fun", "compelling", "entertaining", "smart", "intelligent", "solid", "engaging", "moving", "touching"], "value": 1.2},
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["charm", "works", "sweet", "clever", "amusing", "wit", "rare"], "value": 0.95},
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["best", "good", "love"], "value": 0.85},
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["humor", "heart", "worth", "emotional", "quirky", "surprisingly", "complex"], "value": 0.75},
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["documentary", "interesting", "classic", "entertainment"], "value": 0.65},
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["performances"], "value": 0.55},
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["performance", "original"], "value": 0.45},
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["welcome"], "value": 0.35},
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["study"], "value": 0.1},
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["year"], "value": 0.0},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["bad", "dull", "worst", "boring"], "value": 1.5},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["tv", "video", "exercise"], "value": 0.95},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["trying", "tries"], "value": 0.85},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["silly"], "value": 0.8},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["nothing", "lack", "lacks"], "value": 0.75},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["feels like", "'s just", "care", "short"], "value": 0.65},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["minutes", "familiar", "half"], "value": 0.6},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["hard", "hollywood", "premise", "lost", "instead"], "value": 0.55},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["just", "try", "'ve seen"], "value": 0.45},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["flick", "probably", "does n't", "ca n't", "'s not", "without", "neither", "barely", "none", "nor", "nowhere", "hardly", "nobody"], "value": 0.4},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["feels", "long", "script", "seen", "far", "thing", "ultimately", "material", "old", "idea", "looks", "point", "effort", "leave", "left", "straight"], "value": 0.35},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["plot", "better", "no"], "value": 0.25},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["action", "dialogue", "project", "does", "really", "watching", "bit", "piece", "know", "end", "genre", "screenplay", "simply", "title", "did", "need", "series", "writing", "sort", "want", "level"], "value": 0.15},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["like"], "value": 0.0},
+    {"param": "W1", "op": "set", "rows": 2, "cols": ["n't", "not", "no", "never", "does n't", "nothing", "without", "ca n't", "'s not", "lack", "lacks", "neither", "barely", "none", "nor", "nowhere", "hardly", "nobody"], "value": 1.0}
+  ]
+}
+```

@@ -1,0 +1,34 @@
+{
+ "round": 2,
+ "arch": "logreg",
+ "ce_before": 0.5357080548518269,
+ "prompt_sha256": "2278a5295db69ea9cf1091ba52daa32e2ec1d10e1def8b634e03073b87545b78",
+ "prompt_chars": 13323,
+ "editor_model": "gemini-4-neon",
+ "editor_effort": "medium",
+ "wall_s": 70.45478987693787,
+ "attempts": 1,
+ "stop_reason": "STOP",
+ "models": [
+  "gemini-4-neon"
+ ],
+ "usage": {
+  "input_tokens": 6922,
+  "cache_creation_input_tokens": null,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 13212,
+  "thinking_tokens": 11312
+ },
+ "cost_usd": 0.218946,
+ "tools": null,
+ "max_tool_calls": null,
+ "num_turns": 1,
+ "tool_calls": 0,
+ "ce_candidate": 0.49317761105060404,
+ "summary": "Apply a 1.15x global scale to W1, dampen over-weighted neutral/noisy words that drive misclassifications, fix wrong-sign negations (never, ca n't), and boost high-precision sentiment words.",
+ "error": null,
+ "n_params_changed": 510,
+ "n_ops": 4,
+ "outcome": "accepted",
+ "ce_after": 0.49317761105060404
+}

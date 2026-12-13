@@ -1,0 +1,85 @@
+### Reasoning
+1. **Fix `h5` false firing & add exact ReLU AND-gates (`h5`–`h9`)**: In Round 1, `h5 = ReLU(N + P - 0.85)` fired negatively whenever *two* positive words co-occurred (even without negation). Adding cancellation units `h6 = ReLU(P - 0.75)` and `h7 = ReLU(N - 0.75)` makes the negated-positive gate exact (`ReLU(N+P-0.75) - ReLU(P-0.75) - ReLU(N-0.75)`). Using the same construction on `h8`–`h9` (sharing `h7`) adds an exact negated-negative detector (e.g., "not bad", "never dull").
+2. **Recalibrate overconfident ambiguous words**: Tone down words that frequently appear in negative movie-review contexts (`best` as in "at best", `welcome` as in "wears out her welcome", `original` referring to a sequel's predecessor, `love` as a plot descriptor, `films`/`movie` near-neutral).
+3. **Reduce standalone negation penalty**: Several false negatives come from standalone `not`, `n't`, and `never` in positive reviews; softening their linear weights in `h4` while keeping strong negative bigrams (`does n't`, `ca n't`, `'s not`) and the `h5` interaction preserves negation handling without over-penalizing positive sentences.
+4. **Expand lexicon coverage**: Add reliable movie-review polarity cues that were still zero (`debut`, `images`, `drama`, `dark`, `gives`, `tale`, `right`, `satire`, `filmmaker`, `able` in `h1`; `better`, `care`, `idea`, `did`, `want`, `straight`, `action` in `h3`).
+
+```json
+{
+  "summary": "Replace h5 with exact ReLU AND-gates (h5-h9) for both negated-positive and negated-negative interactions, recalibrate ambiguous positives and standalone negations, and add missing sentiment lexicon weights.",
+  "ops": [
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": 0,
+      "cols": ["love", "original", "welcome", "best", "clever", "sweet", "worth", "amusing", "classic", "surprisingly", "rare", "engaging", "beautifully"],
+      "value": [0.0, 0.0, 0.0, 0.85, 0.85, 0.8, 0.85, 0.85, 0.8, 0.8, 0.9, 1.1, 1.1]
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": 1,
+      "cols": ["love", "original", "welcome", "films", "performance", "performances", "good", "interesting", "works", "heart", "human", "documentary", "emotional", "humor", "manages", "quirky", "complex", "cast", "cinema", "visual", "storytelling", "comic", "entertainment", "power", "proves", "cinematic", "real", "feeling", "offers", "true", "easily", "psychological", "life", "debut", "images", "drama", "dark", "gives", "tale", "right", "satire", "filmmaker", "able"],
+      "value": [0.7, 0.75, 0.55, 0.15, 0.7, 0.8, 1.1, 0.85, 0.8, 0.85, 0.7, 0.5, 0.7, 0.7, 0.6, 0.5, 0.6, 0.45, 0.45, 0.45, 0.5, 0.45, 0.5, 0.5, 0.5, 0.5, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.35, 0.5, 0.4, 0.25, 0.25, 0.25, 0.3, 0.25, 0.3, 0.3, 0.2]
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": 3,
+      "cols": ["movie", "just", "plot", "feels", "long", "script", "hard", "minutes", "thing", "horror", "material", "bit", "old", "trying", "familiar", "feels like", "need", "premise", "short", "video", "exercise", "better", "care", "idea", "did", "want", "straight", "action"],
+      "value": [0.15, 0.4, 0.55, 0.45, 0.55, 0.55, 0.45, 0.85, 0.45, 0.55, 0.55, 0.35, 0.45, 0.85, 0.65, 0.85, 0.45, 0.65, 0.55, 0.85, 0.85, 0.35, 0.4, 0.3, 0.25, 0.3, 0.3, 0.25]
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": 4,
+      "cols": ["n't", "not", "never", "no", "without", "does n't", "ca", "ca n't", "'s not"],
+      "value": [0.5, 0.55, 0.45, 0.75, 0.75, 1.1, 0.45, 1.0, 1.05]
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": 5,
+      "cols": "all",
+      "value": 0.0
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [5, 7, 8],
+      "cols": ["n't", "not", "no", "never", "does n't", "without", "ca n't", "'s not"],
+      "value": 1.0
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [5, 6],
+      "cols": ["good", "best", "funny", "great", "fun", "real", "sense", "special", "works", "compelling", "entertaining", "interesting", "smart", "clever", "laughs", "worth", "original", "amusing", "engaging", "hilarious", "love", "charm", "moving", "touching", "sweet"],
+      "value": 1.0
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [8, 9],
+      "cols": ["bad", "dull", "boring", "cliches", "silly", "tired", "long", "hard", "worst", "feels"],
+      "value": 1.0
+    },
+    {
+      "param": "b1",
+      "op": "set",
+      "idx": [5, 6, 7, 8, 9],
+      "value": -0.75
+    },
+    {
+      "param": "W2",
+      "op": "set",
+      "rows": [0, 1],
+      "cols": [5, 6, 7, 8, 9],
+      "value": [
+        [0.9, -0.9, 0.6, -1.5, 1.5],
+        [-0.9, 0.9, -0.6, 1.5, -1.5]
+      ]
+    }
+  ]
+}
+```

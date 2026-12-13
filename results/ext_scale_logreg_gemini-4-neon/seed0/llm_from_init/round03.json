@@ -1,0 +1,34 @@
+{
+ "round": 3,
+ "arch": "logreg",
+ "ce_before": 0.5404781153435999,
+ "prompt_sha256": "480a81e467ad128dfa874f130b61f26cbc14d3b3cb71c8aa0f78014bed0378b4",
+ "prompt_chars": 13203,
+ "editor_model": "gemini-4-neon",
+ "editor_effort": "medium",
+ "wall_s": 72.22092890739441,
+ "attempts": 1,
+ "stop_reason": "STOP",
+ "models": [
+  "gemini-4-neon"
+ ],
+ "usage": {
+  "input_tokens": 6850,
+  "cache_creation_input_tokens": null,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 13233,
+  "thinking_tokens": 10446
+ },
+ "cost_usd": 0.219045,
+ "tools": null,
+ "max_tool_calls": null,
+ "num_turns": 1,
+ "tool_calls": 0,
+ "ce_candidate": 0.5080682905758994,
+ "summary": "Soften ambiguous and high-frequency weak cues causing top errors (best, not, just, original, welcome, straight, movie/movies/film/films/story) while sharpening weights on high-precision positive and negative sentiment features.",
+ "error": null,
+ "n_params_changed": 196,
+ "n_ops": 53,
+ "outcome": "accepted",
+ "ce_after": 0.5080682905758994
+}

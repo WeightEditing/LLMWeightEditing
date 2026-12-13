@@ -1,0 +1,34 @@
+{
+ "round": 1,
+ "arch": "mlp",
+ "ce_before": 0.5406765148479845,
+ "prompt_sha256": "1808416b4d55473c748cf2e354fae699758a8358908ccfb45f68fc527d083df6",
+ "prompt_chars": 37280,
+ "editor_model": "gemini-4-neon",
+ "editor_effort": "medium",
+ "wall_s": 201.28249597549438,
+ "attempts": 1,
+ "stop_reason": "STOP",
+ "models": [
+  "gemini-4-neon"
+ ],
+ "usage": {
+  "input_tokens": 424886,
+  "cache_creation_input_tokens": null,
+  "cache_read_input_tokens": 361141,
+  "output_tokens": 26462,
+  "thinking_tokens": 17263
+ },
+ "cost_usd": 0.642336,
+ "tools": "numpy",
+ "max_tool_calls": 8,
+ "num_turns": 10,
+ "tool_calls": 9,
+ "ce_candidate": 0.5351582367672454,
+ "summary": "Correct wrong-sign and underweighted sentiment/negation features along the positive/negative hidden-unit subspaces and gently damp overfitted neutral features in W1.",
+ "error": null,
+ "n_params_changed": 1376,
+ "n_ops": 13,
+ "outcome": "accepted",
+ "ce_after": 0.5351582367672454
+}

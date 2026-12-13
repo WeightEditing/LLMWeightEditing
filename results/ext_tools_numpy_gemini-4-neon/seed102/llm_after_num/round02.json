@@ -1,0 +1,34 @@
+{
+ "round": 2,
+ "arch": "mlp",
+ "ce_before": 0.5351582367672454,
+ "prompt_sha256": "4681fb7d95cc08080a0214db2aaaae14f5cf86763d9bd47cd46a8827d272db71",
+ "prompt_chars": 37749,
+ "editor_model": "gemini-4-neon",
+ "editor_effort": "medium",
+ "wall_s": 117.87140607833862,
+ "attempts": 1,
+ "stop_reason": "STOP",
+ "models": [
+  "gemini-4-neon"
+ ],
+ "usage": {
+  "input_tokens": 381203,
+  "cache_creation_input_tokens": null,
+  "cache_read_input_tokens": 329075,
+  "output_tokens": 12957,
+  "thinking_tokens": 8001
+ },
+ "cost_usd": 0.4001,
+ "tools": "numpy",
+ "max_tool_calls": 8,
+ "num_turns": 10,
+ "tool_calls": 9,
+ "ce_candidate": 0.5204975571593112,
+ "summary": "Gently shrink overweighted neutral/generic features in W1, mildly boost underweighted positive words (humor, wit, classic), and apply conservative 1.20x logit temperature scaling to W2 and b2 to correct underconfidence.",
+ "error": null,
+ "n_params_changed": 418,
+ "n_ops": 8,
+ "outcome": "accepted",
+ "ce_after": 0.5204975571593112
+}

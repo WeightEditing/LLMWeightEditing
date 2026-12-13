@@ -1,0 +1,78 @@
+### Reasoning
+1. **Calibration & stronger concave saturation**: Most remaining high-loss errors are false positives on sentences with ambiguous or moderately weighted positive words, while correctly classified sentences are slightly under-confident in the mid-range (`u ∈ [0.4, 1.1]`). Increasing the mid-range slope (`W3` on `u0`/`u1` from `±0.78` to `±0.90`) while lowering the saturation knee (`b2[3,4]` from `-1.20` to `-1.10`) and flattening the tail slope (`W3` on `u3`/`u4` to `∓0.65`, giving tail slope `0.50` vs `0.80`) sharpens clear predictions without letting outlier losses explode.
+2. **Softer standalone negation penalty**: Several false negatives come from standalone `not`/`n't`/`never` without negative lexicon words. Slightly softening the direct negation penalty (`W2[2,2]=0.50`, `W3[:,2]=±0.60`, net `-0.60*h2` vs `-0.702*h2`) reduces false-negative loss while preserving negation suppression of positive words via `u0`.
+3. **Negation of negative adjectives (`not bad`, `never dull`, `not boring`)**: Using unused units `h3` (pure negators `n't`/`not`/`never`), `h4` (negatable negative adjectives `bad`/`dull`/`boring`/`silly`/`tired`), and `u5 = ReLU(h4)`, `u6 = ReLU(h4 - 2.5*h3)`, the difference `u5 - u6 = min(h4, 2.5*h3)` is identically zero unless both a pure negator and a strong negative adjective co-occur, in which case it cancels the negative polarity.
+4. **Lexicon refinements**: Moderate ambiguous positive terms (`welcome`, `original`, `performance`/`performances`, `best`, `good`, `love`, `study`, `life`, `documentary`) and slightly refine negative weights (`better`, `feels`, `tv`, `project`, `just`).
+
+```json
+{
+  "summary": "Sharpen mid-range calibration with stronger saturation above 1.1, soften standalone negation penalty, add a zero-side-effect negation-of-negative-adjectives channel, and refine ambiguous lexicon weights.",
+  "ops": [
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [0],
+      "cols": ["best", "good", "love", "performances", "performance", "original", "welcome", "documentary", "life", "study"],
+      "value": [[0.80, 0.80, 0.95, 0.50, 0.35, 0.40, 0.35, 0.35, 0.25, 0.10]]
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [1],
+      "cols": ["better", "feels", "tv", "project", "just"],
+      "value": [[0.50, 0.50, 1.20, 0.15, 0.20]]
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [3],
+      "cols": ["n't", "not", "never"],
+      "value": [[0.85, 0.75, 0.65]]
+    },
+    {
+      "param": "W1",
+      "op": "set",
+      "rows": [4],
+      "cols": ["bad", "dull", "boring", "silly", "tired"],
+      "value": [[1.50, 1.55, 1.70, 1.25, 1.40]]
+    },
+    {
+      "param": "W2",
+      "op": "set",
+      "rows": 2,
+      "cols": 2,
+      "value": 0.50
+    },
+    {
+      "param": "W2",
+      "op": "set",
+      "rows": 5,
+      "cols": 4,
+      "value": 1.00
+    },
+    {
+      "param": "W2",
+      "op": "set",
+      "rows": [6],
+      "cols": [3, 4],
+      "value": [[-2.50, 1.00]]
+    },
+    {
+      "param": "b2",
+      "op": "set",
+      "idx": [3, 4],
+      "value": -1.10
+    },
+    {
+      "param": "W3",
+      "op": "set",
+      "rows": [0, 1],
+      "cols": [0, 1, 2, 3, 4, 5, 6],
+      "value": [
+        [-0.90, 0.90, 0.60, 0.65, -0.65, -1.05, 1.05],
+        [0.90, -0.90, -0.60, -0.65, 0.65, 1.05, -1.05]
+      ]
+    }
+  ]
+}
+```

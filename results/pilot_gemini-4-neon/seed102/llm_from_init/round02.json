@@ -1,0 +1,34 @@
+{
+ "round": 2,
+ "arch": "mlp",
+ "ce_before": 0.6020259180678906,
+ "prompt_sha256": "6a1f77012f643a07ec4647d33b7320b2e2c389a6e4e387ad7012d9fb98e25134",
+ "prompt_chars": 34900,
+ "editor_model": "gemini-4-neon",
+ "editor_effort": "medium",
+ "wall_s": 85.22678709030151,
+ "attempts": 1,
+ "stop_reason": "STOP",
+ "models": [
+  "gemini-4-neon"
+ ],
+ "usage": {
+  "input_tokens": 28744,
+  "cache_creation_input_tokens": null,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 13694,
+  "thinking_tokens": 11712
+ },
+ "cost_usd": 0.291642,
+ "tools": null,
+ "max_tool_calls": null,
+ "num_turns": 1,
+ "tool_calls": 0,
+ "ce_candidate": 0.5874252356654589,
+ "summary": "Replace h5 with exact ReLU AND-gates (h5-h9) for both negated-positive and negated-negative interactions, recalibrate ambiguous positives and standalone negations, and add missing sentiment lexicon weights.",
+ "error": null,
+ "n_params_changed": 174,
+ "n_ops": 10,
+ "outcome": "accepted",
+ "ce_after": 0.5874252356654589
+}

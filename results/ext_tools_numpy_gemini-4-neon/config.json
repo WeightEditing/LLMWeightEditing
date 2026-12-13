@@ -1,0 +1,21 @@
+{
+ "phase": "pilot",
+ "arch": "mlp",
+ "seeds": [
+  100,
+  101,
+  102
+ ],
+ "k_init": 3,
+ "k_post": 2,
+ "G": 1000,
+ "lr": 0.0003,
+ "wd": 0.01,
+ "batch_size": 64,
+ "tools": "numpy",
+ "max_tool_calls": 8,
+ "mask_names": false,
+ "editor": "gemini",
+ "editor_model": "gemini-4-neon",
+ "editor_thinking": "medium"
+}

@@ -1,0 +1,66 @@
+The network is currently near random initialization (cross-entropy 0.6928, accuracy 0.523). Rather than nudging random weights, in Round 1 I will reset all parameters to zero and build a clean, calibrated 3-channel sentiment subnetwork with negation suppression:
+
+- **Layer 1 (`h0`, `h1`, `h2`):** `h0` accumulates positive lexicon features, `h1` accumulates negative lexicon features, and `h2` accumulates negation features (`n't`, `not`, `no`, `never`, `without`, `nothing`, `neither`, etc.), using moderate tiered weights (0.25–1.5) matched to L2-normalized TF-IDF magnitudes.
+- **Layer 2 (`u0`, `u1`, `u2`):** `u0 = ReLU(h0 - 1.2 * h2)` suppresses positive evidence when a negator is active; `u1 = ReLU(h1)` passes negative evidence; `u2 = ReLU(0.9 * h2)` treats negation itself as a negative signal.
+- **Layer 3 (`W3`, `b3`):** Symmetric readout (`±0.6`) with zero bias so logits stay well-calibrated and avoid heavy cross-entropy penalties on ambiguous sentences.
+
+```json
+{
+  "summary": "Reset random weights and construct a calibrated 3-channel sentiment MLP with positive/negative lexicon accumulators and ReLU-based negation suppression.",
+  "ops": [
+    {"param": "W1", "op": "set", "rows": "all", "cols": "all", "value": 0.0},
+    {"param": "b1", "op": "set", "idx": "all", "value": 0.0},
+    {"param": "W2", "op": "set", "rows": "all", "cols": "all", "value": 0.0},
+    {"param": "b2", "op": "set", "idx": "all", "value": 0.0},
+    {"param": "W3", "op": "set", "rows": "all", "cols": "all", "value": 0.0},
+    {"param": "b3", "op": "set", "idx": "all", "value": 0.0},
+
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["excellent", "hilarious"], "value": 1.4},
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["best", "great", "compelling", "entertaining", "fascinating", "beautiful", "beautifully", "engaging", "powerful", "touching"], "value": 1.3},
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["smart", "intelligent", "moving"], "value": 1.2},
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["funny", "fun", "solid", "amusing", "wit"], "value": 1.1},
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["love", "charm", "sweet", "original", "surprisingly", "rare", "welcome"], "value": 1.0},
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["heart", "works", "worth", "quirky"], "value": 0.9},
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["good", "performances", "interesting", "clever", "emotional", "laughs", "classic", "entertainment", "complex"], "value": 0.8},
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["humor", "performance", "documentary", "human", "manages", "storytelling", "power", "cinematic"], "value": 0.7},
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["study", "true", "visual", "debut", "proves", "animation"], "value": 0.6},
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["cinema", "special", "filmmaking", "offers", "satire", "comic", "images", "easily"], "value": 0.5},
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["life", "real", "year", "cast", "romantic", "family", "history", "tale", "music", "stories", "able", "filmmaker", "psychological"], "value": 0.4},
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["drama", "world", "young", "gives", "feeling", "right", "style", "children", "home", "screen", "women", "years", "audiences", "recent", "turn", "urban"], "value": 0.3},
+    {"param": "W1", "op": "set", "rows": 0, "cols": ["new", "sense"], "value": 0.25},
+
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["worst", "boring"], "value": 1.5},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["dull"], "value": 1.4},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["bad"], "value": 1.3},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["cliches", "lacks", "tired"], "value": 1.2},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["lack", "silly"], "value": 1.1},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["video", "tv"], "value": 0.9},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["trying", "tries", "exercise"], "value": 0.8},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["feels like", "'s just", "try"], "value": 0.7},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["minutes", "flick", "half", "instead"], "value": 0.6},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["plot", "hollywood", "familiar", "premise", "short", "lost", "'ve seen"], "value": 0.5},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["just", "little", "long", "script"], "value": 0.45},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["feels", "hard", "watching", "material", "dialogue", "old", "idea", "need", "point", "straight"], "value": 0.4},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["far", "ultimately", "horror"], "value": 0.35},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["seen", "thing", "title", "probably", "looks", "project", "sort", "care", "leave", "left"], "value": 0.3},
+    {"param": "W1", "op": "set", "rows": 1, "cols": ["bit"], "value": 0.25},
+
+    {"param": "W1", "op": "set", "rows": 2, "cols": ["neither"], "value": 1.2},
+    {"param": "W1", "op": "set", "rows": 2, "cols": ["nothing", "none", "nowhere"], "value": 1.1},
+    {"param": "W1", "op": "set", "rows": 2, "cols": ["n't", "no", "barely", "nor", "hardly", "nobody"], "value": 1.0},
+    {"param": "W1", "op": "set", "rows": 2, "cols": ["not", "never"], "value": 0.9},
+    {"param": "W1", "op": "set", "rows": 2, "cols": ["without"], "value": 0.85},
+    {"param": "W1", "op": "set", "rows": 2, "cols": ["does n't"], "value": 0.8},
+    {"param": "W1", "op": "set", "rows": 2, "cols": ["'s not"], "value": 0.7},
+    {"param": "W1", "op": "set", "rows": 2, "cols": ["ca n't"], "value": 0.6},
+    {"param": "W1", "op": "set", "rows": 2, "cols": ["ca"], "value": 0.4},
+
+    {"param": "W2", "op": "set", "rows": 0, "cols": [0, 2], "value": [1.0, -1.2]},
+    {"param": "W2", "op": "set", "rows": 1, "cols": 1, "value": 1.0},
+    {"param": "W2", "op": "set", "rows": 2, "cols": 2, "value": 0.9},
+
+    {"param": "W3", "op": "set", "rows": 0, "cols": [0, 1, 2], "value": [-0.6, 0.6, 0.6]},
+    {"param": "W3", "op": "set", "rows": 1, "cols": [0, 1, 2], "value": [0.6, -0.6, -0.6]}
+  ]
+}
+```

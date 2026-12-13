@@ -1,0 +1,170 @@
+### Reasoning
+Starting from random initialization, I will zero out the noise and assign clean, interpretable roles to the 8 embedding dimensions (`d0..d7`) so the single-head self-attention performs **length-invariant salience pooling** and the ReLU MLP performs **sentiment classification with negation flipping**:
+
+1. **Embedding layout (`E`, `pos_emb`)**:
+   - `d7 = 1.0` in `pos_emb` for all positions `0..23` (constant query source).
+   - `d6` = attention salience key (`0` for neutral/`[UNK]`, `2.3` for mild sentiment, `3.0` for medium sentiment and negation, `3.5` for strong sentiment).
+   - `d5` = raw sentiment polarity (`+1.4 / +1.0 / +0.55` for strong/medium/mild positive; `-1.4 / -1.0 / -0.55` for negative).
+   - `d4` = negation indicator (`1.0` for `n't`, `not`, `no`, `never`, `without`, `neither`, `nor`, `none`, `hardly`, `barely`, `rarely`).
+   - `d0..d3` = `0` in `E` and `pos_emb` so they carry pure attention-pooled features.
+
+2. **Attention (`W_Q`, `W_K`, `W_V`)**:
+   - `W_Q[0, 7] = 2.8284` ($\sqrt{8}$) and `W_K[0, 6] = 1.0` make every token's attention distribution $\mathrm{softmax}(E[x_j, 6])$, focusing on sentiment and negation tokens regardless of sentence length.
+   - `W_V` pools sentiment $S$ and negation $N$ into `d0..d4`: `m[0] = S`, `m[1] = -S`, `m[2] = S + 3.5N`, `m[3] = -S + 3.5N`, `m[4] = mean(n) + N`.
+
+3. **Classifier head (`b1`, `W2`, `b2`)**:
+   - `b1 = [0, 0, -1.5, -1.5, 0, 0, 0, 0]`. Since $|S| \le 1.4 < 1.5$, when $N = 0$ both `u2` and `u3` are identically zero. When $N > 0$, `u2 - u3` activates with the sign of $S$ (and cancels to `0` when $S = 0$), allowing `W2` to flip sentiment under negation while `u4` provides a modest direct negative bias for negation tokens.
+   - `W2` uses moderate weights (`±1.1` on `u0/u1`, `∓1.54` on `u2/u3`, `±0.35` on `u4`) for well-calibrated probabilities.
+
+```json
+{
+  "summary": "Initialize attention-based salience pooling over a movie-review sentiment lexicon with a ReLU negation-flipping head.",
+  "ops": [
+    {"param": "E", "op": "set", "rows": "all", "cols": "all", "value": 0.0},
+    {"param": "pos_emb", "op": "set", "rows": "all", "cols": "all", "value": 0.0},
+    {"param": "W_Q", "op": "set", "rows": "all", "cols": "all", "value": 0.0},
+    {"param": "W_K", "op": "set", "rows": "all", "cols": "all", "value": 0.0},
+    {"param": "W_V", "op": "set", "rows": "all", "cols": "all", "value": 0.0},
+    {"param": "W2", "op": "set", "rows": "all", "cols": "all", "value": 0.0},
+    {"param": "b1", "op": "set", "idx": "all", "value": 0.0},
+    {"param": "b2", "op": "set", "idx": "all", "value": 0.0},
+
+    {"param": "pos_emb", "op": "set", "rows": "all", "cols": 7, "value": 1.0},
+    {"param": "W_Q", "op": "set", "rows": 0, "cols": 7, "value": 2.8284},
+    {"param": "W_K", "op": "set", "rows": 0, "cols": 6, "value": 1.0},
+
+    {"param": "W_V", "op": "set", "rows": 0, "cols": 5, "value": 1.0},
+    {"param": "W_V", "op": "set", "rows": 1, "cols": 5, "value": -1.0},
+    {"param": "W_V", "op": "set", "rows": 2, "cols": 5, "value": 1.0},
+    {"param": "W_V", "op": "set", "rows": 2, "cols": 4, "value": 3.5},
+    {"param": "W_V", "op": "set", "rows": 3, "cols": 5, "value": -1.0},
+    {"param": "W_V", "op": "set", "rows": 3, "cols": 4, "value": 3.5},
+    {"param": "W_V", "op": "set", "rows": 4, "cols": 4, "value": 1.0},
+
+    {"param": "b1", "op": "set", "idx": [2, 3], "value": -1.5},
+    {"param": "W2", "op": "set", "rows": [0, 1], "cols": [0, 1, 2, 3, 4], "value": [
+      [-1.1, 1.1, 1.54, -1.54, 0.35],
+      [1.1, -1.1, -1.54, 1.54, -0.35]
+    ]},
+
+    {"op": "set", "tensor": "E", "tokens": [
+      "best", "great", "compelling", "entertaining", "fascinating", "intelligent",
+      "beautiful", "beautifully", "engaging", "powerful", "excellent", "hilarious",
+      "moving", "touching", "enjoyable", "thoughtful", "brilliant", "gorgeous",
+      "memorable", "perfect", "pleasure", "remarkable", "terrific", "exciting",
+      "impressive", "refreshing", "satisfying", "wonderful", "charming", "delightful",
+      "gem", "heartfelt", "intoxicating", "splendid", "winning", "affecting",
+      "endearing", "extraordinary", "masterpiece"
+    ], "dim": 5, "value": 1.4},
+    {"op": "set", "tensor": "E", "tokens": [
+      "best", "great", "compelling", "entertaining", "fascinating", "intelligent",
+      "beautiful", "beautifully", "engaging", "powerful", "excellent", "hilarious",
+      "moving", "touching", "enjoyable", "thoughtful", "brilliant", "gorgeous",
+      "memorable", "perfect", "pleasure", "remarkable", "terrific", "exciting",
+      "impressive", "refreshing", "satisfying", "wonderful", "charming", "delightful",
+      "gem", "heartfelt", "intoxicating", "splendid", "winning", "affecting",
+      "endearing", "extraordinary", "masterpiece"
+    ], "dim": 6, "value": 3.5},
+
+    {"op": "set", "tensor": "E", "tokens": [
+      "good", "funny", "love", "fun", "charm", "works", "sweet", "interesting",
+      "smart", "clever", "solid", "worth", "original", "amusing", "classic",
+      "surprisingly", "wit", "complex", "rare", "welcome", "enjoy", "fine",
+      "passion", "portrait", "sophisticated", "surprising", "cool", "honest",
+      "intriguing", "rich", "energy", "gentle", "important", "perfectly",
+      "thoroughly", "warm", "appealing", "beauty", "colorful", "crafted",
+      "deeply", "intelligence", "poetry", "sexy", "strong", "subtle", "talent",
+      "watchable", "ambitious", "believable", "genuine", "humanity", "master", "nice"
+    ], "dim": 5, "value": 1.0},
+    {"op": "set", "tensor": "E", "tokens": [
+      "good", "funny", "love", "fun", "charm", "works", "sweet", "interesting",
+      "smart", "clever", "solid", "worth", "original", "amusing", "classic",
+      "surprisingly", "wit", "complex", "rare", "welcome", "enjoy", "fine",
+      "passion", "portrait", "sophisticated", "surprising", "cool", "honest",
+      "intriguing", "rich", "energy", "gentle", "important", "perfectly",
+      "thoroughly", "warm", "appealing", "beauty", "colorful", "crafted",
+      "deeply", "intelligence", "poetry", "sexy", "strong", "subtle", "talent",
+      "watchable", "ambitious", "believable", "genuine", "humanity", "master", "nice"
+    ], "dim": 6, "value": 3.0},
+
+    {"op": "set", "tensor": "E", "tokens": [
+      "humor", "real", "heart", "cinema", "documentary", "special", "human",
+      "emotional", "filmmaking", "laughs", "study", "true", "manages", "visual",
+      "satire", "storytelling", "comic", "debut", "entertainment", "power",
+      "proves", "quirky", "cinematic", "adventure", "romance", "spectacle",
+      "suspense", "art", "coming-of-age", "emotionally", "historical", "thanks",
+      "visually", "experience", "job", "laugh", "ride", "seeing", "surprises",
+      "truly", "appeal", "chemistry", "cinematography", "class", "epic",
+      "imagination", "imax", "noir", "old-fashioned", "plenty", "reveals",
+      "soul", "spielberg", "spirit", "touch", "vision", "artist", "brings",
+      "directorial", "dramatic", "emotions", "frank", "fully", "grows",
+      "impact", "moviemaking"
+    ], "dim": 5, "value": 0.55},
+    {"op": "set", "tensor": "E", "tokens": [
+      "humor", "real", "heart", "cinema", "documentary", "special", "human",
+      "emotional", "filmmaking", "laughs", "study", "true", "manages", "visual",
+      "satire", "storytelling", "comic", "debut", "entertainment", "power",
+      "proves", "quirky", "cinematic", "adventure", "romance", "spectacle",
+      "suspense", "art", "coming-of-age", "emotionally", "historical", "thanks",
+      "visually", "experience", "job", "laugh", "ride", "seeing", "surprises",
+      "truly", "appeal", "chemistry", "cinematography", "class", "epic",
+      "imagination", "imax", "noir", "old-fashioned", "plenty", "reveals",
+      "soul", "spielberg", "spirit", "touch", "vision", "artist", "brings",
+      "directorial", "dramatic", "emotions", "frank", "fully", "grows",
+      "impact", "moviemaking"
+    ], "dim": 6, "value": 2.3},
+
+    {"op": "set", "tensor": "E", "tokens": [
+      "bad", "dull", "cliches", "worst", "boring", "lack", "lacks", "tired",
+      "flat", "mess", "predictable", "derivative", "lacking", "contrived",
+      "fails", "pretentious", "shallow", "suffers", "unfunny", "amateurish",
+      "bland", "devoid", "dumb", "laughable", "manipulative", "annoying",
+      "cheap", "clichés", "drag", "forgettable", "generic", "listless"
+    ], "dim": 5, "value": -1.4},
+    {"op": "set", "tensor": "E", "tokens": [
+      "bad", "dull", "cliches", "worst", "boring", "lack", "lacks", "tired",
+      "flat", "mess", "predictable", "derivative", "lacking", "contrived",
+      "fails", "pretentious", "shallow", "suffers", "unfunny", "amateurish",
+      "bland", "devoid", "dumb", "laughable", "manipulative", "annoying",
+      "cheap", "clichés", "drag", "forgettable", "generic", "listless"
+    ], "dim": 6, "value": 3.5},
+
+    {"op": "set", "tensor": "E", "tokens": [
+      "nothing", "silly", "nowhere", "nobody", "cold", "wrong", "formula",
+      "loud", "obvious", "slow", "trouble", "uneven", "endless", "falls",
+      "problem", "dead", "forgotten", "holes", "loses"
+    ], "dim": 5, "value": -1.0},
+    {"op": "set", "tensor": "E", "tokens": [
+      "nothing", "silly", "nowhere", "nobody", "cold", "wrong", "formula",
+      "loud", "obvious", "slow", "trouble", "uneven", "endless", "falls",
+      "problem", "dead", "forgotten", "holes", "loses"
+    ], "dim": 6, "value": 3.0},
+
+    {"op": "set", "tensor": "E", "tokens": [
+      "long", "hard", "minutes", "hollywood", "flick", "trying", "familiar",
+      "half", "video", "lost", "tries", "tv", "exercise", "instead", "try",
+      "attempt", "melodrama", "sequel", "wants", "difficult", "flaws", "gags",
+      "heavy", "hours", "sentimental", "stuff", "usual", "jokes", "impossible",
+      "low", "maybe", "needs", "remake", "sandler", "attempts", "downright",
+      "dry", "episode", "goofy"
+    ], "dim": 5, "value": -0.55},
+    {"op": "set", "tensor": "E", "tokens": [
+      "long", "hard", "minutes", "hollywood", "flick", "trying", "familiar",
+      "half", "video", "lost", "tries", "tv", "exercise", "instead", "try",
+      "attempt", "melodrama", "sequel", "wants", "difficult", "flaws", "gags",
+      "heavy", "hours", "sentimental", "stuff", "usual", "jokes", "impossible",
+      "low", "maybe", "needs", "remake", "sandler", "attempts", "downright",
+      "dry", "episode", "goofy"
+    ], "dim": 6, "value": 2.3},
+
+    {"op": "set", "tensor": "E", "tokens": [
+      "n't", "not", "no", "never", "without", "neither", "barely", "none",
+      "nor", "hardly", "rarely"
+    ], "dim": 4, "value": 1.0},
+    {"op": "set", "tensor": "E", "tokens": [
+      "n't", "not", "no", "never", "without", "neither", "barely", "none",
+      "nor", "hardly", "rarely"
+    ], "dim": 6, "value": 3.0}
+  ]
+}
+```

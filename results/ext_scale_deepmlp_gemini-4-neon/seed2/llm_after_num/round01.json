@@ -1,0 +1,34 @@
+{
+ "round": 1,
+ "arch": "deepmlp",
+ "ce_before": 0.49990624154270247,
+ "prompt_sha256": "bda65c1525381c25b67220d7dadf3b323f30c0b7e241a0e12b007798fc6bfdf1",
+ "prompt_chars": 38556,
+ "editor_model": "gemini-4-neon",
+ "editor_effort": "medium",
+ "wall_s": 168.41318607330322,
+ "attempts": 1,
+ "stop_reason": "STOP",
+ "models": [
+  "gemini-4-neon"
+ ],
+ "usage": {
+  "input_tokens": 30439,
+  "cache_creation_input_tokens": null,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 21272,
+  "thinking_tokens": 18823
+ },
+ "cost_usd": 0.410397,
+ "tools": null,
+ "max_tool_calls": null,
+ "num_turns": 1,
+ "tool_calls": 0,
+ "ce_candidate": 0.46979934859544814,
+ "summary": "Dampen overfitted neutral/content words in W1, slightly calibrate 'best', and align wrong-sign or underweighted sentiment words with the layer-1 sentiment axis.",
+ "error": null,
+ "n_params_changed": 784,
+ "n_ops": 33,
+ "outcome": "accepted",
+ "ce_after": 0.46979934859544814
+}

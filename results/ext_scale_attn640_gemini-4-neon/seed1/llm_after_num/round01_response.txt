@@ -1,0 +1,68 @@
+### Analysis
+1. **Model structure & sentiment direction**: Computing the effective sentiment readout `w_diff = W2[1] - W2[0]` and its attention-value pullback `w_diff @ W_V` shows the model uses a consistent 1D sentiment direction in embedding space:
+   - `v_pos ≈ [-0.25, +0.18, -0.25, -0.15, -0.22, -0.08, +0.20, -0.18]` (with `W_Q` and `W_K` aligned to the same axis, so moving token embeddings along `±v_pos` integrates cleanly with attention).
+2. **Under-confidence (temperature)**: With 78.1% accuracy (100/128) and the 28 errors contributing ~24.0 to total loss, the 100 correct sentences average ~0.447 cross-entropy (mean confidence only ~64%). Scaling `W2` and `b2` by `1.45` sharpens logits and should substantially reduce cross-entropy while remaining conservative for unseen data.
+3. **Embedding fixes for generalization & observed errors**:
+   - `without` is erroneously strongly positive (`d6=+0.251, d7=-0.229`), directly causing a false positive on *"without any passion"*; we reset it to mildly negative.
+   - `[UNK]` has a negative bias (`d1=-0.196, d5=+0.314`), causing all-`[UNK]` and `[UNK]`-heavy positive sentences to predict `P(pos) ≈ 0.37–0.45`; we gently neutralize `d1` and `d5`.
+   - `movie` has an overly strong negative embedding (hurting 4 misclassified positive reviews); we dampen it (`scale 0.6`).
+   - We align clearly positive words that are currently weak or wrongly negative (`remarkable`, `classic`, `crafted`, `clever`, `great`, `excellent`, `masterpiece`, `endearing`, `perfect`, `terrific`, `affecting`, `genuine`, `nice`, `extraordinary`, etc.) and clearly negative words that are weak (`derivative`, `lacks`, `annoying`, `predictable`, `amateurish`, `dull`, `worst`, `fails`, `unfunny`, `bland`, etc.) along `±v_pos`.
+
+```json
+{
+  "summary": "Calibrate logit temperature (scale W2 and b2 by 1.45), fix erroneously positive 'without', neutralize negative bias in '[UNK]' and 'movie', and strengthen under-weighted positive and negative sentiment tokens along the model's learned sentiment axis.",
+  "ops": [
+    {"param": "W2", "op": "scale", "rows": "all", "cols": "all", "value": 1.45},
+    {"param": "b2", "op": "scale", "idx": "all", "value": 1.45},
+
+    {"op": "scale", "tensor": "E", "tokens": ["movie"], "dim": "all", "value": 0.6},
+    {"op": "add", "tensor": "E", "tokens": ["[UNK]"], "dim": 1, "value": 0.08},
+    {"op": "add", "tensor": "E", "tokens": ["[UNK]"], "dim": 5, "value": -0.12},
+
+    {"op": "set", "tensor": "E", "tokens": ["without"], "dim": 0, "value": 0.10},
+    {"op": "set", "tensor": "E", "tokens": ["without"], "dim": 1, "value": -0.07},
+    {"op": "set", "tensor": "E", "tokens": ["without"], "dim": 2, "value": 0.10},
+    {"op": "set", "tensor": "E", "tokens": ["without"], "dim": 3, "value": 0.06},
+    {"op": "set", "tensor": "E", "tokens": ["without"], "dim": 4, "value": 0.09},
+    {"op": "set", "tensor": "E", "tokens": ["without"], "dim": 5, "value": 0.03},
+    {"op": "set", "tensor": "E", "tokens": ["without"], "dim": 6, "value": -0.08},
+    {"op": "set", "tensor": "E", "tokens": ["without"], "dim": 7, "value": 0.07},
+
+    {"op": "add", "tensor": "E", "tokens": ["remarkable", "classic", "crafted", "endearing", "masterpiece", "excellent", "clever", "great", "perfect", "terrific", "affecting", "genuine", "nice", "extraordinary"], "dim": 0, "value": -0.20},
+    {"op": "add", "tensor": "E", "tokens": ["remarkable", "classic", "crafted", "endearing", "masterpiece", "excellent", "clever", "great", "perfect", "terrific", "affecting", "genuine", "nice", "extraordinary"], "dim": 1, "value": 0.144},
+    {"op": "add", "tensor": "E", "tokens": ["remarkable", "classic", "crafted", "endearing", "masterpiece", "excellent", "clever", "great", "perfect", "terrific", "affecting", "genuine", "nice", "extraordinary"], "dim": 2, "value": -0.20},
+    {"op": "add", "tensor": "E", "tokens": ["remarkable", "classic", "crafted", "endearing", "masterpiece", "excellent", "clever", "great", "perfect", "terrific", "affecting", "genuine", "nice", "extraordinary"], "dim": 3, "value": -0.12},
+    {"op": "add", "tensor": "E", "tokens": ["remarkable", "classic", "crafted", "endearing", "masterpiece", "excellent", "clever", "great", "perfect", "terrific", "affecting", "genuine", "nice", "extraordinary"], "dim": 4, "value": -0.176},
+    {"op": "add", "tensor": "E", "tokens": ["remarkable", "classic", "crafted", "endearing", "masterpiece", "excellent", "clever", "great", "perfect", "terrific", "affecting", "genuine", "nice", "extraordinary"], "dim": 5, "value": -0.064},
+    {"op": "add", "tensor": "E", "tokens": ["remarkable", "classic", "crafted", "endearing", "masterpiece", "excellent", "clever", "great", "perfect", "terrific", "affecting", "genuine", "nice", "extraordinary"], "dim": 6, "value": 0.16},
+    {"op": "add", "tensor": "E", "tokens": ["remarkable", "classic", "crafted", "endearing", "masterpiece", "excellent", "clever", "great", "perfect", "terrific", "affecting", "genuine", "nice", "extraordinary"], "dim": 7, "value": -0.144},
+
+    {"op": "add", "tensor": "E", "tokens": ["good", "engaging", "memorable", "pleasure", "exciting", "wonderful", "delightful", "heartfelt", "strong", "satisfying", "appealing", "gorgeous", "sophisticated", "thoughtful", "intriguing", "gem", "intoxicating"], "dim": 0, "value": -0.125},
+    {"op": "add", "tensor": "E", "tokens": ["good", "engaging", "memorable", "pleasure", "exciting", "wonderful", "delightful", "heartfelt", "strong", "satisfying", "appealing", "gorgeous", "sophisticated", "thoughtful", "intriguing", "gem", "intoxicating"], "dim": 1, "value": 0.09},
+    {"op": "add", "tensor": "E", "tokens": ["good", "engaging", "memorable", "pleasure", "exciting", "wonderful", "delightful", "heartfelt", "strong", "satisfying", "appealing", "gorgeous", "sophisticated", "thoughtful", "intriguing", "gem", "intoxicating"], "dim": 2, "value": -0.125},
+    {"op": "add", "tensor": "E", "tokens": ["good", "engaging", "memorable", "pleasure", "exciting", "wonderful", "delightful", "heartfelt", "strong", "satisfying", "appealing", "gorgeous", "sophisticated", "thoughtful", "intriguing", "gem", "intoxicating"], "dim": 3, "value": -0.075},
+    {"op": "add", "tensor": "E", "tokens": ["good", "engaging", "memorable", "pleasure", "exciting", "wonderful", "delightful", "heartfelt", "strong", "satisfying", "appealing", "gorgeous", "sophisticated", "thoughtful", "intriguing", "gem", "intoxicating"], "dim": 4, "value": -0.11},
+    {"op": "add", "tensor": "E", "tokens": ["good", "engaging", "memorable", "pleasure", "exciting", "wonderful", "delightful", "heartfelt", "strong", "satisfying", "appealing", "gorgeous", "sophisticated", "thoughtful", "intriguing", "gem", "intoxicating"], "dim": 5, "value": -0.04},
+    {"op": "add", "tensor": "E", "tokens": ["good", "engaging", "memorable", "pleasure", "exciting", "wonderful", "delightful", "heartfelt", "strong", "satisfying", "appealing", "gorgeous", "sophisticated", "thoughtful", "intriguing", "gem", "intoxicating"], "dim": 6, "value": 0.10},
+    {"op": "add", "tensor": "E", "tokens": ["good", "engaging", "memorable", "pleasure", "exciting", "wonderful", "delightful", "heartfelt", "strong", "satisfying", "appealing", "gorgeous", "sophisticated", "thoughtful", "intriguing", "gem", "intoxicating"], "dim": 7, "value": -0.09},
+
+    {"op": "add", "tensor": "E", "tokens": ["derivative", "lacks", "annoying", "predictable", "amateurish"], "dim": 0, "value": 0.20},
+    {"op": "add", "tensor": "E", "tokens": ["derivative", "lacks", "annoying", "predictable", "amateurish"], "dim": 1, "value": -0.144},
+    {"op": "add", "tensor": "E", "tokens": ["derivative", "lacks", "annoying", "predictable", "amateurish"], "dim": 2, "value": 0.20},
+    {"op": "add", "tensor": "E", "tokens": ["derivative", "lacks", "annoying", "predictable", "amateurish"], "dim": 3, "value": 0.12},
+    {"op": "add", "tensor": "E", "tokens": ["derivative", "lacks", "annoying", "predictable", "amateurish"], "dim": 4, "value": 0.176},
+    {"op": "add", "tensor": "E", "tokens": ["derivative", "lacks", "annoying", "predictable", "amateurish"], "dim": 5, "value": 0.064},
+    {"op": "add", "tensor": "E", "tokens": ["derivative", "lacks", "annoying", "predictable", "amateurish"], "dim": 6, "value": -0.16},
+    {"op": "add", "tensor": "E", "tokens": ["derivative", "lacks", "annoying", "predictable", "amateurish"], "dim": 7, "value": 0.144},
+
+    {"op": "add", "tensor": "E", "tokens": ["dull", "cliches", "worst", "fails", "pretentious", "shallow", "unfunny", "bland", "dumb", "laughable", "manipulative", "listless", "lack", "wrong", "barely", "endless", "forgettable"], "dim": 0, "value": 0.125},
+    {"op": "add", "tensor": "E", "tokens": ["dull", "cliches", "worst", "fails", "pretentious", "shallow", "unfunny", "bland", "dumb", "laughable", "manipulative", "listless", "lack", "wrong", "barely", "endless", "forgettable"], "dim": 1, "value": -0.09},
+    {"op": "add", "tensor": "E", "tokens": ["dull", "cliches", "worst", "fails", "pretentious", "shallow", "unfunny", "bland", "dumb", "laughable", "manipulative", "listless", "lack", "wrong", "barely", "endless", "forgettable"], "dim": 2, "value": 0.125},
+    {"op": "add", "tensor": "E", "tokens": ["dull", "cliches", "worst", "fails", "pretentious", "shallow", "unfunny", "bland", "dumb", "laughable", "manipulative", "listless", "lack", "wrong", "barely", "endless", "forgettable"], "dim": 3, "value": 0.075},
+    {"op": "add", "tensor": "E", "tokens": ["dull", "cliches", "worst", "fails", "pretentious", "shallow", "unfunny", "bland", "dumb", "laughable", "manipulative", "listless", "lack", "wrong", "barely", "endless", "forgettable"], "dim": 4, "value": 0.11},
+    {"op": "add", "tensor": "E", "tokens": ["dull", "cliches", "worst", "fails", "pretentious", "shallow", "unfunny", "bland", "dumb", "laughable", "manipulative", "listless", "lack", "wrong", "barely", "endless", "forgettable"], "dim": 5, "value": 0.04},
+    {"op": "add", "tensor": "E", "tokens": ["dull", "cliches", "worst", "fails", "pretentious", "shallow", "unfunny", "bland", "dumb", "laughable", "manipulative", "listless", "lack", "wrong", "barely", "endless", "forgettable"], "dim": 6, "value": -0.10},
+    {"op": "add", "tensor": "E", "tokens": ["dull", "cliches", "worst", "fails", "pretentious", "shallow", "unfunny", "bland", "dumb", "laughable", "manipulative", "listless", "lack", "wrong", "barely", "endless", "forgettable"], "dim": 7, "value": 0.09}
+  ]
+}
+```

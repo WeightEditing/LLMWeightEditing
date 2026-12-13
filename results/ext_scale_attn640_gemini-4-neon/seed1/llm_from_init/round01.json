@@ -1,0 +1,34 @@
+{
+ "round": 1,
+ "arch": "attn640",
+ "ce_before": 0.6916501015506686,
+ "prompt_sha256": "fb08124a2fcb63647248c87a006ce6f5d8f2b35ed09886219ea8a28ccf805881",
+ "prompt_chars": 52876,
+ "editor_model": "gemini-4-neon",
+ "editor_effort": "medium",
+ "wall_s": 124.14175796508789,
+ "attempts": 1,
+ "stop_reason": "STOP",
+ "models": [
+  "gemini-4-neon"
+ ],
+ "usage": {
+  "input_tokens": 40404,
+  "cache_creation_input_tokens": null,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 19983,
+  "thinking_tokens": 17861
+ },
+ "cost_usd": 0.420957,
+ "tools": null,
+ "max_tool_calls": null,
+ "num_turns": 1,
+ "tool_calls": 0,
+ "ce_candidate": 0.577929558268397,
+ "summary": "Zero out random weights, build a 4-tier positive/negative/negation lexicon in E[:, 0..2] with constant query E[:, 7]=1, and wire attention and W2 for length-invariant sentiment and negation pooling.",
+ "error": null,
+ "n_params_changed": 5530,
+ "n_ops": 26,
+ "outcome": "accepted",
+ "ce_after": 0.577929558268397
+}

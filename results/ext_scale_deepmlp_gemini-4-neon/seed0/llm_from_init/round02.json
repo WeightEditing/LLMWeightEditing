@@ -1,0 +1,34 @@
+{
+ "round": 2,
+ "arch": "deepmlp",
+ "ce_before": 0.5922030961923879,
+ "prompt_sha256": "771139e02909e0a1fa5d44c2018c49c8b1d5a7978bce5270f9d228c305d04b08",
+ "prompt_chars": 36970,
+ "editor_model": "gemini-4-neon",
+ "editor_effort": "medium",
+ "wall_s": 74.91608381271362,
+ "attempts": 1,
+ "stop_reason": "STOP",
+ "models": [
+  "gemini-4-neon"
+ ],
+ "usage": {
+  "input_tokens": 30587,
+  "cache_creation_input_tokens": null,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 11987,
+  "thinking_tokens": 9934
+ },
+ "cost_usd": 0.271566,
+ "tools": null,
+ "max_tool_calls": null,
+ "num_turns": 1,
+ "tool_calls": 0,
+ "ce_candidate": 0.5512605289195215,
+ "summary": "Decouple soft negators from strong negative negators, refine noisy and high-precision lexicon weights, and sharpen W3 with piecewise-linear concave saturation via layer-2 units u3/u4.",
+ "error": null,
+ "n_params_changed": 125,
+ "n_ops": 6,
+ "outcome": "accepted",
+ "ce_after": 0.5512605289195215
+}
