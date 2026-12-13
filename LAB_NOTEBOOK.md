@@ -123,3 +123,26 @@ protocol was frozen in `protocol.json` before any test-set access. Main study: s
 - 2026-12-13: Calculator + dot(): new mode `calcdot`. The old `calc` is unchanged and still rejects
   dot(). Same seeds and K. 30 rounds, $7.73. 23 tool calls (0.8 per round), 20 of them used dot(),
   0 errors. All differences from the other editors are within noise (see `results/ext_tools/tables.md`).
+
+## 2026-12-13: Attention extension, step 1 (training only, dev only, no editor)
+- Model (`src/attn_model.py`): token sequence (same tokenizer, unknown words → [UNK], max 24
+  tokens) → word + position embeddings → one attention head with a residual connection → mean
+  pool → ReLU(+b1) → W2. With the attention path removed it becomes "mean of word vectors →
+  ReLU → W2", the same shape as the bag-of-words MLP.
+- 248 feature words at D=16: 5,186 params. 67% of pool tokens are [UNK].
+  640 words at D=8: 5,538 params. 53% [UNK].
+- Pilot (`scripts/pilot_attn.py`; seeds 100–102; lr × wd grid; 4,000 steps; logs
+  `logs/pilot_attn_v*.log`). Best dev accuracy:
+
+  | Setup | best dev accuracy |
+  |---|---|
+  | MLP | 0.672 |
+  | 248/D16, attention | 0.670 |
+  | 248/D16, no attention | 0.674 |
+  | 640/D8, attention | 0.694 |
+  | 640/D8, no attention | 0.695 |
+
+  On dev sentences containing a negation (n=200), accuracy at step 4,000 is 0.61–0.65 for every
+  model.
+- Conclusion: a larger vocabulary helps by about 2 points. Gradient training on 2,048 sentences
+  does NOT learn useful attention: it matches the no-attention model and overfits sooner.
