@@ -11,7 +11,7 @@ update order matter?** Four conditions on a small SST sentiment classifier:
 | Numerical → LLM | T_K(N_G(θ0)) |
 | LLM → numerical | N_G(T_K(θ0)) |
 
-Results: see [`REPORT.md`](REPORT.md). The experiment log, including every deviation from the
+New agents: start with [`AGENT_BRIEF.md`](AGENT_BRIEF.md). Results: see [`REPORT.md`](REPORT.md). The experiment log, including every deviation from the
 proposal, is in [`LAB_NOTEBOOK.md`](LAB_NOTEBOOK.md).
 
 ## Layout
