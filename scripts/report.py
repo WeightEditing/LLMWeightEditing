@@ -1,4 +1,5 @@
-"""Tables (markdown) and figures for REPORT.md from results/main/summary_with_test.json."""
+"""Tables (markdown) and figures for REPORT.md from summary_dev.json / summary_with_test.json."""
+import argparse
 import json
 import sys
 from pathlib import Path
@@ -10,11 +11,39 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
-phase = sys.argv[1] if len(sys.argv) > 1 else "main"
-fn = ROOT / "results" / phase / ("summary_with_test.json" if phase == "main" else "summary_dev.json")
+
+
+def resolve_folder(target: str) -> Path:
+    p = Path(target)
+    if p.is_dir():
+        return p
+    if (ROOT / target).is_dir():
+        return ROOT / target
+    if (ROOT / "results" / target).is_dir():
+        return ROOT / "results" / target
+    sys.exit(f"target directory not found: {target}")
+
+
+ap = argparse.ArgumentParser()
+ap.add_argument("phase", nargs="?", default="main", help="pilot, main, or folder name/path")
+ap.add_argument("--test", action="store_true", help="prefer summary_with_test.json if present")
+ap.add_argument("--outdir", type=Path, default=None, help="optional directory for tables.md")
+ap.add_argument("--figdir", type=Path, default=None, help="optional directory for figures")
+args = ap.parse_args()
+
+out = resolve_folder(args.phase)
+tag = out.name
+if args.test or tag == "main":
+    fn = out / "summary_with_test.json"
+    if not fn.exists():
+        fn = out / "summary_dev.json"
+else:
+    fn = out / "summary_dev.json"
+    if not fn.exists():
+        fn = out / "summary_with_test.json"
 S = json.load(open(fn))
-FIG = ROOT / "figures"
-FIG.mkdir(exist_ok=True)
+FIG = args.figdir or (ROOT / "figures")
+FIG.mkdir(parents=True, exist_ok=True)
 EVAL = "test" if S["test_evaluated"] else "dev"
 
 # reference palette (dataviz skill), categorical slots in fixed order
@@ -38,6 +67,9 @@ NAMES = {
     "perturb_only": "Random sparse perturbation only (from θ0)",
     "theta0": "θ0 (untrained)",
 }
+if "llm_only_matched" in PS[seeds[0]]["metrics"]["dev"]:
+    NAMES["llm_only_matched"] = f"LLM only (matched K={S.get('k_matched', S['K'])})"
+    NAMES["llm_then_num_matched"] = f"LLM → numerical (matched K={S.get('k_matched', S['K'])})"
 
 
 def per_seed(split, cond, metric="acc"):
@@ -45,7 +77,8 @@ def per_seed(split, cond, metric="acc"):
 
 
 def fmt(x):
-    return f"{np.mean(x):.4f} ± {np.std(x, ddof=1):.4f}"
+    sd = np.std(x, ddof=1) if len(x) > 1 else 0.0
+    return f"{np.mean(x):.4f} ± {sd:.4f}"
 
 
 lines = []
@@ -54,6 +87,8 @@ for split in ([EVAL, "dev", "feedback"] if EVAL == "test" else ["dev", "feedback
     lines.append("| Condition | Accuracy | Macro-F1 | Cross-entropy | per-seed accuracy |")
     lines.append("|---|---|---|---|---|")
     for c in NAMES:
+        if c not in PS[seeds[0]]["metrics"][split]:
+            continue
         a = per_seed(split, c)
         lines.append(f"| {NAMES[c]} | {fmt(a)} | {fmt(per_seed(split, c, 'f1'))} | "
                      f"{fmt(per_seed(split, c, 'ce'))} | {' '.join(f'{x:.3f}' for x in a)} |")
@@ -96,15 +131,19 @@ for k in ["rounds", "accepted", "rejected", "invalid", "params_changed_accepted"
     a = np.mean([PS[s]["costs"]["llm_from_init"][k] for s in seeds])
     b = np.mean([PS[s]["costs"]["llm_after_num"][k] for s in seeds])
     lines.append(f"| {k} | {a:,.2f} | {b:,.2f} |")
-lines.append(f"\nNumerical phase N_G: {S['G']} backward steps, {S['G'] * 64:,} forward examples, "
+bs = S.get("batch_size", 64)
+k_pert = S.get("k_post", S["K"])
+lines.append(f"\nNumerical phase N_G: {S['G']} backward steps, {S['G'] * bs:,} forward examples, "
              f"{np.mean([PS[s]['costs']['num_continued_wallclock']['wall_s'] for s in seeds]) / 50:.3f}s wall per 1k steps on CPU. "
              f"Continued-AdamW control ran {np.mean([PS[s]['costs']['num_continued_wallclock']['steps'] for s in seeds]):,.0f} steps "
              f"(cap binding in {sum(PS[s]['costs']['num_continued_wallclock']['capped'] for s in seeds)}/{len(seeds)} seeds; "
              f"wall-clock budget {np.mean([PS[s]['costs']['num_continued_wallclock']['budget_s'] for s in seeds]):.0f}s). "
-             f"Perturbation control accepted {np.mean([PS[s]['costs']['perturb']['accepted'] for s in seeds]):.1f}/{S['K']} candidates on average.")
+             f"Perturbation control accepted {np.mean([PS[s]['costs']['perturb']['accepted'] for s in seeds]):.1f}/{k_pert} candidates on average.")
 tot = sum(PS[s]["costs"][t]["editor_cost_usd"] for s in seeds for t in ["llm_from_init", "llm_after_num"])
 lines.append(f"Total editor cost for the phase: ${tot:.2f}.")
-(ROOT / "results" / phase / "tables.md").write_text("\n".join(lines))
+write_dir = args.outdir or out
+write_dir.mkdir(parents=True, exist_ok=True)
+(write_dir / "tables.md").write_text("\n".join(lines))
 print("\n".join(lines))
 
 # ------------------------------------------------------------------ figures
@@ -120,9 +159,11 @@ for i, c in enumerate(conds):
 ax.set_yticks(range(len(conds)), [NAMES[c] for c in conds], fontsize=8.5)
 ax.invert_yaxis()
 ax.set_xlabel(f"{EVAL} accuracy (dots: seeds, bar: mean)")
-ax.set_title(f"Accuracy by condition ({EVAL}, {len(seeds)} seeds, K={S['K']}, G={S['G']})", loc="left", fontsize=11)
+k_lbl = f"K={S['K']}" if S.get("k_init", S["K"]) == S.get("k_post", S["K"]) else f"K={S['k_init']}/{S['k_post']}"
+arch_lbl = f", {S['arch']}" if S.get("arch") and S.get("arch") != "mlp" else ""
+ax.set_title(f"Accuracy by condition ({EVAL}, {len(seeds)} seeds, {k_lbl}, G={S['G']}{arch_lbl})", loc="left", fontsize=11)
 ax.grid(axis="y", visible=False)
-fig.savefig(FIG / f"{phase}_accuracy_by_condition.png")
+fig.savefig(FIG / f"{tag}_accuracy_by_condition.png")
 
 # F2 early learning curves (dev): LLM->num vs num-only, plus low-lr continuations
 fig, axs = plt.subplots(1, 3, figsize=(11, 3.3), sharey=True)
@@ -142,24 +183,26 @@ axs[0].set_ylabel("dev accuracy")
 axs[0].legend(frameon=False, fontsize=8, loc="lower right")
 fig.suptitle("Learning curves after LLM initialization vs. random start (thin: seeds, thick: mean)",
              x=0.01, ha="left", fontsize=11)
-fig.savefig(FIG / f"{phase}_learning_curves.png")
+fig.savefig(FIG / f"{tag}_learning_curves.png")
 
 # F3 editing trajectories per round
 fig, axs = plt.subplots(1, 2, figsize=(10, 3.3))
 for ax, split in zip(axs, [EVAL, "feedback"]):
+    max_r = 0
     for t, col, lab in [("llm_from_init", BLUE, "T_K(θ0)"), ("llm_after_num", ORANGE, "T_K(N_G(θ0))")]:
         Y = np.array([[m["acc"] for m in PS[s]["rounds"][split][t]] for s in seeds])
         r = np.arange(Y.shape[1])
+        max_r = max(max_r, int(r[-1]))
         for y in Y:
             ax.plot(r, y, color=col, lw=0.8, alpha=0.25)
         ax.plot(r, Y.mean(0), color=col, lw=2, marker="o", ms=4, label=lab)
         ax.text(r[-1] + 0.2, Y.mean(0)[-1], lab, color=INK2, fontsize=8, va="center")
     ax.set_xlabel("editing round")
     ax.set_ylabel(f"{split} accuracy")
-    ax.set_xlim(-0.3, r[-1] + 2.6)
+    ax.set_xlim(-0.3, max_r + 2.6)
     ax.set_title(f"{split} accuracy across editing rounds", loc="left", fontsize=10)
 axs[0].legend(frameon=False, fontsize=8, loc="lower right")
-fig.savefig(FIG / f"{phase}_editing_rounds.png")
+fig.savefig(FIG / f"{tag}_editing_rounds.png")
 
 # F4 paired ordering difference
 d = S["aggregate"][EVAL]["paired"]["Delta_s = A(num_then_llm) - A(llm_then_num)"]
@@ -177,5 +220,5 @@ ax.set_yticks([])
 ax.grid(axis="y", visible=False)
 ax.set_xlabel(f"Δ_s = A(Num→LLM) − A(LLM→Num)  ({EVAL} accuracy)")
 ax.set_title("Ordering difference per seed", loc="left", fontsize=10)
-fig.savefig(FIG / f"{phase}_delta.png")
+fig.savefig(FIG / f"{tag}_delta.png")
 print("figures written to", FIG)

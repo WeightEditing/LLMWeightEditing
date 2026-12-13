@@ -14,13 +14,17 @@ from .model import PARAM_NAMES, copy_params, evaluate
 FRAC = 0.01  # ~41 coordinates per candidate
 
 
+def _keys(p: dict) -> list[str]:
+    return list(PARAM_NAMES) if set(p) == set(PARAM_NAMES) else sorted(p)
+
+
 def flat(p):
-    return np.concatenate([p[k].ravel() for k in PARAM_NAMES])
+    return np.concatenate([p[k].ravel() for k in _keys(p)])
 
 
 def unflat(v, like):
     out, i = {}, 0
-    for k in PARAM_NAMES:
+    for k in _keys(like):
         n = like[k].size
         out[k] = v[i:i + n].reshape(like[k].shape).astype(np.float32)
         i += n
@@ -28,10 +32,10 @@ def unflat(v, like):
 
 
 def random_sparse_search(p_start: dict, Xf, yf, K: int, sigma: float, seed: int,
-                         frac: float = FRAC) -> tuple[dict, list[dict]]:
+                         frac: float = FRAC, M=None, arch: str | None = None) -> tuple[dict, list[dict]]:
     rng = np.random.default_rng(20_000 + seed)
     p = copy_params(p_start)
-    cur = evaluate(p, Xf, yf)["ce"]
+    cur = evaluate(p, Xf, yf, M=M, arch=arch)["ce"]
     log = []
     for k in range(1, K + 1):
         v = flat(p)
@@ -39,7 +43,7 @@ def random_sparse_search(p_start: dict, Xf, yf, K: int, sigma: float, seed: int,
         v = v.copy()
         v[idx] += rng.normal(0.0, sigma, idx.size)
         cand = unflat(v, p)
-        ce = evaluate(cand, Xf, yf)["ce"]
+        ce = evaluate(cand, Xf, yf, M=M, arch=arch)["ce"]
         acc = ce < cur
         log.append({"round": k, "ce_before": cur, "ce_candidate": ce, "accepted": bool(acc)})
         if acc:
