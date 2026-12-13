@@ -319,7 +319,7 @@ def call_editor(prompt: str, max_retries: int = 5, tools: str | None = None,
 # no shell and no memory beyond the prompt), the same system prompt and prompt, and the same tool
 # server (src/tool_server.py, spoken to over MCP stdio exactly as the Claude CLI does), so tool
 # behaviour, the 30-call budget and roundNN_toolcalls.jsonl are identical across editors.
-GEMINI_MODEL = "gemini-4-neon"
+GEMINI_MODEL = "gemini-4-neon"  # study editor; override per run (e.g. gemini-3.8-flash for cheap tests)
 GEMINI_THINKING = "high"
 GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 GEMINI_MAX_TURNS = 40  # model turns per round; the tool budget (30 calls) is enforced by the server
@@ -346,13 +346,17 @@ class _HTTPFail(Exception):
         self.status = status
 
 
-def _gemini_post(body: dict, key: str, timeout: float = 900) -> dict:
+def _gemini_post(body: dict, key: str, model: str, timeout: float = 900) -> dict:
     import urllib.error
     import urllib.request
-    req = urllib.request.Request(GEMINI_URL.format(model=GEMINI_MODEL), data=json.dumps(body).encode(),
+    req = urllib.request.Request(GEMINI_URL.format(model=model), data=json.dumps(body).encode(),
                                  headers={"Content-Type": "application/json", "x-goog-api-key": key})
+    import ssl
+    # python.org builds on macOS ship without a CA store; fall back to the system bundle.
+    ca = "/etc/ssl/cert.pem" if Path("/etc/ssl/cert.pem").exists() else None
+    ctx = ssl.create_default_context(cafile=ca)
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:
+        with urllib.request.urlopen(req, timeout=timeout, context=ctx) as r:
             return json.loads(r.read())
     except urllib.error.HTTPError as e:
         raise _HTTPFail(e.code, e.read().decode(errors="replace")) from None
@@ -394,12 +398,13 @@ class _MCPTools:
         self.p.wait(timeout=10)
 
 
-def _gemini_round(prompt: str, key: str, tools: str | None, tool_log, tool_state) -> dict:
+def _gemini_round(prompt: str, key: str, model: str, thinking: str, tools: str | None, tool_log,
+                  tool_state) -> dict:
     """One editor round: a multi-turn tool loop when tools are on, else a single request."""
     srv = _MCPTools(tools, tool_log, tool_state) if tools else None
     body = {"systemInstruction": {"parts": [{"text": SYSTEM_PROMPT_TOOLS if tools else SYSTEM_PROMPT}]},
             "contents": [{"role": "user", "parts": [{"text": prompt}]}],
-            "generationConfig": {"thinkingConfig": {"thinkingLevel": GEMINI_THINKING},
+            "generationConfig": {"thinkingConfig": {"thinkingLevel": thinking},
                                  "maxOutputTokens": 65536}}
     if srv:
         body["tools"] = [{"functionDeclarations": [srv.declaration()]}]
@@ -411,13 +416,13 @@ def _gemini_round(prompt: str, key: str, tools: str | None, tool_log, tool_state
             turns += 1
             if srv and turns >= GEMINI_MAX_TURNS:  # force a final text answer
                 body["toolConfig"] = {"functionCallingConfig": {"mode": "NONE"}}
-            out = _gemini_post(body, key)
+            out = _gemini_post(body, key, model)
             um = out.get("usageMetadata", {})
             usage["input_tokens"] += um.get("promptTokenCount", 0)
             usage["cache_read_input_tokens"] += um.get("cachedContentTokenCount", 0)
             usage["output_tokens"] += um.get("candidatesTokenCount", 0) + um.get("thoughtsTokenCount", 0)
             usage["thinking_tokens"] += um.get("thoughtsTokenCount", 0)
-            models.add(out.get("modelVersion", GEMINI_MODEL))
+            models.add(out.get("modelVersion", model))
             cands = out.get("candidates") or []
             if not cands or "content" not in cands[0]:
                 raise ValueError(f"no candidate (finish={cands[0].get('finishReason') if cands else None}, "
@@ -449,7 +454,8 @@ def _gemini_round(prompt: str, key: str, tools: str | None, tool_log, tool_state
 
 
 def call_editor_gemini(prompt: str, max_retries: int = 5, tools: str | None = None,
-                       tool_log: Path | None = None, tool_state: Path | None = None) -> dict:
+                       tool_log: Path | None = None, tool_state: Path | None = None,
+                       model: str = GEMINI_MODEL, thinking: str = GEMINI_THINKING) -> dict:
     """Gemini counterpart of call_editor (same return dict). A failed attempt restarts the round
     from scratch, with the tool log cleared, so the log holds only the attempt that produced the patch."""
     key = _gemini_key()
@@ -460,7 +466,7 @@ def call_editor_gemini(prompt: str, max_retries: int = 5, tools: str | None = No
             Path(tool_log).unlink(missing_ok=True)
         t0 = time.time()
         try:
-            r = _gemini_round(prompt, key, tools, tool_log, tool_state)
+            r = _gemini_round(prompt, key, model, thinking, tools, tool_log, tool_state)
             return {**r, "wall_s": time.time() - t0, "attempts": attempt, "cost_usd": None,
                     "session_id": None}
         except (_HTTPFail, ValueError, OSError, json.JSONDecodeError) as e:
@@ -481,8 +487,13 @@ EDITORS = {"claude": (EDITOR_MODEL, EDITOR_EFFORT), "gemini": (GEMINI_MODEL, GEM
 
 # ----------------------------------------------------------------------------- trajectory
 def run_trajectory(p_start: dict, data: dict, K: int, outdir: Path, mask_names: bool = False,
-                   log=print, tools: str | None = None, editor: str = "claude") -> tuple[dict, list[dict]]:
-    """T_K(p_start). Resumable: completed rounds are read back from outdir. editor: claude | gemini."""
+                   log=print, tools: str | None = None, editor: str = "claude",
+                   editor_model: str | None = None, editor_thinking: str | None = None) -> tuple[dict, list[dict]]:
+    """T_K(p_start). Resumable: completed rounds are read back from outdir.
+    editor: claude | gemini; editor_model / editor_thinking override the Gemini model and thinking
+    level (defaults GEMINI_MODEL, GEMINI_THINKING; use e.g. gemini-3.8-flash + low for smoke tests)."""
+    model_id = (editor_model or GEMINI_MODEL) if editor == "gemini" else EDITOR_MODEL
+    effort = (editor_thinking or GEMINI_THINKING) if editor == "gemini" else EDITOR_EFFORT
     outdir.mkdir(parents=True, exist_ok=True)
     fb = data["feedback_idx"]
     Xf, yf = data["X_pool"][fb], data["y_pool"][fb]
@@ -507,11 +518,14 @@ def run_trajectory(p_start: dict, data: dict, K: int, outdir: Path, mask_names: 
                 tool_state = outdir / f"round{k:02d}_toolstate.npz"
                 np.savez(tool_state, **params, X_shown=Xf[sh], y_shown=yf[sh],
                          features=np.array(data["features"]))
-        call = call_editor_gemini if editor == "gemini" else call_editor
-        resp = call(prompt, tools=tools, tool_log=tool_log, tool_state=tool_state)
+        if editor == "gemini":
+            resp = call_editor_gemini(prompt, tools=tools, tool_log=tool_log, tool_state=tool_state,
+                                      model=model_id, thinking=effort)
+        else:
+            resp = call_editor(prompt, tools=tools, tool_log=tool_log, tool_state=tool_state)
         (outdir / f"round{k:02d}_response.txt").write_text(resp["text"])
         rec = {"round": k, "ce_before": ce_before, "prompt_sha256": hashlib.sha256(prompt.encode()).hexdigest(),
-               "prompt_chars": len(prompt), "editor_model": EDITORS[editor][0], "editor_effort": EDITORS[editor][1],
+               "prompt_chars": len(prompt), "editor_model": model_id, "editor_effort": effort,
                **{k2: resp[k2] for k2 in ("wall_s", "attempts", "stop_reason", "models", "usage", "cost_usd")},
                "tools": tools, "num_turns": resp.get("num_turns"),
                "tool_calls": (sum(1 for _ in open(tool_log)) if tools and tool_log.exists() else 0),

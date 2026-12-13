@@ -39,12 +39,16 @@ def main():
     ap.add_argument("--only", choices=["llm_from_init", "llm_after_num"], default=None)
     ap.add_argument("--editor", choices=["claude", "gemini"], default="claude",
                     help="editor backend; gemini = gemini-4-neon via API (GEMINI_API_KEY in env or .env)")
+    ap.add_argument("--editor-model", default=None,
+                    help="Gemini model override, e.g. gemini-3.8-flash for cheap framework tests")
+    ap.add_argument("--editor-thinking", choices=["low", "medium", "high"], default=None,
+                    help="Gemini thinking level (default high, as in the study; low for smoke tests)")
     a = ap.parse_args()
     cfg = PROTOCOL[a.phase]
     G, lr, wd, K = PROTOCOL["G"], PROTOCOL["lr"], PROTOCOL["wd"], cfg["K"]
     d = data.load()
     out = ROOT / "results" / ((f"ext_tools_{a.tools}" if a.tools else a.phase)
-                              + ("" if a.editor == "claude" else f"_{a.editor}"))
+                              + ("" if a.editor == "claude" else f"_{a.editor_model or a.editor}"))
     jobs = []
     for s in cfg["seeds"]:
         sd = out / f"seed{s}"
@@ -65,7 +69,7 @@ def main():
     t0 = time.time()
     with ThreadPoolExecutor(max_workers=len(jobs)) as ex:
         futs = {ex.submit(run_trajectory, p, d, K, path, a.mask_names,
-                          lambda m: print(m, flush=True), a.tools, a.editor): path for path, p in jobs}
+                          lambda m: print(m, flush=True), a.tools, a.editor, a.editor_model, a.editor_thinking): path for path, p in jobs}
         for f in as_completed(futs):
             try:
                 f.result()
