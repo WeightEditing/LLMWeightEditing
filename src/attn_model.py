@@ -99,6 +99,48 @@ def init_model(seed: int, V: int, use_attention: bool = True, d: int = D) -> Att
     return AttnClassifier(V, use_attention, d)
 
 
+def get_params(m: AttnClassifier) -> dict:
+    p = {
+        "E": m.E.detach().numpy().copy(),
+        "pos_emb": m.P.detach().numpy().copy(),
+    }
+    if m.use_attention:
+        p["W_Q"] = m.Wq.weight.detach().numpy().copy()
+        p["W_K"] = m.Wk.weight.detach().numpy().copy()
+        p["W_V"] = m.Wv.weight.detach().numpy().copy()
+    p["b1"] = m.b1.detach().numpy().copy()
+    p["W2"] = m.out.weight.detach().numpy().copy()
+    p["b2"] = m.out.bias.detach().numpy().copy()
+    return p
+
+
+def to_module(p: dict) -> AttnClassifier:
+    V, d = p["E"].shape
+    p_key = "pos_emb" if "pos_emb" in p else "P"
+    q_key = "W_Q" if "W_Q" in p else "Wq"
+    k_key = "W_K" if "W_K" in p else "Wk"
+    v_key = "W_V" if "W_V" in p else "Wv"
+    w2_key = "W2" if "W2" in p else "out_w"
+    b2_key = "b2" if "b2" in p else "out_b"
+    use_att = q_key in p
+    m = AttnClassifier(V, use_attention=use_att, d=d)
+    with torch.no_grad():
+        m.E.copy_(torch.from_numpy(np.asarray(p["E"], np.float32)))
+        m.P.copy_(torch.from_numpy(np.asarray(p[p_key], np.float32)))
+        if use_att:
+            m.Wq.weight.copy_(torch.from_numpy(np.asarray(p[q_key], np.float32)))
+            m.Wk.weight.copy_(torch.from_numpy(np.asarray(p[k_key], np.float32)))
+            m.Wv.weight.copy_(torch.from_numpy(np.asarray(p[v_key], np.float32)))
+        m.b1.copy_(torch.from_numpy(np.asarray(p["b1"], np.float32)))
+        m.out.weight.copy_(torch.from_numpy(np.asarray(p[w2_key], np.float32)))
+        m.out.bias.copy_(torch.from_numpy(np.asarray(p[b2_key], np.float32)))
+    return m
+
+
+def raw_tokens(text: str) -> list[str]:
+    return [tok for tok in data.analyzer(text) if " " not in tok][:L_MAX] or ["[UNK]"]
+
+
 def train_model(m: nn.Module, seed: int, X, M, y, G: int, lr: float, wd: float, eval_fn=None,
                 eval_steps=(), batch_size: int = 64):
     """Same protocol as the MLP: AdamW, batch 64, fresh optimizer, seeded batch order."""

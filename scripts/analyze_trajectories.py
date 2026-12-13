@@ -36,7 +36,7 @@ sys.path.insert(0, str(ROOT))
 from src import data  # noqa: E402
 from src.attn_model import AttnClassifier, build_vocab, encode as attn_encode  # noqa: E402
 from src.editor import gemini_cost_usd  # noqa: E402
-from src.model import evaluate as mlp_evaluate, train_adamw as mlp_train_adamw  # noqa: E402
+from src.model import ARCH_HPARAMS, evaluate as mlp_evaluate, train_adamw as mlp_train_adamw  # noqa: E402
 
 PROTOCOL = json.load(open(ROOT / "protocol.json"))
 ADAMW_SNAPS = [0, 1, 5, 10, 25, 50, 100, 200, 300, 400, 600, 1000]
@@ -134,9 +134,12 @@ def detect_arch(folder: Path, params: dict) -> str:
 
 
 def load_adamw_hparams(folder: Path, arch: str) -> dict:
-    """Resolve (G, lr, wd, batch_size) from folder config/sweep if present, else protocol.json."""
-    hp = {"G": int(PROTOCOL["G"]), "lr": float(PROTOCOL["lr"]),
-          "wd": float(PROTOCOL["wd"]), "batch_size": int(PROTOCOL["batch_size"])}
+    """Resolve (G, lr, wd, batch_size) from folder config/sweep if present, else per-arch defaults."""
+    base = ARCH_HPARAMS.get(arch, {})
+    hp = {"G": int(base.get("G", PROTOCOL["G"])),
+          "lr": float(base.get("lr", PROTOCOL["lr"])),
+          "wd": float(base.get("wd", PROTOCOL["wd"])),
+          "batch_size": int(base.get("batch_size", PROTOCOL["batch_size"]))}
     for name in ("config.json", "meta.json"):
         p = folder / name
         if p.exists():
@@ -152,9 +155,6 @@ def load_adamw_hparams(folder: Path, arch: str) -> dict:
         for k in ("lr", "wd", "G", "batch_size"):
             if k in best and best[k] is not None:
                 hp[k] = type(hp[k])(best[k])
-    if arch == "attn640":
-        # Default from logs/pilot_attn_v640_d8.log if config.json absent
-        hp.setdefault("lr", 1e-3)
     return hp
 
 

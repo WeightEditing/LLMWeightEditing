@@ -189,3 +189,24 @@ protocol was frozen in `protocol.json` before any test-set access. Main study: s
        `156` better vs `127` worse (`1,538` tied, `p = 0.09585`).
 - **Gemini backend note:** `src/editor.py` (`GEMINI_PRICES`, `cost_usd`) and `scripts/gemini_spend.py`
   were committed cleanly (`35ce99e`) prior to Option A work; zero paid API calls were run in Option A.
+
+## 2026-12-13: Option B Code Prep, Free AdamW LR Pilots & $0 Local Unit Tests
+- **Multi-architecture support (`src/model.py`, `src/attn_model.py`, `src/editor.py`, `src/tool_server.py`, `scripts/run_editing.py`, `scripts/analyze_trajectories.py`):**
+  - Added `logreg` (`256→2`, `W1, b1`, 514 params), `deepmlp` (`256→16→16→2`, ReLU, `W1, b1, W2, b2, W3, b3`, 4,418 params), and `attn640` (640-word vocab + `[UNK]`, `D=8`, `L_MAX=24`, `E, pos_emb, W_Q, W_K, W_V, b1, W2, b2`, 5,538 params) alongside the unchanged `mlp` (`256→16→2`, 4,146 params).
+  - Added `--arch {mlp,logreg,deepmlp,attn640}`, `--k-init`, `--k-post`, `--max-tool-calls` (default 30), `--lr`/`--wd`/`--G` overrides, `--seeds`, `--max-workers`, and `config.json` metadata output in `scripts/run_editing.py` (`results/ext_scale_<arch>[_<model>]/` for non-MLP rungs; existing folder names preserved for `mlp`).
+  - Added per-arch prompt blocks and tensor printing in `src/editor.py`, including labeled `E` rows + `pos_emb`/`W_Q`/`W_K`/`W_V`/`b1`/`W2`/`b2`, sequence-tokenized error formatting, semantic-dim guidance at `θ0`, and batch token-row ops (`{"op": ..., "tensor": "E", "tokens": [...], "dim": ..., "value": ...}`) for `attn640`.
+- **Free AdamW LR sweeps (dev only, seeds 100–102, `G=1000`, batch 64; $0):**
+  Selection rule: highest mean dev accuracy at `G=1000`, breaking ties within 0.005 by lowest dev CE (then standard `wd=0.01`).
+  - **`logreg`** (`results/ext_scale_logreg/adamw_sweep.json`, grid `lr ∈ {3e-4, 1e-3, 3e-3, 1e-2} × wd ∈ {0, 0.01}`):
+    - `lr=3e-4` under-converged at `G=1000` (`0.6552 / CE 0.6563`); `lr=3e-3` (`0.6628/0.5911`) and `1e-2` (`0.6693/0.6222`) scored lower acc.
+    - Chosen: **`lr=1e-3, wd=0.0, G=1000`** (mean dev acc `0.6762`, dev CE `0.6122`; `wd=0.01` identical acc `0.6762`, CE `0.6124`).
+  - **`deepmlp`** (`results/ext_scale_deepmlp/adamw_sweep.json`, same grid):
+    - `lr ≥ 1e-3` overfit dev CE by `G=1000` (`CE 0.714–1.801`).
+    - Chosen: **`lr=3e-4, wd=0.01, G=1000`** (mean dev acc `0.6728`, lowest dev CE `0.6094`; `wd=0.0` was `0.6774 / CE 0.6095`, within 0.0046 acc tieband).
+  - **`attn640`** (verified from `results/ext_attention/pilot_training_v640_d8.json` and `logs/pilot_attn_v640_d8.log`):
+    - At `G=1000`, `lr=1e-3` already overfits CE (`1.0014 / acc 0.6774`, vs peak `0.6938` at step 500) and `lr=3e-3` hits `CE 1.784 / acc 0.656`.
+    - Chosen: **`lr=3e-4, wd=0.0, G=1000`** (mean dev acc `0.6873`, dev CE `0.5968`; `wd=0.01` is `0.6862 / CE 0.5970`).
+  - Updated `ARCH_HPARAMS` in `src/model.py` and the fallback in `scripts/analyze_trajectories.py` (`load_adamw_hparams`).
+- **Local $0 mocked unit tests (`tests/test_option_b.py`):**
+  - Verified byte-identical `mlp` `theta0`/`num_only` checkpoints and byte-identical `mlp` no-tools prompts (round 1 & round 2 vs `results/pilot/seed100/llm_from_init/`).
+  - Verified mocked `run_trajectory` (`K=1 -> K=2` resume), strict-decrease acceptance, batch `tokens` ops on `E`, `--max-tool-calls` enforcement in `src/tool_server.py`, `run_editing.py` CLI `config.json`, and `analyze_trajectories.py` replay (`max_abs_diff = 0.00e+00`) across `logreg`, `deepmlp`, and `attn640` in `/tmp/` with zero API calls and zero artifacts left in `results/`.

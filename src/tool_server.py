@@ -90,11 +90,16 @@ BANNED_ATTRS = {"load", "save", "savez", "savez_compressed", "fromfile", "tofile
 PRELUDE = """
 import numpy as np, math, builtins, sys
 _d = np.load({state!r}, allow_pickle=False)
-W1 = _d['W1'].astype(np.float64); b1 = _d['b1'].astype(np.float64)
-W2 = _d['W2'].astype(np.float64); b2 = _d['b2'].astype(np.float64)
-X_shown = _d['X_shown'].astype(np.float64); y_shown = _d['y_shown'].astype(np.int64)
+for _k in _d.files:
+    if _k in ('X_shown', 'y_shown', 'M_shown', 'features'):
+        continue
+    globals()[_k] = _d[_k].astype(np.float64)
+X_shown = _d['X_shown'].astype(np.int64 if np.issubdtype(_d['X_shown'].dtype, np.integer) else np.float64)
+y_shown = _d['y_shown'].astype(np.int64)
+if 'M_shown' in _d:
+    M_shown = _d['M_shown'].astype(bool)
 features = [str(s) for s in _d['features']]
-del _d
+del _d, _k
 _real_import = builtins.__import__
 def _guard(name, globals=None, locals=None, fromlist=(), level=0):
     if level == 0 and name.split('.')[0] not in ('numpy', 'math') and name not in sys.modules:
