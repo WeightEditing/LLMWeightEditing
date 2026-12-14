@@ -1,0 +1,37 @@
+I’ll use vocabulary IDs to avoid another invalid token. Separate praise and criticism dimensions let attention emphasize strong cues of either polarity, while weaker weights keep context words such as “love” and “minutes” from dominating explicit judgments.
+
+```json
+{
+  "summary": "Encode graded sentiment cues using verified token IDs. Pool them with attention keyed to cue strength and compare positive against negative evidence.",
+  "ops": [
+    {"param":"E","op":"set","rows":"all","cols":"all","value":0},
+    {"param":"pos_emb","op":"set","rows":"all","cols":"all","value":0},
+    {"param":"pos_emb","op":"set","rows":"all","cols":7,"value":1},
+    {"param":"W_Q","op":"set","rows":"all","cols":"all","value":0},
+    {"param":"W_Q","op":"set","rows":0,"cols":7,"value":3.4},
+    {"param":"W_K","op":"set","rows":"all","cols":"all","value":0},
+    {"param":"W_K","op":"set","rows":0,"cols":[0,1],"value":1},
+    {"param":"W_V","op":"set","rows":"all","cols":"all","value":0},
+    {"param":"W_V","op":"set","rows":0,"cols":0,"value":1.7},
+    {"param":"W_V","op":"set","rows":1,"cols":1,"value":1.7},
+    {"param":"W2","op":"set","rows":"all","cols":"all","value":0},
+    {"param":"W2","op":"set","rows":[0,1],"cols":[0,1],"value":[[-0.65,0.65],[0.65,-0.65]]},
+    {"param":"b2","op":"set","idx":"all","value":[0.03,0]},
+    {"op":"set","tensor":"E","tokens":[216,221,293,311,329,336,418,442,455,467,524,592,634],"dim":0,"value":1.8},
+    {"op":"set","tensor":"E","tokens":[17,37,95,98,99,112,127,173,174,180,188,229,236,257,280,285,321,326,361,374,390,394,431,438,459,538,545,586],"dim":0,"value":1.45},
+    {"op":"set","tensor":"E","tokens":[20,41,76,105,117,152,154,172,200,240,256,261,298,314,318,328,330,385,415,425,427,525,609,633,639],"dim":0,"value":1.12},
+    {"op":"set","tensor":"E","tokens":[8,93,107,148,175,194,212,231,270,283,369,373,436,514,526,553],"dim":0,"value":0.88},
+    {"op":"set","tensor":"E","tokens":[21,42,45,87,102,120,129,136,161,181,187,191,271,284,337,359,379,406,424,444,463,466,495,521,523,534,535,546,621],"dim":0,"value":0.58},
+    {"op":"set","tensor":"E","tokens":[24,30,44,57,65,73,77,88,92,114,124,131,140,153,169,177,179,190,211,230,249,292,304,343,362,392,432,433,441,449,494,528,559,585,600,637],"dim":0,"value":0.33},
+    {"op":"set","tensor":"E","tokens":[1,6,28,34,48,53,62,68,78,106,130,137,164,183,193,206,254,263,297,313,338,381,387,440,487,500,503,519,550,598],"dim":0,"value":0.13},
+    {"op":"set","tensor":"E","tokens":[97,202,209,267,350,363,388,413,422,428,443,445,469,548,602,608,629],"dim":1,"value":1.8},
+    {"op":"set","tensor":"E","tokens":[18,176,223,224,235,242,245,262,272,301,319,397,405,448,476,565,566,579,618],"dim":1,"value":1.5},
+    {"op":"set","tensor":"E","tokens":[38,233,241,243,246,291,368,383,410,412,496,631],"dim":1,"value":1.22},
+    {"op":"set","tensor":"E","tokens":[3,4,10,72,195,217,244,250,382,400,452],"dim":1,"value":1.02},
+    {"op":"set","tensor":"E","tokens":[15,141,157,184,222,247,251,274,309,315,462,485,551],"dim":1,"value":0.78},
+    {"op":"set","tensor":"E","tokens":[46,52,91,145,150,170,196,266,278,312,331,341,465,488,501,508,572,603],"dim":1,"value":0.52},
+    {"op":"set","tensor":"E","tokens":[9,12,29,39,58,80,82,84,94,101,139,149,189,210,226,269,289,302,333,378,401,474,477,489,507,537,587,605],"dim":1,"value":0.3},
+    {"op":"set","tensor":"E","tokens":[2,5,7,14,26,55,75,81,85,118,134,151,160,192,237,288,310,358,447,498],"dim":1,"value":0.14}
+  ]
+}
+```

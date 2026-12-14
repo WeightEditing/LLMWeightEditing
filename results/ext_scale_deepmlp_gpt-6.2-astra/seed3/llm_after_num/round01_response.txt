@@ -1,0 +1,15 @@
+The model is confident on topic words such as “things” and “year,” even when the words carrying sentiment are absent. I’ll shrink those topic associations rather than reverse them, keep “best” positive but less dominant, and strengthen a few explicit cues whose current weights are weak.
+
+```json
+{
+  "summary": "Reduce confidence from ambiguous topic words while retaining their learned directions. Strengthen weak lexical cues for praise and criticism without changing predictions on all-zero inputs.",
+  "ops": [
+    {"param":"W1","op":"scale","rows":"all","cols":["things","year","likely","psychological","despite","dialogue","study","director","characters","idea","comes","big","set","audiences","urban","filmmaker"],"value":0.45},
+    {"param":"W1","op":"scale","rows":"all","cols":["movie","plot","performance","like","best","look","people","world","history","music","years","viewers","title","children","writing","series","action","video","tv"],"value":0.72},
+    {"param":"W1","op":"add","rows":[0,1,4,6,8,9,11,13,14,15],"cols":["excellent","engaging","clever","hilarious","fascinating","compelling","entertaining"],"value":0.08},
+    {"param":"W1","op":"add","rows":[2,3,5,7,10,12],"cols":["excellent","engaging","clever","hilarious","fascinating","compelling","entertaining"],"value":-0.06},
+    {"param":"W1","op":"add","rows":[0,1,4,6,8,9,11,13,14,15],"cols":["dull","boring","worst","lacks","lack","cliches","barely","tired","nowhere"],"value":-0.085},
+    {"param":"W1","op":"add","rows":[2,3,5,7,10,12],"cols":["dull","boring","worst","lacks","lack","cliches","barely","tired","nowhere"],"value":0.11}
+  ]
+}
+```

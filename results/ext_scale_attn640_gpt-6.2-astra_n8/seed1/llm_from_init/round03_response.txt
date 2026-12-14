@@ -1,0 +1,36 @@
+The highest-loss errors include negators used in otherwise positive reviews and praise qualified later in a sentence. I’ll weaken standalone negation, make positive cues attend more strongly to negators, and give later cues a modest positional advantage without changing the graded lexicon wholesale.
+
+```json
+{
+  "summary": "Temper standalone negation while increasing its influence when positive cues are present. Favor later evidence modestly and recalibrate ambiguous lexical cues.",
+  "ops": [
+    {"op":"set","tensor":"E","tokens":[3,4,10],"dim":1,"value":0.82},
+    {"op":"set","tensor":"E","tokens":15,"dim":1,"value":0.52},
+    {"op":"set","tensor":"E","tokens":55,"dim":1,"value":0.26},
+    {"op":"set","tensor":"E","tokens":[3,4,10,55],"dim":2,"value":1},
+    {"op":"set","tensor":"E","tokens":15,"dim":2,"value":0.7},
+    {"op":"set","param":"W_K","rows":0,"cols":2,"value":-1.25},
+    {"op":"set","param":"W_Q","rows":1,"cols":0,"value":2.83},
+    {"op":"set","param":"W_K","rows":1,"cols":2,"value":4.4},
+    {"op":"set","param":"W_V","rows":1,"cols":2,"value":1.8},
+    {"op":"set","param":"pos_emb","rows":[0,1],"cols":3,"value":-0.26},
+    {"op":"set","param":"pos_emb","rows":[2,3],"cols":3,"value":-0.12},
+    {"op":"set","param":"pos_emb","rows":[6,7,8],"cols":3,"value":0.12},
+    {"op":"set","param":"pos_emb","rows":[9,10,11,12,13,14],"cols":3,"value":0.24},
+    {"op":"set","param":"pos_emb","rows":[15,16,17,18,19,20,21,22,23],"cols":3,"value":0.32},
+    {"op":"set","param":"W_K","rows":0,"cols":3,"value":1},
+    {"op":"set","tensor":"E","tokens":17,"dim":0,"value":1.12},
+    {"op":"set","tensor":"E","tokens":53,"dim":0,"value":0.75},
+    {"op":"set","tensor":"E","tokens":[65,240],"dim":0,"value":0.5},
+    {"op":"set","tensor":"E","tokens":21,"dim":0,"value":0.56},
+    {"op":"set","tensor":"E","tokens":9,"dim":1,"value":0.47},
+    {"op":"set","tensor":"E","tokens":400,"dim":1,"value":0.93},
+    {"op":"set","tensor":"E","tokens":157,"dim":1,"value":0.92},
+    {"op":"set","tensor":"E","tokens":[35,147,149,151,333,477,627],"dim":1,"value":0.38},
+    {"op":"set","tensor":"E","tokens":[5,60,79,82,192,237,259,407,457,589],"dim":1,"value":0.22},
+    {"op":"set","tensor":"E","tokens":[376,391,503,528,593],"dim":0,"value":0.55},
+    {"op":"set","tensor":"E","tokens":[34,44,96,137,164,205,206,230,263,268,276,281,286,308,313,356,380,381,411,487,500,519,550,575,598,607],"dim":0,"value":0.32},
+    {"op":"set","param":"b2","idx":"all","value":[0.045,-0.045]}
+  ]
+}
+```

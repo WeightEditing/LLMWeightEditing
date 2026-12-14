@@ -1,0 +1,19 @@
+Several false positives rely on a single favorable word, so I’ll temper those cues and strengthen counterevidence such as “half” and “better” modestly. I’ll also reduce positional variation for unknown-heavy inputs and sharpen the logits, since most shown errors are near the decision boundary.
+
+```json
+{
+  "summary": "Rebalance lexical evidence, damp positional variation, and sharpen the classifier with a small shift toward negative.",
+  "ops": [
+    {"op":"scale","tensor":"E","tokens":["best","love","clever","probably","nearly","film","director","plot","documentary","odd"],"dim":"all","value":0.75},
+    {"op":"add","tensor":"E","tokens":["crowd","better","half","probably","attempt","attempts","formula","obvious","wrong","holes","silly","trouble","loses","slow"],"dim":[0,1,5],"value":-0.09},
+    {"op":"add","tensor":"E","tokens":["crowd","better","half","probably","attempt","attempts","formula","obvious","wrong","holes","silly","trouble","loses","slow"],"dim":[2,3,4,6,7],"value":0.09},
+    {"op":"add","tensor":"E","tokens":["rich","master","subtle","crafted","colorful","original","classic","passion","charm","interesting","works","humanity","appeal","beauty","enjoy","perfectly","surprisingly","good"],"dim":[0,1,5],"value":0.1},
+    {"op":"add","tensor":"E","tokens":["rich","master","subtle","crafted","colorful","original","classic","passion","charm","interesting","works","humanity","appeal","beauty","enjoy","perfectly","surprisingly","good"],"dim":[2,3,4,6,7],"value":-0.1},
+    {"op":"scale","tensor":"E","tokens":["dull","boring","worst","amateurish","pretentious","unfunny","forgettable","annoying","listless","fails","lacks","masterpiece","wonderful","brilliant","terrific","excellent","delightful","extraordinary","hilarious","splendid"],"dim":"all","value":1.18},
+    {"param":"pos_emb","op":"scale","rows":"all","cols":"all","value":0.8},
+    {"param":"W2","op":"scale","rows":"all","cols":"all","value":1.4},
+    {"param":"b2","op":"scale","idx":"all","value":1.4},
+    {"param":"b2","op":"add","idx":0,"value":0.14}
+  ]
+}
+```

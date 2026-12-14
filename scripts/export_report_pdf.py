@@ -1,4 +1,4 @@
-"""Convert a markdown report (default: REPORT.md) into a styled print-ready PDF using Headless Chrome."""
+"""Use the conference template for REPORT.md and Chrome for other Markdown files."""
 from __future__ import annotations
 
 import argparse
@@ -391,6 +391,13 @@ def build_html_doc(body_html: str, src_label: str = "REPORT.md") -> str:
 
 
 def export_pdf(src_md: Path, out_pdf: Path) -> None:
+    if src_md.resolve() == SRC_MD:
+        if __package__:
+            from .build_report import build
+        else:
+            from build_report import build
+        build(src_md, out_pdf)
+        return
     assert CHROME.exists(), f"Chrome binary not found at {CHROME}"
     out_pdf.parent.mkdir(parents=True, exist_ok=True)
     md_text = src_md.read_text(encoding="utf-8")

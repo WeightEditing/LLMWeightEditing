@@ -1,0 +1,35 @@
+{
+ "round": 1,
+ "arch": "deepmlp",
+ "ce_before": 0.49830255775075455,
+ "prompt_sha256": "793d814c39f3a4fff8f336d31ee37713334f50af7f92be2360bc3a047925c6a2",
+ "prompt_chars": 38462,
+ "editor_model": "gpt-6.2-astra",
+ "editor_effort": "medium",
+ "wall_s": 10.04794016701635,
+ "attempts": 1,
+ "stop_reason": "completed",
+ "models": [
+  "gpt-6.2-astra"
+ ],
+ "usage": {
+  "input_tokens": 3,
+  "cache_read_input_tokens": 0,
+  "cache_creation_input_tokens": 20921,
+  "output_tokens": 619,
+  "thinking_tokens": 0
+ },
+ "cost_usd": 0.233994,
+ "tools": null,
+ "max_tool_calls": null,
+ "num_turns": 1,
+ "tool_calls": 0,
+ "ce_candidate": 0.4755262587279144,
+ "summary": "Reduce confidence from ambiguous features and reinforce explicit praise and criticism along the learned sentiment directions. Leave the all-zero prediction unchanged.",
+ "error": null,
+ "n_params_changed": 992,
+ "response_id": "resp_03387515f0555aa3016b1f4afc94a087d189581f792038bfde",
+ "n_ops": 8,
+ "outcome": "accepted",
+ "ce_after": 0.4755262587279144
+}

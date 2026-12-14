@@ -1,0 +1,30 @@
+The largest losses include negations with no known sentiment word in scope, and early praise followed by qualifications. I’d weaken negation as standalone evidence, use it to discount co-occurring praise, and give later cues a modest attention advantage.
+
+```json
+{
+  "summary": "Temper ambiguous lexical cues and favor later evidence in attention. Discount pooled praise in proportion to the available negation signal rather than treating every negation as a strong negative verdict.",
+  "ops": [
+    {"op":"set","tensor":"E","tokens":[3,4,10],"dim":1,"value":0.58},
+    {"op":"set","tensor":"E","tokens":15,"dim":1,"value":0.39},
+    {"op":"set","tensor":"E","tokens":[3,4,10,15,55,241,242,244,246],"dim":5,"value":1.6},
+    {"op":"set","tensor":"E","tokens":[38,223,224,319,443],"dim":5,"value":1.1},
+    {"param":"W_V","op":"set","rows":3,"cols":[0,5],"value":[[2,-6]]},
+    {"param":"W_V","op":"set","rows":4,"cols":0,"value":2},
+    {"param":"W2","op":"set","rows":1,"cols":[3,4],"value":[[1.25,-1.25]]},
+    {"param":"W_K","op":"set","rows":0,"cols":6,"value":1},
+    {"param":"pos_emb","op":"set","rows":"all","cols":6,"value":[[0],[0.12],[0.24],[0.36],[0.48],[0.6],[0.7],[0.8],[0.9],[1],[1.1],[1.2],[1.3],[1.4],[1.5],[1.6],[1.7],[1.8],[1.9],[2],[2.1],[2.2],[2.3],[2.4]]},
+    {"op":"set","tensor":"E","tokens":17,"dim":0,"value":0.86},
+    {"op":"set","tensor":"E","tokens":[21,240],"dim":0,"value":0.36},
+    {"op":"set","tensor":"E","tokens":136,"dim":0,"value":0.22},
+    {"op":"set","tensor":"E","tokens":[9,39,84,269],"dim":1,"value":0.24},
+    {"op":"set","tensor":"E","tokens":[46,400],"dim":1,"value":0.52},
+    {"op":"set","tensor":"E","tokens":[174,117],"dim":0,"value":1},
+    {"op":"set","tensor":"E","tokens":55,"dim":1,"value":0.55},
+    {"op":"set","tensor":"E","tokens":[133,391,376,497,205,106,308,490,503,286,304,411,281,449,637],"dim":0,"value":0.31},
+    {"op":"set","tensor":"E","tokens":[92,409,606,384],"dim":0,"value":0.48},
+    {"op":"set","tensor":"E","tokens":[88,254,297,313,500,519,550,593,598,576,381],"dim":0,"value":0.23},
+    {"op":"set","tensor":"E","tokens":[149,237,288,310,378,331,407,537,587,627,570,302],"dim":1,"value":0.33},
+    {"op":"set","tensor":"E","tokens":[333,364,477,80,139,358,596,615],"dim":1,"value":0.26}
+  ]
+}
+```

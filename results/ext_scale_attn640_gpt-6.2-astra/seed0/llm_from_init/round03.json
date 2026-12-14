@@ -1,0 +1,35 @@
+{
+ "round": 3,
+ "arch": "attn640",
+ "ce_before": 0.5609750526063055,
+ "prompt_sha256": "4aa28db109d1f4cb4121c8fa6983f8264c2154e0b8720b31023e43ed3c1f85dc",
+ "prompt_chars": 53071,
+ "editor_model": "gpt-6.2-astra",
+ "editor_effort": "medium",
+ "wall_s": 15.846849207999185,
+ "attempts": 1,
+ "stop_reason": "completed",
+ "models": [
+  "gpt-6.2-astra"
+ ],
+ "usage": {
+  "input_tokens": 3,
+  "cache_read_input_tokens": 0,
+  "cache_creation_input_tokens": 28544,
+  "output_tokens": 998,
+  "thinking_tokens": 150
+ },
+ "cost_usd": 0.325384,
+ "tools": null,
+ "max_tool_calls": null,
+ "num_turns": 1,
+ "tool_calls": 0,
+ "ce_candidate": 0.49111658705649386,
+ "summary": "Temper ambiguous praise and negation while preserving strong lexical evidence. Taper extreme attention scores in the readout and modestly favor later evidence.",
+ "error": null,
+ "n_params_changed": 68,
+ "response_id": "resp_01892565f59cab4a016b1f4c00340887d1b4443c60472bdd6d",
+ "n_ops": 26,
+ "outcome": "accepted",
+ "ce_after": 0.49111658705649386
+}

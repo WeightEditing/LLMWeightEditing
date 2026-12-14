@@ -1,0 +1,17 @@
+The largest errors include sentences where “best” is qualified and where topic words such as “plot” and “performance” carry too much weight. I’ll soften those cues without reversing their polarity, while giving explicit criticism more weight when it competes with topical language.
+
+```json
+{
+  "summary": "Reduce confidence from qualified praise and ambiguous topic words. Strengthen explicit criticism and give “half” a modest negative weight for constructions such as “too clever by half.”",
+  "ops": [
+    {"param":"W1","op":"scale","rows":"all","cols":["best"],"value":0.53},
+    {"param":"W1","op":"scale","rows":"all","cols":["clever","beautifully","engaging"],"value":0.86},
+    {"param":"W1","op":"scale","rows":"all","cols":["characters","likely","plot","dialogue","like","performance","performances","probably","love","study","year","things","movie","project","come","'ve seen"],"value":0.56},
+    {"param":"W1","op":"scale","rows":"all","cols":["know","look","people","big","young","family","history","dark","music","right","filmmaker","urban","ways","leave","care","years","world","come","watch","character","set","american","series","title","writing","comes"],"value":0.7},
+    {"param":"W1","op":"scale","rows":"all","cols":["not","n't"],"value":0.9},
+    {"param":"W1","op":"add","rows":[1,3,6,13],"cols":["half"],"value":0.115},
+    {"param":"W1","op":"add","rows":[0,2,4,5,7,8,9,10,11,12,14,15],"cols":["half"],"value":-0.04},
+    {"param":"W1","op":"add","rows":[1,3,6,13],"cols":["boring","dull","worst","tired","bad","lacks","lack","nowhere"],"value":0.15}
+  ]
+}
+```

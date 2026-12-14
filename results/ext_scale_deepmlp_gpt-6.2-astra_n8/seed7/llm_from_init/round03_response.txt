@@ -1,0 +1,16 @@
+With “not” but no visible praise word, the classifier can penalize a sentence even when the negation applies to an out-of-vocabulary phrase. I’ll reduce that standalone penalty while preserving suppression of negated praise, and temper ambiguous positive cues without flattening clear praise words.
+
+```json
+{
+  "summary": "Reduce standalone penalties for negation and weak criticism while retaining stronger suppression of negated praise. Temper ambiguous praise and give comparative reservations slightly more weight.",
+  "ops": [
+    {"param":"W1","op":"set","rows":1,"cols":["not","never","n't","like","just","watching","movie","plot"],"value":[[0.25,0.18,0.97,0.23,0.4,0.25,0.23,0.65]]},
+    {"param":"W1","op":"set","rows":2,"cols":["not","n't","no","without"],"value":[[3.5,3.0,2.8,1.8]]},
+    {"param":"W2","op":"set","rows":2,"cols":2,"value":-1.15},
+    {"param":"W1","op":"set","rows":0,"cols":["best","beautifully","welcome","performance","study","love","original","documentary"],"value":[[1.2,2.75,0.6,0.65,0.45,0.84,0.24,0.92]]},
+    {"param":"W1","op":"set","rows":1,"cols":["better","probably","without"],"value":[[1.17,0.8,0.2]]},
+    {"param":"W1","op":"set","rows":0,"cols":["dialogue","real","children","characters","writer-director"],"value":[[0.4,0.28,0.18,0.12,0.3]]},
+    {"param":"W3","op":"set","rows":1,"cols":3,"value":-0.71}
+  ]
+}
+```

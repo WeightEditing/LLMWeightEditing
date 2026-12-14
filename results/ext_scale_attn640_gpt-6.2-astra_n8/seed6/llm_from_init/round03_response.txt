@@ -1,0 +1,29 @@
+Negation alone is unreliable in the feedback errors, but it matters when paired with praise. I’ll weaken its standalone penalty and use a spare ReLU channel to discount positive evidence when a negator is present. A modest positional tilt will give closing judgments more weight than opening concessions.
+
+```json
+{
+  "summary": "Soften ambiguous cues, make positive evidence sensitive to negation, and modestly favor later tokens in attention.",
+  "ops": [
+    {"op":"set","tensor":"E","tokens":[3,4,10],"dim":1,"value":0.48},
+    {"op":"set","tensor":"E","tokens":15,"dim":1,"value":0.33},
+    {"op":"set","tensor":"E","tokens":55,"dim":1,"value":0.35},
+    {"op":"set","tensor":"E","tokens":[3,4,10,15,38,55,223,224,241,242,243,244,245,246,319,363,443],"dim":2,"value":-1},
+    {"op":"set","param":"W_V","rows":2,"cols":[0,2],"value":[[3,4]]},
+    {"op":"set","param":"W2","rows":1,"cols":[0,2],"value":[[0.86,0.39]]},
+    {"op":"set","tensor":"E","tokens":17,"dim":0,"value":0.76},
+    {"op":"set","tensor":"E","tokens":240,"dim":0,"value":0.5},
+    {"op":"set","tensor":"E","tokens":21,"dim":0,"value":0.45},
+    {"op":"set","tensor":"E","tokens":[9,75],"dim":1,"value":0.17},
+    {"op":"set","tensor":"E","tokens":5,"dim":1,"value":0.12},
+    {"op":"set","tensor":"E","tokens":39,"dim":1,"value":0.25},
+    {"op":"set","tensor":"E","tokens":35,"dim":1,"value":0.41},
+    {"op":"set","tensor":"E","tokens":[151,289,333,472,537,552,587],"dim":1,"value":0.26},
+    {"op":"set","tensor":"E","tokens":[80,108,139,163,189,197,215,220,237,288,348,403,407,507,556,615,616],"dim":1,"value":0.16},
+    {"op":"set","tensor":"E","tokens":[133,183,190,297,304,308,376,381,384,391,409,411,449,497,509,550,576,583,585,637],"dim":0,"value":0.32},
+    {"op":"set","tensor":"E","tokens":[28,68,96,106,130,137,193,198,230,254,268,281,286,313,338,356,387,450,487,519,575,593,598,607,638],"dim":0,"value":0.19},
+    {"op":"set","tensor":"E","tokens":[523,534],"dim":0,"value":0.5},
+    {"op":"set","param":"W_K","rows":0,"cols":3,"value":1},
+    {"op":"set","param":"pos_emb","rows":"all","cols":3,"value":[[0],[0.08],[0.16],[0.24],[0.32],[0.4],[0.48],[0.56],[0.64],[0.72],[0.8],[0.88],[0.96],[1],[1.04],[1.08],[1.12],[1.16],[1.2],[1.24],[1.28],[1.32],[1.36],[1.4]]}
+  ]
+}
+```

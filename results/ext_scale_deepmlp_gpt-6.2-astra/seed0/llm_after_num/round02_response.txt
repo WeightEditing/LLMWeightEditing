@@ -1,0 +1,15 @@
+“Best” and “n't” can dominate a prediction even when they refer to something other than the reviewer’s verdict. I’d retain their usual polarity but reduce their weight, and shrink topic words more than explicit judgments such as “excellent” or “boring.”
+
+```json
+{
+  "summary": "Temper context-sensitive cues and weak topic correlations while preserving stronger evidence from direct praise and criticism.",
+  "ops": [
+    {"param":"W1","op":"scale","rows":"all","cols":["best"],"value":0.68},
+    {"param":"W1","op":"scale","rows":"all","cols":["n't","like","love","heart","performance","performances","clever"],"value":0.86},
+    {"param":"W1","op":"scale","rows":"all","cols":["plot","study","documentary","probably","original","come","'ve seen","'ll","characters","likely","half","watching","year","things","movie","young","family","children","urban","dark","history","music","world","cinema","know","flick","genre","visual","action","horror","past","say","sure"],"value":0.62},
+    {"param":"W1","op":"scale","rows":"all","cols":["excellent","powerful","engaging","touching","moving","intelligent","hilarious","dull","worst","boring","lacks","barely","hardly","nowhere","cliches"],"value":1.13},
+    {"param":"W1","op":"add","rows":[0,2,3,6,7,9,11,13,15],"cols":["without","never"],"value":0.021},
+    {"param":"W1","op":"add","rows":[1,4,5,8,10,12,14],"cols":["without","never"],"value":-0.021}
+  ]
+}
+```

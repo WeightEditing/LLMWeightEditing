@@ -1,0 +1,28 @@
+The model is near chance and assigns nearly identical scores to the shown errors. I’ll use two hidden units to sum positive and negative lexical evidence, weighting explicit judgments more heavily than context-dependent cues. A near-neutral bias keeps predictions uncertain when no cues fire.
+
+```json
+{
+  "summary": "Route graded positive and negative lexical evidence directly to the corresponding logits. Keep weak contextual cues and the no-feature prior small.",
+  "ops": [
+    {"param":"W1","op":"set","rows":[0,1],"cols":"all","value":0},
+    {"param":"b1","op":"set","idx":[0,1],"value":0},
+    {"param":"W1","op":"set","rows":0,"cols":["excellent","beautifully","hilarious","touching","fascinating","powerful","engaging","compelling","beautiful","moving","best"],"value":3.4},
+    {"param":"W1","op":"set","rows":0,"cols":["great","fun","entertaining","smart","intelligent","clever","sweet","solid","amusing","welcome","worth","funny"],"value":2.4},
+    {"param":"W1","op":"set","rows":0,"cols":["charm","wit","works","good","rare","complex","surprisingly","heart","human","interesting","emotional","entertainment","performance","performances","debut","study"],"value":1.35},
+    {"param":"W1","op":"set","rows":0,"cols":["love","humor","life","world","cinema","documentary","history","classic","original","laughs","power","tale","filmmaking","storytelling","visual","offers","manages","quirky","images","true","gives"],"value":0.95},
+    {"param":"W1","op":"set","rows":0,"cols":["story","film","work","drama","romantic","new","year","years","quite","cast","comic","music","young","cinematic","psychological","writer-director","animation","proves","makes","family","sense","right"],"value":0.4},
+    {"param":"W1","op":"set","rows":1,"cols":["dull","boring","worst","tired","lacks","nowhere"],"value":4.2},
+    {"param":"W1","op":"set","rows":1,"cols":["bad","lack","cliches","barely","hardly","nothing","neither","none"],"value":3.1},
+    {"param":"W1","op":"set","rows":1,"cols":["no","tries","instead","silly","minutes","trying","feels like","nor","exercise"],"value":1.95},
+    {"param":"W1","op":"set","rows":1,"cols":["n't","not","never","long","half","lost","familiar","premise","video","better","tv","nobody"],"value":1.35},
+    {"param":"W1","op":"set","rows":1,"cols":["just","little","plot","script","feels","material","hard","flick","does n't","'s just","'s not","thing","title","need","watching","short","unseen"],"value":0.8},
+    {"param":"W1","op":"set","rows":1,"cols":["movie","like","characters","time","actors","hollywood","idea","point","looks","sort","effort","ca n't","end","acting","screenplay","probably","left"],"value":0.4},
+    {"param":"W2","op":"set","rows":[0,1],"cols":"all","value":0},
+    {"param":"W2","op":"set","rows":[0,1],"cols":[0,1],"value":[[1,0],[0,1]]},
+    {"param":"b2","op":"set","idx":[0,1],"value":0},
+    {"param":"W3","op":"set","rows":"all","cols":"all","value":0},
+    {"param":"W3","op":"set","rows":[0,1],"cols":[0,1],"value":[[0,1],[1,0]]},
+    {"param":"b3","op":"set","idx":[0,1],"value":[0,0.04]}
+  ]
+}
+```

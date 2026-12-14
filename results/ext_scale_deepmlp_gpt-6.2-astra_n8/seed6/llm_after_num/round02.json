@@ -1,0 +1,35 @@
+{
+ "round": 2,
+ "arch": "deepmlp",
+ "ce_before": 0.4844545232955077,
+ "prompt_sha256": "4bdc6069f956b84075ca231b102285e24e4de8868ba9538661da9aa0b4e73bdf",
+ "prompt_chars": 38982,
+ "editor_model": "gpt-6.2-astra",
+ "editor_effort": "medium",
+ "wall_s": 9.790553166996688,
+ "attempts": 1,
+ "stop_reason": "completed",
+ "models": [
+  "gpt-6.2-astra"
+ ],
+ "usage": {
+  "input_tokens": 3,
+  "cache_read_input_tokens": 0,
+  "cache_creation_input_tokens": 21096,
+  "output_tokens": 434,
+  "thinking_tokens": 56
+ },
+ "cost_usd": 0.228344,
+ "tools": null,
+ "max_tool_calls": null,
+ "num_turns": 1,
+ "tool_calls": 0,
+ "ce_candidate": 0.46878577552224066,
+ "summary": "Reduce overconfidence from ambiguous praise, negation, and review-topic words while preserving stronger sentiment cues.",
+ "error": null,
+ "n_params_changed": 397,
+ "response_id": "resp_0e2f56e2975ab988016b1f581ae40087d2a818258bc813cd98",
+ "n_ops": 8,
+ "outcome": "accepted",
+ "ce_after": 0.46878577552224066
+}

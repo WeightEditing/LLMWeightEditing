@@ -1,0 +1,35 @@
+{
+ "round": 3,
+ "arch": "deepmlp",
+ "ce_before": 0.5980346838949018,
+ "prompt_sha256": "268d9f60388f4cd20d7078c8b1d9b28749e35266f1d650abf2d9c77a911d084e",
+ "prompt_chars": 39068,
+ "editor_model": "gpt-6.2-astra",
+ "editor_effort": "medium",
+ "wall_s": 12.729596624994883,
+ "attempts": 1,
+ "stop_reason": "completed",
+ "models": [
+  "gpt-6.2-astra"
+ ],
+ "usage": {
+  "input_tokens": 3,
+  "cache_read_input_tokens": 0,
+  "cache_creation_input_tokens": 21124,
+  "output_tokens": 582,
+  "thinking_tokens": 160
+ },
+ "cost_usd": 0.234544,
+ "tools": null,
+ "max_tool_calls": null,
+ "num_turns": 1,
+ "tool_calls": 0,
+ "ce_candidate": 0.5623125974421762,
+ "summary": "Reduce confidence in ambiguous comparisons and standalone negations. Use a separate negation unit to discount co-occurring praise while preserving the no-feature prior.",
+ "error": null,
+ "n_params_changed": 277,
+ "response_id": "resp_0a2091b9653e9b3d016b1f4af0a8ec87d194522103c2bdf99a",
+ "n_ops": 7,
+ "outcome": "accepted",
+ "ce_after": 0.5623125974421762
+}

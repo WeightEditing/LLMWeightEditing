@@ -1,0 +1,20 @@
+The largest errors include sentences where generic words such as “movie” carry more weight than explicit praise such as “crafted.” I’ll reduce that imbalance, shift the shared unknown-token embedding slightly toward neutral, and sharpen the logits modestly. The edits use vocabulary IDs throughout.
+
+```json
+{
+  "summary": "Strengthen explicit evaluative words along the learned polarity directions, damp selected contextual cues, and modestly increase logit contrast.",
+  "ops": [
+    {"op":"scale","tensor":"E","tokens":[1,2,13,26,31,32,36,39,43,48,51,54,65,136,157,159,185,204,389,475,562,612],"dim":"all","value":0.63},
+    {"op":"add","tensor":"E","tokens":640,"dim":1,"value":0.075},
+    {"op":"add","tensor":"E","tokens":[20,37,41,76,95,98,99,105,112,117,127,152,172,173,174,180,188,216,221,229,236,256,257,280,285,293,311,318,321,326,328,329,336,361,374,385,390,394,418,425,431,438,442,455,459,467,524,538,545,586,592,634],"dim":[0,2,4,7],"value":-0.24},
+    {"op":"add","tensor":"E","tokens":[20,37,41,76,95,98,99,105,112,117,127,152,172,173,174,180,188,216,221,229,236,256,257,280,285,293,311,318,321,326,328,329,336,361,374,385,390,394,418,425,431,438,442,455,459,467,524,538,545,586,592,634],"dim":[1,6],"value":0.28},
+    {"op":"add","tensor":"E","tokens":[8,92,93,107,120,129,154,161,175,200,261,283,314,330,373,384,415,427,525,526,553,609,633,639],"dim":[0,2,4],"value":-0.14},
+    {"op":"add","tensor":"E","tokens":[8,92,93,107,120,129,154,161,175,200,261,283,314,330,373,384,415,427,525,526,553,609,633,639],"dim":[1,6],"value":0.15},
+    {"op":"add","tensor":"E","tokens":[18,97,176,202,209,223,224,235,262,267,272,301,319,350,363,388,397,405,412,413,422,428,443,445,469,476,548,565,566,579,602,608,629],"dim":[0,2,4,7],"value":0.27},
+    {"op":"add","tensor":"E","tokens":[18,97,176,202,209,223,224,235,262,267,272,301,319,350,363,388,397,405,412,413,422,428,443,445,469,476,548,565,566,579,602,608,629],"dim":[1,6],"value":-0.24},
+    {"op":"add","tensor":"E","tokens":[38,195,233,242,245,246,250,291,368,383,400,410,448,496,618,631],"dim":[0,2,4],"value":0.12},
+    {"param":"W2","op":"scale","rows":"all","cols":"all","value":1.65},
+    {"param":"b2","op":"scale","idx":"all","value":1.65}
+  ]
+}
+```

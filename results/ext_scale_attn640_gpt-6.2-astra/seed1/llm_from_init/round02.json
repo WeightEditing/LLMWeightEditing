@@ -1,0 +1,35 @@
+{
+ "round": 2,
+ "arch": "attn640",
+ "ce_before": 0.6916501015506686,
+ "prompt_sha256": "71d430ba34109bb8a28745919498698cd0d6db03c322bdb3ddc2adb082bfbd49",
+ "prompt_chars": 53192,
+ "editor_model": "gpt-6.2-astra",
+ "editor_effort": "medium",
+ "wall_s": 21.93254700000398,
+ "attempts": 1,
+ "stop_reason": "completed",
+ "models": [
+  "gpt-6.2-astra"
+ ],
+ "usage": {
+  "input_tokens": 3,
+  "cache_read_input_tokens": 0,
+  "cache_creation_input_tokens": 27918,
+  "output_tokens": 1388,
+  "thinking_tokens": 178
+ },
+ "cost_usd": 0.334724,
+ "tools": null,
+ "max_tool_calls": null,
+ "num_turns": 1,
+ "tool_calls": 0,
+ "ce_candidate": 0.5449486860884214,
+ "summary": "Encode graded positive and negative lexical evidence in separate channels, pool it by cue strength, and use a slight negative default.",
+ "error": null,
+ "n_params_changed": 5530,
+ "response_id": "resp_081ec26bbf0a1fc3016b1f4c5360a087d1b973084deb370d2d",
+ "n_ops": 24,
+ "outcome": "accepted",
+ "ce_after": 0.5449486860884214
+}

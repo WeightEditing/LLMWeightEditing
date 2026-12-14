@@ -1,0 +1,35 @@
+I’ll use separate channels for praise and criticism. Attention will weight tokens by the strength of either cue, so neutral words dilute a clear judgment less than they would under mean pooling. Unknown words stay neutral, with only a slight negative bias when there is no evidence.
+
+```json
+{
+  "summary": "Initialize a graded movie-review sentiment lexicon and wire attention to emphasize stronger evaluative words. Give ambiguous cues weaker weights than explicit judgments.",
+  "ops": [
+    {"param":"E","op":"set","rows":"all","cols":"all","value":0},
+    {"param":"pos_emb","op":"set","rows":"all","cols":"all","value":0},
+    {"param":"pos_emb","op":"set","rows":"all","cols":7,"value":1},
+    {"param":"W_Q","op":"set","rows":"all","cols":"all","value":0},
+    {"param":"W_K","op":"set","rows":"all","cols":"all","value":0},
+    {"param":"W_V","op":"set","rows":"all","cols":"all","value":0},
+    {"param":"W_Q","op":"set","rows":0,"cols":7,"value":3.4},
+    {"param":"W_K","op":"set","rows":0,"cols":[0,1],"value":1},
+    {"param":"W_V","op":"set","rows":0,"cols":0,"value":1},
+    {"param":"W_V","op":"set","rows":1,"cols":1,"value":1},
+    {"param":"W2","op":"set","rows":"all","cols":"all","value":0},
+    {"param":"W2","op":"set","rows":1,"cols":0,"value":1.65},
+    {"param":"W2","op":"set","rows":0,"cols":1,"value":1.65},
+    {"param":"b2","op":"set","idx":"all","value":[0.18,0]},
+    {"op":"set","tensor":"E","tokens":["masterpiece","extraordinary","splendid","gem","delightful","terrific","wonderful","excellent","brilliant","hilarious","intoxicating","gorgeous","fascinating","beautifully","refreshing"],"dim":0,"value":2.35},
+    {"op":"set","tensor":"E","tokens":["great","best","compelling","entertaining","smart","intelligent","clever","enjoyable","beautiful","engaging","powerful","touching","thoughtful","impressive","satisfying","charming","heartfelt","endearing","winning","remarkable","perfect","affecting","exciting","memorable","appealing"],"dim":0,"value":1.95},
+    {"op":"set","tensor":"E","tokens":["fun","funny","sweet","works","amusing","solid","worth","moving","welcome","sophisticated","intriguing","honest","pleasure","rich","warm","enjoy","fine","perfectly","crafted","genuine","strong","beauty","subtle"],"dim":0,"value":1.55},
+    {"op":"set","tensor":"E","tokens":["good","original","charm","wit","rare","interesting","complex","classic","surprising","gentle","important","colorful","sexy","believable","humanity","master","nice","thanks","passion","intelligence"],"dim":0,"value":1.24},
+    {"op":"set","tensor":"E","tokens":["love","heart","laughs","humor","entertainment","emotional","surprisingly","energy","spirit","soul","vision","poetry","imagination","portrait","cool","ambitious","quirky","appeal","suspense","power","manages","watchable","laugh","special","surprises"],"dim":0,"value":0.86},
+    {"op":"set","tensor":"E","tokens":["life","performances","performance","cinema","cinematic","human","offers","visual","storytelling","art","cinematography","visually","experience","romantic","documentary","debut","gives","true","tale","right","ride","deeply","eyes","brings","finds","plenty","touch","emotions","talent","chemistry","comic","filmmaking"],"dim":0,"value":0.5},
+    {"op":"set","tensor":"E","tokens":["worst","dull","boring","unfunny","amateurish","bland","devoid","laughable","forgettable","listless","pretentious","mess","fails","annoying","contrived","lacks"],"dim":1,"value":2.4},
+    {"op":"set","tensor":"E","tokens":["bad","tired","predictable","lack","lacking","derivative","flat","shallow","generic","cliches","clichés","dumb","suffers","nowhere","manipulative","drag","holes"],"dim":1,"value":2.05},
+    {"op":"set","tensor":"E","tokens":["nothing","barely","hardly","neither","silly","endless","cheap","formula","uneven","wrong","problem","flaws","loses","none","obvious"],"dim":1,"value":1.6},
+    {"op":"set","tensor":"E","tokens":["n't","not","no","never","nor","rarely","tries","attempt","attempts","slow","trouble","instead","falls","minutes","bag","dead","loud","forgotten","heavy"],"dim":1,"value":1.28},
+    {"op":"set","tensor":"E","tokens":["better","trying","long","half","premise","hours","hour","title","tv","lost","nobody","material","exercise","cold","familiar","sequel","remake","melodrama","sentimental","low","needs","effort","video","occasionally","impossible","damned","usual","franchise"],"dim":1,"value":0.87},
+    {"op":"set","tensor":"E","tokens":["just","little","like","watching","plot","script","thing","probably","maybe","actors","ideas","idea","jokes","gags","stuff","hard","fall","needs","sort","big","somewhat","flick","eventually","credits","more","hollywood"],"dim":1,"value":0.4}
+  ]
+}
+```

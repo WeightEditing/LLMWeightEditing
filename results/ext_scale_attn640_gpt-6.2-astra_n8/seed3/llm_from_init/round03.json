@@ -1,0 +1,35 @@
+{
+ "round": 3,
+ "arch": "attn640",
+ "ce_before": 0.540793226423141,
+ "prompt_sha256": "da4aa9f60df98516fad4ff8b2ef4a4f8fbf5c9f32e273b673032f0a9ccc7a882",
+ "prompt_chars": 53099,
+ "editor_model": "gpt-6.2-astra",
+ "editor_effort": "medium",
+ "wall_s": 37.07025037499261,
+ "attempts": 1,
+ "stop_reason": "completed",
+ "models": [
+  "gpt-6.2-astra"
+ ],
+ "usage": {
+  "input_tokens": 3,
+  "cache_read_input_tokens": 0,
+  "cache_creation_input_tokens": 28542,
+  "output_tokens": 1696,
+  "thinking_tokens": 724
+ },
+ "cost_usd": 0.353284,
+ "tools": null,
+ "max_tool_calls": null,
+ "num_turns": 1,
+ "tool_calls": 0,
+ "ce_candidate": 0.5078328711742923,
+ "summary": "Temper ambiguous cues and split attended praise into unconditional and negation-sensitive components. Give later judgments slightly more attention and reduce dilution by unknown tokens.",
+ "error": null,
+ "n_params_changed": 102,
+ "response_id": "resp_029c07c957e29526016b1f4d37623887d183a490877f1f4552",
+ "n_ops": 27,
+ "outcome": "accepted",
+ "ce_after": 0.5078328711742923
+}

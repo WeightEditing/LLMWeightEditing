@@ -1,0 +1,35 @@
+{
+ "round": 1,
+ "arch": "attn640",
+ "ce_before": 0.5353036954346964,
+ "prompt_sha256": "497e92df86189041a84c62e4e8ca48118d25f644510c95e48911487e3c3164a3",
+ "prompt_chars": 53695,
+ "editor_model": "gpt-6.2-astra",
+ "editor_effort": "medium",
+ "wall_s": 12.88342820899561,
+ "attempts": 1,
+ "stop_reason": "completed",
+ "models": [
+  "gpt-6.2-astra"
+ ],
+ "usage": {
+  "input_tokens": 3,
+  "cache_read_input_tokens": 0,
+  "cache_creation_input_tokens": 28033,
+  "output_tokens": 878,
+  "thinking_tokens": 64
+ },
+ "cost_usd": 0.315474,
+ "tools": null,
+ "max_tool_calls": null,
+ "num_turns": 1,
+ "tool_calls": 0,
+ "ce_candidate": 0.43068306769217896,
+ "summary": "Strengthen explicit sentiment words along the learned polarity direction, reduce reliance on ambiguous words, and increase logit contrast.",
+ "error": null,
+ "n_params_changed": 902,
+ "response_id": "resp_034b5164bbce4319016b1f4ce6361c87d19be68e430ec206c3",
+ "n_ops": 11,
+ "outcome": "accepted",
+ "ce_after": 0.43068306769217896
+}

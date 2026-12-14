@@ -1,0 +1,35 @@
+{
+ "round": 3,
+ "arch": "deepmlp",
+ "ce_before": 0.5549137473164198,
+ "prompt_sha256": "a1feea07eeb7affb2bd63375ca417e004fd0b124b4e423a98471c5fc284a9800",
+ "prompt_chars": 38695,
+ "editor_model": "gpt-6.2-astra",
+ "editor_effort": "medium",
+ "wall_s": 9.238224166008877,
+ "attempts": 1,
+ "stop_reason": "completed",
+ "models": [
+  "gpt-6.2-astra"
+ ],
+ "usage": {
+  "input_tokens": 3,
+  "cache_read_input_tokens": 0,
+  "cache_creation_input_tokens": 21132,
+  "output_tokens": 510,
+  "thinking_tokens": 64
+ },
+ "cost_usd": 0.231744,
+ "tools": null,
+ "max_tool_calls": null,
+ "num_turns": 1,
+ "tool_calls": 0,
+ "ce_candidate": 0.5394141273424764,
+ "summary": "Reduce standalone penalties for negation and weak criticism while retaining stronger suppression of negated praise. Temper ambiguous praise and give comparative reservations slightly more weight.",
+ "error": null,
+ "n_params_changed": 30,
+ "response_id": "resp_00e40d67ce98e4c8016b20411263f087d280a402755118b7b6",
+ "n_ops": 7,
+ "outcome": "accepted",
+ "ce_after": 0.5394141273424764
+}

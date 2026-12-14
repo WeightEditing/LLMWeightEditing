@@ -1,0 +1,31 @@
+Several high-loss reviews change direction after an early cue. I’ll give later tokens modestly more attention, soften ambiguous cues such as “best” and “never,” and use a spare ReLU channel to distinguish a lone negation from one accompanied by praise.
+
+```json
+{
+  "summary": "Weight later cues more heavily and temper ambiguous lexical scores. Add a gated negative contribution when negation and positive evidence occur together.",
+  "ops": [
+    {"op":"set","tensor":"E","tokens":"best","dim":0,"value":0.9},
+    {"op":"set","tensor":"E","tokens":"never","dim":1,"value":0.44},
+    {"op":"set","tensor":"E","tokens":["not","n't"],"dim":1,"value":0.7},
+    {"op":"set","tensor":"E","tokens":"no","dim":1,"value":0.83},
+    {"op":"set","tensor":"E","tokens":["not","n't","no","never","without","lacks","lack","hardly","barely","neither","devoid"],"dim":3,"value":1},
+    {"param":"W_V","op":"set","rows":3,"cols":[0,3],"value":[[1.7,1.4]]},
+    {"param":"b1","op":"set","idx":3,"value":-0.55},
+    {"param":"W2","op":"set","rows":0,"cols":3,"value":1.25},
+    {"param":"W_V","op":"set","rows":4,"cols":0,"value":1.7},
+    {"param":"b1","op":"set","idx":4,"value":-0.55},
+    {"param":"W2","op":"set","rows":1,"cols":4,"value":1.25},
+    {"param":"W_K","op":"set","rows":0,"cols":5,"value":1},
+    {"param":"pos_emb","op":"set","rows":"all","cols":5,"value":[[0],[0.1],[0.2],[0.3],[0.4],[0.5],[0.6],[0.7],[0.8],[0.9],[1],[1.08],[1.16],[1.24],[1.32],[1.4],[1.48],[1.56],[1.64],[1.72],[1.8],[1.88],[1.96],[2.04]]},
+    {"op":"set","tensor":"E","tokens":"just","dim":1,"value":0.32},
+    {"op":"set","tensor":"E","tokens":["welcome","study"],"dim":0,"value":0.26},
+    {"op":"set","tensor":"E","tokens":["love","interesting"],"dim":0,"value":0.54},
+    {"op":"set","tensor":"E","tokens":"half","dim":1,"value":0.82},
+    {"op":"set","tensor":"E","tokens":"slow","dim":1,"value":0.56},
+    {"op":"set","tensor":"E","tokens":"tv","dim":1,"value":0.8},
+    {"op":"set","tensor":"E","tokens":["right","job","promise","special","truly","thoroughly","reveals","scary","epic","emotionally","festival","edge","moviemaking"],"dim":0,"value":0.4},
+    {"op":"set","tensor":"E","tokens":["children","remains","family","gives","told","work","world","music","humanity","relationships","eyes","lives","eye","tradition"],"dim":0,"value":0.28},
+    {"op":"set","tensor":"E","tokens":["maybe","target","episode","gags","jokes","stuff","need","version","crowd","seems"],"dim":1,"value":0.36}
+  ]
+}
+```

@@ -1,0 +1,17 @@
+“Best” and “year” produce confident positive predictions even with little corroborating evidence. I’ll keep their learned direction but reduce their magnitude, shrink several context-dependent cues, and strengthen clearer review language such as “boring,” “lacks,” and “excellent.” Editing only input columns leaves predictions on featureless sentences unchanged.
+
+```json
+{
+  "summary": "Reduce confidence from ambiguous descriptors and topic words while strengthening explicit praise and criticism.",
+  "ops": [
+    {"param":"W1","op":"scale","rows":"all","cols":["best","year"],"value":0.49},
+    {"param":"W1","op":"scale","rows":"all","cols":["performance","love","study","beautifully","plot","characters","like","director","likely","movie","things","psychological","dialogue","heart"],"value":0.68},
+    {"param":"W1","op":"scale","rows":"all","cols":["look","come","comes","big","people","world","audience","audiences","years","set","idea","classic","familiar","music","filmmaker","viewers","american","children","ways","title","actually"],"value":0.73},
+    {"param":"W1","op":"add","rows":[0,2,4,5,7,8,9,10,11,12,14,15],"cols":["despite","wit","emotional","visual","classic","surprisingly"],"value":0.048},
+    {"param":"W1","op":"add","rows":[0,2,4,5,7,8,9,10,11,12,14,15],"cols":["excellent","engaging","clever","sweet","charm"],"value":0.092},
+    {"param":"W1","op":"add","rows":[1,3,6,13],"cols":["bad","worst","boring","dull","lacks","lack","tired","cliches","nowhere","barely","hardly"],"value":0.32},
+    {"param":"W1","op":"add","rows":[0,2,4,5,7,8,9,10,11,12,14,15],"cols":["boring","dull","lacks","cliches","barely","worst","tired"],"value":-0.09},
+    {"param":"W1","op":"add","rows":[1,3,6,13],"cols":["silly","nothing","neither","none","instead","minutes","without"],"value":0.105}
+  ]
+}
+```

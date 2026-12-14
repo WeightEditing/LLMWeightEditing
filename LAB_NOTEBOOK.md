@@ -279,3 +279,90 @@ protocol was frozen in `protocol.json` before any test-set access. Main study: s
 - **Polished report & minor figure fixes:** Merged and finalized `REPORT_POLISHED.md` (clean Unicode math, valid split JSON patch snippets, 10-column Table 4a, `Zero-L2` / `Num -> LLM` reconciliations, and Goldfish style enforcement) and regenerated `figures/ext_optimizers.png` and `figures/ext_attn_tensor_asymmetry.png` via `scripts/plot_extensions.py --only optimizers asymmetry`.
 - **PDF export & verification:** Exported `pdf/REPORT_POLISHED.pdf` (23 pages, `7,076,744` bytes via `scripts/export_report_pdf.py`) with passing Goldfish regex and JSON validation checks.
 
+## 2026-12-13 — GPT-6.2 Astra replication setup for R3 and R4
+
+The [launcher](scripts/run_astra.py) pairs `deepmlp` and `attn640` with the original Gemini seeds 0–4. It copies the archived initial and AdamW checkpoints to `results/ext_scale_<arch>_gpt-6.2-astra/` and checks every first prompt against the corresponding Gemini prompt. This avoids small differences in the local PyTorch initialization and AdamW replay. The editor uses `gpt-6.2-astra` with medium reasoning effort and no tools. Each seed gets three rounds from initialization and two after AdamW, for 50 rounds in all.
+
+From the repo root, run `caffeinate -i .venv/bin/python scripts/run_astra.py` on macOS and enter the OpenAI key at the hidden prompt. Repeat the command to resume. Use `--prepare` to stage and check the inputs offline. The local environment uses Python 3.12.12 and PyTorch 2.14.1.
+
+The [analysis](scripts/analyze_astra.py) uses each retained edit from initialization for LLM only and as the starting point for 1,000 steps of fresh AdamW. Compare all three conditions at $K=2$. Only LLM only and LLM → Num reach $K=3$. Each architecture gets `summary.csv` and `summary_with_test.json`, including exploratory test scores. No separate Num only condition is run.
+
+**Offline verification** used archived Gemini answers in a temporary directory. All 50 prompts, patch outcomes and retained parameter arrays matched. Local training reproduced all 30 matched $K=2$ dev accuracies. Four of 240 accuracy comparisons across all splits and budgets differed by one to three predictions on `deepmlp`. This verifies the setup and provides no Astra performance measurements.
+
+## 2026-12-13 — Completed Astra runs
+
+All 50 requests returned `gpt-6.2-astra` on the first attempt. R3 had 22 accepted and 3 invalid proposals. R4 had 19 accepted and 6 invalid proposals. All nine invalid proposals referenced missing vocabulary entries and consumed a round. No valid proposal was rejected. [Replay](logs/astra_r3_r4_checks.json) matched all stored prompts, patch decisions, feedback losses and retained weights. The [standard token rates](https://developers.openai.com/api/docs/models/gpt-6.2-astra) give an estimated USD 6.02 for R3 and USD 8.26 for R4.
+
+Accuracy in percent, mean ± sample SD across seeds 0–4. Test scores are exploratory. At $K=2$ all three conditions get the same edit budget.
+
+| Condition | R3 dev | R3 test* | R4 dev | R4 test* |
+| --- | ---: | ---: | ---: | ---: |
+| LLM only | 67.50 ± 0.75 | 66.74 ± 0.73 | 71.15 ± 0.80 | 70.21 ± 0.74 |
+| LLM → Num | 68.00 ± 0.49 | 65.62 ± 0.45 | 70.99 ± 0.88 | 70.15 ± 0.56 |
+| Num → LLM | 67.45 ± 1.01 | 65.55 ± 0.37 | 69.95 ± 0.50 | 69.65 ± 0.53 |
+
+The [R3](results/ext_scale_deepmlp_gpt-6.2-astra/summary.csv) and [R4](results/ext_scale_attn640_gpt-6.2-astra/summary.csv) tables include the additional third initialization edit. The [paired comparison](logs/astra_r3_r4_comparison.csv) uses the same five seeds from Gemini's archived `ext_trajectories/summary.json`. The small local replay differences above apply to comparisons with archived training scores.
+
+The [run log](logs/astra_r3_r4.log) and [JSONL](logs/astra_r3_r4.jsonl) were reconstructed from saved files using UTC modification times, including rounds completed before logging began. For each JSONL round, append `_prompt.txt`, `_response.txt`, `_params.npz` or `.json` to its `base` path. Only valid patches have a separate `_patch.json`. The full raw text of invalid proposals is in the response files. Use `.venv/bin/python scripts/astra_log.py --five` to rebuild the five-seed logs.
+
+## 2026-12-13 — Astra extension to all eight Gemini seeds
+
+Gemini has three initialization edits and two post-training edits for each of seeds 0–7 on both architectures. The [launcher](scripts/run_astra.py) now copies the original five Astra seeds into separate `_n8` folders and schedules only the 30 additional rounds for seeds 5–7. Run this command from the repository root to start or resume.
+
+```sh
+caffeinate -i .venv/bin/python -u scripts/run_astra.py 2>&1 | tee -a logs/astra_r3_r4_n8_terminal.log
+```
+
+The [event log](logs/astra_r3_r4_n8.log) and [JSONL](logs/astra_r3_r4_n8.jsonl) cover all eight seeds, including the original 50 rounds. Check the final count for completion. The launcher writes a new paired comparison CSV after both architectures have finished scoring. The dry run verified all 32 starting prompts and the copied five-seed records.
+
+## 2026-12-14 — Eight-seed Astra results
+
+The [extension terminal log](logs/astra_r3_r4_n8_terminal.log) records a connection reset during the TLS handshake for R3 seed 7 after 60 completed rounds. The resumed run skipped all 60 and completed the remaining 20. [Verification](logs/astra_r3_r4_n8_checks.json) confirmed 80 distinct response IDs, all retained weights and feedback losses, and unchanged seeds 0–4. R3 had 36 accepted and 4 invalid proposals. R4 had 32 accepted and 8 invalid proposals. All 12 invalid proposals consumed their rounds. Estimated API cost was USD 8.46 for seeds 5–7 and USD 22.74 across all seeds.
+
+Accuracy in percent, mean ± sample SD across seeds 0–7 at $K=2$. Test scores are exploratory.
+
+| Condition | R3 dev | R3 test* | R4 dev | R4 test* |
+| --- | ---: | ---: | ---: | ---: |
+| LLM only | 67.32 ± 0.64 | 66.69 ± 0.64 | 70.91 ± 0.81 | 69.96 ± 0.72 |
+| LLM → Num | 67.95 ± 0.42 | 65.66 ± 0.36 | 70.90 ± 0.77 | 70.06 ± 0.79 |
+| Num → LLM | 67.14 ± 0.99 | 65.30 ± 0.74 | 69.71 ± 0.64 | 69.62 ± 0.45 |
+
+The [paired comparison](logs/astra_r3_r4_n8_comparison.csv) includes individual seed accuracies for both editors and the paired differences in percentage points. The [R3](results/ext_scale_deepmlp_gpt-6.2-astra_n8/summary.csv) and [R4](results/ext_scale_attn640_gpt-6.2-astra_n8/summary.csv) summaries also include macro-F1, cross-entropy and the third initialization edit.
+
+
+## 2026-12-14 — Final report and offline analyses
+
+[REPORT.md](REPORT.md) is the manuscript source. [The typeset PDF](pdf/REPORT.pdf) has eight main pages, including Contributions, followed by one page of references. The authors follow the proposal. Individual roles are based on the available project record and need author confirmation.
+
+The original frozen endpoint remains R2 Claude at ten rounds. The seven two-round comparisons are exploratory. A positive order effect in the paper is the proposal’s difference with its sign reversed. The eight-seed Astra directories include seeds 0–4 once. No live editor requests were made in this analysis.
+
+To reproduce from the saved trajectories, run these commands from the repository root with the project environment. The current build uses Python 3.12, PyTorch 2.14.1, NumPy 2.4.2, SciPy 1.17.0, pandas 3.0.0, scikit-learn 1.8.0, Matplotlib 3.10.8, pypdf, Pandoc and pdfLaTeX. The NeurIPS 2024 style file in `paper/` is the copy used for the project proposal.
+
+```sh
+.venv/bin/python scripts/report_analysis.py
+.venv/bin/python scripts/report_diagnostics.py
+.venv/bin/python scripts/report_lexical.py
+.venv/bin/python scripts/report_retrain.py
+.venv/bin/python scripts/report_hypotheses.py
+.venv/bin/python scripts/report_crossed.py
+.venv/bin/python scripts/report_inference.py
+.venv/bin/python scripts/plot_report.py
+.venv/bin/python tests/test_report.py
+.venv/bin/python tests/test_report_inference.py
+.venv/bin/python scripts/build_report.py --zip ../outputs/weight_editing_report_latex.zip
+```
+
+- [Paired statistics](results/report_analysis/contrasts.csv) use exact two-sided sign flips and Holm correction for the seven development order comparisons. [Crossed bootstrap](results/report_analysis/bootstrap.csv) resamples seed IDs and test sentence IDs independently, sharing the draws across methods. The frozen order effect was +1.03 pp, with a 95% crossed percentile interval of [−0.04, 2.10].
+- [Replay audit](results/report_analysis/replay.csv) found three one-prediction count differences in 870 checks. Gemini R3 seed 3 at two rounds lost one correct test prediction in replay. Seed 1 at three rounds gained one on each split. The paper retains archived final scores. Separately, the original `test_option_b.py` requires byte equality with a pilot MLP after AdamW. Seed 100 differed by at most 4.47 × 10⁻⁸ per weight with zero label changes on the pool, development or test split. No tolerance or checkpoint was changed.
+- [Edit outcomes](results/report_diagnostics/edits.csv), [paired corrections](results/report_diagnostics/post.csv), [R4 uniform attention](results/report_diagnostics/r4_attention.csv) and [changes to tensors](results/report_diagnostics/r4_tensors.csv) use the first two editing rounds. Counts of corrections refer to predictions summed over seeds.
+- [Lexical analysis](results/report_lexical/summary.csv) covers 2,250 fixed feature permutations, with [225 paired AdamW continuations](results/report_lexical/retrained.csv). The first five of the 50 permutations per checkpoint are used for retraining. The [R1 polarity probe](results/report_lexical/linear_correlations.csv) compares weight contrasts with log document-frequency ratios outside the feedback subset. For 101 features absent from feedback, mean Spearman correlation rose from −0.046 to 0.655 after two edits.
+
+
+## 2026-12-14 — Statistical follow-up
+
+The [significance supplement](SIGNIFICANCE.md) distinguishes the original five-seed test, seven exploratory two-round comparisons and post hoc averages. All computations used existing weights and labels with no editor requests. The command list above now includes the follow-up. With verified correctness matrices already present, `scripts/report_crossed.py --reuse` skips reconstruction.
+
+- Increasing the crossed bootstrap to 50,000 draws gave [−0.08, 2.13] pp for the original Claude test order difference (+1.03 pp). This supersedes the 10,000-draw bounds above. Separate analyses of seeds and sentences can look more conclusive because they condition on the other factor.
+- Of 500 correct-count checks for the new inference subset, 499 matched. One correct prediction differed in Gemini R3 Test† at two rounds, as in the earlier audit. No archived measurements were overwritten.
+- The seven-row mean was +1.63 pp on development and +1.26 pp on Test†. The paired block sign test gave an adjusted p-value of 0.0264 within 27 exploratory aggregate tests and 0.0879 when including 63 individual tests. No single development order test survived Holm correction across seven settings.
+- The seed-level primary analysis is unchanged. With eight or fewer nonzero pairs the smallest attainable two-sided p-value cannot clear the first Holm threshold of 0.05/7. We did not change the direction or threshold after seeing the outcomes.

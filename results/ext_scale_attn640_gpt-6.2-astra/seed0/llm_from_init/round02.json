@@ -1,0 +1,35 @@
+{
+ "round": 2,
+ "arch": "attn640",
+ "ce_before": 0.7246031477206248,
+ "prompt_sha256": "8c70726a167b9ae621055605ea6e94bc4d3371c0200850ec26c2f41865208b4a",
+ "prompt_chars": 56139,
+ "editor_model": "gpt-6.2-astra",
+ "editor_effort": "medium",
+ "wall_s": 18.59269358299207,
+ "attempts": 1,
+ "stop_reason": "completed",
+ "models": [
+  "gpt-6.2-astra"
+ ],
+ "usage": {
+  "input_tokens": 3,
+  "cache_read_input_tokens": 0,
+  "cache_creation_input_tokens": 28663,
+  "output_tokens": 1335,
+  "thinking_tokens": 71
+ },
+ "cost_usd": 0.340054,
+ "tools": null,
+ "max_tool_calls": null,
+ "num_turns": 1,
+ "tool_calls": 0,
+ "ce_candidate": 0.5609750526063055,
+ "summary": "Replace random features with graded lexical evidence and pool it with attention keyed to sentiment strength. Keep the no-evidence prediction close to even.",
+ "error": null,
+ "n_params_changed": 5530,
+ "response_id": "resp_02ccc3b27ed326c7016b1f4bed8f9887d1816cece9aba428ce",
+ "n_ops": 25,
+ "outcome": "accepted",
+ "ce_after": 0.5609750526063055
+}

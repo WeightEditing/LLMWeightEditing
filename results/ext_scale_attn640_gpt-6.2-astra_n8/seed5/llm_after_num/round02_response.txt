@@ -1,0 +1,18 @@
+The strongest mistakes often have an unknown sentiment word and a known topic word, such as “disappointments” and “year.” I’d reduce the influence of those topic words rather than assign a polarity to `[UNK]`, strengthen underweighted evaluative words, and modestly sharpen the logits.
+
+```json
+{
+  "summary": "Reduce topic-word influence, strengthen lexical sentiment cues, and modestly sharpen both class logits.",
+  "ops": [
+    {"op":"scale","tensor":"E","tokens":["study","year","life","performance","movies","films","plot","characters","young","people","character","music","children","history","sex","crime","mood","culture","camera","summer","moment","scene","american","years"],"dim":"all","value":0.62},
+    {"op":"scale","tensor":"E","tokens":["film","movie","love","best","seen","man","theater","nearly","final","likely","pretty","really"],"dim":"all","value":0.82},
+    {"op":"add","tensor":"E","tokens":["despite","spectacle","wit","emotional","emotionally","suspense","visually","humor","master","intelligence","humanity","energy","imagination","poetry","surprises","laugh","appeal","chemistry"],"dim":[0,6],"value":0.17},
+    {"op":"add","tensor":"E","tokens":["intriguing","excellent","terrific","enjoy","perfect","pleasure","memorable","refreshing","heartfelt","affecting","delightful","remarkable","exciting","genuine","winning","crafted","engaging","amusing","impressive","charming","wonderful","masterpiece"],"dim":[0,6],"value":0.23},
+    {"op":"add","tensor":"E","tokens":["good","funny","great","sweet","charm","nice","believable","strong","subtle","fine","interesting","enjoyable","important","beautiful","brilliant"],"dim":[0,6],"value":0.12},
+    {"op":"add","tensor":"E","tokens":["wrong","formula","loses","trouble","falls","problem","slow","loud","attempt","attempts","odd","half","promise","crowd","rarely"],"dim":[1,3,7],"value":0.14},
+    {"op":"add","tensor":"E","tokens":["dumb","drag","uneven","fails","suffers","lacks","lack","forgettable","derivative","cliches","clichés","bland","amateurish","listless","pretentious","unfunny","generic","contrived","boring","worst","devoid"],"dim":[1,3,7],"value":0.19},
+    {"param":"W2","op":"scale","rows":"all","cols":"all","value":1.27},
+    {"param":"b2","op":"scale","idx":"all","value":1.27}
+  ]
+}
+```

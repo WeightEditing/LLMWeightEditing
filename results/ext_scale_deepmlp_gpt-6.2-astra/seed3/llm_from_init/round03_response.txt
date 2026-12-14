@@ -1,0 +1,20 @@
+The largest losses come from ambiguous praise such as “best,” especially when several positive cues stack. I’ll reduce those weights and taper large positive logits rather than weakening every praise word. I’ll also make bare negation less negative while preserving its ability to suppress praise.
+
+```json
+{
+  "summary": "Temper ambiguous lexical cues and taper unusually strong positive evidence. Reduce the standalone penalty for negation, especially for “never,” while retaining contextual suppression of praise.",
+  "ops": [
+    {"param":"W1","op":"set","rows":0,"cols":[17,180,248,141,167,55,21,67],"value":[[1.55,2.65,0.45,0.4,0.55,0.3,1.05,0.7]]},
+    {"param":"W1","op":"set","rows":1,"cols":[9,77,195,157,37,202],"value":[[0.55,0.2,0.25,0.6,0.8,1.2]]},
+    {"param":"W1","op":"set","rows":2,"cols":[15,57],"value":[[0.55,0.3]]},
+    {"param":"W3","op":"set","rows":0,"cols":2,"value":0.62},
+    {"param":"W2","op":"set","rows":0,"cols":2,"value":-1.5},
+    {"param":"W2","op":"set","rows":3,"cols":"all","value":0},
+    {"param":"W2","op":"set","rows":3,"cols":[0,1,2],"value":[[1,-1,-2]]},
+    {"param":"b2","op":"set","idx":3,"value":-2.15},
+    {"param":"W3","op":"set","rows":0,"cols":3,"value":0.65},
+    {"param":"W1","op":"add","rows":1,"cols":[231,232,250,253,254],"value":0.65},
+    {"param":"W1","op":"add","rows":0,"cols":[63,99,107,128,205,209,238],"value":0.3}
+  ]
+}
+```

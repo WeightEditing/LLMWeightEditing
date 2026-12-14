@@ -1,0 +1,36 @@
+I’ll use d0 for praise and d1 for criticism, with larger values for less ambiguous words. Attention will favor stronger cues so that unknown tokens dilute them less, while the residual path still counts supporting evidence.
+
+```json
+{
+  "summary": "Initialize graded positive and negative lexical features, pool them with salience-weighted attention, and compare their strengths in the output logits.",
+  "ops": [
+    {"op":"set","tensor":"E","tokens":"all","dim":"all","value":0},
+    {"op":"set","param":"pos_emb","rows":"all","cols":"all","value":0},
+    {"op":"set","param":"pos_emb","rows":"all","cols":7,"value":1},
+    {"op":"set","param":"W_Q","rows":"all","cols":"all","value":0},
+    {"op":"set","param":"W_Q","rows":0,"cols":7,"value":2.828},
+    {"op":"set","param":"W_K","rows":"all","cols":"all","value":0},
+    {"op":"set","param":"W_K","rows":0,"cols":[0,1],"value":1.4},
+    {"op":"set","param":"W_V","rows":"all","cols":"all","value":0},
+    {"op":"set","param":"W_V","rows":0,"cols":0,"value":1},
+    {"op":"set","param":"W_V","rows":1,"cols":1,"value":1},
+    {"op":"set","param":"W2","rows":"all","cols":"all","value":0},
+    {"op":"set","param":"W2","rows":0,"cols":1,"value":1.65},
+    {"op":"set","param":"W2","rows":1,"cols":0,"value":1.65},
+    {"op":"set","param":"b2","idx":"all","value":[0.11,0]},
+    {"op":"set","tensor":"E","tokens":["best","great","compelling","fascinating","intelligent","beautiful","beautifully","engaging","powerful","excellent","hilarious","touching","enjoyable","thoughtful","brilliant","gorgeous","remarkable","terrific","impressive","refreshing","wonderful","delightful","gem","intoxicating","splendid","endearing","extraordinary","masterpiece"],"dim":0,"value":2},
+    {"op":"set","tensor":"E","tokens":["fun","entertaining","sweet","smart","clever","solid","worth","amusing","moving","welcome","fine","sophisticated","honest","intriguing","memorable","perfect","pleasure","rich","exciting","perfectly","satisfying","warm","appealing","beauty","charming","crafted","heartfelt","winning","affecting","genuine","charm"],"dim":0,"value":1.65},
+    {"op":"set","tensor":"E","tokens":["good","funny","works","original","rare","wit","enjoy","passion","surprising","cool","important","gentle","colorful","strong","subtle","believable","humanity","master","nice"],"dim":0,"value":1.3},
+    {"op":"set","tensor":"E","tokens":["love","humor","heart","special","interesting","human","emotional","laughs","manages","classic","power","surprisingly","complex","portrait","suspense","thanks","energy","laugh","appeal","chemistry","poetry","sexy","spirit","ambitious","intelligence","imagination","vision","soul"],"dim":0,"value":0.95},
+    {"op":"set","tensor":"E","tokens":["performances","performance","life","romantic","cinema","documentary","history","offers","true","storytelling","entertainment","debut","proves","quirky","art","visually","experience","overcome","surprises","cinematography","dream","epic","plenty","watchable","finds","brings","right","young","artist","fully","visual","tale","feeling","emotions","comic","adventure"],"dim":0,"value":0.63},
+    {"op":"set","tensor":"E","tokens":["film","makes","drama","cast","world","music","filmmaking","study","style","images","writer-director","animation","cinematic","culture","historical","themes","ride","especially","date","directorial","edge","eye","moviemaking","truly","stories","relationships","touch","reveals","light","family","new","sense","high","job","filled","romance","modern","old-fashioned","social"],"dim":0,"value":0.32},
+    {"op":"set","tensor":"E","tokens":["dull","worst","boring","mess","derivative","contrived","fails","pretentious","shallow","unfunny","amateurish","bland","devoid","dumb","laughable","annoying","forgettable","listless","lacks"],"dim":1,"value":2.2},
+    {"op":"set","tensor":"E","tokens":["bad","nothing","lack","tired","barely","nowhere","flat","predictable","lacking","suffers","manipulative","generic","drag","cheap","cliches","clichés","loses"],"dim":1,"value":1.85},
+    {"op":"set","tensor":"E","tokens":["n't","not","no","tries","instead","neither","none","nor","hardly","wrong","formula","obvious","uneven","endless","problem","holes"],"dim":1,"value":1.5},
+    {"op":"set","tensor":"E","tokens":["never","minutes","trying","silly","attempt","attempts","falls","slow","trouble","exercise","loud","hours","hour","needs","heavy","rarely","nobody"],"dim":1,"value":1.12},
+    {"op":"set","tensor":"E","tokens":["long","script","hard","better","lost","premise","video","tv","sequel","flaws","usual","cold","melodrama","jokes","instead","occasionally","remake","dead","forgotten","half","familiar","want","wants","need","low","credits","episode","logic","impossible"],"dim":1,"value":0.72},
+    {"op":"set","tensor":"E","tokens":["movie","like","just","plot","acting","material","title","idea","probably","thing","ultimately","point","flick","effort","difficult","ends","gags","sentimental","stuff","effects","fall","maybe","target","franchise","sort","guys","brain","winds","largely","somewhat","looking","feels","hollywood","without","short","instead"],"dim":1,"value":0.35},
+    {"op":"set","tensor":"E","tokens":"instead","dim":1,"value":1.45}
+  ]
+}
+```

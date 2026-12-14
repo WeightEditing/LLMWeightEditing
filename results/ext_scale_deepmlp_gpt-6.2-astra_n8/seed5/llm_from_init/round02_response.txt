@@ -1,0 +1,31 @@
+Separate praise and criticism into two channels, weighting explicit judgments like “best” and “boring” more heavily than ambiguous cues like “story” and “plot.” A third channel dampens both judgments under negation without assuming that negation reverses every cue in the sentence.
+
+```json
+{
+  "summary": "Build separate praise and criticism scores from indexed vocabulary features. Dampen both scores under negation and keep the cue-free prediction close to even.",
+  "ops": [
+    {"param":"W1","op":"set","rows":[0,1,2],"cols":"all","value":0},
+    {"param":"b1","op":"set","idx":[0,1,2],"value":0},
+    {"param":"W1","op":"set","rows":0,"cols":[17,39,98,101,102,117,132,179,180,186,194,224,229,237,244],"value":3.2},
+    {"param":"W1","op":"set","rows":0,"cols":[20,43,78,96,108,122,158,160,178,200,206,239,248],"value":2.15},
+    {"param":"W1","op":"set","rows":0,"cols":[8,21,44,47,67,105,125,141,154,167,181,187,193,220],"value":1.25},
+    {"param":"W1","op":"set","rows":0,"cols":[24,31,50,55,75,79,90,91,95,110,111,119,129,134,136,145,159,175,185,189,196,197,214,219],"value":0.82},
+    {"param":"W1","op":"set","rows":0,"cols":[1,6,23,28,29,36,46,59,61,70,118,135,138,142,183,199,205,210,213],"value":0.34},
+    {"param":"W1","op":"set","rows":1,"cols":[18,100,208,217,231,232,243,250,253],"value":3.6},
+    {"param":"W1","op":"set","rows":1,"cols":[40,74,182,201,241,249,251,254],"value":2.25},
+    {"param":"W1","op":"set","rows":1,"cols":[48,54,94,146,150,151,156,163,176,190,202,225,230,252,255],"value":1.25},
+    {"param":"W1","op":"set","rows":1,"cols":[9,30,41,60,82,84,104,139,153,155,169,211,218,234],"value":0.8},
+    {"param":"W1","op":"set","rows":1,"cols":[2,5,12,37,62,77,87,133,144,157,174,195,198,223,245],"value":0.38},
+    {"param":"W1","op":"set","rows":2,"cols":[3,4,10],"value":1.6},
+    {"param":"W1","op":"set","rows":2,"cols":[15,26,89,109],"value":0.9},
+    {"param":"W1","op":"set","rows":2,"cols":[57,231,232,249,250,251,252,254],"value":0.8},
+    {"param":"W2","op":"set","rows":[0,1,2],"cols":"all","value":0},
+    {"param":"W2","op":"set","rows":[0,1,2],"cols":[0,1,2],"value":[[1,0,-1.5],[0,1,-1.2],[0,0,1]]},
+    {"param":"b2","op":"set","idx":[0,1,2],"value":0},
+    {"param":"W3","op":"set","rows":"all","cols":"all","value":0},
+    {"param":"W3","op":"set","rows":0,"cols":[1,2],"value":[[1,0.85]]},
+    {"param":"W3","op":"set","rows":1,"cols":0,"value":1},
+    {"param":"b3","op":"set","idx":[0,1],"value":[0.08,0]}
+  ]
+}
+```

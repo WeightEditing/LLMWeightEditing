@@ -1,0 +1,35 @@
+I’ll use separate dimensions for praise and criticism, with attention favoring strongly evaluative words so they are not averaged away in long reviews. Ambiguous words get smaller weights, and sentences with no recognizable sentiment cue stay near even odds.
+
+```json
+{
+  "summary": "Encode graded positive and negative lexical evidence and pool it with salience-weighted attention. Use a small negative default when neither class has clear evidence.",
+  "ops": [
+    {"op":"set","tensor":"E","tokens":"all","dim":"all","value":0},
+    {"op":"set","param":"pos_emb","rows":"all","cols":"all","value":0},
+    {"op":"set","tensor":"E","tokens":"all","dim":7,"value":1},
+    {"op":"set","tensor":"E","tokens":["best","great","compelling","entertaining","fascinating","intelligent","beautiful","beautifully","engaging","powerful","excellent","hilarious","moving","touching","enjoyable","thoughtful","brilliant","gorgeous","memorable","perfect","remarkable","terrific","impressive","refreshing","satisfying","wonderful","charming","delightful","gem","heartfelt","intoxicating","splendid","winning","affecting","endearing","extraordinary","masterpiece"],"dim":0,"value":1},
+    {"op":"set","tensor":"E","tokens":["funny","fun","charm","sweet","smart","clever","solid","worth","amusing","wit","welcome","enjoy","fine","sophisticated","honest","intriguing","pleasure","rich","exciting","perfectly","warm","appealing","beauty","crafted","strong","subtle","believable","genuine","master"],"dim":0,"value":0.78},
+    {"op":"set","tensor":"E","tokens":["good","love","works","interesting","emotional","original","classic","entertainment","rare","passion","surprising","gentle","important","colorful","poetry","nice","humanity","thanks","intelligence","sexy","complex","surprisingly"],"dim":0,"value":0.57},
+    {"op":"set","tensor":"E","tokens":["humor","heart","performances","performance","special","human","manages","visual","debut","power","quirky","cinematic","portrait","suspense","cool","energy","experience","visually","surprises","appeal","chemistry","cinematography","deeply","imagination","soul","spirit","vision","ambitious","watchable","offers","laughs"],"dim":0,"value":0.38},
+    {"op":"set","tensor":"E","tokens":["film","life","world","documentary","cinema","art","romantic","cast","true","storytelling","comic","ride","laugh","plenty","reveals","talent","touch","finds","tale","relationships","brings","filmmaking","history","adventure","animation"],"dim":0,"value":0.16},
+    {"op":"set","tensor":"E","tokens":["worst","boring","dull","mess","derivative","contrived","fails","pretentious","unfunny","amateurish","bland","devoid","dumb","laughable","annoying","forgettable","listless","lacks","lacking","shallow","suffers"],"dim":1,"value":1.1},
+    {"op":"set","tensor":"E","tokens":["bad","tired","cliches","clichés","flat","predictable","lack","nowhere","barely","generic","manipulative","drag","cheap","endless","holes","uneven"],"dim":1,"value":0.94},
+    {"op":"set","tensor":"E","tokens":["nothing","neither","hardly","none","silly","formula","obvious","problem","loses","wrong","trouble","tries","attempt","attempts","instead","falls","nor"],"dim":1,"value":0.72},
+    {"op":"set","tensor":"E","tokens":["n't","not","no"],"dim":1,"value":0.72},
+    {"op":"set","tensor":"E","tokens":["never","minutes","half","trying","hours","exercise","weird","slow","rarely","cold","heavy","loud","sandler","flaws","video","needs","hour"],"dim":1,"value":0.52},
+    {"op":"set","tensor":"E","tokens":["just","long","script","plot","hard","watching","material","flick","familiar","premise","lost","tv","nobody","melodrama","sequel","difficult","usual","somewhat","occasionally","odd","low","remake","dead","forgotten","jokes","better","idea","impossible","falls"],"dim":1,"value":0.32},
+    {"op":"set","tensor":"E","tokens":["movie","like","little","feels","ultimately","actors","screenplay","need","looks","short","gags","instead","acting","franchise","credits","thing","sort","maybe","fall"],"dim":1,"value":0.18},
+    {"op":"set","param":"W_Q","rows":"all","cols":"all","value":0},
+    {"op":"set","param":"W_K","rows":"all","cols":"all","value":0},
+    {"op":"set","param":"W_Q","rows":0,"cols":7,"value":2.828},
+    {"op":"set","param":"W_K","rows":0,"cols":[0,1],"value":2.1},
+    {"op":"set","param":"W_V","rows":"all","cols":"all","value":0},
+    {"op":"set","param":"W_V","rows":0,"cols":0,"value":3},
+    {"op":"set","param":"W_V","rows":1,"cols":1,"value":3},
+    {"op":"set","param":"W2","rows":"all","cols":"all","value":0},
+    {"op":"set","param":"W2","rows":0,"cols":1,"value":1.25},
+    {"op":"set","param":"W2","rows":1,"cols":0,"value":1.25},
+    {"op":"set","param":"b2","idx":"all","value":[0.13,0]}
+  ]
+}
+```

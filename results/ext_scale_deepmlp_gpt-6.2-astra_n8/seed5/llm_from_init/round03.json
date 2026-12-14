@@ -1,0 +1,35 @@
+{
+ "round": 3,
+ "arch": "deepmlp",
+ "ce_before": 0.5978669186176164,
+ "prompt_sha256": "e9ca4b7b7bbc4a261dfb416426d17c81ce467045e4371a0d60cd1ffb30ea7ad8",
+ "prompt_chars": 38850,
+ "editor_model": "gpt-6.2-astra",
+ "editor_effort": "medium",
+ "wall_s": 11.678605084016453,
+ "attempts": 1,
+ "stop_reason": "completed",
+ "models": [
+  "gpt-6.2-astra"
+ ],
+ "usage": {
+  "input_tokens": 3,
+  "cache_read_input_tokens": 0,
+  "cache_creation_input_tokens": 21101,
+  "output_tokens": 583,
+  "thinking_tokens": 47
+ },
+ "cost_usd": 0.234354,
+ "tools": null,
+ "max_tool_calls": null,
+ "num_turns": 1,
+ "tool_calls": 0,
+ "ce_candidate": 0.5568718621194666,
+ "summary": "Reduce confidence in ambiguous praise and standalone negation. Add a soft ceiling on accumulated praise without changing the all-zero prediction.",
+ "error": null,
+ "n_params_changed": 49,
+ "response_id": "resp_09aab1cd8a2a336d016b1f57c23a1487d29be596d14d3980da",
+ "n_ops": 11,
+ "outcome": "accepted",
+ "ce_after": 0.5568718621194666
+}

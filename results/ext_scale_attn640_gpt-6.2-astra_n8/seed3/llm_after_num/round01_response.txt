@@ -1,0 +1,20 @@
+The current classifier gets 102/128 labels right, but even its highest-loss mistake has only 0.662 probability on the wrong class. I’d sharpen its logits while preserving the learned boundary, then make targeted embedding edits where explicit praise or criticism is weakly encoded. I’d leave `[UNK]` unchanged because it masks evidence for both classes.
+
+```json
+{
+  "summary": "Sharpen the learned readout and strengthen explicit evaluative words along existing sentiment dimensions. Reduce the influence of the generic token 'movie' so it is less likely to outweigh a cue such as 'crafted'.",
+  "ops": [
+    {"param":"W2","op":"scale","rows":"all","cols":"all","value":3.6},
+    {"param":"b2","op":"scale","idx":"all","value":3.6},
+    {"op":"scale","tensor":"E","tokens":"movie","dim":"all","value":0.65},
+    {"op":"add","tensor":"E","tokens":["crafted","excellent","perfect","pleasure","masterpiece","terrific","gorgeous","wonderful","refreshing","delightful","splendid","extraordinary","brilliant","engaging","charming","satisfying","exciting","memorable","endearing","appealing","affecting","gem","intoxicating","winning","enjoyable","impressive"],"dim":[0,1,2],"value":-0.26},
+    {"op":"add","tensor":"E","tokens":["crafted","excellent","perfect","pleasure","masterpiece","terrific","gorgeous","wonderful","refreshing","delightful","splendid","extraordinary","brilliant","engaging","charming","satisfying","exciting","memorable","endearing","appealing","affecting","gem","intoxicating","winning","enjoyable","impressive"],"dim":4,"value":0.45},
+    {"op":"add","tensor":"E","tokens":["amusing","beautiful","good","nice","strong","worth","interesting","smart","compelling","entertaining","heartfelt","intelligent","sophisticated","thoughtful","intriguing","touching","genuine","delightful","remarkable","enjoy","fascinating","hilarious","great","powerful","fun","refreshing"],"dim":[0,1,2],"value":-0.12},
+    {"op":"add","tensor":"E","tokens":["amusing","beautiful","good","nice","strong","worth","interesting","smart","compelling","entertaining","heartfelt","intelligent","sophisticated","thoughtful","intriguing","touching","genuine","delightful","remarkable","enjoy","fascinating","hilarious","great","powerful","fun","refreshing"],"dim":4,"value":0.23},
+    {"op":"add","tensor":"E","tokens":["fails","lacks","lacking","lack","boring","dull","worst","mess","predictable","contrived","shallow","unfunny","amateurish","bland","devoid","dumb","laughable","manipulative","pretentious","annoying","forgettable","generic","listless","derivative","suffers","cliches","clichés"],"dim":[0,1,2],"value":0.29},
+    {"op":"add","tensor":"E","tokens":["fails","lacks","lacking","lack","boring","dull","worst","mess","predictable","contrived","shallow","unfunny","amateurish","bland","devoid","dumb","laughable","manipulative","pretentious","annoying","forgettable","generic","listless","derivative","suffers","cliches","clichés"],"dim":4,"value":-0.25},
+    {"op":"add","tensor":"E","tokens":["bad","uneven","barely","neither","tired","flat","loses","endless","cheap","drag","holes","nowhere","nothing"],"dim":[1,2],"value":0.17},
+    {"op":"add","tensor":"E","tokens":["despite","spectacle","wit","charm","beauty"],"dim":4,"value":0.22}
+  ]
+}
+```

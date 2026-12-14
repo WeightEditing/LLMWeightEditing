@@ -1,0 +1,32 @@
+The current logits barely distinguish “hilarious” from neutral words. I’ll give clear praise and criticism separate evidence channels, weight ambiguous cues more lightly, and use negation to dampen praise rather than reverse every word in the sentence.
+
+```json
+{
+  "summary": "Build a graded sentiment lexicon with separate praise, criticism, and negation channels. Keep predictions near even when no informative feature is active.",
+  "ops": [
+    {"param":"W1","op":"set","rows":[0,1,2],"cols":"all","value":0},
+    {"param":"b1","op":"set","idx":[0,1,2],"value":0},
+    {"param":"W1","op":"set","rows":0,"cols":["excellent","hilarious","beautifully","touching","engaging","fascinating","compelling","powerful","intelligent","best"],"value":3.3},
+    {"param":"W1","op":"set","rows":0,"cols":["great","beautiful","moving","entertaining","smart","clever","solid","sweet","fun","amusing","welcome"],"value":2.5},
+    {"param":"W1","op":"set","rows":0,"cols":["charm","wit","works","funny","worth","surprisingly","rare"],"value":1.9},
+    {"param":"W1","op":"set","rows":0,"cols":["good","humor","heart","complex","classic","human","love","performances","power","study","emotional","debut","manages","documentary"],"value":1.15},
+    {"param":"W1","op":"set","rows":0,"cols":["performance","cinema","filmmaking","interesting","entertainment","original","special","history","life","world","visual","comic","laughs","storytelling","quirky","true","tale","gives","offers","images","cinematic"],"value":0.75},
+    {"param":"W1","op":"set","rows":0,"cols":["film","films","new","years","drama","music","animation","romantic","satire","young","right","quite","proves","urban","makes","takes","ways","dark","family"],"value":0.34},
+    {"param":"W1","op":"set","rows":1,"cols":["worst","boring","dull","lacks","tired"],"value":3.8},
+    {"param":"W1","op":"set","rows":1,"cols":["bad","cliches","barely","nowhere","lack","nothing","hardly"],"value":2.9},
+    {"param":"W1","op":"set","rows":1,"cols":["tries","instead","neither","minutes","none","silly","trying"],"value":1.85},
+    {"param":"W1","op":"set","rows":1,"cols":["feels like","nor","nobody","premise","half","video","tv","exercise","familiar","long","no"],"value":1.35},
+    {"param":"W1","op":"set","rows":1,"cols":["script","plot","just","material","idea","lost","need","better","hollywood","watching","thing","does n't"],"value":0.83},
+    {"param":"W1","op":"set","rows":1,"cols":["movie","like","little","feels","actors","probably","flick","screenplay","point","hard","title","end","sort","effort","going","looks","want","'s just","left","old","far","thing"],"value":0.46},
+    {"param":"W1","op":"set","rows":1,"cols":["not","n't"],"value":1.25},
+    {"param":"W1","op":"set","rows":1,"cols":["never"],"value":0.8},
+    {"param":"W1","op":"set","rows":2,"cols":["not","n't","no","never","hardly","barely","neither","lacks","lack"],"value":2.2},
+    {"param":"W2","op":"set","rows":[0,1,2],"cols":"all","value":0},
+    {"param":"W2","op":"set","rows":[0,1,2],"cols":[0,1,2],"value":[[1,0,0],[0,1,0],[1,0,-1]]},
+    {"param":"b2","op":"set","idx":[0,1,2],"value":0},
+    {"param":"W3","op":"set","rows":"all","cols":"all","value":0},
+    {"param":"W3","op":"set","rows":1,"cols":[0,1,2],"value":[[0.5,-1,0.5]]},
+    {"param":"b3","op":"set","idx":[0,1],"value":[0,-0.16]}
+  ]
+}
+```

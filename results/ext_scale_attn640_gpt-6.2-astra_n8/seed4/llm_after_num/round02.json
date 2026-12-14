@@ -1,0 +1,35 @@
+{
+ "round": 2,
+ "arch": "attn640",
+ "ce_before": 0.46541499077280596,
+ "prompt_sha256": "ae30d209b3d3cd6b25a1d26673ca98d17ee194b848e4d7bec64399383695779a",
+ "prompt_chars": 54695,
+ "editor_model": "gpt-6.2-astra",
+ "editor_effort": "medium",
+ "wall_s": 18.08198262497899,
+ "attempts": 1,
+ "stop_reason": "completed",
+ "models": [
+  "gpt-6.2-astra"
+ ],
+ "usage": {
+  "input_tokens": 3,
+  "cache_read_input_tokens": 0,
+  "cache_creation_input_tokens": 28241,
+  "output_tokens": 876,
+  "thinking_tokens": 66
+ },
+ "cost_usd": 0.317474,
+ "tools": null,
+ "max_tool_calls": null,
+ "num_turns": 1,
+ "tool_calls": 0,
+ "ce_candidate": 0.42330935850982243,
+ "summary": "Reduce positional and incidental sentiment cues while strengthening explicit evaluations and moderately sharpening the classifier margins.",
+ "error": null,
+ "n_params_changed": 605,
+ "response_id": "resp_006befc1aa31e4be016b1f4ddfa44c87d198ad437a7b12f015",
+ "n_ops": 12,
+ "outcome": "accepted",
+ "ce_after": 0.42330935850982243
+}

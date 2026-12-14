@@ -1,0 +1,35 @@
+{
+ "round": 2,
+ "arch": "attn640",
+ "ce_before": 0.6921208607918035,
+ "prompt_sha256": "0b296e5e409083c6e08fe5e7248b1944e7edb4d9781f5b26e1187f2bb99cbf1f",
+ "prompt_chars": 53522,
+ "editor_model": "gpt-6.2-astra",
+ "editor_effort": "medium",
+ "wall_s": 24.86468845800846,
+ "attempts": 1,
+ "stop_reason": "completed",
+ "models": [
+  "gpt-6.2-astra"
+ ],
+ "usage": {
+  "input_tokens": 3,
+  "cache_read_input_tokens": 0,
+  "cache_creation_input_tokens": 27945,
+  "output_tokens": 1489,
+  "thinking_tokens": 110
+ },
+ "cost_usd": 0.339034,
+ "tools": null,
+ "max_tool_calls": null,
+ "num_turns": 1,
+ "tool_calls": 0,
+ "ce_candidate": 0.540793226423141,
+ "summary": "Encode graded sentiment cues using verified token IDs. Pool them with attention keyed to cue strength and compare positive against negative evidence.",
+ "error": null,
+ "n_params_changed": 5530,
+ "response_id": "resp_057d87a08cfb604d016b1f4d1ea96087d19224b622acc4ba78",
+ "n_ops": 28,
+ "outcome": "accepted",
+ "ce_after": 0.540793226423141
+}

@@ -1,0 +1,35 @@
+{
+ "round": 2,
+ "arch": "deepmlp",
+ "ce_before": 0.4755262587279144,
+ "prompt_sha256": "3f50be7e4ad779d75a8bfe9877017100a16beab11996e879c1efc11efc98bf41",
+ "prompt_chars": 38902,
+ "editor_model": "gpt-6.2-astra",
+ "editor_effort": "medium",
+ "wall_s": 9.445158999995328,
+ "attempts": 1,
+ "stop_reason": "completed",
+ "models": [
+  "gpt-6.2-astra"
+ ],
+ "usage": {
+  "input_tokens": 3,
+  "cache_read_input_tokens": 0,
+  "cache_creation_input_tokens": 21021,
+  "output_tokens": 507,
+  "thinking_tokens": 44
+ },
+ "cost_usd": 0.230514,
+ "tools": null,
+ "max_tool_calls": null,
+ "num_turns": 1,
+ "tool_calls": 0,
+ "ce_candidate": 0.46257419851193793,
+ "summary": "Temper context-dependent sentiment and topic cues, with small directional adjustments for concession and qualification.",
+ "error": null,
+ "n_params_changed": 592,
+ "response_id": "resp_064e64d001076db0016b1f4b06adc487d18016a6a4319f64bc",
+ "n_ops": 9,
+ "outcome": "accepted",
+ "ce_after": 0.46257419851193793
+}

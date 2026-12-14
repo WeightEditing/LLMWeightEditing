@@ -1,0 +1,166 @@
+Astra R3/R4 | reconstructed from saved artifacts | file timestamps in UTC
+[2026-12-14T01:46:51.254+00:00] deepmlp/seed0/llm_from_init 1/3 prompt saved
+[2026-12-14T01:47:10.918+00:00] deepmlp/seed0/llm_from_init 1/3 invalid CE 0.692798 -> 0.692798 changed=0 attempts=1 seconds=19.66 in=20985 out=1175 reasoning=110 USD=0.256844 Invalid patch: bad index 'art'.
+[2026-12-14T01:47:10.926+00:00] deepmlp/seed0/llm_from_init 2/3 prompt saved
+[2026-12-14T01:47:27.980+00:00] deepmlp/seed0/llm_from_init 2/3 accepted CE 0.692798 -> 0.600152 changed=856 attempts=1 seconds=17.04 in=21050 out=1132 reasoning=104 USD=0.255774 Build graded positive and negative lexical scores, attenuate praise under negation, and keep predictions near even when lexical evidence is absent.
+[2026-12-14T01:47:27.988+00:00] deepmlp/seed0/llm_from_init 3/3 prompt saved
+[2026-12-14T01:47:37.420+00:00] deepmlp/seed0/llm_from_init 3/3 accepted CE 0.600152 -> 0.566065 changed=35 attempts=1 seconds=9.42 in=21133 out=427 reasoning=39 USD=0.228404 Temper ambiguous praise and standalone negation. Taper positive evidence above 2 logit units rather than letting coincident praise words add at full strength.
+[2026-12-14T01:47:37.429+00:00] deepmlp/seed0/llm_after_num 1/2 prompt saved
+[2026-12-14T01:47:48.131+00:00] deepmlp/seed0/llm_after_num 1/2 accepted CE 0.499070 -> 0.484708 changed=1040 attempts=1 seconds=10.69 in=20911 out=652 reasoning=27 USD=0.235184 Reduce confidence from ambiguous topic words and strengthen clearer evaluative cues along the existing sentiment directions.
+[2026-12-14T01:47:48.140+00:00] deepmlp/seed0/llm_after_num 2/2 prompt saved
+[2026-12-14T01:48:01.554+00:00] deepmlp/seed0/llm_after_num 2/2 accepted CE 0.484708 -> 0.478691 changed=928 attempts=1 seconds=13.40 in=21093 out=610 reasoning=198 USD=0.235324 Temper context-sensitive cues and weak topic correlations while preserving stronger evidence from direct praise and criticism.
+[2026-12-14T01:48:01.564+00:00] deepmlp/seed1/llm_from_init 1/3 prompt saved
+[2026-12-14T01:48:15.889+00:00] deepmlp/seed1/llm_from_init 1/3 invalid CE 0.695016 -> 0.695016 changed=0 attempts=1 seconds=14.32 in=21095 out=942 reasoning=0 USD=0.248624 Invalid patch: bad index 'unseen'.
+[2026-12-14T01:48:15.897+00:00] deepmlp/seed1/llm_from_init 2/3 prompt saved
+[2026-12-14T01:48:31.708+00:00] deepmlp/seed1/llm_from_init 2/3 accepted CE 0.695016 -> 0.598035 changed=582 attempts=1 seconds=15.80 in=21154 out=1073 reasoning=35 USD=0.254454 Replace the random readout with graded lexical evidence for each class, using numeric feature indices and a near-neutral baseline.
+[2026-12-14T01:48:31.715+00:00] deepmlp/seed1/llm_from_init 3/3 prompt saved
+[2026-12-14T01:48:44.452+00:00] deepmlp/seed1/llm_from_init 3/3 accepted CE 0.598035 -> 0.562313 changed=277 attempts=1 seconds=12.73 in=21127 out=582 reasoning=160 USD=0.234544 Reduce confidence in ambiguous comparisons and standalone negations. Use a separate negation unit to discount co-occurring praise while preserving the no-feature prior.
+[2026-12-14T01:48:44.458+00:00] deepmlp/seed1/llm_after_num 1/2 prompt saved
+[2026-12-14T01:48:54.517+00:00] deepmlp/seed1/llm_after_num 1/2 accepted CE 0.498303 -> 0.475526 changed=992 attempts=1 seconds=10.05 in=20924 out=619 reasoning=0 USD=0.233994 Reduce confidence from ambiguous features and reinforce explicit praise and criticism along the learned sentiment directions. Leave the all-zero prediction unchanged.
+[2026-12-14T01:48:54.526+00:00] deepmlp/seed1/llm_after_num 2/2 prompt saved
+[2026-12-14T01:49:03.982+00:00] deepmlp/seed1/llm_after_num 2/2 accepted CE 0.475526 -> 0.462574 changed=592 attempts=1 seconds=9.45 in=21024 out=507 reasoning=44 USD=0.230514 Temper context-dependent sentiment and topic cues, with small directional adjustments for concession and qualification.
+[2026-12-14T01:49:03.991+00:00] deepmlp/seed2/llm_from_init 1/3 prompt saved
+[2026-12-14T01:49:22.964+00:00] deepmlp/seed2/llm_from_init 1/3 accepted CE 0.692750 -> 0.591642 changed=839 attempts=1 seconds=18.96 in=21057 out=1243 reasoning=93 USD=0.260284 Build a graded lexical classifier with a negation-sensitive praise score and a near-neutral fallback for inputs without sentiment cues.
+[2026-12-14T01:49:22.972+00:00] deepmlp/seed2/llm_from_init 2/3 prompt saved
+[2026-12-14T01:49:34.336+00:00] deepmlp/seed2/llm_from_init 2/3 accepted CE 0.591642 -> 0.550083 changed=50 attempts=1 seconds=11.36 in=21089 out=613 reasoning=78 USD=0.235404 Compress high praise scores and reduce weights on ambiguous cues such as “best,” “welcome,” and “original.” Weaken standalone negation penalties while retaining the negation-sensitive praise path.
+[2026-12-14T01:49:34.342+00:00] deepmlp/seed2/llm_from_init 3/3 prompt saved
+[2026-12-14T01:49:47.045+00:00] deepmlp/seed2/llm_from_init 3/3 accepted CE 0.550083 -> 0.539888 changed=537 attempts=1 seconds=12.69 in=21140 out=695 reasoning=128 USD=0.239194 Soften ambiguous praise and weak negative cues. Restore a stronger best score when a ranking context is present, and give half more weight against clever.
+[2026-12-14T01:49:47.054+00:00] deepmlp/seed2/llm_after_num 1/2 prompt saved
+[2026-12-14T01:49:55.776+00:00] deepmlp/seed2/llm_after_num 1/2 accepted CE 0.499906 -> 0.477719 changed=740 attempts=1 seconds=8.71 in=20967 out=539 reasoning=0 USD=0.231224 Reduce confidence from ambiguous review terms, retaining a positive but weaker signal for best. Strengthen underweighted evaluative words along the network's existing sentiment directions.
+[2026-12-14T01:49:55.785+00:00] deepmlp/seed2/llm_after_num 2/2 prompt saved
+[2026-12-14T01:50:06.174+00:00] deepmlp/seed2/llm_after_num 2/2 accepted CE 0.477719 -> 0.450112 changed=576 attempts=1 seconds=10.38 in=21042 out=572 reasoning=103 USD=0.233294 Rebalance half, probably, and despite, and reduce the influence of ambiguous review terms while preserving their learned directions.
+[2026-12-14T01:50:06.183+00:00] deepmlp/seed3/llm_from_init 1/3 prompt saved
+[2026-12-14T01:50:22.665+00:00] deepmlp/seed3/llm_from_init 1/3 invalid CE 0.692494 -> 0.692494 changed=0 attempts=1 seconds=16.47 in=21115 out=999 reasoning=35 USD=0.251104 Invalid patch: bad index 'portrait'.
+[2026-12-14T01:50:22.675+00:00] deepmlp/seed3/llm_from_init 2/3 prompt saved
+[2026-12-14T01:50:37.698+00:00] deepmlp/seed3/llm_from_init 2/3 accepted CE 0.692494 -> 0.602341 changed=856 attempts=1 seconds=15.00 in=21171 out=1072 reasoning=68 USD=0.254584 Build separate praise, criticism, and negation channels using vocabulary indices. Keep the logits close when there is little lexical evidence.
+[2026-12-14T01:50:37.707+00:00] deepmlp/seed3/llm_from_init 3/3 prompt saved
+[2026-12-14T01:50:47.741+00:00] deepmlp/seed3/llm_from_init 3/3 accepted CE 0.602341 -> 0.564447 changed=48 attempts=1 seconds=10.02 in=21141 out=531 reasoning=40 USD=0.232644 Temper ambiguous lexical cues and taper unusually strong positive evidence. Reduce the standalone penalty for negation, especially for “never,” while retaining contextual suppression of praise.
+[2026-12-14T01:50:47.749+00:00] deepmlp/seed3/llm_after_num 1/2 prompt saved
+[2026-12-14T01:50:56.492+00:00] deepmlp/seed3/llm_after_num 1/2 accepted CE 0.511338 -> 0.496912 changed=816 attempts=1 seconds=8.73 in=20924 out=526 reasoning=39 USD=0.230274 Reduce confidence from ambiguous topic words while retaining their learned directions. Strengthen weak lexical cues for praise and criticism without changing predictions on all-zero inputs.
+[2026-12-14T01:50:56.500+00:00] deepmlp/seed3/llm_after_num 2/2 prompt saved
+[2026-12-14T01:51:06.307+00:00] deepmlp/seed3/llm_after_num 2/2 accepted CE 0.496912 -> 0.474572 changed=512 attempts=1 seconds=9.80 in=21096 out=482 reasoning=44 USD=0.230234 Reduce confidence from context-dependent praise and ambiguous nouns while preserving their learned directions. Modestly adjust concessive and qualifying cues without changing the all-zero prediction.
+[2026-12-14T01:51:06.313+00:00] deepmlp/seed4/llm_from_init 1/3 prompt saved
+[2026-12-14T01:51:24.725+00:00] deepmlp/seed4/llm_from_init 1/3 accepted CE 0.709332 -> 0.594804 changed=856 attempts=1 seconds=18.40 in=20915 out=1172 reasoning=60 USD=0.256024 Replace the nearly constant readout with graded lexical evidence for each class. Use a separate negation signal to discount co-occurring praise.
+[2026-12-14T01:51:24.731+00:00] deepmlp/seed4/llm_from_init 2/3 prompt saved
+[2026-12-14T01:51:37.677+00:00] deepmlp/seed4/llm_from_init 2/3 accepted CE 0.594804 -> 0.554953 changed=57 attempts=1 seconds=12.94 in=21029 out=737 reasoning=100 USD=0.239764 Taper strong positive logits with a ReLU correction and reduce the weights of ambiguous praise, negations, and incidental review terms. Use a slight negative default when no evidence is present.
+[2026-12-14T01:51:37.686+00:00] deepmlp/seed4/llm_from_init 3/3 prompt saved
+[2026-12-14T01:51:52.467+00:00] deepmlp/seed4/llm_from_init 3/3 accepted CE 0.554953 -> 0.543733 changed=534 attempts=1 seconds=14.77 in=21146 out=760 reasoning=234 USD=0.241854 Distinguish isolated 'best' from superlative comparisons, soften ambiguous lexical cues, and reduce the standalone negation penalty without removing its interaction with praise.
+[2026-12-14T01:51:52.478+00:00] deepmlp/seed4/llm_after_num 1/2 prompt saved
+[2026-12-14T01:52:03.846+00:00] deepmlp/seed4/llm_after_num 1/2 accepted CE 0.512571 -> 0.490388 changed=840 attempts=1 seconds=11.36 in=20978 out=623 reasoning=48 USD=0.234694 Reduce confidence from ambiguous lexical cues and reinforce explicit praise and criticism through the existing sentiment pathways.
+[2026-12-14T01:52:03.852+00:00] deepmlp/seed4/llm_after_num 2/2 prompt saved
+[2026-12-14T01:52:16.123+00:00] deepmlp/seed4/llm_after_num 2/2 accepted CE 0.490388 -> 0.469216 changed=838 attempts=1 seconds=12.26 in=21130 out=638 reasoning=43 USD=0.236814 Give qualified criticism more weight and reduce the influence of ambiguous cues. Preserve the learned direction of superlatives and strengthen a few explicit sentiment words.
+[2026-12-14T01:52:20.970+00:00] attn640/seed0/llm_from_init 1/3 prompt saved
+[2026-12-14T01:52:45.399+00:00] attn640/seed0/llm_from_init 1/3 invalid CE 0.724603 -> 0.724603 changed=0 attempts=1 seconds=24.42 in=28603 out=1460 reasoning=105 USD=0.344424 Invalid patch: bad index 'tr ies'.
+[2026-12-14T01:52:45.412+00:00] attn640/seed0/llm_from_init 2/3 prompt saved
+[2026-12-14T01:53:04.021+00:00] attn640/seed0/llm_from_init 2/3 accepted CE 0.724603 -> 0.560975 changed=5530 attempts=1 seconds=18.59 in=28666 out=1335 reasoning=71 USD=0.340054 Replace random features with graded lexical evidence and pool it with attention keyed to sentiment strength. Keep the no-evidence prediction close to even.
+[2026-12-14T01:53:04.034+00:00] attn640/seed0/llm_from_init 3/3 prompt saved
+[2026-12-14T01:53:19.896+00:00] attn640/seed0/llm_from_init 3/3 accepted CE 0.560975 -> 0.491117 changed=68 attempts=1 seconds=15.85 in=28547 out=998 reasoning=150 USD=0.325384 Temper ambiguous praise and negation while preserving strong lexical evidence. Taper extreme attention scores in the readout and modestly favor later evidence.
+[2026-12-14T01:53:19.910+00:00] attn640/seed0/llm_after_num 1/2 prompt saved
+[2026-12-14T01:53:33.805+00:00] attn640/seed0/llm_after_num 1/2 accepted CE 0.571522 -> 0.440825 changed=473 attempts=1 seconds=13.88 in=28289 out=850 reasoning=62 USD=0.316884 Sharpen the learned logits and strengthen embedding signals for explicit praise and criticism, with smaller adjustments for context-dependent cues.
+[2026-12-14T01:53:33.815+00:00] attn640/seed0/llm_after_num 2/2 prompt saved
+[2026-12-14T01:53:59.390+00:00] attn640/seed0/llm_after_num 2/2 accepted CE 0.440825 -> 0.402196 changed=330 attempts=1 seconds=25.56 in=28432 out=1112 reasoning=464 USD=0.328794 Rebalance ambiguous review terms, strengthen overlooked evaluative words, and slightly lower positive confidence on unknown-heavy inputs.
+[2026-12-14T01:53:59.399+00:00] attn640/seed1/llm_from_init 1/3 prompt saved
+[2026-12-14T01:54:27.199+00:00] attn640/seed1/llm_from_init 1/3 invalid CE 0.691650 -> 0.691650 changed=0 attempts=1 seconds=27.79 in=27854 out=1525 reasoning=190 USD=0.339534 Invalid patch: bad index 'superb'.
+[2026-12-14T01:54:27.214+00:00] attn640/seed1/llm_from_init 2/3 prompt saved
+[2026-12-14T01:54:49.160+00:00] attn640/seed1/llm_from_init 2/3 accepted CE 0.691650 -> 0.544949 changed=5530 attempts=1 seconds=21.93 in=27921 out=1388 reasoning=178 USD=0.334724 Encode graded positive and negative lexical evidence in separate channels, pool it by cue strength, and use a slight negative default.
+[2026-12-14T01:54:49.172+00:00] attn640/seed1/llm_from_init 3/3 prompt saved
+[2026-12-14T01:55:20.227+00:00] attn640/seed1/llm_from_init 3/3 accepted CE 0.544949 -> 0.512714 changed=95 attempts=1 seconds=31.05 in=28458 out=1494 reasoning=599 USD=0.344334 Temper standalone negation while increasing its influence when positive cues are present. Favor later evidence modestly and recalibrate ambiguous lexical cues.
+[2026-12-14T01:55:20.234+00:00] attn640/seed1/llm_after_num 1/2 prompt saved
+[2026-12-14T01:55:35.935+00:00] attn640/seed1/llm_after_num 1/2 invalid CE 0.536074 -> 0.536074 changed=0 attempts=1 seconds=15.69 in=28087 out=839 reasoning=59 USD=0.314424 Invalid patch: bad index 'witty'.
+[2026-12-14T01:55:35.950+00:00] attn640/seed1/llm_after_num 2/2 prompt saved
+[2026-12-14T01:55:48.124+00:00] attn640/seed1/llm_after_num 2/2 accepted CE 0.536074 -> 0.442314 changed=873 attempts=1 seconds=12.16 in=28147 out=932 reasoning=42 USD=0.318744 Strengthen explicit evaluative words along the learned polarity directions, damp selected contextual cues, and modestly increase logit contrast.
+[2026-12-14T01:55:48.138+00:00] attn640/seed2/llm_from_init 1/3 prompt saved
+[2026-12-14T01:56:14.816+00:00] attn640/seed2/llm_from_init 1/3 accepted CE 0.694907 -> 0.542354 changed=5530 attempts=1 seconds=26.66 in=28308 out=1599 reasoning=66 USD=0.347034 Initialize graded positive and negative lexical features, pool them with salience-weighted attention, and compare their strengths in the output logits.
+[2026-12-14T01:56:14.827+00:00] attn640/seed2/llm_from_init 2/3 prompt saved
+[2026-12-14T01:56:36.685+00:00] attn640/seed2/llm_from_init 2/3 invalid CE 0.542354 -> 0.542354 changed=0 attempts=1 seconds=21.85 in=28562 out=1169 reasoning=249 USD=0.332374 Invalid patch: bad index 'seems'.
+[2026-12-14T01:56:36.696+00:00] attn640/seed2/llm_from_init 3/3 prompt saved
+[2026-12-14T01:56:54.080+00:00] attn640/seed2/llm_from_init 3/3 accepted CE 0.542354 -> 0.495786 changed=50 attempts=1 seconds=17.36 in=28618 out=966 reasoning=244 USD=0.324814 Reduce the weight of ambiguous praise and standalone negation. Let positive cues attend more strongly to negators and give later tokens a modest attention advantage.
+[2026-12-14T01:56:54.092+00:00] attn640/seed2/llm_after_num 1/2 prompt saved
+[2026-12-14T01:57:06.991+00:00] attn640/seed2/llm_after_num 1/2 accepted CE 0.535304 -> 0.430683 changed=902 attempts=1 seconds=12.88 in=28036 out=878 reasoning=64 USD=0.315474 Strengthen explicit sentiment words along the learned polarity direction, reduce reliance on ambiguous words, and increase logit contrast.
+[2026-12-14T01:57:07.003+00:00] attn640/seed2/llm_after_num 2/2 prompt saved
+[2026-12-14T01:57:21.755+00:00] attn640/seed2/llm_after_num 2/2 accepted CE 0.430683 -> 0.397611 changed=672 attempts=1 seconds=14.74 in=28283 out=837 reasoning=79 USD=0.316304 Smooth early position effects, temper ambiguous cues, and strengthen underweighted evaluative words. Increase logit contrast while making a small negative adjustment to the unknown-token baseline.
+[2026-12-14T01:57:21.768+00:00] attn640/seed3/llm_from_init 1/3 prompt saved
+[2026-12-14T01:57:50.236+00:00] attn640/seed3/llm_from_init 1/3 invalid CE 0.692121 -> 0.692121 changed=0 attempts=1 seconds=28.46 in=27886 out=1566 reasoning=96 USD=0.341494 Invalid patch: bad index 'superb'.
+[2026-12-14T01:57:50.250+00:00] attn640/seed3/llm_from_init 2/3 prompt saved
+[2026-12-14T01:58:15.124+00:00] attn640/seed3/llm_from_init 2/3 accepted CE 0.692121 -> 0.540793 changed=5530 attempts=1 seconds=24.86 in=27948 out=1489 reasoning=110 USD=0.339034 Encode graded sentiment cues using verified token IDs. Pool them with attention keyed to cue strength and compare positive against negative evidence.
+[2026-12-14T01:58:15.133+00:00] attn640/seed3/llm_from_init 3/3 prompt saved
+[2026-12-14T01:58:52.222+00:00] attn640/seed3/llm_from_init 3/3 accepted CE 0.540793 -> 0.507833 changed=102 attempts=1 seconds=37.07 in=28545 out=1696 reasoning=724 USD=0.353284 Temper ambiguous cues and split attended praise into unconditional and negation-sensitive components. Give later judgments slightly more attention and reduce dilution by unknown tokens.
+[2026-12-14T01:58:52.234+00:00] attn640/seed3/llm_after_num 1/2 prompt saved
+[2026-12-14T01:59:09.154+00:00] attn640/seed3/llm_after_num 1/2 accepted CE 0.574706 -> 0.428260 changed=365 attempts=1 seconds=16.91 in=28097 out=997 reasoning=72 USD=0.320844 Sharpen the learned readout and strengthen explicit evaluative words along existing sentiment dimensions. Reduce the influence of the generic token 'movie' so it is less likely to outweigh a cue such as 'crafted'.
+[2026-12-14T01:59:09.159+00:00] attn640/seed3/llm_after_num 2/2 prompt saved
+[2026-12-14T01:59:28.591+00:00] attn640/seed3/llm_after_num 2/2 accepted CE 0.428260 -> 0.400808 changed=618 attempts=1 seconds=19.41 in=28281 out=770 reasoning=113 USD=0.313604 Attenuate positional and generic-token effects, reinforce evaluative vocabulary, and modestly sharpen the readout.
+[2026-12-14T01:59:28.604+00:00] attn640/seed4/llm_from_init 1/3 prompt saved
+[2026-12-14T01:59:53.834+00:00] attn640/seed4/llm_from_init 1/3 invalid CE 0.692535 -> 0.692535 changed=0 attempts=1 seconds=25.22 in=28206 out=1456 reasoning=60 USD=0.340294 Invalid patch: bad index 'more'.
+[2026-12-14T01:59:53.848+00:00] attn640/seed4/llm_from_init 2/3 prompt saved
+[2026-12-14T02:00:16.124+00:00] attn640/seed4/llm_from_init 2/3 accepted CE 0.692535 -> 0.545758 changed=5530 attempts=1 seconds=22.26 in=28267 out=1279 reasoning=97 USD=0.333824 Initialize graded positive and negative lexical features and make attention favor tokens with stronger evidence. Leave unknown tokens neutral.
+[2026-12-14T02:00:16.135+00:00] attn640/seed4/llm_from_init 3/3 prompt saved
+[2026-12-14T02:00:37.277+00:00] attn640/seed4/llm_from_init 3/3 accepted CE 0.545758 -> 0.514087 changed=88 attempts=1 seconds=21.13 in=28468 out=962 reasoning=98 USD=0.323154 Soften ambiguous lexical cues, make negation more context-sensitive, and give later evaluative words slightly more attention. Reduce the negative default for sentences with little evidence.
+[2026-12-14T02:00:37.290+00:00] attn640/seed4/llm_after_num 1/2 prompt saved
+[2026-12-14T02:01:03.444+00:00] attn640/seed4/llm_after_num 1/2 accepted CE 0.536942 -> 0.465415 changed=919 attempts=1 seconds=26.13 in=28160 out=1328 reasoning=133 USD=0.334714 Strengthen explicit praise and criticism along the learned sentiment dimensions, damp selected ambiguous cues, and modestly increase the output margins.
+[2026-12-14T02:01:03.455+00:00] attn640/seed4/llm_after_num 2/2 prompt saved
+[2026-12-14T02:01:21.556+00:00] attn640/seed4/llm_after_num 2/2 accepted CE 0.465415 -> 0.423309 changed=605 attempts=1 seconds=18.08 in=28244 out=876 reasoning=66 USD=0.317474 Reduce positional and incidental sentiment cues while strengthening explicit evaluations and moderately sharpening the classifier margins.
+[2026-12-14T02:23:39.276+00:00] deepmlp configured {"phase": "main", "arch": "deepmlp", "seeds": [0, 1, 2, 3, 4, 5, 6, 7], "k_init": 3, "k_post": 2, "G": 1000, "lr": 0.0003, "wd": 0.01, "batch_size": 64, "tools": null, "max_tool_calls": null, "mask_names": false, "editor": "astra", "editor_model": "gpt-6.2-astra", "editor_thinking": "medium", "starting_checkpoints": "ext_scale_deepmlp_gemini-4-neon"}
+[2026-12-14T02:23:39.381+00:00] attn640 configured {"phase": "main", "arch": "attn640", "seeds": [0, 1, 2, 3, 4, 5, 6, 7], "k_init": 3, "k_post": 2, "G": 1000, "lr": 0.0003, "wd": 0.0, "batch_size": 64, "tools": null, "max_tool_calls": null, "mask_names": false, "editor": "astra", "editor_model": "gpt-6.2-astra", "editor_thinking": "medium", "starting_checkpoints": "ext_scale_attn640_gemini-4-neon"}
+[2026-12-14T02:42:35.414+00:00] deepmlp/seed5/llm_from_init 1/3 prompt saved
+[2026-12-14T02:42:58.347+00:00] deepmlp/seed5/llm_from_init 1/3 invalid CE 0.701720 -> 0.701720 changed=0 attempts=1 seconds=22.93 in=20949 out=1216 reasoning=136 USD=0.258124 Invalid patch: bad index 'art'.
+[2026-12-14T02:42:58.372+00:00] deepmlp/seed5/llm_from_init 2/3 prompt saved
+[2026-12-14T02:43:13.104+00:00] deepmlp/seed5/llm_from_init 2/3 accepted CE 0.701720 -> 0.597867 changed=856 attempts=1 seconds=14.72 in=21012 out=1012 reasoning=28 USD=0.250594 Build separate praise and criticism scores from indexed vocabulary features. Dampen both scores under negation and keep the cue-free prediction close to even.
+[2026-12-14T02:43:13.128+00:00] deepmlp/seed5/llm_from_init 3/3 prompt saved
+[2026-12-14T02:43:24.818+00:00] deepmlp/seed5/llm_from_init 3/3 accepted CE 0.597867 -> 0.556872 changed=49 attempts=1 seconds=11.68 in=21104 out=583 reasoning=47 USD=0.234354 Reduce confidence in ambiguous praise and standalone negation. Add a soft ceiling on accumulated praise without changing the all-zero prediction.
+[2026-12-14T02:43:24.846+00:00] deepmlp/seed5/llm_after_num 1/2 prompt saved
+[2026-12-14T02:43:34.896+00:00] deepmlp/seed5/llm_after_num 1/2 accepted CE 0.490088 -> 0.476631 changed=800 attempts=1 seconds=10.03 in=20911 out=535 reasoning=28 USD=0.230504 Reduce confidence from context-dependent features while retaining their learned direction. Strengthen a few underweighted evaluative cues and shift “despite” modestly toward positive.
+[2026-12-14T02:43:34.920+00:00] deepmlp/seed5/llm_after_num 2/2 prompt saved
+[2026-12-14T02:43:46.400+00:00] deepmlp/seed5/llm_after_num 2/2 accepted CE 0.476631 -> 0.459074 changed=634 attempts=1 seconds=11.47 in=21144 out=461 reasoning=94 USD=0.229874 Reduce the influence of ambiguous cues without reversing their learned polarity. Give explicit evaluations slightly more weight relative to those cues.
+[2026-12-14T02:43:46.423+00:00] deepmlp/seed6/llm_from_init 1/3 prompt saved
+[2026-12-14T02:44:05.477+00:00] deepmlp/seed6/llm_from_init 1/3 accepted CE 0.692390 -> 0.583663 changed=839 attempts=1 seconds=19.04 in=21012 out=1157 reasoning=50 USD=0.256394 Build graded positive and negative lexical scores, with a separate negation signal that discounts positive evidence. Keep the default prediction close to even when no cues fire.
+[2026-12-14T02:44:05.499+00:00] deepmlp/seed6/llm_from_init 2/3 prompt saved
+[2026-12-14T02:44:15.132+00:00] deepmlp/seed6/llm_from_init 2/3 accepted CE 0.583663 -> 0.538989 changed=48 attempts=1 seconds=9.62 in=21079 out=537 reasoning=37 USD=0.232264 Taper large positive margins and recalibrate ambiguous lexical cues. Reduce standalone negation penalties while preserving the negation gate.
+[2026-12-14T02:44:15.155+00:00] deepmlp/seed6/llm_from_init 3/3 prompt saved
+[2026-12-14T02:44:31.674+00:00] deepmlp/seed6/llm_from_init 3/3 accepted CE 0.538989 -> 0.522724 changed=553 attempts=1 seconds=16.51 in=21133 out=763 reasoning=169 USD=0.241844 Make superlative praise more context-sensitive, soften standalone negation, and give comparative criticism more weight when it accompanies praise.
+[2026-12-14T02:44:31.696+00:00] deepmlp/seed6/llm_after_num 1/2 prompt saved
+[2026-12-14T02:44:42.679+00:00] deepmlp/seed6/llm_after_num 1/2 accepted CE 0.500249 -> 0.484455 changed=1143 attempts=1 seconds=10.97 in=20911 out=667 reasoning=35 USD=0.235784 Reduce confidence from ambiguous review vocabulary while reserving stronger sentiment weights for explicit praise and criticism.
+[2026-12-14T02:44:42.701+00:00] deepmlp/seed6/llm_after_num 2/2 prompt saved
+[2026-12-14T02:44:52.502+00:00] deepmlp/seed6/llm_after_num 2/2 accepted CE 0.484455 -> 0.468786 changed=397 attempts=1 seconds=9.79 in=21099 out=434 reasoning=56 USD=0.228344 Reduce overconfidence from ambiguous praise, negation, and review-topic words while preserving stronger sentiment cues.
+[2026-12-14T19:18:14.556+00:00] deepmlp/seed7/llm_from_init 1/3 prompt saved
+[2026-12-14T19:18:32.707+00:00] deepmlp/seed7/llm_from_init 1/3 accepted CE 0.696082 -> 0.598311 changed=856 attempts=1 seconds=18.14 in=21043 out=1141 reasoning=64 USD=0.256064 Build a graded sentiment lexicon with separate praise, criticism, and negation channels. Keep predictions near even when no informative feature is active.
+[2026-12-14T19:18:32.735+00:00] deepmlp/seed7/llm_from_init 2/3 prompt saved
+[2026-12-14T19:18:42.227+00:00] deepmlp/seed7/llm_from_init 2/3 accepted CE 0.598311 -> 0.554914 changed=311 attempts=1 seconds=9.48 in=21081 out=631 reasoning=63 USD=0.236044 Temper ambiguous praise and taper extreme positive logits. Reduce the penalty from isolated negators and weak negative cues, and account for the phrase 'clever by half'.
+[2026-12-14T19:18:42.250+00:00] deepmlp/seed7/llm_from_init 3/3 prompt saved
+[2026-12-14T19:18:51.498+00:00] deepmlp/seed7/llm_from_init 3/3 accepted CE 0.554914 -> 0.539414 changed=30 attempts=1 seconds=9.24 in=21135 out=510 reasoning=64 USD=0.231744 Reduce standalone penalties for negation and weak criticism while retaining stronger suppression of negated praise. Temper ambiguous praise and give comparative reservations slightly more weight.
+[2026-12-14T19:18:51.523+00:00] deepmlp/seed7/llm_after_num 1/2 prompt saved
+[2026-12-14T19:19:02.866+00:00] deepmlp/seed7/llm_after_num 1/2 accepted CE 0.512889 -> 0.477540 changed=868 attempts=1 seconds=11.33 in=20924 out=619 reasoning=64 USD=0.233994 Reduce confidence from ambiguous descriptors and topic words while strengthening explicit praise and criticism.
+[2026-12-14T19:19:02.889+00:00] deepmlp/seed7/llm_after_num 2/2 prompt saved
+[2026-12-14T19:19:13.471+00:00] deepmlp/seed7/llm_after_num 2/2 accepted CE 0.477540 -> 0.463116 changed=800 attempts=1 seconds=10.57 in=21121 out=581 reasoning=112 USD=0.234444 Reduce confidence from qualified praise and ambiguous topic words. Strengthen explicit criticism and give “half” a modest negative weight for constructions such as “too clever by half.”
+[2026-12-14T19:19:20.901+00:00] deepmlp verified and scored, K=2 dev/test* llm_only=0.6732/0.6669  llm_then_num=0.6795/0.6566  num_then_llm=0.6714/0.6530  results/ext_scale_deepmlp_gpt-6.2-astra_n8/summary_with_test.json
+[2026-12-14T19:19:21.054+00:00] attn640/seed5/llm_from_init 1/3 prompt saved
+[2026-12-14T19:19:42.412+00:00] attn640/seed5/llm_from_init 1/3 accepted CE 0.697644 -> 0.547884 changed=5530 attempts=1 seconds=21.34 in=28287 out=1369 reasoning=125 USD=0.337624 Initialize graded positive and negative word scores, pool them with cue-strength attention, and use a near-neutral fallback when no sentiment cue survives tokenization.
+[2026-12-14T19:19:42.441+00:00] attn640/seed5/llm_from_init 2/3 prompt saved
+[2026-12-14T19:19:55.152+00:00] attn640/seed5/llm_from_init 2/3 accepted CE 0.547884 -> 0.503163 changed=83 attempts=1 seconds=12.69 in=28546 out=963 reasoning=102 USD=0.323974 Reduce overconfidence from ambiguous superlatives and negators, refine weaker review cues, and mildly favor later evidence in attention.
+[2026-12-14T19:19:55.178+00:00] attn640/seed5/llm_from_init 3/3 prompt saved
+[2026-12-14T19:20:17.729+00:00] attn640/seed5/llm_from_init 3/3 accepted CE 0.503163 -> 0.492900 changed=83 attempts=1 seconds=22.53 in=28496 out=1229 reasoning=372 USD=0.334114 Add bounded interactions between negation markers and sentiment cues, and recalibrate ambiguous praise and criticism.
+[2026-12-14T19:20:17.757+00:00] attn640/seed5/llm_after_num 1/2 prompt saved
+[2026-12-14T19:20:29.915+00:00] attn640/seed5/llm_after_num 1/2 accepted CE 0.538187 -> 0.417628 changed=474 attempts=1 seconds=12.14 in=28163 out=660 reasoning=36 USD=0.308024 Amplify explicit sentiment cues along the existing embedding directions, attenuate selected contextual proxies, and sharpen the output logits.
+[2026-12-14T19:20:29.941+00:00] attn640/seed5/llm_after_num 2/2 prompt saved
+[2026-12-14T19:20:44.504+00:00] attn640/seed5/llm_after_num 2/2 accepted CE 0.417628 -> 0.376334 changed=524 attempts=1 seconds=14.55 in=28157 out=740 reasoning=93 USD=0.311164 Reduce topic-word influence, strengthen lexical sentiment cues, and modestly sharpen both class logits.
+[2026-12-14T19:20:44.527+00:00] attn640/seed6/llm_from_init 1/3 prompt saved
+[2026-12-14T19:21:05.111+00:00] attn640/seed6/llm_from_init 1/3 accepted CE 0.697896 -> 0.546455 changed=5530 attempts=1 seconds=20.57 in=27992 out=1494 reasoning=92 USD=0.339674 Encode graded positive and negative lexical evidence and pool it with salience-weighted attention. Use a small negative default when neither class has clear evidence.
+[2026-12-14T19:21:05.134+00:00] attn640/seed6/llm_from_init 2/3 prompt saved
+[2026-12-14T19:21:19.368+00:00] attn640/seed6/llm_from_init 2/3 invalid CE 0.546455 -> 0.546455 changed=0 attempts=1 seconds=14.22 in=28408 out=821 reasoning=71 USD=0.316914 Invalid patch: bad index 'supposed'.
+[2026-12-14T19:21:19.399+00:00] attn640/seed6/llm_from_init 3/3 prompt saved
+[2026-12-14T19:21:39.034+00:00] attn640/seed6/llm_from_init 3/3 accepted CE 0.546455 -> 0.513075 changed=129 attempts=1 seconds=19.62 in=28456 out=1148 reasoning=293 USD=0.330474 Soften ambiguous cues, make positive evidence sensitive to negation, and modestly favor later tokens in attention.
+[2026-12-14T19:21:39.061+00:00] attn640/seed6/llm_after_num 1/2 prompt saved
+[2026-12-14T19:21:54.381+00:00] attn640/seed6/llm_after_num 1/2 accepted CE 0.566647 -> 0.485777 changed=1242 attempts=1 seconds=15.31 in=28142 out=1154 reasoning=105 USD=0.327574 Strengthen clear evaluative words, give context-dependent cues smaller adjustments, and modestly sharpen the existing classifier.
+[2026-12-14T19:21:54.399+00:00] attn640/seed6/llm_after_num 2/2 prompt saved
+[2026-12-14T19:22:08.072+00:00] attn640/seed6/llm_after_num 2/2 accepted CE 0.485777 -> 0.429062 changed=405 attempts=1 seconds=13.66 in=28331 out=863 reasoning=108 USD=0.317824 Temper context-sensitive praise, strengthen cues for criticism and contrast, and slightly sharpen the negative readout.
+[2026-12-14T19:22:08.100+00:00] attn640/seed7/llm_from_init 1/3 prompt saved
+[2026-12-14T19:22:32.338+00:00] attn640/seed7/llm_from_init 1/3 accepted CE 0.691023 -> 0.542564 changed=5530 attempts=1 seconds=24.22 in=28013 out=1508 reasoning=173 USD=0.340444 Initialize a graded sentiment lexicon and pool it with attention weighted by cue strength. Use a slight negative prior when no polarity cue survives tokenization.
+[2026-12-14T19:22:32.366+00:00] attn640/seed7/llm_from_init 2/3 prompt saved
+[2026-12-14T19:22:46.997+00:00] attn640/seed7/llm_from_init 2/3 invalid CE 0.542564 -> 0.542564 changed=0 attempts=1 seconds=14.62 in=28494 out=958 reasoning=108 USD=0.323254 Invalid patch: bad index 'tradition'.
+[2026-12-14T19:22:47.032+00:00] attn640/seed7/llm_from_init 3/3 prompt saved
+[2026-12-14T19:23:04.078+00:00] attn640/seed7/llm_from_init 3/3 accepted CE 0.542564 -> 0.494805 changed=110 attempts=1 seconds=17.03 in=28546 out=969 reasoning=130 USD=0.324214 Temper ambiguous lexical cues and favor later evidence in attention. Discount pooled praise in proportion to the available negation signal rather than treating every negation as a strong negative verdict.
+[2026-12-14T19:23:04.108+00:00] attn640/seed7/llm_after_num 1/2 prompt saved
+[2026-12-14T19:23:18.458+00:00] attn640/seed7/llm_after_num 1/2 accepted CE 0.510920 -> 0.454429 changed=962 attempts=1 seconds=14.33 in=28129 out=1130 reasoning=36 USD=0.326484 Strengthen evaluative words along the learned sentiment direction, reduce reliance on ambiguous cues, and modestly sharpen the logits.
+[2026-12-14T19:23:18.485+00:00] attn640/seed7/llm_after_num 2/2 prompt saved
+[2026-12-14T19:23:29.121+00:00] attn640/seed7/llm_after_num 2/2 accepted CE 0.454429 -> 0.397566 changed=698 attempts=1 seconds=10.62 in=28180 out=666 reasoning=63 USD=0.308434 Rebalance lexical evidence, damp positional variation, and sharpen the classifier with a small shift toward negative.
+[2026-12-14T19:23:57.760+00:00] attn640 verified and scored, K=2 dev/test* llm_only=0.7091/0.6996  llm_then_num=0.7090/0.7006  num_then_llm=0.6971/0.6962  results/ext_scale_attn640_gpt-6.2-astra_n8/summary_with_test.json
+80/80 rounds, 2/2 summaries, estimated USD 22.742630

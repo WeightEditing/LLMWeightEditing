@@ -1,0 +1,83 @@
+{
+  "deepmlp": {
+    "replay": {
+      "folder": "ext_scale_deepmlp_gpt-6.2-astra",
+      "arch": "deepmlp",
+      "seeds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "trajectories": 10,
+      "rounds": 25,
+      "accepted": 22,
+      "rejected": 0,
+      "invalid": 3,
+      "max_ce_err": 0.0,
+      "max_adamw_diff": 0.0,
+      "ng_pilot_byte_checks": [],
+      "failures": []
+    },
+    "attempts": 25,
+    "round_cost_usd_estimate": 6.02105,
+    "editor_seconds": 324.40649571001995,
+    "token_counts": {
+      "input_tokens": 75,
+      "cache_creation_input_tokens": 526361,
+      "output_tokens": 18921,
+      "thinking_tokens": 1830
+    },
+    "outcomes_by_trajectory": {
+      "llm_from_init": {
+        "invalid": 3,
+        "accepted": 12
+      },
+      "llm_after_num": {
+        "accepted": 10
+      }
+    }
+  },
+  "attn640": {
+    "replay": {
+      "folder": "ext_scale_attn640_gpt-6.2-astra",
+      "arch": "attn640",
+      "seeds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "trajectories": 10,
+      "rounds": 25,
+      "accepted": 19,
+      "rejected": 0,
+      "invalid": 6,
+      "max_ce_err": 0.0,
+      "max_adamw_diff": 0.0,
+      "ng_pilot_byte_checks": [],
+      "failures": []
+    },
+    "attempts": 25,
+    "round_cost_usd_estimate": 8.26102,
+    "editor_seconds": 539.9338456259866,
+    "token_counts": {
+      "input_tokens": 75,
+      "cache_creation_input_tokens": 706838,
+      "output_tokens": 29801,
+      "thinking_tokens": 4191
+    },
+    "outcomes_by_trajectory": {
+      "llm_from_init": {
+        "invalid": 5,
+        "accepted": 10
+      },
+      "llm_after_num": {
+        "accepted": 9,
+        "invalid": 1
+      }
+    }
+  }
+}

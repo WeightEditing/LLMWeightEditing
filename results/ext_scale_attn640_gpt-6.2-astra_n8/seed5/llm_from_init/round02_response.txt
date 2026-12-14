@@ -1,0 +1,32 @@
+“Best” and bare negators are too decisive in several high-loss sentences, while cues such as “probably,” “half,” and “right” contribute little or nothing. I’ll soften the ambiguous cues and give later words slightly more attention when evidence conflicts.
+
+```json
+{
+  "summary": "Reduce overconfidence from ambiguous superlatives and negators, refine weaker review cues, and mildly favor later evidence in attention.",
+  "ops": [
+    {"op":"set","tensor":"E","tokens":"best","dim":0,"value":0.73},
+    {"op":"set","tensor":"E","tokens":["not","n't"],"dim":1,"value":0.64},
+    {"op":"set","tensor":"E","tokens":"never","dim":1,"value":0.37},
+    {"op":"set","tensor":"E","tokens":"welcome","dim":0,"value":0.46},
+    {"op":"set","tensor":"E","tokens":"love","dim":0,"value":0.35},
+    {"op":"set","tensor":"E","tokens":"study","dim":0,"value":0.15},
+    {"op":"set","tensor":"E","tokens":"flaws","dim":1,"value":0.5},
+    {"op":"set","tensor":"E","tokens":"bad","dim":1,"value":0.94},
+    {"op":"set","tensor":"E","tokens":"just","dim":1,"value":0.27},
+    {"op":"set","tensor":"E","tokens":["half","tv"],"dim":1,"value":0.58},
+    {"op":"set","tensor":"E","tokens":["probably","better","largely"],"dim":1,"value":0.36},
+    {"op":"set","tensor":"E","tokens":["crowd","version","watching","star","stuff","gags"],"dim":1,"value":0.24},
+    {"op":"set","tensor":"E","tokens":["movie","things","thing"],"dim":1,"value":0.14},
+    {"op":"set","tensor":"E","tokens":["right","job","remains","promise","directorial","debut","human","cinematography","told"],"dim":0,"value":0.39},
+    {"op":"set","tensor":"E","tokens":["spirit","soul","portrait","ambitious"],"dim":0,"value":0.58},
+    {"op":"set","tensor":"E","tokens":["drama","culture","history","family","relationships","world","dark","young","romance","simple","poetry"],"dim":0,"value":0.27},
+    {"op":"set","tensor":"E","tokens":"poetry","dim":0,"value":0.7},
+    {"op":"set","tensor":"E","tokens":["performances","filmmaking","documentary","cinema","experience","images"],"dim":0,"value":0.39},
+    {"op":"set","tensor":"E","tokens":["like","dialogue"],"dim":1,"value":0.12},
+    {"op":"set","tensor":"E","tokens":["film","picture"],"dim":0,"value":0.09},
+    {"param":"pos_emb","op":"set","rows":"all","cols":6,"value":[[0],[0.08],[0.16],[0.24],[0.32],[0.4],[0.48],[0.56],[0.64],[0.72],[0.8],[0.88],[0.96],[1],[1.04],[1.08],[1.12],[1.16],[1.2],[1.24],[1.28],[1.32],[1.36],[1.4]]},
+    {"param":"W_K","op":"set","rows":0,"cols":6,"value":0.74},
+    {"op":"set","tensor":"E","tokens":"[UNK]","dim":6,"value":-0.65}
+  ]
+}
+```

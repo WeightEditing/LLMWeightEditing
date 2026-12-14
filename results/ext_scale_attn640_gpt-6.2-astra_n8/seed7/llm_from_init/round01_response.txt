@@ -1,0 +1,34 @@
+I’ll use separate dimensions for positive and negative evidence, with attention favoring strong cues so neutral words do not dilute them. Negators get moderate negative weight rather than reversing the whole sentence.
+
+```json
+{
+  "summary": "Initialize a graded sentiment lexicon and pool it with attention weighted by cue strength. Use a slight negative prior when no polarity cue survives tokenization.",
+  "ops": [
+    {"param":"E","op":"set","rows":"all","cols":"all","value":0},
+    {"param":"pos_emb","op":"set","rows":"all","cols":"all","value":0},
+    {"param":"pos_emb","op":"set","rows":"all","cols":2,"value":1},
+    {"param":"W_Q","op":"set","rows":"all","cols":"all","value":0},
+    {"param":"W_K","op":"set","rows":"all","cols":"all","value":0},
+    {"param":"W_V","op":"set","rows":"all","cols":"all","value":0},
+    {"param":"W_Q","op":"set","rows":0,"cols":2,"value":2.83},
+    {"param":"W_K","op":"set","rows":0,"cols":[0,1],"value":1.8},
+    {"param":"W_V","op":"set","rows":0,"cols":0,"value":2},
+    {"param":"W_V","op":"set","rows":1,"cols":1,"value":2},
+    {"param":"W2","op":"set","rows":"all","cols":"all","value":0},
+    {"param":"W2","op":"set","rows":0,"cols":1,"value":1.55},
+    {"param":"W2","op":"set","rows":1,"cols":0,"value":1.55},
+    {"param":"b1","op":"set","idx":"all","value":0},
+    {"param":"b2","op":"set","idx":"all","value":[0.13,0]},
+    {"op":"set","tensor":"E","dim":0,"tokens":["excellent","delightful","masterpiece","terrific","wonderful","splendid","hilarious","brilliant","extraordinary","gorgeous","intoxicating","gem","remarkable","best","refreshing","fascinating","beautifully","powerful","impressive","heartfelt","touching","endearing"],"value":1.28},
+    {"op":"set","tensor":"E","dim":0,"tokens":["great","compelling","entertaining","smart","intelligent","clever","solid","amusing","beautiful","engaging","moving","enjoyable","sophisticated","thoughtful","intriguing","memorable","pleasure","rich","exciting","satisfying","warm","appealing","charming","winning","affecting","genuine","perfectly","perfect","charm"],"value":1.08},
+    {"op":"set","tensor":"E","dim":0,"tokens":["good","fun","funny","sweet","works","worth","rare","enjoy","fine","surprising","cool","honest","beauty","crafted","strong","subtle","wit","nice","delightful","gentle","believable"],"value":0.89},
+    {"op":"set","tensor":"E","dim":0,"tokens":["love","heart","humor","interesting","original","classic","entertainment","power","quirky","surprisingly","complex","passion","portrait","important","thanks","energy","appeal","colorful","poetry","sexy","spirit","vision","master","humanity","emotional","intelligence","laughs","soul","ambitious","welcome"],"value":0.62},
+    {"op":"set","tensor":"E","dim":0,"tokens":["performances","performance","human","cinema","cinematic","documentary","romantic","offers","tale","study","true","manages","visual","storytelling","comic","debut","images","proves","adventure","suspense","art","visually","experience","laugh","ride","surprises","chemistry","cinematography","imagination","plenty","watchable","talent","touch","deeply","brings","finds","life","filmmaking"],"value":0.36},
+    {"op":"set","tensor":"E","dim":1,"tokens":["worst","boring","dull","mess","lacks","fails","unfunny","amateurish","bland","devoid","dumb","laughable","manipulative","annoying","forgettable","generic","listless","pretentious","shallow","contrived"],"value":1.42},
+    {"op":"set","tensor":"E","dim":1,"tokens":["bad","nothing","lack","lacking","cliches","clichés","tired","barely","nowhere","flat","predictable","derivative","suffers","cheap","drag","holes","uneven","hardly","neither","endless","problem"],"value":1.17},
+    {"op":"set","tensor":"E","dim":1,"tokens":["n't","not","no","never","silly","tries","attempt","none","wrong","formula","obvious","loses","trouble","instead"],"value":0.95},
+    {"op":"set","tensor":"E","dim":1,"tokens":["minutes","trying","nor","rarely","attempts","loud","slow","falls","dead","forgotten","nobody","flaws","half","tv","video","long","lost","familiar","impossible"],"value":0.68},
+    {"op":"set","tensor":"E","dim":1,"tokens":["just","little","better","plot","script","hard","material","flick","probably","premise","idea","short","sort","exercise","cold","sequel","remake","wants","heavy","hours","hour","usual","somewhat","needs","occasionally","franchise","ultimately","nearly","melodrama","without","low","sandler","downright","credits","logic","instead"],"value":0.42}
+  ]
+}
+```

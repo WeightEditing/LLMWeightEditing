@@ -1,0 +1,19 @@
+The existing weights distinguish praise from criticism, so I’d keep the attention head and strengthen its clearest lexical cues. Shrinking `[UNK]` and `movie` should also reduce the negative bias in sentences where little sentiment evidence survives tokenization. I’d sharpen the readout moderately rather than making those ambiguous cases highly confident.
+
+```json
+{
+  "summary": "Strengthen explicit evaluative words along the learned sentiment directions, damp a few weak contextual cues, and moderately sharpen the logits.",
+  "ops": [
+    {"op":"scale","tensor":"E","tokens":"[UNK]","value":0.35},
+    {"op":"scale","tensor":"E","tokens":["movie","film","characters","study","half","likely"],"value":0.55},
+    {"op":"add","tensor":"E","tokens":["without"],"dim":[0,2,4],"value":0.22},
+    {"op":"add","tensor":"E","tokens":["clever","crafted","excellent","remarkable","memorable","perfect","pleasure","terrific","gorgeous","compelling","engaging","delightful","brilliant","wonderful","splendid","extraordinary","masterpiece","gem","hilarious","endearing","refreshing","satisfying","intoxicating","impressive","beautifully","fascinating","entertaining","exciting","heartfelt","moving","touching","charming","powerful","enjoyable"],"dim":[1,6],"value":0.43},
+    {"op":"add","tensor":"E","tokens":["clever","crafted","excellent","remarkable","memorable","perfect","pleasure","terrific","gorgeous","compelling","engaging","delightful","brilliant","wonderful","splendid","extraordinary","masterpiece","gem","hilarious","endearing","refreshing","satisfying","intoxicating","impressive","beautifully","fascinating","entertaining","exciting","heartfelt","moving","touching","charming","powerful","enjoyable"],"dim":[0,2,4],"value":-0.25},
+    {"op":"add","tensor":"E","tokens":["good","funny","fun","great","beautiful","interesting","smart","intelligent","witty","amusing","thoughtful","sophisticated","winning","appealing","worth","affecting","genuine","solid","enjoy","intriguing","wit","charm","strong","nice","classic","warm","sweet","rich","surprising","believable","honest","fine","overcome"],"dim":6,"value":0.38},
+    {"op":"add","tensor":"E","tokens":["bad","worst","boring","dull","unfunny","amateurish","bland","devoid","dumb","contrived","pretentious","listless","annoying","forgettable","shallow","generic","mess","laughable","manipulative","predictable","lacking","lacks","fails","derivative","tired","flat","suffers","lack"],"dim":[0,2,4],"value":0.34},
+    {"op":"add","tensor":"E","tokens":["uneven","drag","cheap","cliches","clichés","holes","wrong","barely","hardly","nowhere","neither","silly","problem","slow"],"dim":2,"value":0.38},
+    {"op":"scale","param":"W2","rows":"all","cols":"all","value":1.65},
+    {"op":"scale","param":"b2","idx":"all","value":1.65}
+  ]
+}
+```

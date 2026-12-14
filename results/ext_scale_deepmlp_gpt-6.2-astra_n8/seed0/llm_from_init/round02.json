@@ -1,0 +1,35 @@
+{
+ "round": 2,
+ "arch": "deepmlp",
+ "ce_before": 0.692798343177792,
+ "prompt_sha256": "90ccb0786b15e25c397dc77b84438b8251514a7ff077903a65f55f94eb5562ae",
+ "prompt_chars": 39021,
+ "editor_model": "gpt-6.2-astra",
+ "editor_effort": "medium",
+ "wall_s": 17.04195770897786,
+ "attempts": 1,
+ "stop_reason": "completed",
+ "models": [
+  "gpt-6.2-astra"
+ ],
+ "usage": {
+  "input_tokens": 3,
+  "cache_read_input_tokens": 0,
+  "cache_creation_input_tokens": 21047,
+  "output_tokens": 1132,
+  "thinking_tokens": 104
+ },
+ "cost_usd": 0.255774,
+ "tools": null,
+ "max_tool_calls": null,
+ "num_turns": 1,
+ "tool_calls": 0,
+ "ce_candidate": 0.6001520841394242,
+ "summary": "Build graded positive and negative lexical scores, attenuate praise under negation, and keep predictions near even when lexical evidence is absent.",
+ "error": null,
+ "n_params_changed": 856,
+ "response_id": "resp_0afb2453fb5b47ed016b1f4a9f135087d1aa26f12ef76499f2",
+ "n_ops": 23,
+ "outcome": "accepted",
+ "ce_after": 0.6001520841394242
+}

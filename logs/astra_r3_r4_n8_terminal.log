@@ -1,0 +1,153 @@
+gpt-6.2-astra medium  R3 + R4  seeds 0–7  30/80 rounds remaining
+All 32 starting prompts match Gemini.
+deepmlp → /Users/macbook/Documents/nlpss/LLMWeightEditing/results/ext_scale_deepmlp_gpt-6.2-astra_n8
+deepmlp seed0/llm_from_init
+deepmlp seed0/llm_after_num
+deepmlp seed1/llm_from_init
+deepmlp seed1/llm_after_num
+deepmlp seed2/llm_from_init
+deepmlp seed2/llm_after_num
+deepmlp seed3/llm_from_init
+deepmlp seed3/llm_after_num
+deepmlp seed4/llm_from_init
+deepmlp seed4/llm_after_num
+deepmlp seed5/llm_from_init
+[seed5/llm_from_init] round 1/3: invalid CE 0.7017 -> 0.7017 (changed 0, 23s, $0.26)
+[seed5/llm_from_init] round 2/3: accepted CE 0.7017 -> 0.5979 (changed 856, 15s, $0.25)
+[seed5/llm_from_init] round 3/3: accepted CE 0.5979 -> 0.5569 (changed 49, 12s, $0.23)
+deepmlp seed5/llm_after_num
+[seed5/llm_after_num] round 1/2: accepted CE 0.4901 -> 0.4766 (changed 800, 10s, $0.23)
+[seed5/llm_after_num] round 2/2: accepted CE 0.4766 -> 0.4591 (changed 634, 11s, $0.23)
+deepmlp seed6/llm_from_init
+[seed6/llm_from_init] round 1/3: accepted CE 0.6924 -> 0.5837 (changed 839, 19s, $0.26)
+[seed6/llm_from_init] round 2/3: accepted CE 0.5837 -> 0.5390 (changed 48, 10s, $0.23)
+[seed6/llm_from_init] round 3/3: accepted CE 0.5390 -> 0.5227 (changed 553, 17s, $0.24)
+deepmlp seed6/llm_after_num
+[seed6/llm_after_num] round 1/2: accepted CE 0.5002 -> 0.4845 (changed 1143, 11s, $0.24)
+[seed6/llm_after_num] round 2/2: accepted CE 0.4845 -> 0.4688 (changed 397, 10s, $0.23)
+deepmlp seed7/llm_from_init
+60/80 rounds, 0/2 summaries, estimated USD 16.680150
+Traceback (most recent call last):
+  File "/Users/macbook/miniforge3/lib/python3.12/urllib/request.py", line 1344, in do_open
+    h.request(req.get_method(), req.selector, req.data, headers,
+  File "/Users/macbook/miniforge3/lib/python3.12/http/client.py", line 1338, in request
+    self._send_request(method, url, body, headers, encode_chunked)
+  File "/Users/macbook/miniforge3/lib/python3.12/http/client.py", line 1384, in _send_request
+    self.endheaders(body, encode_chunked=encode_chunked)
+  File "/Users/macbook/miniforge3/lib/python3.12/http/client.py", line 1333, in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+  File "/Users/macbook/miniforge3/lib/python3.12/http/client.py", line 1093, in _send_output
+    self.send(msg)
+  File "/Users/macbook/miniforge3/lib/python3.12/http/client.py", line 1037, in send
+    self.connect()
+  File "/Users/macbook/miniforge3/lib/python3.12/http/client.py", line 1479, in connect
+    self.sock = self._context.wrap_socket(self.sock,
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/macbook/miniforge3/lib/python3.12/ssl.py", line 455, in wrap_socket
+    return self.sslsocket_class._create(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/macbook/miniforge3/lib/python3.12/ssl.py", line 1041, in _create
+    self.do_handshake()
+  File "/Users/macbook/miniforge3/lib/python3.12/ssl.py", line 1319, in do_handshake
+    self._sslobj.do_handshake()
+ConnectionResetError: [Errno 54] Connection reset by peer
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Users/macbook/Documents/nlpss/LLMWeightEditing/scripts/run_astra.py", line 139, in <module>
+    main()
+  File "/Users/macbook/Documents/nlpss/LLMWeightEditing/scripts/run_astra.py", line 133, in main
+    run(ROOT / "results", args.prepare)
+  File "/Users/macbook/Documents/nlpss/LLMWeightEditing/scripts/run_astra.py", line 106, in run
+    _, records = editor.run_trajectory(
+                 ^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/macbook/Documents/nlpss/LLMWeightEditing/src/editor.py", line 777, in run_trajectory
+    resp = astra.call_editor_astra(prompt, SYSTEM_PROMPT, astra_key)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/macbook/Documents/nlpss/LLMWeightEditing/src/astra.py", line 35, in call_editor_astra
+    out = _post(body, key)
+          ^^^^^^^^^^^^^^^^
+  File "/Users/macbook/Documents/nlpss/LLMWeightEditing/src/astra.py", line 18, in _post
+    with urllib.request.urlopen(req, timeout=900) as response:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/macbook/miniforge3/lib/python3.12/urllib/request.py", line 215, in urlopen
+    return opener.open(url, data, timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/macbook/miniforge3/lib/python3.12/urllib/request.py", line 515, in open
+    response = self._open(req, data)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/macbook/miniforge3/lib/python3.12/urllib/request.py", line 532, in _open
+    result = self._call_chain(self.handle_open, protocol, protocol +
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/macbook/miniforge3/lib/python3.12/urllib/request.py", line 492, in _call_chain
+    result = func(*args)
+             ^^^^^^^^^^^
+  File "/Users/macbook/miniforge3/lib/python3.12/urllib/request.py", line 1392, in https_open
+    return self.do_open(http.client.HTTPSConnection, req,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/macbook/miniforge3/lib/python3.12/urllib/request.py", line 1347, in do_open
+    raise URLError(err)
+urllib.error.URLError: <urlopen error [Errno 54] Connection reset by peer>
+gpt-6.2-astra medium  R3 + R4  seeds 0–7  20/80 rounds remaining
+All 32 starting prompts match Gemini.
+deepmlp → /Users/macbook/Documents/nlpss/LLMWeightEditing/results/ext_scale_deepmlp_gpt-6.2-astra_n8
+deepmlp seed0/llm_from_init
+deepmlp seed0/llm_after_num
+deepmlp seed1/llm_from_init
+deepmlp seed1/llm_after_num
+deepmlp seed2/llm_from_init
+deepmlp seed2/llm_after_num
+deepmlp seed3/llm_from_init
+deepmlp seed3/llm_after_num
+deepmlp seed4/llm_from_init
+deepmlp seed4/llm_after_num
+deepmlp seed5/llm_from_init
+deepmlp seed5/llm_after_num
+deepmlp seed6/llm_from_init
+deepmlp seed6/llm_after_num
+deepmlp seed7/llm_from_init
+[seed7/llm_from_init] round 1/3: accepted CE 0.6961 -> 0.5983 (changed 856, 18s, $0.26)
+[seed7/llm_from_init] round 2/3: accepted CE 0.5983 -> 0.5549 (changed 311, 9s, $0.24)
+[seed7/llm_from_init] round 3/3: accepted CE 0.5549 -> 0.5394 (changed 30, 9s, $0.23)
+deepmlp seed7/llm_after_num
+[seed7/llm_after_num] round 1/2: accepted CE 0.5129 -> 0.4775 (changed 868, 11s, $0.23)
+[seed7/llm_after_num] round 2/2: accepted CE 0.4775 -> 0.4631 (changed 800, 11s, $0.23)
+Verified 40 rounds for deepmlp. Estimated cumulative API cost $9.61
+deepmlp K=2 mean dev/test* accuracy  llm_only=0.6732/0.6669  llm_then_num=0.6795/0.6566  num_then_llm=0.6714/0.6530
+attn640 → /Users/macbook/Documents/nlpss/LLMWeightEditing/results/ext_scale_attn640_gpt-6.2-astra_n8
+attn640 seed0/llm_from_init
+attn640 seed0/llm_after_num
+attn640 seed1/llm_from_init
+attn640 seed1/llm_after_num
+attn640 seed2/llm_from_init
+attn640 seed2/llm_after_num
+attn640 seed3/llm_from_init
+attn640 seed3/llm_after_num
+attn640 seed4/llm_from_init
+attn640 seed4/llm_after_num
+attn640 seed5/llm_from_init
+[seed5/llm_from_init] round 1/3: accepted CE 0.6976 -> 0.5479 (changed 5530, 21s, $0.34)
+[seed5/llm_from_init] round 2/3: accepted CE 0.5479 -> 0.5032 (changed 83, 13s, $0.32)
+[seed5/llm_from_init] round 3/3: accepted CE 0.5032 -> 0.4929 (changed 83, 23s, $0.33)
+attn640 seed5/llm_after_num
+[seed5/llm_after_num] round 1/2: accepted CE 0.5382 -> 0.4176 (changed 474, 12s, $0.31)
+[seed5/llm_after_num] round 2/2: accepted CE 0.4176 -> 0.3763 (changed 524, 15s, $0.31)
+attn640 seed6/llm_from_init
+[seed6/llm_from_init] round 1/3: accepted CE 0.6979 -> 0.5465 (changed 5530, 21s, $0.34)
+[seed6/llm_from_init] round 2/3: invalid CE 0.5465 -> 0.5465 (changed 0, 14s, $0.32)
+[seed6/llm_from_init] round 3/3: accepted CE 0.5465 -> 0.5131 (changed 129, 20s, $0.33)
+attn640 seed6/llm_after_num
+[seed6/llm_after_num] round 1/2: accepted CE 0.5666 -> 0.4858 (changed 1242, 15s, $0.33)
+[seed6/llm_after_num] round 2/2: accepted CE 0.4858 -> 0.4291 (changed 405, 14s, $0.32)
+attn640 seed7/llm_from_init
+[seed7/llm_from_init] round 1/3: accepted CE 0.6910 -> 0.5426 (changed 5530, 24s, $0.34)
+[seed7/llm_from_init] round 2/3: invalid CE 0.5426 -> 0.5426 (changed 0, 15s, $0.32)
+[seed7/llm_from_init] round 3/3: accepted CE 0.5426 -> 0.4948 (changed 110, 17s, $0.32)
+attn640 seed7/llm_after_num
+[seed7/llm_after_num] round 1/2: accepted CE 0.5109 -> 0.4544 (changed 962, 14s, $0.33)
+[seed7/llm_after_num] round 2/2: accepted CE 0.4544 -> 0.3976 (changed 698, 11s, $0.31)
+Verified 40 rounds for attn640. Estimated cumulative API cost $22.74
+attn640 K=2 mean dev/test* accuracy  llm_only=0.7091/0.6996  llm_then_num=0.7090/0.7006  num_then_llm=0.6971/0.6962
+Complete. See summary.csv and summary_with_test.json in each output folder.
+80/80 rounds, 2/2 summaries, estimated USD 22.742630

@@ -1,0 +1,17 @@
+Several confident errors come from words that describe the movie without reliably judging it: “year,” “things,” and “plot” are examples. I’d shrink those signals more than “best,” which is ambiguous in “at best” but usually conveys praise. The patch leaves the all-zero prediction unchanged.
+
+```json
+{
+  "summary": "Reduce confidence from context-dependent features while retaining their learned direction. Strengthen a few underweighted evaluative cues and shift “despite” modestly toward positive.",
+  "ops": [
+    {"param":"W1","op":"scale","rows":"all","cols":["year","things","likely","psychological","welcome","study","director","characters","dialogue","idea","set","comes","big","american","audiences","viewers","urban"],"value":0.42},
+    {"param":"W1","op":"scale","rows":"all","cols":["movie","film","plot","like","performance","love","heart","original","title","writing","music","filmmaker","action","people","family","history","world","look","video","tv"],"value":0.7},
+    {"param":"W1","op":"scale","rows":"all","cols":["best"],"value":0.68},
+    {"param":"W1","op":"scale","rows":"all","cols":["beautifully","n't"],"value":0.9},
+    {"param":"W1","op":"add","rows":[1,3,4,13],"cols":["despite","excellent","engaging","clever","wit","charm"],"value":0.09},
+    {"param":"W1","op":"add","rows":[2,5,6,7,8,9,10,11,12,14,15],"cols":["despite","excellent","engaging","clever","wit","charm"],"value":-0.055},
+    {"param":"W1","op":"add","rows":[2,5,7,8,9,10,11,12,14,15],"cols":["lacks","lack","barely","cliches","silly"],"value":0.065},
+    {"param":"W1","op":"add","rows":[1,3,4,13],"cols":["lacks","lack","barely","cliches","silly"],"value":-0.06}
+  ]
+}
+```

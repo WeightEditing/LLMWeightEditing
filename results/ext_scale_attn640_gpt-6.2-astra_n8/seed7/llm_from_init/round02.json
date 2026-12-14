@@ -1,0 +1,35 @@
+{
+ "round": 2,
+ "arch": "attn640",
+ "ce_before": 0.5425643172256494,
+ "prompt_sha256": "31baa1c67ae3cd1db84594cc91df9780543a134da28558aa28ea9aad263fada3",
+ "prompt_chars": 52807,
+ "editor_model": "gpt-6.2-astra",
+ "editor_effort": "medium",
+ "wall_s": 14.61546574998647,
+ "attempts": 1,
+ "stop_reason": "completed",
+ "models": [
+  "gpt-6.2-astra"
+ ],
+ "usage": {
+  "input_tokens": 3,
+  "cache_read_input_tokens": 0,
+  "cache_creation_input_tokens": 28491,
+  "output_tokens": 958,
+  "thinking_tokens": 108
+ },
+ "cost_usd": 0.323254,
+ "tools": null,
+ "max_tool_calls": null,
+ "num_turns": 1,
+ "tool_calls": 0,
+ "ce_candidate": null,
+ "summary": "Weight later cues more heavily and temper ambiguous lexical scores. Add a gated negative contribution when negation and positive evidence occur together.",
+ "error": "Invalid patch: bad index 'tradition'.",
+ "n_params_changed": 0,
+ "response_id": "resp_07ba2c713f7671fe016b2041f8a21887d2a6ce02d685eca097",
+ "n_ops": 22,
+ "outcome": "invalid",
+ "ce_after": 0.5425643172256494
+}

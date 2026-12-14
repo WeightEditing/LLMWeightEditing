@@ -1,0 +1,17 @@
+“Best” is usually praise, but the model is overconfident when it appears with little other evidence. I’d preserve its positive direction while shrinking its weight, dampen ambiguous nouns, and give “despite” a small positive contribution to reflect its concessive use.
+
+```json
+{
+  "summary": "Reduce confidence from context-dependent praise and ambiguous nouns while preserving their learned directions. Modestly adjust concessive and qualifying cues without changing the all-zero prediction.",
+  "ops": [
+    {"param":"W1","op":"scale","rows":"all","cols":["best"],"value":0.62},
+    {"param":"W1","op":"scale","rows":"all","cols":["beautifully","love","heart","performances","performance"],"value":0.84},
+    {"param":"W1","op":"scale","rows":"all","cols":["things","year","likely","probably","characters","character","plot","people","come","know","leave","american","viewers","world","dark","music"],"value":0.58},
+    {"param":"W1","op":"scale","rows":"all","cols":["movie","film","'s","like","'ve seen","seen","'ll"],"value":0.77},
+    {"param":"W1","op":"add","rows":[0,1,4,6,8,9,11,13,14,15],"cols":["despite"],"value":0.046},
+    {"param":"W1","op":"add","rows":[2,3,5,7,10,12],"cols":["despite"],"value":-0.038},
+    {"param":"W1","op":"add","rows":[0,1,4,6,8,9,11,13,14,15],"cols":["without","half"],"value":-0.026},
+    {"param":"W1","op":"add","rows":[2,3,5,7,10,12],"cols":["without","half"],"value":0.026}
+  ]
+}
+```

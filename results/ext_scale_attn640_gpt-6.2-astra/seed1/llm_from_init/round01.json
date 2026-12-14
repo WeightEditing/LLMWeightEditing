@@ -1,0 +1,35 @@
+{
+ "round": 1,
+ "arch": "attn640",
+ "ce_before": 0.6916501015506686,
+ "prompt_sha256": "fb08124a2fcb63647248c87a006ce6f5d8f2b35ed09886219ea8a28ccf805881",
+ "prompt_chars": 52876,
+ "editor_model": "gpt-6.2-astra",
+ "editor_effort": "medium",
+ "wall_s": 27.788377958990168,
+ "attempts": 1,
+ "stop_reason": "completed",
+ "models": [
+  "gpt-6.2-astra"
+ ],
+ "usage": {
+  "input_tokens": 3,
+  "cache_read_input_tokens": 0,
+  "cache_creation_input_tokens": 27851,
+  "output_tokens": 1525,
+  "thinking_tokens": 190
+ },
+ "cost_usd": 0.339534,
+ "tools": null,
+ "max_tool_calls": null,
+ "num_turns": 1,
+ "tool_calls": 0,
+ "ce_candidate": null,
+ "summary": "Encode positive and negative evidence in separate channels and pool it with attention weighted by cue strength. Use a slight negative default when no evaluative words survive tokenization.",
+ "error": "Invalid patch: bad index 'superb'.",
+ "n_params_changed": 0,
+ "response_id": "resp_01826ef312d079a6016b1f4c37aa2887d1a660ac318f71aff4",
+ "n_ops": 25,
+ "outcome": "invalid",
+ "ce_after": 0.6916501015506686
+}

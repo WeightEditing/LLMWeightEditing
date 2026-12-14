@@ -1,0 +1,32 @@
+Since the first patch was discarded, I’ll initialize the sentiment channels using numeric token IDs. Attention will emphasize explicit judgments such as “contrived” or “excellent” over weaker cues such as “long” or “humor.” A small negative bias will keep sentences with no recognized cues close to even odds.
+
+```json
+{
+  "summary": "Initialize graded positive and negative lexical features and make attention favor tokens with stronger evidence. Leave unknown tokens neutral.",
+  "ops": [
+    {"param":"E","op":"set","rows":"all","cols":"all","value":0},
+    {"param":"pos_emb","op":"set","rows":"all","cols":"all","value":0},
+    {"param":"pos_emb","op":"set","rows":"all","cols":7,"value":1},
+    {"param":"W_Q","op":"set","rows":"all","cols":"all","value":0},
+    {"param":"W_K","op":"set","rows":"all","cols":"all","value":0},
+    {"param":"W_V","op":"set","rows":"all","cols":"all","value":0},
+    {"param":"W_Q","op":"set","rows":0,"cols":7,"value":2.83},
+    {"param":"W_K","op":"set","rows":0,"cols":[0,1],"value":2.5},
+    {"param":"W_V","op":"set","rows":0,"cols":0,"value":2.8},
+    {"param":"W_V","op":"set","rows":1,"cols":1,"value":2.8},
+    {"param":"W2","op":"set","rows":"all","cols":"all","value":0},
+    {"param":"W2","op":"set","rows":0,"cols":1,"value":1},
+    {"param":"W2","op":"set","rows":1,"cols":0,"value":1},
+    {"param":"b2","op":"set","idx":"all","value":[0.18,0]},
+    {"op":"set","tensor":"E","dim":0,"tokens":[17,37,95,98,99,112,127,173,174,180,188,216,221,229,236,257,285,293,311,321,326,329,336,361,374,390,394,418,431,442,455,459,467,524,538,545,586,592,634],"value":1},
+    {"op":"set","tensor":"E","dim":0,"tokens":[8,20,41,76,105,107,117,152,154,172,175,200,231,240,256,261,280,314,318,328,330,385,415,425,427,438,525,526,553,609,633,639],"value":0.79},
+    {"op":"set","tensor":"E","dim":0,"tokens":[21,42,45,92,93,102,120,129,148,161,181,187,194,212,270,271,283,298,337,359,369,373,379,424,436,463,466,495,514,521,523,534,546,621],"value":0.54},
+    {"op":"set","tensor":"E","dim":0,"tokens":[24,28,30,44,48,57,65,73,77,87,88,114,124,131,133,136,140,153,164,169,177,179,183,190,191,206,211,249,284,292,297,304,343,362,380,392,406,411,432,433,441,449,494,503,509,528,535,559,583,600],"value":0.29},
+    {"op":"set","tensor":"E","dim":1,"tokens":[18,97,176,202,209,223,224,235,245,262,267,272,301,319,350,363,388,397,405,413,422,428,443,445,469,476,548,565,566,579,602,608,629],"value":1.04},
+    {"op":"set","tensor":"E","dim":1,"tokens":[38,195,233,241,242,243,246,291,368,383,410,412,448,496,618,631],"value":0.85},
+    {"op":"set","tensor":"E","dim":1,"tokens":[3,4,10,15,72,141,184,222,244,250,309,382,400,452,552],"value":0.74},
+    {"op":"set","tensor":"E","dim":1,"tokens":[46,58,145,157,196,217,247,251,274,289,312,315,331,341,462,474,485,488,508,551,572,603],"value":0.52},
+    {"op":"set","tensor":"E","dim":1,"tokens":[2,5,9,12,29,39,52,75,80,91,101,139,149,150,151,163,170,237,266,278,302,310,333,364,378,401,465,477,501,569,571,587,605],"value":0.27}
+  ]
+}
+```

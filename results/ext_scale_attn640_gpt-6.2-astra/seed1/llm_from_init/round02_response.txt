@@ -1,0 +1,33 @@
+I use vocabulary IDs to avoid another invalid token. Attention gives clear evaluative words more weight than neutral or unknown words, with weaker evidence for ambiguous cues such as “love” and “slow.” A small negative bias breaks ties when no cue survives tokenization.
+
+```json
+{
+  "summary": "Encode graded positive and negative lexical evidence in separate channels, pool it by cue strength, and use a slight negative default.",
+  "ops": [
+    {"param":"E","op":"set","rows":"all","cols":"all","value":0},
+    {"param":"pos_emb","op":"set","rows":"all","cols":"all","value":0},
+    {"param":"pos_emb","op":"set","rows":"all","cols":7,"value":1},
+    {"param":"E","op":"set","rows":[95,98,99,112,127,173,174,180,188,216,221,229,236,257,285,293,311,326,328,329,336,361,374,390,394,418,431,442,455,459,467,524,538,545,586,592,634],"cols":0,"value":1.65},
+    {"param":"E","op":"set","rows":[17,20,37,41,76,105,117,152,154,172,200,231,261,280,314,318,321,330,385,415,425,427,438,525,609,633],"cols":0,"value":1.32},
+    {"param":"E","op":"set","rows":[8,93,107,129,161,175,194,212,240,256,270,283,298,337,369,373,406,436,514,526,553,621,639],"cols":0,"value":0.98},
+    {"param":"E","op":"set","rows":[21,30,42,45,65,87,92,102,120,131,148,181,187,190,191,211,271,343,359,379,424,432,463,466,495,523,534,535,546],"cols":0,"value":0.67},
+    {"param":"E","op":"set","rows":[24,48,53,57,73,77,88,114,124,130,133,136,140,153,169,177,179,183,193,249,254,284,292,297,304,362,392,409,433,441,449,490,494,509,521,559,585,600,637],"cols":0,"value":0.41},
+    {"param":"E","op":"set","rows":[18,97,176,202,209,223,224,235,262,267,272,301,319,350,363,388,397,405,413,422,428,443,445,469,476,548,566,579,602,608,629],"cols":1,"value":1.72},
+    {"param":"E","op":"set","rows":[38,241,242,243,245,246,368,383,412,448,565,618,631],"cols":1,"value":1.42},
+    {"param":"E","op":"set","rows":[3,4,10,15,195,217,233,244,291,382,400,410,452,496],"cols":1,"value":1.17},
+    {"param":"E","op":"set","rows":[72,141,184,247,250,251,274,309,551],"cols":1,"value":0.94},
+    {"param":"E","op":"set","rows":[9,46,52,91,145,150,157,170,196,222,266,278,289,315,341,462,485,501,572,603],"cols":1,"value":0.68},
+    {"param":"E","op":"set","rows":[12,29,39,58,75,80,84,101,134,139,168,215,269,288,305,310,312,331,378,401,465,472,474,488,508,537,569,587,605],"cols":1,"value":0.41},
+    {"param":"W_Q","op":"set","rows":"all","cols":"all","value":0},
+    {"param":"W_Q","op":"set","rows":0,"cols":7,"value":2.83},
+    {"param":"W_K","op":"set","rows":"all","cols":"all","value":0},
+    {"param":"W_K","op":"set","rows":0,"cols":[0,1],"value":1.45},
+    {"param":"W_V","op":"set","rows":"all","cols":"all","value":0},
+    {"param":"W_V","op":"set","rows":0,"cols":0,"value":1},
+    {"param":"W_V","op":"set","rows":1,"cols":1,"value":1},
+    {"param":"W2","op":"set","rows":"all","cols":"all","value":0},
+    {"param":"W2","op":"set","rows":[0,1],"cols":[0,1],"value":[[-0.92,0.92],[0.92,-0.92]]},
+    {"param":"b2","op":"set","idx":[0,1],"value":[0.08,-0.08]}
+  ]
+}
+```

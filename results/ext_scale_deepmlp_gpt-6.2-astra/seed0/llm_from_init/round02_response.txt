@@ -1,0 +1,32 @@
+“Boring” and “worst” are stronger evidence than topic words such as “comedy.” I’ll weight those cues separately and use a negation unit to reduce the contribution of praise when it appears alongside “not” or “lacks.” Numeric feature indices avoid the vocabulary mismatch from round 1.
+
+```json
+{
+  "summary": "Build graded positive and negative lexical scores, attenuate praise under negation, and keep predictions near even when lexical evidence is absent.",
+  "ops": [
+    {"param":"W1","op":"set","rows":[0,1,2],"cols":"all","value":0},
+    {"param":"b1","op":"set","idx":[0,1,2],"value":0},
+    {"param":"W1","op":"set","rows":0,"cols":[17,39,98,101,102,117,132,179,180,186,194,224,229,237,244],"value":3.1},
+    {"param":"W1","op":"set","rows":0,"cols":[20,43,78,108,122,158,160,178,200,206,239,248],"value":2.1},
+    {"param":"W1","op":"set","rows":0,"cols":[8,21,47,96,111,125,167,181,187,193,220],"value":1.35},
+    {"param":"W1","op":"set","rows":0,"cols":[24,31,44,50,55,67,79,90,91,95,105,119,129,134,136,141,145,154,159,175,185,189,196,197,219],"value":0.8},
+    {"param":"W1","op":"set","rows":0,"cols":[1,23,29,36,46,59,70,75,80,99,110,118,128,135,138,142,170,183,199,205,214,238],"value":0.35},
+    {"param":"W1","op":"set","rows":1,"cols":[18,100,208,217],"value":3.8},
+    {"param":"W1","op":"set","rows":1,"cols":[182,232,243,250,253],"value":2.8},
+    {"param":"W1","op":"set","rows":1,"cols":[40,74,146,201,231,241,249,251,254],"value":1.9},
+    {"param":"W1","op":"set","rows":1,"cols":[48,94,150,151,156,163,176,202,225,230,252],"value":1.15},
+    {"param":"W1","op":"set","rows":1,"cols":[9,30,41,54,60,77,82,84,86,104,144,153,155,190,211,255],"value":0.68},
+    {"param":"W1","op":"set","rows":1,"cols":[2,5,12,13,19,27,32,37,62,81,83,87,97,112,123,139,169,174,195,198,218,223,234,245],"value":0.36},
+    {"param":"W1","op":"set","rows":2,"cols":[3,4,10],"value":1.65},
+    {"param":"W1","op":"set","rows":2,"cols":[15,40,231,232,249,250,254],"value":1.05},
+    {"param":"W1","op":"set","rows":2,"cols":[26,89,109,251,252],"value":0.55},
+    {"param":"W2","op":"set","rows":[0,1,2],"cols":"all","value":0},
+    {"param":"b2","op":"set","idx":[0,1,2],"value":0},
+    {"param":"W2","op":"set","rows":[0,1,2],"cols":[0,1,2],"value":[[1,0,-1.1],[0,1,-0.35],[0,0,1]]},
+    {"param":"W3","op":"set","rows":"all","cols":"all","value":0},
+    {"param":"W3","op":"set","rows":1,"cols":0,"value":1},
+    {"param":"W3","op":"set","rows":0,"cols":[1,2],"value":[[1,0.65]]},
+    {"param":"b3","op":"set","idx":[0,1],"value":[0.09,0]}
+  ]
+}
+```

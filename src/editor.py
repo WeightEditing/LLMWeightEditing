@@ -23,6 +23,7 @@ from pathlib import Path
 
 import numpy as np
 
+from . import astra
 from .model import SHAPES, copy_params, evaluate, infer_arch, shapes_for_arch
 
 EDITOR_MODEL = "claude-opus-5-5"
@@ -713,28 +714,43 @@ def call_editor_gemini(prompt: str, max_retries: int = 5, tools: str | None = No
                        f"(${spend['usd']:.4f} spent on them): {last}")
 
 
-EDITORS = {"claude": (EDITOR_MODEL, EDITOR_EFFORT), "gemini": (GEMINI_MODEL, GEMINI_THINKING)}
+EDITORS = {"claude": (EDITOR_MODEL, EDITOR_EFFORT), "gemini": (GEMINI_MODEL, GEMINI_THINKING),
+           "astra": (astra.MODEL, astra.EFFORT)}
 
 
 # ----------------------------------------------------------------------------- trajectory
 def run_trajectory(p_start: dict, data: dict, K: int, outdir: Path, mask_names: bool = False,
                    log=print, tools: str | None = None, editor: str = "claude",
                    editor_model: str | None = None, editor_thinking: str | None = None,
-                   arch: str | None = None, max_tool_calls: int = 30) -> tuple[dict, list[dict]]:
+                   arch: str | None = None, max_tool_calls: int = 30,
+                   astra_key: str | None = None) -> tuple[dict, list[dict]]:
     """T_K(p_start). Resumable: completed rounds are read back from outdir.
-    editor: claude | gemini; editor_model / editor_thinking override the Gemini model and thinking
-    level (defaults GEMINI_MODEL, GEMINI_THINKING; use e.g. gemini-3.8-flash + low for smoke tests)."""
+    Model and thinking overrides apply to Gemini. Astra uses the fixed R3/R4 settings."""
     arch = arch or infer_arch(p_start)
-    model_id = (editor_model or GEMINI_MODEL) if editor == "gemini" else EDITOR_MODEL
-    effort = (editor_thinking or GEMINI_THINKING) if editor == "gemini" else EDITOR_EFFORT
+    model_id, effort = EDITORS[editor]
+    if editor == "gemini":
+        model_id, effort = editor_model or model_id, editor_thinking or effort
+    if editor == "astra" and (tools or editor_model or editor_thinking):
+        raise ValueError("The Astra replication uses medium effort and no tools or model overrides")
     outdir.mkdir(parents=True, exist_ok=True)
     Xf, Mf, yf, names = _arch_feedback(arch, data)
-    np.savez(outdir / "round00_params.npz", **p_start)
+    start_path = outdir / "round00_params.npz"
+    if editor == "astra" and start_path.exists():
+        with np.load(start_path) as saved:
+            if set(saved) != set(p_start) or any(not np.array_equal(saved[n], p_start[n]) for n in saved):
+                raise ValueError(f"Different starting weights in {outdir}")
+    else:
+        np.savez(start_path, **p_start)
     params, history = copy_params(p_start), []
     for k in range(1, K + 1):
         rec_path = outdir / f"round{k:02d}.json"
         if rec_path.exists():
             rec = json.load(open(rec_path))
+            if editor == "astra":
+                prompt = build_prompt(params, data, k, K, history, mask_names, tools, arch=arch)
+                if (rec["editor_model"] != model_id or rec["editor_effort"] != effort
+                        or rec["prompt_sha256"] != hashlib.sha256(prompt.encode()).hexdigest()):
+                    raise ValueError(f"Refusing to mix incompatible runs at {rec_path}")
             params = dict(np.load(outdir / f"round{k:02d}_params.npz"))
             history.append(rec)
             continue
@@ -757,6 +773,8 @@ def run_trajectory(p_start: dict, data: dict, K: int, outdir: Path, mask_names: 
         if editor == "gemini":
             resp = call_editor_gemini(prompt, tools=tools, tool_log=tool_log, tool_state=tool_state,
                                       model=model_id, thinking=effort, max_tool_calls=max_tool_calls)
+        elif editor == "astra":
+            resp = astra.call_editor_astra(prompt, SYSTEM_PROMPT, astra_key)
         else:
             resp = call_editor(prompt, tools=tools, tool_log=tool_log, tool_state=tool_state,
                                max_tool_calls=max_tool_calls)
@@ -769,6 +787,8 @@ def run_trajectory(p_start: dict, data: dict, K: int, outdir: Path, mask_names: 
                "num_turns": resp.get("num_turns"),
                "tool_calls": (sum(1 for _ in open(tool_log)) if tools and tool_log.exists() else 0),
                "ce_candidate": None, "summary": None, "error": None, "n_params_changed": 0}
+        if editor == "astra":
+            rec["response_id"] = resp["response_id"]
         try:
             patch = extract_patch(resp["text"])
             rec["summary"] = str(patch.get("summary", ""))[:500] if isinstance(patch, dict) else None
@@ -786,7 +806,9 @@ def run_trajectory(p_start: dict, data: dict, K: int, outdir: Path, mask_names: 
             rec["outcome"], rec["error"] = "invalid", f"Invalid patch: {e}."
         rec["ce_after"] = evaluate(params, Xf, yf, M=Mf, arch=arch)["ce"]
         np.savez(outdir / f"round{k:02d}_params.npz", **params)
-        json.dump(rec, open(rec_path, "w"), indent=1)
+        pending = rec_path.with_suffix(".json.tmp")
+        pending.write_text(json.dumps(rec, indent=1))
+        pending.replace(rec_path)
         history.append(rec)
         log(f"[{outdir.parent.name}/{outdir.name}] round {k}/{K}: {rec['outcome']} CE {ce_before:.4f}"
             f" -> {rec['ce_after']:.4f} (changed {rec['n_params_changed']}, {resp['wall_s']:.0f}s, "

@@ -1,0 +1,35 @@
+{
+ "round": 3,
+ "arch": "attn640",
+ "ce_before": 0.5457579748953717,
+ "prompt_sha256": "11a1c2d7a02d9889ff6d973370c0623c11d4487a745c4875d033f909e74f0158",
+ "prompt_chars": 52750,
+ "editor_model": "gpt-6.2-astra",
+ "editor_effort": "medium",
+ "wall_s": 21.12639950000448,
+ "attempts": 1,
+ "stop_reason": "completed",
+ "models": [
+  "gpt-6.2-astra"
+ ],
+ "usage": {
+  "input_tokens": 3,
+  "cache_read_input_tokens": 0,
+  "cache_creation_input_tokens": 28465,
+  "output_tokens": 962,
+  "thinking_tokens": 98
+ },
+ "cost_usd": 0.323154,
+ "tools": null,
+ "max_tool_calls": null,
+ "num_turns": 1,
+ "tool_calls": 0,
+ "ce_candidate": 0.5140872184167905,
+ "summary": "Soften ambiguous lexical cues, make negation more context-sensitive, and give later evaluative words slightly more attention. Reduce the negative default for sentences with little evidence.",
+ "error": null,
+ "n_params_changed": 88,
+ "response_id": "resp_087795f04d1a4671016b1f4db05a0087d197c350f6aee9029e",
+ "n_ops": 26,
+ "outcome": "accepted",
+ "ce_after": 0.5140872184167905
+}

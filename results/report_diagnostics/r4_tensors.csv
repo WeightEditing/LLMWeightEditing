@@ -1,0 +1,17 @@
+cohort,tensor,n,seeds_touched_sum,entries_touched_mean,entries_touched_std,entries_total_mean,entries_total_std
+R4 Gemini,E,8,8,716.125,364.7466587,5128,0
+R4 Gemini,pos_emb,8,2,48,88.87872958,192,0
+R4 Gemini,W_Q,8,0,0,0,64,0
+R4 Gemini,W_K,8,0,0,0,64,0
+R4 Gemini,W_V,8,0,0,0,64,0
+R4 Gemini,b1,8,0,0,0,8,0
+R4 Gemini,W2,8,8,16,0,16,0
+R4 Gemini,b2,8,8,2,0,2,0
+R4 Astra,E,8,8,1012.875,322.8796492,5128,0
+R4 Astra,pos_emb,8,4,57,85.0344468,192,0
+R4 Astra,W_Q,8,0,0,0,64,0
+R4 Astra,W_K,8,0,0,0,64,0
+R4 Astra,W_V,8,0,0,0,64,0
+R4 Astra,b1,8,0,0,0,8,0
+R4 Astra,W2,8,8,16,0,16,0
+R4 Astra,b2,8,8,1.875,0.3535533906,2,0

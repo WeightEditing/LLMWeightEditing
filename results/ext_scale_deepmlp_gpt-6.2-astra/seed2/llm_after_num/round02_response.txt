@@ -1,0 +1,18 @@
+“Half” adds positive evidence in “too clever by half,” and “probably” reinforces praise in a counterfactual criticism. I’d give both a modest negative signal, soften context-dependent cues such as “best” without reversing them, and leave the all-zero prediction unchanged.
+
+```json
+{
+  "summary": "Rebalance half, probably, and despite, and reduce the influence of ambiguous review terms while preserving their learned directions.",
+  "ops": [
+    {"param":"W1","op":"scale","rows":"all","cols":["half","probably","despite"],"value":0.35},
+    {"param":"W1","op":"add","rows":[0,1,2,3,4,6,8,10,14],"cols":["half","probably"],"value":-0.054},
+    {"param":"W1","op":"add","rows":[5,7,9,11,12,13,15],"cols":["half","probably"],"value":0.059},
+    {"param":"W1","op":"add","rows":[0,1,2,3,4,6,8,10,14],"cols":"despite","value":0.037},
+    {"param":"W1","op":"add","rows":[5,7,9,11,12,13,15],"cols":"despite","value":-0.037},
+    {"param":"W1","op":"scale","rows":"all","cols":["best"],"value":0.70},
+    {"param":"W1","op":"scale","rows":"all","cols":["film","director","characters","things","movie","dialogue","plot","original","study","like","likely","year"],"value":0.53},
+    {"param":"W1","op":"scale","rows":"all","cols":["performance","performances","documentary","love","heart"],"value":0.78},
+    {"param":"W1","op":"scale","rows":"all","cols":["action","comes","american","people","music","urban","audiences","years","family","children","filmmaker","set","ways","dark","familiar"],"value":0.69}
+  ]
+}
+```

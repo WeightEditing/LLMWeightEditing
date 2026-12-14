@@ -1,0 +1,127 @@
+{
+  "deepmlp": {
+    "replay": {
+      "folder": "ext_scale_deepmlp_gpt-6.2-astra_n8",
+      "arch": "deepmlp",
+      "seeds": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "trajectories": 16,
+      "rounds": 40,
+      "accepted": 36,
+      "rejected": 0,
+      "invalid": 4,
+      "max_ce_err": 0.0,
+      "max_adamw_diff": 0.0,
+      "ng_pilot_byte_checks": [],
+      "failures": []
+    },
+    "attempts": 40,
+    "round_cost_usd_estimate": 9.61142,
+    "editor_seconds": 519.9350844169967,
+    "token_counts": {
+      "input_tokens": 120,
+      "cache_creation_input_tokens": 841974,
+      "output_tokens": 29768,
+      "thinking_tokens": 2877
+    },
+    "outcomes_by_trajectory": {
+      "llm_from_init": {
+        "invalid": 4,
+        "accepted": 20
+      },
+      "llm_after_num": {
+        "accepted": 16
+      }
+    },
+    "extension": {
+      "seeds": [
+        5,
+        6,
+        7
+      ],
+      "rounds": 15,
+      "attempts": 15,
+      "cost_usd_estimate": 3.59037,
+      "outcomes": {
+        "invalid": 1,
+        "accepted": 14
+      }
+    }
+  },
+  "attn640": {
+    "replay": {
+      "folder": "ext_scale_attn640_gpt-6.2-astra_n8",
+      "arch": "attn640",
+      "seeds": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "trajectories": 16,
+      "rounds": 40,
+      "accepted": 32,
+      "rejected": 0,
+      "invalid": 8,
+      "max_ce_err": 0.0,
+      "max_adamw_diff": 0.0,
+      "ng_pilot_byte_checks": [],
+      "failures": []
+    },
+    "attempts": 40,
+    "round_cost_usd_estimate": 13.13121,
+    "editor_seconds": 787.3973754999752,
+    "token_counts": {
+      "input_tokens": 120,
+      "cache_creation_input_tokens": 1131133,
+      "output_tokens": 45473,
+      "thinking_tokens": 6098
+    },
+    "outcomes_by_trajectory": {
+      "llm_from_init": {
+        "invalid": 7,
+        "accepted": 17
+      },
+      "llm_after_num": {
+        "accepted": 15,
+        "invalid": 1
+      }
+    },
+    "extension": {
+      "seeds": [
+        5,
+        6,
+        7
+      ],
+      "rounds": 15,
+      "attempts": 15,
+      "cost_usd_estimate": 4.87019,
+      "outcomes": {
+        "accepted": 13,
+        "invalid": 2
+      }
+    }
+  },
+  "interruption": {
+    "arch": "deepmlp",
+    "seed": 7,
+    "trajectory": "llm_from_init",
+    "round": 1,
+    "stage": "TLS handshake",
+    "error": "ConnectionResetError",
+    "recorded_in": "logs/astra_r3_r4_n8_terminal.log",
+    "outcome": "Resumed from 60 saved responses. The reset had no API response and is separate from the attempts recorded in completed rounds."
+  }
+}

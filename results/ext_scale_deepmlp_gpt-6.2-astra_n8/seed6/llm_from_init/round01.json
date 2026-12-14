@@ -1,0 +1,35 @@
+{
+ "round": 1,
+ "arch": "deepmlp",
+ "ce_before": 0.6923899038771952,
+ "prompt_sha256": "7df1c4422e4b92243114a4c365237c4afe0bfaa498db4725bebd59685a0f2569",
+ "prompt_chars": 38747,
+ "editor_model": "gpt-6.2-astra",
+ "editor_effort": "medium",
+ "wall_s": 19.04410691699013,
+ "attempts": 1,
+ "stop_reason": "completed",
+ "models": [
+  "gpt-6.2-astra"
+ ],
+ "usage": {
+  "input_tokens": 3,
+  "cache_read_input_tokens": 0,
+  "cache_creation_input_tokens": 21009,
+  "output_tokens": 1157,
+  "thinking_tokens": 50
+ },
+ "cost_usd": 0.256394,
+ "tools": null,
+ "max_tool_calls": null,
+ "num_turns": 1,
+ "tool_calls": 0,
+ "ce_candidate": 0.5836627298832335,
+ "summary": "Build graded positive and negative lexical scores, with a separate negation signal that discounts positive evidence. Keep the default prediction close to even when no cues fire.",
+ "error": null,
+ "n_params_changed": 839,
+ "response_id": "resp_022f5b2df3f209bb016b1f57e2bae487d2ab40908629a3ede5",
+ "n_ops": 22,
+ "outcome": "accepted",
+ "ce_after": 0.5836627298832335
+}

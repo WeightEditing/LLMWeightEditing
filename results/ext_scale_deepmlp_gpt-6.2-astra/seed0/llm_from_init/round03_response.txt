@@ -1,0 +1,17 @@
+“Best” and “welcome” can appear in criticism, while standalone negations need not negate praise. I’ll soften those cues and use a spare ReLU unit to taper high positive logits without changing the all-zero prediction.
+
+```json
+{
+  "summary": "Temper ambiguous praise and standalone negation. Taper positive evidence above 2 logit units rather than letting coincident praise words add at full strength.",
+  "ops": [
+    {"param":"W1","op":"set","rows":0,"cols":["best","beautifully","welcome","original","year","study","love"],"value":[[2.15,2.65,1.05,0.75,0.4,0.5,1.15]]},
+    {"param":"W1","op":"set","rows":1,"cols":["better","probably","watching","just","characters","dialogue"],"value":[[0.65,0.45,0.35,0.54,0.22,0.2]]},
+    {"param":"W1","op":"set","rows":2,"cols":["not","never","without"],"value":[[1.4,0.72,0.48]]},
+    {"param":"W3","op":"set","rows":0,"cols":2,"value":0.54},
+    {"param":"W2","op":"set","rows":3,"cols":"all","value":0},
+    {"param":"W2","op":"set","rows":3,"cols":[0,2],"value":[[1,-1.1]]},
+    {"param":"b2","op":"set","idx":3,"value":-2},
+    {"param":"W3","op":"set","rows":0,"cols":3,"value":0.55}
+  ]
+}
+```

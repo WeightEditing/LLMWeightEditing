@@ -1,0 +1,35 @@
+{
+ "round": 1,
+ "arch": "attn640",
+ "ce_before": 0.6976440173089773,
+ "prompt_sha256": "b69a7adb56a33da54d03944c4ab0f67631b13d386c6aa0eee470fcc9a4574b26",
+ "prompt_chars": 54854,
+ "editor_model": "gpt-6.2-astra",
+ "editor_effort": "medium",
+ "wall_s": 21.343098999990616,
+ "attempts": 1,
+ "stop_reason": "completed",
+ "models": [
+  "gpt-6.2-astra"
+ ],
+ "usage": {
+  "input_tokens": 3,
+  "cache_read_input_tokens": 0,
+  "cache_creation_input_tokens": 28284,
+  "output_tokens": 1369,
+  "thinking_tokens": 125
+ },
+ "cost_usd": 0.337624,
+ "tools": null,
+ "max_tool_calls": null,
+ "num_turns": 1,
+ "tool_calls": 0,
+ "ce_candidate": 0.5478835579233272,
+ "summary": "Initialize graded positive and negative word scores, pool them with cue-strength attention, and use a near-neutral fallback when no sentiment cue survives tokenization.",
+ "error": null,
+ "n_params_changed": 5530,
+ "response_id": "resp_0cda80f4916733b3016b204139678487d2a52076d602e2374b",
+ "n_ops": 24,
+ "outcome": "accepted",
+ "ce_after": 0.5478835579233272
+}

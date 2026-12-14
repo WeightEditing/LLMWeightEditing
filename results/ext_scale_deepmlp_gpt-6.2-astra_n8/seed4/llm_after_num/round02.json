@@ -1,0 +1,35 @@
+{
+ "round": 2,
+ "arch": "deepmlp",
+ "ce_before": 0.4903881892232129,
+ "prompt_sha256": "14f127fb514f1c37399487e8ab2d36cace83e977d4fac3f952fa7fe557dfdacd",
+ "prompt_chars": 39043,
+ "editor_model": "gpt-6.2-astra",
+ "editor_effort": "medium",
+ "wall_s": 12.259702584007755,
+ "attempts": 1,
+ "stop_reason": "completed",
+ "models": [
+  "gpt-6.2-astra"
+ ],
+ "usage": {
+  "input_tokens": 3,
+  "cache_read_input_tokens": 0,
+  "cache_creation_input_tokens": 21127,
+  "output_tokens": 638,
+  "thinking_tokens": 43
+ },
+ "cost_usd": 0.236814,
+ "tools": null,
+ "max_tool_calls": null,
+ "num_turns": 1,
+ "tool_calls": 0,
+ "ce_candidate": 0.46921576444214097,
+ "summary": "Give qualified criticism more weight and reduce the influence of ambiguous cues. Preserve the learned direction of superlatives and strengthen a few explicit sentiment words.",
+ "error": null,
+ "n_params_changed": 838,
+ "response_id": "resp_0d8d1f8cb5da0888016b1f4bc5953487d18cac191f171ed5ed",
+ "n_ops": 11,
+ "outcome": "accepted",
+ "ce_after": 0.46921576444214097
+}

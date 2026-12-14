@@ -1,0 +1,35 @@
+{
+ "round": 1,
+ "arch": "attn640",
+ "ce_before": 0.6925350330755464,
+ "prompt_sha256": "46693650882b66c5593e9c8711c23a0b82996c8e5324465f73815c7655514cf7",
+ "prompt_chars": 54626,
+ "editor_model": "gpt-6.2-astra",
+ "editor_effort": "medium",
+ "wall_s": 25.2156982079905,
+ "attempts": 1,
+ "stop_reason": "completed",
+ "models": [
+  "gpt-6.2-astra"
+ ],
+ "usage": {
+  "input_tokens": 3,
+  "cache_read_input_tokens": 0,
+  "cache_creation_input_tokens": 28203,
+  "output_tokens": 1456,
+  "thinking_tokens": 60
+ },
+ "cost_usd": 0.340294,
+ "tools": null,
+ "max_tool_calls": null,
+ "num_turns": 1,
+ "tool_calls": 0,
+ "ce_candidate": null,
+ "summary": "Initialize a graded movie-review sentiment lexicon and wire attention to emphasize stronger evaluative words. Give ambiguous cues weaker weights than explicit judgments.",
+ "error": "Invalid patch: bad index 'more'.",
+ "n_params_changed": 0,
+ "response_id": "resp_0cfaf93c606eb650016b1f4d80c05487d193d8fe604e1d5737",
+ "n_ops": 26,
+ "outcome": "invalid",
+ "ce_after": 0.6925350330755464
+}

@@ -1,0 +1,35 @@
+{
+ "round": 2,
+ "arch": "deepmlp",
+ "ce_before": 0.5948041390783041,
+ "prompt_sha256": "833b4adb508f0e48a0cda006c681ac458f0a19e155dfeb1e081345bc169814eb",
+ "prompt_chars": 38431,
+ "editor_model": "gpt-6.2-astra",
+ "editor_effort": "medium",
+ "wall_s": 12.935430209006881,
+ "attempts": 1,
+ "stop_reason": "completed",
+ "models": [
+  "gpt-6.2-astra"
+ ],
+ "usage": {
+  "input_tokens": 3,
+  "cache_read_input_tokens": 0,
+  "cache_creation_input_tokens": 21026,
+  "output_tokens": 737,
+  "thinking_tokens": 100
+ },
+ "cost_usd": 0.239764,
+ "tools": null,
+ "max_tool_calls": null,
+ "num_turns": 1,
+ "tool_calls": 0,
+ "ce_candidate": 0.5549531275448041,
+ "summary": "Taper strong positive logits with a ReLU correction and reduce the weights of ambiguous praise, negations, and incidental review terms. Use a slight negative default when no evidence is present.",
+ "error": null,
+ "n_params_changed": 57,
+ "response_id": "resp_0c2a6c7630b25242016b1f4b9d1c6c87d19db5dac57845d077",
+ "n_ops": 13,
+ "outcome": "accepted",
+ "ce_after": 0.5549531275448041
+}

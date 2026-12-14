@@ -1,0 +1,24 @@
+The largest losses come from praise words whose context is missing: “best” and “at best” have the same feature. I’ll reduce those ambiguous weights and taper very high praise scores rather than weakening all positive cues. I’ll also soften standalone negation while preserving its effect on praise.
+
+```json
+{
+  "summary": "Temper ambiguous praise and taper extreme positive logits. Reduce the penalty from isolated negators and weak negative cues, and account for the phrase 'clever by half'.",
+  "ops": [
+    {"param":"W1","op":"set","rows":0,"cols":["best","welcome","study","love","original"],"value":[[1.55,1.05,0.7,0.98,0.5]]},
+    {"param":"W1","op":"set","rows":1,"cols":["not","never","n't","just","watching","movie","like"],"value":[[0.8,0.45,1.1,0.58,0.48,0.32,0.35]]},
+    {"param":"W1","op":"set","rows":0,"cols":["'s","dialogue","cast","stories","psychological"],"value":[[0.16,0.15,0.32,0.35,0.4]]},
+    {"param":"W2","op":"set","rows":3,"cols":"all","value":0},
+    {"param":"W2","op":"set","rows":3,"cols":[0,1],"value":[[1,-1]]},
+    {"param":"b2","op":"set","idx":3,"value":-2.25},
+    {"param":"W3","op":"set","rows":1,"cols":3,"value":-0.58},
+    {"param":"W1","op":"set","rows":4,"cols":"all","value":0},
+    {"param":"W1","op":"set","rows":4,"cols":["clever","half"],"value":3},
+    {"param":"b1","op":"set","idx":4,"value":-3},
+    {"param":"W2","op":"set","rows":4,"cols":"all","value":0},
+    {"param":"W2","op":"set","rows":4,"cols":4,"value":1},
+    {"param":"b2","op":"set","idx":4,"value":0},
+    {"param":"W3","op":"set","rows":1,"cols":4,"value":-3},
+    {"param":"b3","op":"set","idx":1,"value":-0.12}
+  ]
+}
+```

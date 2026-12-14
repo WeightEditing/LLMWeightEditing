@@ -1,0 +1,24 @@
+{
+  "phase": "main",
+  "arch": "deepmlp",
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "k_init": 3,
+  "k_post": 2,
+  "G": 1000,
+  "lr": 0.0003,
+  "wd": 0.01,
+  "batch_size": 64,
+  "tools": null,
+  "max_tool_calls": null,
+  "mask_names": false,
+  "editor": "astra",
+  "editor_model": "gpt-6.2-astra",
+  "editor_thinking": "medium",
+  "starting_checkpoints": "ext_scale_deepmlp_gemini-4-neon"
+}

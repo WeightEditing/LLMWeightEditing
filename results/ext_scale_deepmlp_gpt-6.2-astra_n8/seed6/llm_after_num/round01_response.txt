@@ -1,0 +1,17 @@
+Several high-loss errors come from topic words such as “plot,” “movie,” and “year” acting as verdicts. I’ll shrink those associations rather than reverse them, retain a positive but weaker signal for “best,” and strengthen underweighted evaluative words such as “excellent” and “lacks.” Biases stay unchanged, so the all-zero prediction is preserved.
+
+```json
+{
+  "summary": "Reduce confidence from ambiguous review vocabulary while reserving stronger sentiment weights for explicit praise and criticism.",
+  "ops": [
+    {"param":"W1","op":"scale","rows":"all","cols":["film","movie","characters","director","plot","year","things","likely","psychological","study","performance","welcome","original","watching","dialogue","audience","action","comes","look","big","people","world","character","title","set","series","idea","music","history","writing","viewers","audiences","right","years","familiar","classic","actually","filmmaker","video","tv","ways","urban","sort"],"value":0.53},
+    {"param":"W1","op":"scale","rows":"all","cols":["best","love","like","heart"],"value":0.78},
+    {"param":"W1","op":"scale","rows":"all","cols":["despite"],"value":-0.55},
+    {"param":"W1","op":"add","rows":[7,9,10,12,15],"cols":["excellent","engaging","hilarious","great","compelling","fascinating","entertaining","beautiful","intelligent","smart","touching","clever"],"value":0.105},
+    {"param":"W1","op":"add","rows":[0,2,3,4,5,6,8,11,13,14],"cols":["excellent","engaging","hilarious","great","compelling","fascinating","entertaining","beautiful","intelligent","smart","touching","clever"],"value":-0.05},
+    {"param":"W1","op":"add","rows":[7,9,10,12,15],"cols":["wit","charm","surprisingly","amusing","laughs","emotional","classic","sweet","special","humor"],"value":0.075},
+    {"param":"W1","op":"add","rows":[0,2,3,4,5,6,8,11,13,14],"cols":["lacks","lack","boring","dull","worst","cliches","barely","tired","hardly","nowhere"],"value":0.095},
+    {"param":"W1","op":"add","rows":[7,9,10,12,15],"cols":["lacks","lack","boring","dull","worst","cliches","barely","tired","hardly","nowhere"],"value":-0.065}
+  ]
+}
+```

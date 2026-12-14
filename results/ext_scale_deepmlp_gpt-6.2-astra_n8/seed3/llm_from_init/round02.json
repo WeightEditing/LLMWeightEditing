@@ -1,0 +1,35 @@
+{
+ "round": 2,
+ "arch": "deepmlp",
+ "ce_before": 0.692493885694319,
+ "prompt_sha256": "4721a1ec30bd546a5fb3daae9d06d2230ff52c753bfd987f6837e422e4196b3f",
+ "prompt_chars": 39242,
+ "editor_model": "gpt-6.2-astra",
+ "editor_effort": "medium",
+ "wall_s": 15.003850999986753,
+ "attempts": 1,
+ "stop_reason": "completed",
+ "models": [
+  "gpt-6.2-astra"
+ ],
+ "usage": {
+  "input_tokens": 3,
+  "cache_read_input_tokens": 0,
+  "cache_creation_input_tokens": 21168,
+  "output_tokens": 1072,
+  "thinking_tokens": 68
+ },
+ "cost_usd": 0.254584,
+ "tools": null,
+ "max_tool_calls": null,
+ "num_turns": 1,
+ "tool_calls": 0,
+ "ce_candidate": 0.6023414370481436,
+ "summary": "Build separate praise, criticism, and negation channels using vocabulary indices. Keep the logits close when there is little lexical evidence.",
+ "error": null,
+ "n_params_changed": 856,
+ "response_id": "resp_094f2014fd1ef459016b1f4b5ece7487d181c7621469b6c6bd",
+ "n_ops": 22,
+ "outcome": "accepted",
+ "ce_after": 0.6023414370481436
+}

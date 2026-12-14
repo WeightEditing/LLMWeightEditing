@@ -1,0 +1,22 @@
+The embeddings already distinguish words like “great” and “dull,” so I’ll preserve the learned attention and strengthen explicit praise and criticism along the existing sentiment directions. I’ll sharpen the readout modestly and leave `[UNK]` unchanged: the feedback shows that unknown tokens can hide evidence for either class.
+
+```json
+{
+  "summary": "Strengthen clear evaluative words, give context-dependent cues smaller adjustments, and modestly sharpen the existing classifier.",
+  "ops": [
+    {"op":"add","tensor":"E","tokens":[37,95,97,98,99,112,127,152,173,174,180,188,216,221,229,236,257,285,293,311,329,336,361,374,385,390,394,418,425,431,442,455,459,467,524,538,545,586,592,634],"dim":[3,4,5,6,7],"value":0.39},
+    {"op":"add","tensor":"E","tokens":[37,95,98,99,112,127,152,173,174,180,188,216,221,229,236,257,285,293,311,329,336,361,374,385,390,394,418,425,431,442,455,459,467,524,538,545,586,592,634],"dim":[0,1,2],"value":-0.33},
+    {"op":"add","tensor":"E","tokens":97,"dim":[3,4,5,6,7],"value":-0.39},
+    {"op":"add","tensor":"E","tokens":[18,97,176,202,209,223,224,235,262,267,272,301,319,350,363,388,397,405,413,422,428,443,445,469,476,548,565,566,579,602,608,618,629],"dim":[0,1,2],"value":0.64},
+    {"op":"add","tensor":"E","tokens":[18,97,176,202,209,223,224,235,262,267,272,301,319,350,363,388,397,405,413,422,428,443,445,469,476,548,565,566,579,602,608,618,629],"dim":[3,4,5,6,7],"value":-0.45},
+    {"op":"add","tensor":"E","tokens":[8,17,20,41,76,105,107,117,129,154,161,172,194,200,212,231,256,261,270,280,283,298,314,318,321,326,328,330,369,373,415,427,436,438,514,525,526,553,609,639],"dim":[3,4,5,6,7],"value":0.23},
+    {"op":"add","tensor":"E","tokens":[8,17,20,41,76,105,107,117,129,154,161,172,194,200,212,231,256,261,270,280,283,298,314,318,321,326,328,330,369,373,415,427,436,438,514,525,526,553,609,639],"dim":[0,1,2],"value":-0.17},
+    {"op":"add","tensor":"E","tokens":[38,72,141,195,233,241,242,243,245,246,250,291,368,382,383,400,410,412,448,452,496,631],"dim":[0,1,2],"value":0.26},
+    {"op":"add","tensor":"E","tokens":[38,72,141,195,233,241,242,243,245,246,250,291,368,382,383,400,410,412,448,452,496,631],"dim":[3,4,5,6,7],"value":-0.18},
+    {"op":"add","tensor":"E","tokens":[63,92,93,120,181,281,359,497],"dim":[4,5,6,7],"value":0.17},
+    {"op":"scale","tensor":"E","tokens":[31,32,36,39,40,43,145,254,307,371,389,401,456,489,623],"dim":"all","value":0.65},
+    {"op":"scale","param":"W2","rows":"all","cols":"all","value":1.55},
+    {"op":"scale","param":"b2","idx":"all","value":1.55}
+  ]
+}
+```
