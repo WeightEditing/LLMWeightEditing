@@ -1,0 +1,45 @@
+=== Per-Seed K=2 Diagnostic (explaining Seed 3 positive Delta_s) ===
+Seed 0: |W2|_2=3.04 |E|_2=43.79 | N_G(T2) step200=0.6904->step1000=0.7087 (dev_ce=0.5460, pool_acc=0.7822, pool_ce=0.4689) | T2(N_G)=0.6663 (dev_ce=0.5949) | Delta_s=-0.0424
+Seed 1: |W2|_2=1.01 |E|_2=28.09 | N_G(T2) step200=0.7007->step1000=0.7144 (dev_ce=0.5464, pool_acc=0.7739, pool_ce=0.4878) | T2(N_G)=0.6858 (dev_ce=0.5707) | Delta_s=-0.0287
+Seed 2: |W2|_2=10.68 |E|_2=33.69 | N_G(T2) step200=0.7397->step1000=0.7294 (dev_ce=0.5958, pool_acc=0.8760, pool_ce=0.3008) | T2(N_G)=0.7041 (dev_ce=0.5739) | Delta_s=-0.0252
+Seed 3: |W2|_2=27.41 |E|_2=12.99 | N_G(T2) step200=0.7190->step1000=0.6743 (dev_ce=0.7456, pool_acc=0.9312, pool_ce=0.2081) | T2(N_G)=0.6846 (dev_ce=0.5799) | Delta_s=+0.0103
+Seed 4: |W2|_2=2.65 |E|_2=19.62 | N_G(T2) step200=0.7144->step1000=0.7167 (dev_ce=0.5517, pool_acc=0.7915, pool_ce=0.4510) | T2(N_G)=0.6904 (dev_ce=0.5850) | Delta_s=-0.0264
+Seed 5: |W2|_2=1.62 |E|_2=19.65 | N_G(T2) step200=0.6961->step1000=0.7236 (dev_ce=0.5545, pool_acc=0.7910, pool_ce=0.4602) | T2(N_G)=0.6892 (dev_ce=0.5777) | Delta_s=-0.0344
+Seed 6: |W2|_2=0.57 |E|_2=22.76 | N_G(T2) step200=0.7007->step1000=0.7225 (dev_ce=0.5437, pool_acc=0.7661, pool_ce=0.4919) | T2(N_G)=0.7133 (dev_ce=0.5729) | Delta_s=-0.0092
+Seed 7: |W2|_2=2.23 |E|_2=15.75 | N_G(T2) step200=0.6915->step1000=0.7133 (dev_ce=0.5454, pool_acc=0.8018, pool_ce=0.4365) | T2(N_G)=0.7030 (dev_ce=0.5618) | Delta_s=-0.0103
+
+=== Per-Seed H3 Retention Tie vs Non-Tie Breakdown (T_3 -> N_G(T_3; m*lr)) ===
+Seed 0: ties=226/872 (0.259)
+  x1   : ret_all=0.9211 agree=0.8670 | ret_nontie=0.9706 tie_agree=0.655 rel_dW=0.1162 mean|d_dz|=0.5777 b2=[0.011, -0.011]
+  x0.1 : ret_all=0.9883 agree=0.9782 | ret_nontie=0.9916 tie_agree=0.982 rel_dW=0.0120 mean|d_dz|=0.1554 b2=[0.00327, -0.00327]
+  x0.01: ret_all=0.9950 agree=0.9954 | ret_nontie=1.0000 tie_agree=0.982 rel_dW=0.0012 mean|d_dz|=0.0195 b2=[0.00069, -0.00069]
+Seed 1: ties=0/872 (0.000)
+  x1   : ret_all=0.9138 agree=0.8475 | ret_nontie=0.9138 tie_agree=1.000 rel_dW=0.0995 mean|d_dz|=0.5467 b2=[-0.02229, 0.02229]
+  x0.1 : ret_all=0.9983 agree=0.9920 | ret_nontie=0.9983 tie_agree=1.000 rel_dW=0.0107 mean|d_dz|=0.0725 b2=[-0.01822, 0.01822]
+  x0.01: ret_all=1.0000 agree=1.0000 | ret_nontie=1.0000 tie_agree=1.000 rel_dW=0.0011 mean|d_dz|=0.0075 b2=[-0.01976, 0.01976]
+Seed 2: ties=211/872 (0.242)
+  x1   : ret_all=0.8627 agree=0.7798 | ret_nontie=0.9016 tie_agree=0.545 rel_dW=0.0331 mean|d_dz|=1.4911 b2=[-0.02647, 0.02647]
+  x0.1 : ret_all=0.9575 agree=0.9140 | ret_nontie=0.9941 tie_agree=0.673 rel_dW=0.0040 mean|d_dz|=0.1620 b2=[-0.00218, 0.00218]
+  x0.01: ret_all=0.8660 agree=0.7913 | ret_nontie=0.9980 tie_agree=0.147 rel_dW=0.0004 mean|d_dz|=0.0189 b2=[-0.00041, 0.00041]
+Seed 3: ties=263/872 (0.302)
+  x1   : ret_all=0.7633 agree=0.6640 | ret_nontie=0.7961 tie_agree=0.487 rel_dW=0.0420 mean|d_dz|=1.9143 b2=[0.00083, -0.00083]
+  x0.1 : ret_all=0.9467 agree=0.9163 | ret_nontie=0.9485 tie_agree=0.890 rel_dW=0.0056 mean|d_dz|=0.6101 b2=[0.00232, -0.00232]
+  x0.01: ret_all=0.9950 agree=0.9931 | ret_nontie=0.9936 tie_agree=1.000 rel_dW=0.0006 mean|d_dz|=0.1467 b2=[0.00063, -0.00063]
+Seed 4: ties=275/872 (0.315)
+  x1   : ret_all=0.9007 agree=0.8326 | ret_nontie=0.9737 tie_agree=0.575 rel_dW=0.2581 mean|d_dz|=0.7878 b2=[0.02003, -0.02003]
+  x0.1 : ret_all=0.8791 agree=0.8268 | ret_nontie=1.0000 tie_agree=0.451 rel_dW=0.0275 mean|d_dz|=0.0961 b2=[0.00444, -0.00444]
+  x0.01: ret_all=0.7964 agree=0.7282 | ret_nontie=1.0000 tie_agree=0.138 rel_dW=0.0027 mean|d_dz|=0.0106 b2=[0.00035, -0.00035]
+Seed 5: ties=253/872 (0.290)
+  x1   : ret_all=0.9213 agree=0.8555 | ret_nontie=0.9785 tie_agree=0.617 rel_dW=0.2101 mean|d_dz|=0.6520 b2=[0.00791, -0.00791]
+  x0.1 : ret_all=0.9950 agree=0.9908 | ret_nontie=0.9957 tie_agree=0.984 rel_dW=0.0212 mean|d_dz|=0.0838 b2=[0.0032, -0.0032]
+  x0.01: ret_all=1.0000 agree=0.9989 | ret_nontie=1.0000 tie_agree=0.996 rel_dW=0.0021 mean|d_dz|=0.0092 b2=[0.00046, -0.00046]
+Seed 6: ties=183/872 (0.210)
+  x1   : ret_all=0.9237 agree=0.8658 | ret_nontie=0.9410 tie_agree=0.705 rel_dW=0.1267 mean|d_dz|=0.9035 b2=[-0.03041, 0.03041]
+  x0.1 : ret_all=0.9854 agree=0.9725 | ret_nontie=0.9924 tie_agree=0.934 rel_dW=0.0145 mean|d_dz|=0.1387 b2=[-0.00318, 0.00318]
+  x0.01: ret_all=0.9870 agree=0.9759 | ret_nontie=0.9981 tie_agree=0.896 rel_dW=0.0015 mean|d_dz|=0.0141 b2=[-0.00051, 0.00051]
+Seed 7: ties=264/872 (0.303)
+  x1   : ret_all=0.9015 agree=0.8383 | ret_nontie=0.9761 tie_agree=0.557 rel_dW=0.2978 mean|d_dz|=0.9364 b2=[0.00516, -0.00516]
+  x0.1 : ret_all=0.9666 agree=0.9415 | ret_nontie=0.9870 tie_agree=0.852 rel_dW=0.0318 mean|d_dz|=0.1702 b2=[0.00482, -0.00482]
+  x0.01: ret_all=0.9616 agree=0.9243 | ret_nontie=1.0000 tie_agree=0.750 rel_dW=0.0033 mean|d_dz|=0.0189 b2=[0.00043, -0.00043]
+
+wrote /Users/mishazher/Projects/NLP/FinalProject/results/ext_scale_attn640_gemini-4-neon/circuit_probe.json and /Users/mishazher/Projects/NLP/FinalProject/results/ext_scale_attn640_gemini-4-neon/circuit_probe.md

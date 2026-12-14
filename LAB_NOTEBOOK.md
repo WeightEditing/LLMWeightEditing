@@ -267,6 +267,13 @@ protocol was frozen in `protocol.json` before any test-set access. Main study: s
     - Paired `dev` sign-flip tests: `LLM→Num (K=3) − Num only` = `+0.0387 ± 0.0101` (`CI [+0.0303, +0.0471]`, **`8/8`** positive, **`p = 0.00781`**); matched `K=2` `Δ_s` = `-0.0208 ± 0.0168` (`CI [-0.0348, -0.0067]`, `7/8` negative, **`p = 0.03125`**); `LLM only (K=3) − Num only` = `+0.0118 ± 0.0069` (`7/8`+, **`p = 0.01563`**).
     - Exploratory `test*`: `Num only` `0.6763 ± 0.0119`, `LLM→Num (K=2)` `0.6977 ± 0.0174` (`+0.0213 ± 0.0221`, `7/8`+, **`p = 0.03906`**), `LLM→Num (K=3)` `0.7011 ± 0.0140` (`+0.0248 ± 0.0191`, `7/8`+, **`p = 0.02344`**), matched `K=2` `Δ_s` = `-0.0146 ± 0.0247` (`7/8`−, `p = 0.1328`), unique-sentence sign test (`K=3`) = `511` vs `449` (`p = 0.04892`).
     - Updated `circuit_probe.md`: `dev_neg` `neg→sent` attention mass = `0.332–0.355` pre-AdamW and `0.359–0.379` post-AdamW (vs `0.136` uniform and `0.124` `Num only`); `Uniform 1/L` drops `dev_neg` by `+3.06` (`K=2`) and `+3.81` pp (`K=3`) vs `+0.56` pp (`Num only`).
+- **Full `n = 8` propagation across `$0` CPU suites, figures, `REPORT.md`, `README.md`, and `pdf/REPORT.pdf`:**
+  - Updated `scripts/ext_random_baselines.py`, `scripts/ext_low_data.py`, `scripts/ext_final_micro_checks.py`, `scripts/ext_attn_circuit_probe.py`, `scripts/analyze_attn_forensics.py`, and `scripts/plot_diagrams.py` to include seeds `0–7` on Rungs 3 and 4, and executed all suites in parallel (`max replay diff = 0.00e+00`, `digest_diff < 5e-5`).
+  - **8-seed `ext_random_baselines`:** `deepmlp` (`K=2`) reaches the **100th percentile** on both dev (`+2.66 SD`) and `test*` (`+4.20 SD`); `attn640` (`K=3`) reaches **100th percentile** on both dev (`+4.20 SD`) and `test*` (`+2.39 SD`, `98th` at `K=2`).
+  - **8-seed `ext_low_data`:** `N = 128` (`16×` fewer labels) under dev-CE early stopping still beats `N = 2,048 Num only` on both `deepmlp` (`0.6816` vs `0.6703` dev) and `attn640` (`0.6978` vs `0.6802` dev), and `N = 256` beats `N = 2,048` at fixed `G = 1,000` on both (`0.6845` and `0.6810`).
+  - **8-seed `ext_final_micro_checks` (`attn640`):** `L2-SP` (`λ = 5`) trims `|z_unneg|` (`3.982 → 3.341`), raises minimal-pair `DirFlip` (`0.052 → 0.078` at `K=2`, `0.081 → 0.112` at `K=3`), holds `K = 2` dev at `0.7132 ± 0.0122`, and lifts `test*_neg` from `0.6813` to `0.6867`.
+  - Regenerated all 300-DPI extension figures and diagrams (`scripts/plot_extensions.py`, `scripts/plot_diagrams.py`), consolidated Rungs 3–4 at `n = 8` throughout `REPORT.md` and `README.md`, and re-exported `pdf/REPORT.pdf`.
+
 
 
 

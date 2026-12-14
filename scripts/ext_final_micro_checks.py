@@ -59,7 +59,7 @@ OPT_PATH = ROOT / "results" / "ext_optimizers" / "summary.json"
 OUT_JSON = ROOT / "results" / "final_micro_checks.json"
 OUT_MD = ROOT / "results" / "final_micro_checks.md"
 
-ATTN_SEEDS = [0, 1, 2, 3, 4]
+ATTN_SEEDS = [0, 1, 2, 3, 4, 5, 6, 7]
 MAIN_SEEDS = [0, 1, 2, 3, 4]
 LAMBDAS = [0.0, 0.1, 1.0, 5.0]
 CURVE_STEPS = (0, 100, 200, 400, 600, 1000)
@@ -746,7 +746,7 @@ def render_markdown(res: dict) -> str:
     L = [
         "# Final CPU Micro-Checks (`$0`)",
         "",
-        "All spreads are `mean ± sample SD (ddof=1)` across seeds (`n=5` unless noted). "
+        f"All spreads are `mean ± sample SD (ddof=1)` across seeds (`n={len(ATTN_SEEDS)}` for `attn640`, `n={len(MAIN_SEEDS)}` for `main` `mlp`). "
         "Dev (`n=872`) is primary; `main` test (`n=1,821`) is frozen-protocol, and all non-main test evaluations are marked **exploratory (`test*`)**.",
         "",
         "---",

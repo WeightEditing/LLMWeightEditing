@@ -2,7 +2,7 @@
 
 Slice sizes: dev=872, dev negation=200, dev non-negation=672; exploratory test=1821 (neg=371, non-neg=1450).
 
-## (a) Accuracy Across Conditions & Slices (mean ± SD, 5 seeds)
+## (a) Accuracy Across Conditions & Slices (mean ± SD, 8 seeds)
 
 | Condition | Dev overall (n=872) | Dev negation (n=200) | Dev non-neg (n=672) | Test exploratory (n=1,821) |
 |---|---|---|---|---|
@@ -27,7 +27,7 @@ Slice sizes: dev=872, dev negation=200, dev non-negation=672; exploratory test=1
 | N_G(θ0) [Num only] | 0.6802 ± 0.0077 | 0.5636 ± 0.0462 | +0.1165 ± 0.0456 | 0.6319 ± 0.0165 | 0.5112 ± 0.1092 | +0.1206 ± 0.1181 | 0.6763 ± 0.0119 | 0.5553 ± 0.0441 | +0.1210 ± 0.0441 |
 | T_2(N_G(θ0)) [Num→LLM] | 0.6921 ± 0.0146 | 0.5834 ± 0.0681 | +0.1087 ± 0.0562 | 0.6450 ± 0.0134 | 0.5331 ± 0.1163 | +0.1119 ± 0.1142 | 0.6831 ± 0.0152 | 0.5746 ± 0.0681 | +0.1085 ± 0.0638 |
 
-## (c) Per-Tensor Edit Counts & L2 Update Norms (mean ± SD across 5 seeds)
+## (c) Per-Tensor Edit Counts & L2 Update Norms (mean ± SD across 8 seeds)
 
 ### Per-Round & Cumulative L2 Update Norms `||Δtensor||_2`
 
@@ -57,7 +57,7 @@ Slice sizes: dev=872, dev negation=200, dev non-negation=672; exploratory test=1
 | Num→LLM round 2 | 213.5 ± 118.0 | 24.0 ± 67.9 | 0.0 ± 0.0 | 0.0 ± 0.0 | 0.0 ± 0.0 | 0.0 ± 0.0 | 14.5 ± 4.2 | 2.0 ± 0.0 |
 | Num→LLM cum (T_2(N_G) − N_G) | 716.1 ± 364.7 | 48.0 ± 88.9 | 0.0 ± 0.0 | 0.0 ± 0.0 | 0.0 ± 0.0 | 0.0 ± 0.0 | 16.0 ± 0.0 | 2.0 ± 0.0 |
 
-### Editor Round Summaries Across Seeds 0–4
+### Editor Round Summaries Across Seeds 0–7
 
 | Seed | Trajectory | Round | Outcome | Feedback CE | Params Changed | Summary |
 |---|---|---|---|---|---|---|

@@ -1,0 +1,15 @@
+=== 1. Running 50-seed random-init distributions (1000..1049) ===
+[50-seed logreg] 4.0s | dev=0.6772±0.0039 (p95=0.6823, max=0.6858) | test*=0.6544±0.0037 (p95=0.6601, max=0.6634)
+[50-seed mlp] 5.6s | dev=0.6695±0.0042 (p95=0.6743, max=0.6766) | test*=0.6519±0.0040 (p95=0.6580, max=0.6595)
+[50-seed deepmlp] 6.5s | dev=0.6711±0.0070 (p95=0.6835, max=0.6869) | test*=0.6478±0.0059 (p95=0.6582, max=0.6617)
+[50-seed attn640] 25.3s | dev=0.6753±0.0104 (p95=0.6887, max=0.6938) | test*=0.6739±0.0114 (p95=0.6870, max=0.6985)
+=== 2. Computing best-of-M random restarts (M in {5, 10, 50}) ===
+=== 3. Verifying saved rungs & running 5-perm feature-permutation controls ===
+[logreg_neon_k2] replay_diff=0.00e+00 digest_diff=4.27e-05 | 50s pct(dev)=100.0% z=+3.90 | Perm->Num dev=0.5891±0.0102 vs LLM->Num dev=0.6924±0.0067 (gap +0.1033±0.0151)
+[mlp_claude_k2] replay_diff=0.00e+00 digest_diff=4.95e-05 | 50s pct(dev)=100.0% z=+2.93 | Perm->Num dev=0.6616±0.0103 vs LLM->Num dev=0.6819±0.0114 (gap +0.0203±0.0147)
+[mlp_claude_k10] replay_diff=0.00e+00 digest_diff=4.67e-05 | 50s pct(dev)=100.0% z=+1.68 | Perm->Num dev=0.6581±0.0103 vs LLM->Num dev=0.6766±0.0033 (gap +0.0185±0.0104)
+[mlp_neon_k2] replay_diff=0.00e+00 digest_diff=4.45e-05 | 50s pct(dev)=100.0% z=+4.76 | Perm->Num dev=0.5541±0.0432 vs LLM->Num dev=0.6896±0.0107 (gap +0.1356±0.0415)
+[deepmlp_neon_k2] replay_diff=0.00e+00 digest_diff=4.98e-05 | 50s pct(dev)=100.0% z=+2.66 | Perm->Num dev=0.5945±0.0324 vs LLM->Num dev=0.6897±0.0143 (gap +0.0952±0.0318)
+[attn640_neon_k2] replay_diff=0.00e+00 digest_diff=4.62e-05 | 50s pct(dev)=100.0% z=+3.62 | Perm->Num dev=0.6096±0.0462 vs LLM->Num dev=0.7129±0.0169 (gap +0.1033±0.0548)
+[attn640_neon_k3] replay_diff=0.00e+00 digest_diff=4.77e-05 | 50s pct(dev)=100.0% z=+4.20 | Perm->Num dev=0.6179±0.0302 vs LLM->Num dev=0.7189±0.0114 (gap +0.1009±0.0351)
+Wrote /Users/mishazher/Projects/NLP/FinalProject/results/ext_random_baselines/summary.json and /Users/mishazher/Projects/NLP/FinalProject/results/ext_random_baselines/tables.md in 104.9s

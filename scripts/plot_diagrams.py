@@ -398,12 +398,12 @@ def plot_scaling_and_probes() -> Path:
             "#f3efff", PURPLE,
         ),
         (
-            "Rung 3: deepmlp (4,418 params) | Neon med, s0-4",
+            "Rung 3: deepmlp (4,418 params) | Neon med, s0-7",
             "256 TF-IDF -> 16 -> 16 (ReLU) -> 2 | lr=3e-4, wd=0.01\nIsolates depth (W1, b1, W2, b2, W3, b3) at near-fixed param count",
             "#eef4fc", BLUE,
         ),
         (
-            "Rung 4: attn640 (5,538 params) | Neon med, s0-4",
+            "Rung 4: attn640 (5,538 params) | Neon med, s0-7",
             "640-word tokens (L<=24) -> E+pos_emb (D=8) -> 1-Head Attn (W_Q,W_K,W_V)\n+ Residual -> Mean Pool -> ReLU(+b1) -> W2+b2 | lr=3e-4, wd=0 (batch tokens ops)",
             "#eefaf6", AQUA,
         ),

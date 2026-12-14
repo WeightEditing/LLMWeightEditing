@@ -657,7 +657,7 @@ def main() -> None:
     L = [
         f"# Surgical `attn640` Negation-Circuit Probe (`{args.dir.name}`, seeds {seeds[0]}–{seeds[-1]})",
         "",
-        f"Mean ± sample SD (`ddof=1`, `n=5` seeds); `G={G}`, `lr={lr}`, `wd={wd}`, `batch_size={batch_size}`. "
+        f"Mean ± sample SD (`ddof=1`, `n={len(seeds)}` seeds); `G={G}`, `lr={lr}`, `wd={wd}`, `batch_size={batch_size}`. "
         "Dev is primary; `test*` evaluations are exploratory (`n=1,821`). "
         f"Deterministic `N_G(θ0)` replay max diff across seeds: `{max(per_seed[s]['replay_diff'] for s in skeys):.2e}`.",
         "",
@@ -730,10 +730,18 @@ def main() -> None:
             d_tst = dr[mode]["test"]["mean"] if include_test else float("nan")
             cols.append(f"{d_dev:+.4f} / {d_neg:+.4f} / {d_tst:+.4f}")
         L.append("| " + " | ".join(cols) + " |")
+    u_ngt2 = 100.0 * agg_ablations["NG_T2_theta0"]["drops_from_normal"]["uniform"]["dev_neg"]["mean"]
+    u_ngt3 = 100.0 * agg_ablations["NG_T3_theta0"]["drops_from_normal"]["uniform"]["dev_neg"]["mean"]
+    u_ng = 100.0 * agg_ablations["NG_theta0"]["drops_from_normal"]["uniform"]["dev_neg"]["mean"]
+    u_t2ng = 100.0 * agg_ablations["T2_NG_theta0"]["drops_from_normal"]["uniform"]["dev_neg"]["mean"]
+    al_t2_n = agg_min_pairs["T2_theta0"]["normal"]["overall"]["aligned_logit_shift"]["mean"]
+    al_t2_u = agg_min_pairs["T2_theta0"]["uniform"]["overall"]["aligned_logit_shift"]["mean"]
+    al_t3_n = agg_min_pairs["T3_theta0"]["normal"]["overall"]["aligned_logit_shift"]["mean"]
+    al_t3_u = agg_min_pairs["T3_theta0"]["uniform"]["overall"]["aligned_logit_shift"]["mean"]
     L += [
         "",
-        "Replacing attention with uniform `1/L` (preserving `W_V` scale) drops `dev_neg` by `+2.70` pts on `N_G(T_2(θ0))` and `+3.80` pts on `N_G(T_3(θ0))` "
-        "(and drops minimal-pair `AlignedΔ` on `T_2`/`T_3` by half, `2.15 → 1.00` and `1.99 → 0.90`), whereas `N_G(θ0)` and `T_2(N_G(θ0))` lose only `+0.40` pts on `dev_neg` "
+        f"Replacing attention with uniform `1/L` (preserving `W_V` scale) drops `dev_neg` by `{u_ngt2:+.2f}` pts on `N_G(T_2(θ0))` and `{u_ngt3:+.2f}` pts on `N_G(T_3(θ0))` "
+        f"(and drops minimal-pair `AlignedΔ` on `T_2`/`T_3` from `{al_t2_n:.2f} → {al_t2_u:.2f}` and `{al_t3_n:.2f} → {al_t3_u:.2f}`), whereas `N_G(θ0)` and `T_2(N_G(θ0))` change by `{u_ng:+.2f}` and `{u_t2ng:+.2f}` pts on `dev_neg` "
         "(showing gradient-only `attn640` uses `W_V` mainly as a linear residual scale rather than selective token routing).",
         "",
     ]
@@ -761,11 +769,29 @@ def main() -> None:
             f"{_fmt(dn['neg_to_next_tok'], 3)} | {_fmt(mp_a['overall']['neg_to_sent'], 3)} | "
             f"{_fmt(mp_a['overall']['sent_to_neg'], 3)} | `{adj_ab:.3f}` vs `{dist_d:.3f}` |"
         )
+    m_t2 = agg_dev_neg_attn["T2_theta0"]["neg_to_sent_mass"]["mean"]
+    m_t3 = agg_dev_neg_attn["T3_theta0"]["neg_to_sent_mass"]["mean"]
+    m_ngt2 = agg_dev_neg_attn["NG_T2_theta0"]["neg_to_sent_mass"]["mean"]
+    m_ngt3 = agg_dev_neg_attn["NG_T3_theta0"]["neg_to_sent_mass"]["mean"]
+    m_ng = agg_dev_neg_attn["NG_theta0"]["neg_to_sent_mass"]["mean"]
+    m_t2ng = agg_dev_neg_attn["T2_NG_theta0"]["neg_to_sent_mass"]["mean"]
+    mp_t2 = agg_min_pairs["T2_theta0"]["normal"]["attn_mass"]["overall"]["neg_to_sent"]["mean"]
+    mp_t3 = agg_min_pairs["T3_theta0"]["normal"]["attn_mass"]["overall"]["neg_to_sent"]["mean"]
+    mp_ngt2 = agg_min_pairs["NG_T2_theta0"]["normal"]["attn_mass"]["overall"]["neg_to_sent"]["mean"]
+    mp_ngt3 = agg_min_pairs["NG_T3_theta0"]["normal"]["attn_mass"]["overall"]["neg_to_sent"]["mean"]
+    adj_ngt2 = 0.5 * (agg_min_pairs["NG_T2_theta0"]["normal"]["attn_mass"]["a_adj_pos"]["neg_to_sent"]["mean"]
+                      + agg_min_pairs["NG_T2_theta0"]["normal"]["attn_mass"]["b_adj_neg"]["neg_to_sent"]["mean"])
+    adj_ngt3 = 0.5 * (agg_min_pairs["NG_T3_theta0"]["normal"]["attn_mass"]["a_adj_pos"]["neg_to_sent"]["mean"]
+                      + agg_min_pairs["NG_T3_theta0"]["normal"]["attn_mass"]["b_adj_neg"]["neg_to_sent"]["mean"])
+    dist_ngt2 = agg_min_pairs["NG_T2_theta0"]["normal"]["attn_mass"]["d_distant"]["neg_to_sent"]["mean"]
+    dist_ngt3 = agg_min_pairs["NG_T3_theta0"]["normal"]["attn_mass"]["d_distant"]["neg_to_sent"]["mean"]
     L += [
         "",
-        "Editor-built `neg → sent` routing (`0.296–0.302` on `dev_neg`, `2.2×` uniform `0.136`; `0.575–0.604` on minimal pairs, `2.3–2.4×` uniform `0.251`) "
-        "survives AdamW intact (`0.322–0.330` on `dev_neg`, `0.565–0.583` on pairs), with local distance selectivity (`0.693–0.702` adjacent vs `0.318–0.346` distant) "
-        "while `N_G(θ0)` and `T_2(N_G(θ0))` remain at or below uniform (`0.122–0.123` on `dev_neg`).",
+        f"Editor-built `neg → sent` routing (`{m_t2:.3f}–{m_t3:.3f}` on `dev_neg`, `{m_t2/unif_dev_sent:.1f}–{m_t3/unif_dev_sent:.1f}×` uniform `{unif_dev_sent:.3f}`; "
+        f"`{mp_t2:.3f}–{mp_t3:.3f}` on minimal pairs, `{mp_t2/unif_pair:.1f}–{mp_t3/unif_pair:.1f}×` uniform `{unif_pair:.3f}`) "
+        f"survives AdamW intact (`{m_ngt2:.3f}–{m_ngt3:.3f}` on `dev_neg`, `{mp_ngt2:.3f}–{mp_ngt3:.3f}` on pairs), "
+        f"with local distance selectivity (`{adj_ngt2:.3f}–{adj_ngt3:.3f}` adjacent vs `{dist_ngt2:.3f}–{dist_ngt3:.3f}` distant) "
+        f"while `N_G(θ0)` and `T_2(N_G(θ0))` remain at or below uniform (`{min(m_ng, m_t2ng):.3f}–{max(m_ng, m_t2ng):.3f}` on `dev_neg`).",
         "",
     ]
 
@@ -815,9 +841,12 @@ def main() -> None:
     t2_nt001 = agg_h3["h3_T2"]["x0.01"]["ret_nontie"]["mean"]
     s2_ta = per_seed["2"]["diagnostics"]["h3_T3"]["mults"]["x0.01"]["tie_agree"]
     s4_ta = per_seed["4"]["diagnostics"]["h3_T3"]["mults"]["x0.01"]["tie_agree"]
+    tie_seeds = [s for s in skeys if per_seed[s]["diagnostics"]["h3_T3"]["tie_frac"] > 0.05]
+    tie_lo = min(per_seed[s]["diagnostics"]["h3_T3"]["tie_frac"] for s in tie_seeds) if tie_seeds else 0.0
+    tie_hi = max(per_seed[s]["diagnostics"]["h3_T3"]["tie_frac"] for s in tie_seeds) if tie_seeds else 0.0
     L += [
         "",
-        "In 4/5 seeds (`0, 2, 3, 4`), Gemini left `b2 = [0, 0]` and `b1 ≤ 0`, leaving `24%–32%` of dev sentences at exact `logit_diff == 0.0` "
+        f"In {len(tie_seeds)}/{len(skeys)} seeds (`{', '.join(tie_seeds)}`), Gemini left `b2 = [0, 0]` and `b1 ≤ 0`, leaving `{tie_lo:.0%}–{tie_hi:.0%}` of dev sentences at exact `logit_diff == 0.0` "
         f"(defaulting to `pred=0`). On non-tie examples, `0.01× lr` retention is `{t3_nt001:.3f}` (`T_3`) / `{t2_nt001:.3f}` (`T_2`) monotonically above `0.1×` and `1×`; "
         f"the dip (`{t3_r01:.3f} → {t3_r001:.3f}` for `T_3`, `{t2_r01:.3f} → {t2_r001:.3f}` for `T_2`) comes solely from tiny parameter/bias updates flipping "
         f"`{1 - s2_ta:.1%}` (Seed 2) and `{1 - s4_ta:.1%}` (Seed 4) of exact-zero ties to `pred=1`.",

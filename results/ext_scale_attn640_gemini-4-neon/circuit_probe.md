@@ -1,6 +1,6 @@
 # Surgical `attn640` Negation-Circuit Probe (`ext_scale_attn640_gemini-4-neon`, seeds 0–7)
 
-Mean ± sample SD (`ddof=1`, `n=5` seeds); `G=1000`, `lr=0.0003`, `wd=0.0`, `batch_size=64`. Dev is primary; `test*` evaluations are exploratory (`n=1,821`). Deterministic `N_G(θ0)` replay max diff across seeds: `0.00e+00`.
+Mean ± sample SD (`ddof=1`, `n=8` seeds); `G=1000`, `lr=0.0003`, `wd=0.0`, `batch_size=64`. Dev is primary; `test*` evaluations are exploratory (`n=1,821`). Deterministic `N_G(θ0)` replay max diff across seeds: `0.00e+00`.
 
 ## 1. Controlled Minimal-Pair Compositional Negation Suite (48 pairs, 0 `[UNK]`, 0 dropped tokens)
 
@@ -59,7 +59,7 @@ Each pair contrasts an unnegated vs negated phrase (`12` per category). `Flip` =
 | N_G(T_3(θ0)) | +0.0202 / +0.0381 / +0.0100 | +0.0014 / +0.0063 / +0.0028 | +0.0720 / +0.0488 / +0.0627 |
 | T_2(N_G(θ0)) | -0.0022 / +0.0013 / +0.0012 | +0.0215 / -0.0069 / +0.0148 | +0.1087 / +0.1119 / +0.1085 |
 
-Replacing attention with uniform `1/L` (preserving `W_V` scale) drops `dev_neg` by `+2.70` pts on `N_G(T_2(θ0))` and `+3.80` pts on `N_G(T_3(θ0))` (and drops minimal-pair `AlignedΔ` on `T_2`/`T_3` by half, `2.15 → 1.00` and `1.99 → 0.90`), whereas `N_G(θ0)` and `T_2(N_G(θ0))` lose only `+0.40` pts on `dev_neg` (showing gradient-only `attn640` uses `W_V` mainly as a linear residual scale rather than selective token routing).
+Replacing attention with uniform `1/L` (preserving `W_V` scale) drops `dev_neg` by `+3.06` pts on `N_G(T_2(θ0))` and `+3.81` pts on `N_G(T_3(θ0))` (and drops minimal-pair `AlignedΔ` on `T_2`/`T_3` from `1.59 → 0.79` and `1.63 → 0.82`), whereas `N_G(θ0)` and `T_2(N_G(θ0))` change by `+0.56` and `+0.13` pts on `dev_neg` (showing gradient-only `attn640` uses `W_V` mainly as a linear residual scale rather than selective token routing).
 
 ## 3. Attention-Mass Forensics (`neg → sent` and `sent → neg` Before vs. After AdamW)
 
@@ -74,7 +74,7 @@ On `dev_neg` (`n=200`; `127` negation queries and `156` sentiment queries in sen
 | N_G(T_3(θ0)) | 0.379 ± 0.096 | 0.261 ± 0.103 | 0.122 ± 0.114 | 0.632 ± 0.123 | 0.219 ± 0.118 | `0.735` vs `0.445` |
 | T_2(N_G(θ0)) | 0.122 ± 0.006 | 0.097 ± 0.007 | 0.097 ± 0.010 | 0.237 ± 0.026 | 0.171 ± 0.051 | `0.323` vs `0.106` |
 
-Editor-built `neg → sent` routing (`0.296–0.302` on `dev_neg`, `2.2×` uniform `0.136`; `0.575–0.604` on minimal pairs, `2.3–2.4×` uniform `0.251`) survives AdamW intact (`0.322–0.330` on `dev_neg`, `0.565–0.583` on pairs), with local distance selectivity (`0.693–0.702` adjacent vs `0.318–0.346` distant) while `N_G(θ0)` and `T_2(N_G(θ0))` remain at or below uniform (`0.122–0.123` on `dev_neg`).
+Editor-built `neg → sent` routing (`0.332–0.355` on `dev_neg`, `2.4–2.6×` uniform `0.136`; `0.591–0.645` on minimal pairs, `2.4–2.6×` uniform `0.251`) survives AdamW intact (`0.359–0.379` on `dev_neg`, `0.593–0.632` on pairs), with local distance selectivity (`0.693–0.735` adjacent vs `0.410–0.445` distant) while `N_G(θ0)` and `T_2(N_G(θ0))` remain at or below uniform (`0.122–0.124` on `dev_neg`).
 
 ## 4. Per-Seed Outlier & Retention Diagnostics
 
@@ -104,4 +104,4 @@ Seed 3 is the sole `K=2` outlier because Gemini set `‖W2‖₂ = 27.41` (`10×
 | `T_3(θ0)` (`x0.1`) | 0.7014 ± 0.0134 | 0.965 ± 0.039 | 0.942 ± 0.056 | 0.988 ± 0.017 | 0.0159 ± 0.0100 |
 | `T_3(θ0)` (`x0.01`) | 0.6967 ± 0.0158 | 0.950 ± 0.077 | 0.926 ± 0.107 | 0.999 ± 0.002 | 0.0016 ± 0.0010 |
 
-In 4/5 seeds (`0, 2, 3, 4`), Gemini left `b2 = [0, 0]` and `b1 ≤ 0`, leaving `24%–32%` of dev sentences at exact `logit_diff == 0.0` (defaulting to `pred=0`). On non-tie examples, `0.01× lr` retention is `0.999` (`T_3`) / `0.997` (`T_2`) monotonically above `0.1×` and `1×`; the dip (`0.965 → 0.950` for `T_3`, `0.938 → 0.915` for `T_2`) comes solely from tiny parameter/bias updates flipping `85.3%` (Seed 2) and `86.2%` (Seed 4) of exact-zero ties to `pred=1`.
+In 7/8 seeds (`0, 2, 3, 4, 5, 6, 7`), Gemini left `b2 = [0, 0]` and `b1 ≤ 0`, leaving `21%–32%` of dev sentences at exact `logit_diff == 0.0` (defaulting to `pred=0`). On non-tie examples, `0.01× lr` retention is `0.999` (`T_3`) / `0.997` (`T_2`) monotonically above `0.1×` and `1×`; the dip (`0.965 → 0.950` for `T_3`, `0.938 → 0.915` for `T_2`) comes solely from tiny parameter/bias updates flipping `85.3%` (Seed 2) and `86.2%` (Seed 4) of exact-zero ties to `pred=1`.

@@ -279,7 +279,7 @@ def main() -> None:
         + (f"; exploratory test={len(slices['test'][2])} (neg={len(slices['test_neg'][2])}, non-neg={len(slices['test_non_neg'][2])})."
            if include_test else "."),
         "",
-        "## (a) Accuracy Across Conditions & Slices (mean ± SD, 5 seeds)",
+        f"## (a) Accuracy Across Conditions & Slices (mean ± SD, {len(seeds)} seeds)",
         "",
         "| Condition | Dev overall (n=872) | Dev negation (n=200) | Dev non-neg (n=672) |"
         + (" Test exploratory (n=1,821) |" if include_test else ""),
@@ -323,7 +323,7 @@ def main() -> None:
     L.append("")
 
     L += [
-        "## (c) Per-Tensor Edit Counts & L2 Update Norms (mean ± SD across 5 seeds)",
+        f"## (c) Per-Tensor Edit Counts & L2 Update Norms (mean ± SD across {len(seeds)} seeds)",
         "",
         "### Per-Round & Cumulative L2 Update Norms `||Δtensor||_2`",
         "",
@@ -359,7 +359,7 @@ def main() -> None:
     L.append("")
 
     L += [
-        "### Editor Round Summaries Across Seeds 0–4",
+        f"### Editor Round Summaries Across Seeds {seeds[0]}–{seeds[-1]}",
         "",
         "| Seed | Trajectory | Round | Outcome | Feedback CE | Params Changed | Summary |",
         "|---|---|---|---|---|---|---|",

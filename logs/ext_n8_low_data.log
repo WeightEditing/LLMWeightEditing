@@ -1,0 +1,58 @@
+Nested stratified pools verified:
+  N= 128: pos=  67, neg=  61 (pos_frac=0.5234)
+  N= 256: pos= 133, neg= 123 (pos_frac=0.5195)
+  N= 512: pos= 267, neg= 245 (pos_frac=0.5215)
+  N=1024: pos= 534, neg= 490 (pos_frac=0.5215)
+  N=2048: pos=1068, neg= 980 (pos_frac=0.5215)
+
+Running logreg_neon_k2 (logreg (Neon, s0–4, K=2)) ...
+  N= 128 [G=1000] dev: Num=0.5732 LLM->Num=0.6654 (gap=+0.0922, wins=5/5) | test*: Num=0.5694 LLM->Num=0.6337 (gap=+0.0644)
+  N= 256 [G=1000] dev: Num=0.6158 LLM->Num=0.6881 (gap=+0.0722, wins=5/5) | test*: Num=0.5885 LLM->Num=0.6444 (gap=+0.0559)
+  N= 512 [G=1000] dev: Num=0.6486 LLM->Num=0.6798 (gap=+0.0312, wins=5/5) | test*: Num=0.6130 LLM->Num=0.6498 (gap=+0.0368)
+  N=1024 [G=1000] dev: Num=0.6567 LLM->Num=0.6929 (gap=+0.0362, wins=5/5) | test*: Num=0.6410 LLM->Num=0.6736 (gap=+0.0326)
+  N=2048 [G=1000] dev: Num=0.6743 LLM->Num=0.6924 (gap=+0.0181, wins=5/5) | test*: Num=0.6558 LLM->Num=0.6704 (gap=+0.0146)
+
+Running mlp_claude_main_k2 (mlp (Claude main, s0–4, K=2)) ...
+  N= 128 [G=1000] dev: Num=0.5982 LLM->Num=0.6200 (gap=+0.0218, wins=4/5 (1T)) | test: Num=0.5689 LLM->Num=0.5981 (gap=+0.0292)
+  N= 256 [G=1000] dev: Num=0.6372 LLM->Num=0.6601 (gap=+0.0229, wins=4/5 (1T)) | test: Num=0.5944 LLM->Num=0.6191 (gap=+0.0247)
+  N= 512 [G=1000] dev: Num=0.6661 LLM->Num=0.6702 (gap=+0.0041, wins=3/5 (1T)) | test: Num=0.6192 LLM->Num=0.6287 (gap=+0.0094)
+  N=1024 [G=1000] dev: Num=0.6617 LLM->Num=0.6690 (gap=+0.0073, wins=3/5 (1T)) | test: Num=0.6439 LLM->Num=0.6604 (gap=+0.0165)
+  N=2048 [G=1000] dev: Num=0.6679 LLM->Num=0.6819 (gap=+0.0140, wins=4/5 (1T)) | test: Num=0.6523 LLM->Num=0.6684 (gap=+0.0161)
+
+Running mlp_claude_main_k10 (mlp (Claude main, s0–4, K=10)) ...
+  N= 128 [G=1000] dev: Num=0.5982 LLM->Num=0.6245 (gap=+0.0264, wins=5/5) | test: Num=0.5689 LLM->Num=0.6045 (gap=+0.0356)
+  N= 256 [G=1000] dev: Num=0.6372 LLM->Num=0.6631 (gap=+0.0259, wins=5/5) | test: Num=0.5944 LLM->Num=0.6239 (gap=+0.0295)
+  N= 512 [G=1000] dev: Num=0.6661 LLM->Num=0.6727 (gap=+0.0067, wins=4/5) | test: Num=0.6192 LLM->Num=0.6311 (gap=+0.0119)
+  N=1024 [G=1000] dev: Num=0.6617 LLM->Num=0.6745 (gap=+0.0128, wins=4/5 (1T)) | test: Num=0.6439 LLM->Num=0.6621 (gap=+0.0181)
+  N=2048 [G=1000] dev: Num=0.6679 LLM->Num=0.6766 (gap=+0.0087, wins=4/5) | test: Num=0.6523 LLM->Num=0.6624 (gap=+0.0101)
+
+Running mlp_neon_pilot_k2 (mlp (Neon pilot, s100–102, K=2)) ...
+  N= 128 [G=1000] dev: Num=0.6013 LLM->Num=0.6789 (gap=+0.0776, wins=3/3) | test*: Num=0.5684 LLM->Num=0.6392 (gap=+0.0708)
+  N= 256 [G=1000] dev: Num=0.6437 LLM->Num=0.6965 (gap=+0.0528, wins=3/3) | test*: Num=0.5898 LLM->Num=0.6533 (gap=+0.0635)
+  N= 512 [G=1000] dev: Num=0.6636 LLM->Num=0.6934 (gap=+0.0298, wins=3/3) | test*: Num=0.6222 LLM->Num=0.6621 (gap=+0.0399)
+  N=1024 [G=1000] dev: Num=0.6640 LLM->Num=0.6850 (gap=+0.0210, wins=2/3) | test*: Num=0.6471 LLM->Num=0.6658 (gap=+0.0187)
+  N=2048 [G=1000] dev: Num=0.6716 LLM->Num=0.6896 (gap=+0.0180, wins=3/3) | test*: Num=0.6498 LLM->Num=0.6681 (gap=+0.0183)
+
+Running deepmlp_neon_k2 (deepmlp (Neon, s0–7, K=2)) ...
+  N= 128 [G=1000] dev: Num=0.5953 LLM->Num=0.6607 (gap=+0.0654, wins=8/8) | test*: Num=0.5710 LLM->Num=0.6333 (gap=+0.0623)
+  N= 256 [G=1000] dev: Num=0.6368 LLM->Num=0.6845 (gap=+0.0477, wins=8/8) | test*: Num=0.5844 LLM->Num=0.6506 (gap=+0.0662)
+  N= 512 [G=1000] dev: Num=0.6633 LLM->Num=0.6833 (gap=+0.0201, wins=8/8) | test*: Num=0.6059 LLM->Num=0.6591 (gap=+0.0532)
+  N=1024 [G=1000] dev: Num=0.6664 LLM->Num=0.6856 (gap=+0.0192, wins=8/8) | test*: Num=0.6393 LLM->Num=0.6722 (gap=+0.0329)
+  N=2048 [G=1000] dev: Num=0.6703 LLM->Num=0.6897 (gap=+0.0194, wins=6/8) | test*: Num=0.6498 LLM->Num=0.6728 (gap=+0.0229)
+
+Running attn640_neon_k2 (attn640 (Neon, s0–7, K=2)) ...
+  N= 128 [G=1000] dev: Num=0.5880 LLM->Num=0.6637 (gap=+0.0757, wins=8/8) | test*: Num=0.5574 LLM->Num=0.6447 (gap=+0.0873)
+  N= 256 [G=1000] dev: Num=0.6276 LLM->Num=0.6810 (gap=+0.0535, wins=7/8) | test*: Num=0.5857 LLM->Num=0.6475 (gap=+0.0618)
+  N= 512 [G=1000] dev: Num=0.6522 LLM->Num=0.7011 (gap=+0.0489, wins=7/8) | test*: Num=0.6282 LLM->Num=0.6709 (gap=+0.0428)
+  N=1024 [G=1000] dev: Num=0.6756 LLM->Num=0.7030 (gap=+0.0274, wins=7/8) | test*: Num=0.6676 LLM->Num=0.6873 (gap=+0.0196)
+  N=2048 [G=1000] dev: Num=0.6802 LLM->Num=0.7129 (gap=+0.0327, wins=7/8) | test*: Num=0.6763 LLM->Num=0.6977 (gap=+0.0213)
+
+Running attn640_neon_k3 (attn640 (Neon, s0–7, K=3)) ...
+  N= 128 [G=1000] dev: Num=0.5880 LLM->Num=0.6567 (gap=+0.0687, wins=8/8) | test*: Num=0.5574 LLM->Num=0.6416 (gap=+0.0842)
+  N= 256 [G=1000] dev: Num=0.6276 LLM->Num=0.6782 (gap=+0.0506, wins=7/8) | test*: Num=0.5857 LLM->Num=0.6505 (gap=+0.0647)
+  N= 512 [G=1000] dev: Num=0.6522 LLM->Num=0.6997 (gap=+0.0474, wins=7/8) | test*: Num=0.6282 LLM->Num=0.6713 (gap=+0.0432)
+  N=1024 [G=1000] dev: Num=0.6756 LLM->Num=0.7011 (gap=+0.0255, wins=7/8) | test*: Num=0.6676 LLM->Num=0.6893 (gap=+0.0217)
+  N=2048 [G=1000] dev: Num=0.6802 LLM->Num=0.7189 (gap=+0.0387, wins=8/8) | test*: Num=0.6763 LLM->Num=0.7011 (gap=+0.0248)
+
+Wrote /Users/mishazher/Projects/NLP/FinalProject/results/ext_low_data/summary.json
+Wrote /Users/mishazher/Projects/NLP/FinalProject/results/ext_low_data/tables.md (total wall: 85.9s)
