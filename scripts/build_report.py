@@ -19,10 +19,10 @@ START = r"""\documentclass{article}
 \usepackage[utf8]{inputenc}
 \DeclareUnicodeCharacter{2212}{\ensuremath{-}}
 \DeclareUnicodeCharacter{2192}{\ensuremath{\rightarrow}}
-\usepackage{amsmath,amssymb,booktabs,microtype,graphicx,xcolor}
-\usepackage{hyperref}
-\definecolor{link}{HTML}{075E68}
-\hypersetup{colorlinks=true,urlcolor=link,linkcolor=link,bookmarksnumbered=true}
+\usepackage{amsmath,amssymb,booktabs,microtype,graphicx}
+\usepackage[hidelinks]{hyperref}
+\setlength{\heavyrulewidth}{.65pt}
+\setlength{\lightrulewidth}{.35pt}
 \makeatletter
 \renewcommand{\@noticestring}{NLP: Self-supervised Models. Final project report, Johns Hopkins University.}
 \makeatother
@@ -50,7 +50,9 @@ def convert(md: str, folder: Path) -> str:
             tex.append(r"\clearpage")
         elif block.startswith("## "):
             heading = block[3:]
-            if heading in ("References", "Contributions"):
+            if heading.startswith("Appendix "):
+                tex.append(r"\section*{" + inline(heading) + "}")
+            elif heading in ("References", "Contributions"):
                 tex.append(r"\section*{" + heading + "}")
             else:
                 tex.append(r"\section{" + inline(re.sub(r"^\d+\s+", "", heading)) + "}")
@@ -66,19 +68,20 @@ def convert(md: str, folder: Path) -> str:
             n = len(rows[0])
             assert all(len(row) == n for row in rows)
             cols = "".join("r" if col.strip().endswith(":") else "l" for col in rows[1])
-            tex.append(r"\par\smallskip{\small\setlength{\tabcolsep}{2pt}\renewcommand{\arraystretch}{1.12}"
-                       r"\noindent\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}" + cols + r"@{}}\toprule")
+            tex.append(r"\par{\renewcommand{\arraystretch}{1.17}"
+                       r"\setlength{\tabcolsep}{4pt}\noindent\begin{tabular*}{\linewidth}"
+                       r"{@{\extracolsep{\fill}}" + cols + r"@{}}\toprule")
             for index, row in enumerate(rows):
                 if index == 1:
                     tex.append(r"\midrule")
                     continue
                 cells = [inline(s.strip()) for s in row]
-                if index == 0:
-                    cells = [r"\textbf{" + s + "}" for s in cells]
+                if index > 2 and rows[0][0].strip() == "Classifier" and row[0] != rows[index-1][0]:
+                    tex.append(r"\addlinespace[3pt]")
                 tex.append(" & ".join(cells) + r" \\")
             tex.append(r"\bottomrule\end{tabular*}\par}\smallskip")
         elif block.startswith(("**Table ", "**Figure ")):
-            tex.append(r"{\small " + inline(block) + r"\par}")
+            tex.append(r"{\noindent " + inline(block) + r"\par}")
         elif re.match(r"^\[\d+\] ", block):
             tex.append(r"{\small\hangindent=1.6em " + inline(block) + r"\par}")
         else:
@@ -110,6 +113,8 @@ def build(src=ROOT / "REPORT.md", out=ROOT / "pdf/REPORT.pdf", archive=None):
         for num, page in enumerate(pages, 1):
             print(f"{num} ({len(page.split())} words) {page[:36]!r} ... {page[-42:]!r}")
         body = next(i for i, p in enumerate(pages) if p.startswith("References"))
+        appendix = next((i for i, p in enumerate(pages) if p.startswith("Appendix ")), len(pages))
+        extra = len(pages) - appendix
         if overflows or body > 8 or "Contributions" not in "".join(pages[:body]):
             raise ValueError(f"Check page budget and typesetting ({body} main pages): {overflows}")
         out.parent.mkdir(parents=True, exist_ok=True)
@@ -119,7 +124,7 @@ def build(src=ROOT / "REPORT.md", out=ROOT / "pdf/REPORT.pdf", archive=None):
             with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_DEFLATED) as bundle:
                 for item in files:
                     bundle.write(item, item.name)
-        print(f"Wrote {out} ({body} main pages, {len(pages)} total).")
+        print(f"Wrote {out} ({body} main pages, {extra} appendix, {len(pages)} total).")
 
 
 if __name__ == "__main__":

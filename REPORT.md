@@ -6,17 +6,17 @@ Johns Hopkins University
 
 ## Abstract
 
-A large language model (LLM) can assign weights to sentiment-bearing words before a classifier sees a minibatch. Can it also improve a classifier that has already learned from labels? We compare both orders of direct weight editing and AdamW on binary Stanford Sentiment Treebank classification. In a five-seed experiment with Claude and a one-hidden-layer network, editing first achieved 66.24% test accuracy, compared with 65.21% for editing last and 65.23% for AdamW alone. The advantage over editing last was positive for every seed, but the two-sided exact test gave $p=0.0625$. Across seven exploratory classifier–editor combinations spanning Claude, Gemini and GPT-6.2 Astra, editing first led by 1.63 percentage points on average after two rounds on development data. No individual ordering effect survived multiplicity correction. The clearest advantage was already present early in training, and subsequent optimization sometimes erased an editor’s initial lead.
+Can a large language model (LLM) improve on a neural classifier trained from scratch by editing its weights directly? We compare AdamW alone with editing alone, editing before training and editing after training on the Stanford Sentiment Treebank. In exploratory tests with eight paired seeds, the strongest case for combining both stages came from Gemini on a deep multilayer perceptron. Editing before training improved accuracy by 2.29 percentage points over AdamW alone and 2.09 points over reversing the order. On an attention classifier, Astra editing alone improved accuracy by 2.33 points over AdamW. Adding training then changed 14.2% of predictions but raised accuracy by only 0.10 points, as gains on positive reviews offset losses on negative reviews. The gains over AdamW in these two examples survived adjustment across six comparisons per setting but fell short under a broader correction. The experiments identify promising alternatives for small classifiers while leaving their computational cost relative to training alone unresolved.
 
 ## 1 Introduction
 
-The word *compelling* never occurs in our 128 feedback sentences. Yet in its first edit to a randomly initialized linear classifier, Gemini increased the coefficient for *compelling* in the positive log odds from 0.06 to 2.80. A single proposal can assign sentiment to many such words. Editing after supervised training carries a different risk. Changing a weight to fix a visible error may overturn correct predictions elsewhere. When should an editor intervene?
+The word *compelling* never occurs in our 128 feedback sentences. Yet in its first edit to a randomly initialized linear classifier, Gemini increased the coefficient for *compelling* in the positive log odds from 0.06 to 2.80. The same patch set the coefficient for *boring* to $-2.80$. A single edit can therefore give a classifier a useful starting point before it has processed a minibatch.
 
-We study this question by giving an editor access to a small network’s parameters, named inputs and errors on a fixed training subset. The editor proposes numerical changes. We compare applying these changes before supervised training, applying them afterward, and running each procedure alone. The editor stays fixed throughout. Only the sentiment classifier changes.
+What should happen next? Training might extend this lexical knowledge to examples the editor mishandles. It could also overwrite correct decisions. Reversing the order gives the editor a trained model to repair, but accepting a patch on the basis of a few visible errors risks damaging predictions elsewhere.
 
-Two questions motivate the design. If an edited initialization improves early accuracy, does that advantage persist after the same number of gradient steps? If editing a trained classifier lowers loss on the feedback examples, does it correct more unseen predictions than it breaks? We separate these questions by tracking learning curves, counting prediction changes and perturbing the link between input names and weights. The distinction matters for deployment. If a short sequence of edits already yields a competent model, the cost of another training stage needs a separate justification.
+**Does editing improve on training from scratch?** We compare each procedure involving an LLM with the same classifier trained by AdamW from a random initialization. Editing alone could replace gradient updates if the editor can infer useful weights from the feature names and a small feedback set. Editing before or after training could instead improve accuracy at a fixed number of gradient updates. To isolate the effect of order, we compare those two procedures with the same number of editing rounds.
 
-Our original experiment fixed the comparison on a single multilayer perceptron before we evaluated the test set. Our follow-up analysis compares seven combinations of classifier and editor at a common round limit. Across these experiments, the initial advantage of one editor over another did not always persist through supervised training.
+We hypothesize that the value of an edited start depends on which decisions survive training. To test this explanation, we follow individual predictions. When two editors agree on a sentence that a classifier trained from scratch gets wrong, how often does each retain the correct prediction? When both start wrong, how often does training repair the error? These paired comparisons distinguish two ways to improve accuracy that have different implications for the choice of editor.
 
 <!-- page -->
 
@@ -30,11 +30,11 @@ Our original experiment fixed the comparison on a single multilayer perceptron b
 
 ## 3 Task and classifiers
 
-**Data.** We use complete sentences from the original Stanford Sentiment Treebank (SST) [6], preserving its splits. We map root labels 0 and 1 to negative, 3 and 4 to positive, and discard neutral roots. Of 6,920 eligible training sentences, we draw a stratified pool of 2,048 (1,068 positive) and a stratified feedback subset of 128 (67 positive) with data seed 0. AdamW trains on the entire pool, including the feedback subset. Development and test comprise 872 and 1,821 sentences, respectively. The majority class accounts for 50.9% of development examples and 50.1% of test examples.
+**Data.** We use complete sentences from the original Stanford Sentiment Treebank (SST) [6], preserving its splits. We map root labels 0 and 1 to negative, 3 and 4 to positive, and discard neutral roots. Of 6,920 eligible training sentences, we draw a stratified pool of 2,048 (1,068 positive) and a stratified feedback subset of 128 (67 positive) with data seed 0. In the main comparisons, AdamW trains on the entire pool, including the feedback subset. Development and test comprise 872 and 1,821 sentences, respectively. The majority class accounts for 50.9% of development examples and 50.1% of test examples.
 
 **Representations.** We lowercase tree leaves and drop punctuation and English stop words while retaining negators. Rungs R1–R3 use 256 features ranked by training-pool document frequency, with negators retained if they occur in at least two documents. We fit smoothed inverse document frequencies on this pool and normalize each nonzero TF–IDF vector to unit length. The vocabulary contains 248 unigrams and eight bigrams. For 60 of 872 development sentences, every feature is zero. R1–R3 must give all 60 the same prediction.
 
-**Table 1.** Classifiers in order of parameter count, including biases. Each outputs two logits. $\eta$ is the AdamW learning rate and $\lambda$ the decoupled weight decay.
+**Table 1.** **Four classifiers span linear, multilayer and attention models.** Parameter counts include biases. Each classifier outputs two logits. We give the AdamW learning rate $\eta$ and weight decay $\lambda$.
 
 | Rung | Classifier | Parameters | $\eta$ | $\lambda$ |
 |---|---|---:|---:|---:|
@@ -51,172 +51,160 @@ R4 preserves the order of up to 24 filtered tokens. Its vocabulary expands the 2
 
 ## 4 Experimental design
 
-### 4.1 Two update procedures
+### 4.1 Four ways to obtain a classifier
 
-Let $\theta_s$ denote a random initialization for seed $s$. Numerical training $N_G$ minimizes CE with AdamW [7] for $G=1{,}000$ updates with batches of 64. Each run starts with fresh optimizer state and uses the same minibatch order for a given seed. Development sweeps set the hyperparameters in Table 1. For R2 the pilot considered three learning rates and two weight decays. Similar development accuracies led us to select the learning rate by CE.
+**Training.** Given weights $\theta_s$ for seed $s$, AdamW [7] minimizes CE for 1,000 updates with batches of 64. We reset optimizer state and match minibatches within seeds. Development sweeps set the hyperparameters in Table 1.
 
-The editing procedure $T_K$ requests one proposal in each of $K$ stateless rounds. Each prompt gives the task, architecture, named features, weights rounded to three decimal places, previous round summaries, feedback CE and accuracy, and up to 16 highest-loss misclassified feedback examples. The editor proposes one patch that sets, adds to or scales selected tensor entries. The evaluator applies valid patches to full-precision parameters and accepts only a strict decrease in feedback CE. Invalid indices, nonfinite values or magnitudes above 100 invalidate a patch. Invalid and rejected proposals both consume a round. No editor in the main comparison has tools or access to development or test data.
+**Editing.** The frozen LLM receives named inputs, weights rounded to three decimals, feedback accuracy and CE, past round summaries and up to 16 high-loss errors. It proposes patches that set, add to or scale weights. We apply them at full precision and keep a patch only if feedback CE falls. Invalid indices, nonfinite values or magnitudes above 100 invalidate a proposal. Every attempt counts. Editors lack tools and access to development or test data.
 
-We compare **Num** $N_G(\theta_s)$, **LLM** $T_K(\theta_s)$, **LLM → Num** $N_G(T_K(\theta_s))$ and **Num → LLM** $T_K(N_G(\theta_s))$. Each hybrid reuses its corresponding first stage. Equal $K$ and $G$ match proposal and gradient budgets. Token counts, feedback evaluations and wall time can differ.
+![Shared initial weights lead to Edit only or Train only. Applying the second stage gives Edit first or Edit last.](figures/paper_design.png)
 
-### 4.2 Frozen experiment and exploratory extensions
+**Figure 1.** **Both orders reuse the same starting weights.** The upper path edits first (LLM → Num). The lower path trains first (Num → LLM). Each box marks a classifier we evaluate.
 
-After the pilot we fixed the protocol for R2 at $K=10$, seeds 0–4, with Claude Opus 5.5 (high effort) in place of the originally proposed GPT-6 Astra. Test accuracy is the primary endpoint for this experiment. We evaluate three hypotheses. **H1** predicts an advantage over random initialization at step 100. **H2** predicts a net increase in correct predictions from editing after training. **H3** predicts that smaller learning rates preserve more initially correct decisions at a cost to adaptation.
+**Train only** is the conventional baseline, $N(\theta_s)$, where $N$ denotes AdamW. With $K$ rounds of editing $T_K$, we compare Edit only, $T_K(\theta_s)$, Edit first, $N(T_K(\theta_s))$, and Edit last, $T_K(N(\theta_s))$. Both hybrids use the baseline’s 2,048 labels and 1,000 updates plus the LLM calls. Edit only skips gradient updates but uses 128 feedback labels and features built from all 2,048 training texts. These comparisons hold the starting weights fixed. Total computation differs.
 
-We subsequently used Gemini 4 Neon and OpenAI GPT-6.2 Astra (both medium effort). We compare the first two rounds across all available rungs because post-training trajectories for these editors stop at two rounds. Initial trajectories have three rounds. Prompts state the planned horizon, so prefixes can differ from independent two-round runs. We treat all prefix and extension results as exploratory, including reuse of the same test sentences (marked Test†). The first prompts and starting checkpoints match byte for byte between Gemini and Astra on R3 and R4. R2 Gemini uses pilot seeds 100–102, precluding a paired comparison with the frozen Claude run.
+### 4.2 Matched experiments and original protocol
+
+Gemini 4 Neon and GPT-6.2 Astra (both medium effort) share initial weights, trained baselines and first prompts on R3 and R4 for seeds 0–7. We compare two proposals per order, the largest common budget. Prompts announce three rounds from initialization and two after training, so a prefix may differ from a standalone two-round run. Gemini also uses seeds 0–4 on R1 and pilot seeds 100–102 on R2.
+
+**Original experiment.** We fixed a ten-round Claude Opus 5.5 protocol on R2 before examining test accuracy. Editing first won on all five seeds by a mean of 1.03 percentage points (pp) over editing last ($p=0.0625$, Appendix A). Test† denotes exploratory reuse of those test sentences.
 
 ### 4.3 Paired evaluation
 
-We report accuracy in percent and paired differences in percentage points (pp). For split $S$, let $A_S$ be the fraction correct. Define a positive effect to favor editing first, reversing the sign of the proposal’s $\Delta_s$ for ease of interpretation.
+We first subtract Train only accuracy from each alternative’s accuracy within seed. For ordering we subtract Edit last from Edit first. The exact two-sided test [8] compares the absolute mean difference with all $2^n$ sign flips of the $n$ paired differences. It assumes independent, sign-symmetric differences under the null, conditional on the sentences. Pointwise 95% intervals use 50,000 paired bootstrap draws [9]. We independently resample seeds and sentences and evaluate both methods on the same Cartesian product.
 
-$$
-D_s = 100\left[A_S(N_G(T_K(\theta_s))) - A_S(T_K(N_G(\theta_s)))\right].
-$$
+We apply Holm correction [10] to all six pairs per editor and classifier, then check all twelve pairs per editor. We chose these families and the prediction analyses after seeing results.
 
-We compute means and sample standard deviations (SDs) across seeds. To respect the paired design [8], we enumerate all $2^n$ sign assignments to the $n$ seed differences and compare absolute mean differences. This two-sided test assumes independent, sign-symmetric differences under the null. Unadjusted Student $t$ intervals summarize uncertainty over seeds conditional on the fixed examples. They rely on approximate normality and can disagree with discrete tests at small $n$.
-
-**Replay audit.** We reconstructed results from the archived editing trajectories, replaying AdamW on CPU. Of 870 accuracy checks across splits, checkpoints and budgets, 867 agreed exactly in correct counts. Three checks on two Gemini R3 runs differed by one correct prediction each. We retain the archived final scores and use the same replay code for both step-100 measurements. We count the first five Astra seeds only once in the expanded eight-seed runs.
+**Reproducibility.** Estimates and tests use archived counts. CPU replay supplies predictions for intervals and error analyses. One Gemini R3 count differs by one, shifting the mean by less than 0.007 pp.
 
 <!-- page -->
 
-## 5 Does the order matter?
+## 5 When does editing beat training from scratch?
 
-### 5.1 Frozen five-seed experiment
+On the deep MLP (R3), Gemini beat Train only on every seed **only when it edited before training**. On the attention classifier (R4), Astra beat Train only on every seed **even without gradient updates**. Comparing the two orders alone would miss this distinction.
 
-**Table 2.** R2, Claude, ten editing rounds. Test means and seed SDs. Macro-F1 averages the two class F1 scores and is reported in percent. Lower CE is better.
+**Table 2.** **Five of twelve comparisons favored editing over Train only on every seed.** Mean Test† accuracy (%) over eight paired seeds. Each edited method uses two rounds. Bold marks gains over Train only with Holm-adjusted $p<0.05$ across the six pairs within each row.
 
-| Method | Accuracy (%) | Macro-F1 (%) | CE (nats) |
+| Classifier | Editor | Train only | Edit only | Edit first | Edit last |
+|---|---|---:|---:|---:|---:|
+| R3 deep MLP | Gemini | 64.98 | 65.79 | **67.28** | 65.18 |
+| R3 deep MLP | Astra | 64.98 | **66.69** | 65.66 | 65.30 |
+| R4 attention | Gemini | 67.63 | 67.52 | 69.77 | 68.31 |
+| R4 attention | Astra | 67.63 | **69.96** | **70.06** | **69.62** |
+
+![Accuracy gains over Train only for all three editing methods. Gemini R3 gains most from editing first. All three Astra R4 gains are near two points.](figures/paper_train_only.png)
+
+**Figure 2.** **Astra R4 gains about two points over training from scratch in all three procedures.** Zero marks Train only. Blue diamonds show Gemini and rose circles show Astra. Lines give pointwise 95% intervals resampling seeds and sentences. Differences use unrounded scores.
+
+### 5.1 Can editing replace gradient updates?
+
+Astra R4 reached 69.96% with editing alone versus 67.63% with AdamW, a gain of 2.33 pp [0.11, 4.54]. Adding AdamW to those edits gained just 0.10 pp [−1.53, 1.68]. The interval still permits meaningful gains or losses. On R3, Astra editing alone also beat Train only on every seed (+1.71 pp), though the interval accounting for sentence variation included zero [−0.47, 3.90]. Neither Gemini classifier showed a reliable gain from editing alone.
+
+### 5.2 When both stages are used, does order matter?
+
+On R3, editing with Gemini before AdamW gained 2.29 pp [0.73, 3.88] over Train only. Editing after AdamW gained just 0.20 pp [−0.71, 1.10]. Editing first also beat editing last by 2.09 pp and editing alone by 1.48 pp, both on every seed. On R4, Gemini’s 2.13 pp gain from editing before training fell short after correction (adjusted $p=0.234$).
+
+With Astra on R4, both orders beat Train only on every seed (+2.42 pp before training and +1.98 pp after). The ordering effect was +0.44 pp (adjusted $p=0.469$). On R3, neither order reliably beat Train only. Training after Astra edits lowered mean accuracy by 1.04 pp relative to editing alone (adjusted $p=0.078$). Section 6 examines which predictions changed.
+
+**Sensitivity to multiple testing.** Only Gemini R3 showed a significant ordering effect within its setting. That comparison, its gain over editing alone and the five bold entries in Table 2 each had exact $p=0.0078$ and adjusted $p=0.0469$. Grouping twelve tests per editor raised each adjusted $p$ to 0.09375. The comparisons are exploratory.
+
+<!-- page -->
+
+## 6 Which decisions does training preserve or repair?
+
+### 6.1 Training preserved more of Gemini’s correct decisions on R3
+
+After Astra edits, training corrected more R3 errors than after Gemini edits (1,619 versus 1,398). It also introduced more errors (1,770 versus 1,183). These counts cover eight evaluations of 1,821 test sentences.
+
+For each seed we selected sentences where the edited classifiers agreed with each other and disagreed with Train only. An accurate prediction after training represents retention if both were initially right and repair if both were initially wrong (Table 3).
+
+**Table 3.** **On R3, Gemini retains more correct predictions and Astra repairs more errors.** Mean Test† accuracy after training across eight seeds, conditional on the shared initial decision. Cases count sentence–seed pairs.
+
+| Classifier | Before training | Cases | Gemini (%) | Astra (%) |
+|---|---|---:|---:|---:|
+| R3 deep MLP | Both correct | 1,387 | **76.4** | 26.3 |
+| R3 deep MLP | Both wrong | 1,082 | 31.2 | **79.6** |
+| R4 attention | Both correct | 2,060 | 67.7 | 70.5 |
+| R4 attention | Both wrong | 1,738 | 49.7 | 44.7 |
+
+On R3, Gemini retained 50.1 pp more shared correct predictions [37.8, 61.9]. Astra repaired 48.3 pp more shared errors [34.9, 61.1]. Both differences held on every seed on both splits. We recomputed conditional rates in each bootstrap draw. These differences were much smaller on R4.
+
+### 6.2 Astra’s gains on positive reviews offset losses on negative reviews
+
+On R4, AdamW changed 2,068 of 14,568 Astra decisions (14.2%). It fixed 1,041 errors and introduced 1,027. The net gain was just 14 correct predictions.
+
+![Every Astra R4 seed gains positive recall and loses negative recall after training. Overall accuracy changes little.](figures/paper_recall.png)
+
+**Figure 3.** **Training after Astra edits shifts recall in opposite directions on R4.** Thin lines pair each seed’s Test† scores. Thick lines show means. Positive recall rose by 12.86 pp (**a**), negative recall fell by 12.62 pp (**b**) and accuracy rose by 0.10 pp (**c**).
+
+Each class showed the same shift on every seed on both splits. Test† cross-entropy fell from 0.5663 to 0.5557 nats.
+
+**Could a threshold shift explain the change?** For each seed we set the edited classifier’s threshold to approximate the trained model’s positive prediction rate on development data. This reproduced 1,361 of 2,068 test changes but also flipped 788 other decisions. Training improved mean area under the ROC curve from 0.776 to 0.785, with gains on every seed. A threshold alone cannot change the ranking.
+
+<!-- page -->
+
+## 7 When is an edited start useful?
+
+### 7.1 The editor uses words absent from feedback
+
+On R1, 101 features never appeared in feedback. We estimated their polarity from the other 1,920 training sentences by the log ratio of class-specific document frequencies with add-one smoothing. Across five seeds, the mean Spearman correlation with the positive log-odds coefficient rose from −0.046 to 0.655 after two Gemini rounds.
+
+Permuting word identities reduced Gemini R3 development accuracy from 66.50% to 49.91% (50 permutations per seed). After training on five permutations per seed the deficit was still 9.53 pp. This control cannot distinguish lexical knowledge from prior exposure to SST.
+
+### 7.2 The apparent saving in labels depends on when training stops
+
+From identical Gemini R4 edits, we trained on 128 or 2,048 labels with the same vocabulary from all 2,048 texts. At a fixed number of updates, the smaller sample received sixteen times as many passes.
+
+![Gemini R4 test accuracy falls with 128 labels and rises with 2,048 labels from a common edited start.](figures/paper_labels.png)
+
+**Figure 4.** **With 128 labels, mean accuracy falls below the edited start at every recorded update.** Both curves start at 67.52% (eight seeds). The dotted line marks Train only at 1,000 updates with all labels.
+
+**Table 4.** **Per-seed selection narrows the gap with Train only.** Gemini R4 Test† accuracy (%). We minimized development CE at steps 0, 50, 100, 200, 400, 600 and 1,000 per seed or across seeds for each method.
+
+| Checkpoint rule | Train only, 2,048 | Edit first, 128 | Edit first, 2,048 |
 |---|---:|---:|---:|
-| Num | 65.23 ± 0.19 | 65.10 ± 0.19 | 0.6056 ± 0.0011 |
-| LLM | 62.61 ± 1.37 | 62.14 ± 1.31 | 0.6265 ± 0.0115 |
-| LLM → Num | **66.24 ± 0.32** | **66.12 ± 0.33** | **0.5929 ± 0.0035** |
-| Num → LLM | 65.21 ± 0.46 | 65.01 ± 0.48 | 0.6075 ± 0.0060 |
+| Fixed at 1,000 steps | 67.63 | 64.47 | **69.77** |
+| Shared across seeds | 67.63 | 66.98 | **69.38** |
+| Selected per seed | 67.63 | 67.67 | **70.01** |
 
-Editing first led by 1.03 pp over editing last (95% $t$ interval [0.70, 1.37]) and by 1.01 pp over Num [0.56, 1.46]. The five order differences were +1.26, +0.82, +0.77, +1.37 and +0.93 pp in seed order. Both comparisons attained the smallest possible two-sided sign-flip $p$ for five seeds, 0.0625.
+With per-seed selection the 128-label model led Train only by 0.03 pp but won just three seeds. With a shared checkpoint it trailed by 0.65 pp. With per-seed selection, expanding the training set from 128 to 2,048 labels improved accuracy on every seed by a mean of 2.34 pp. The near tie cannot establish a sixteenfold saving in labels.
 
-![Learning curves from edited and random starts and feedback versus test accuracy during late editing](figures/paper_frozen.png)
+### 7.3 The edited weights retained their direction under AdamW
 
-**Figure 1.** Frozen Claude study. Lines show five-seed means and shading shows one SD. (a) Accuracy from the edited start is already 65.00% at step 100 versus 52.78% from random initialization. (b) Late editing improves feedback accuracy while test accuracy stays near 65%.
-
-**What is sampled matters.** Holding the test set fixed, a paired $t$ test gives $p=0.0010$. Its normality assumption is hard to assess with five seeds. Conversely, holding the five fitted pairs fixed and flipping the sign of each sentence’s summed difference gives $p=0.0442$ under independent sentence-level sign symmetry. This asks about the fitted classifiers on other sentences. Neither conditional test accounts for both sources of variation.
-
-We therefore drew 50,000 paired bootstrap samples [9], independently resampling five seeds and 1,821 sentences with replacement and using their Cartesian product for all methods. The 95% percentile interval for order was [0.82, 1.24] pp resampling seeds alone, [0.03, 2.02] resampling sentences alone and [−0.08, 2.13] resampling both. The corresponding joint interval versus Num was [−0.08, 2.10]. The wider intervals temper the evidence for a gain on new seeds and sentences. All intervals are pointwise.
-
-**Compute and selection controls.** A thousand AdamW steps on R2 took about 0.07 seconds on the original CPU, compared with about 181 seconds for ten editor calls. Extending Num under that time budget reached the 50,000-step cap on every seed. Test accuracy declined to 62.66% and CE rose to 1.3332 nats. This control shows the cost of prolonged training at a fixed rate. It cannot rule out a better stopping rule.
-
-In a separate exploratory control, we trained 50 random starts (seeds 1,000–1,049) per architecture. On R2, the mean development accuracy was 66.95% (SD 0.42 pp). Selecting the lowest feedback CE among all 50 yielded 67.43%, compared with 67.66% averaged over the five edited starts. The selected model scored 64.91% on Test†. This control puts the improvement over random starts in context, though it does not equate the cost of generating the candidate models.
+On R2, the first-layer rows edited by Claude stayed closer to their initial directions under AdamW than under stochastic gradient descent with momentum (mean cosine similarity 0.996 versus 0.554). Gains over training alone were 1.01 and 0.05 pp ($p=0.0625$ for the difference). Learning rates and decay rules also differed (Appendix A).
 
 <!-- page -->
-
-### 5.2 Two-round comparisons across four rungs
-
-**Table 3.** Exploratory mean accuracy (%) at $K=2$. Each cell gives development / Test†. R1 and Claude R2 use seeds 0–4, Gemini R2 uses 100–102, and R3 and R4 use 0–7. The repeated Num entries for R3 and R4 are shared baselines. Astra denotes GPT-6.2 Astra.
-
-| Rung | Editor | $n$ | Num | LLM | LLM → Num | Num → LLM |
-|---|---|---:|---:|---:|---:|---:|
-| R1 | Gemini | 5 | 67.43 / 65.58 | 67.94 / 66.29 | 69.24 / 67.04 | 67.18 / 65.55 |
-| R2 | Claude | 5 | 66.79 / 65.23 | 60.96 / 60.42 | 68.19 / 66.84 | 66.44 / 65.55 |
-| R2 | Gemini | 3 | 67.16 / 64.98 | 66.97 / 65.20 | 68.96 / 66.81 | 67.20 / 65.15 |
-| R3 | Gemini | 8 | 67.03 / 64.98 | 66.50 / 65.79 | 68.97 / 67.28 | 67.17 / 65.18 |
-| R3 | Astra | 8 | 67.03 / 64.98 | 67.32 / 66.69 | 67.95 / 65.66 | 67.14 / 65.30 |
-| R4 | Gemini | 8 | 68.02 / 67.63 | 68.99 / 67.52 | 71.29 / 69.77 | 69.21 / 68.31 |
-| R4 | Astra | 8 | 68.02 / 67.63 | 70.91 / 69.96 | 70.90 / 70.06 | 69.71 / 69.62 |
-
-Editing first outperformed editing last on average in every row, by 0.80–2.08 pp on development and 0.36–2.09 pp on Test†. The largest development advantage occurred with Gemini on R4. The smallest occurred with Astra on R3, where the standalone editor also outperformed both hybrids on Test†. Order alone therefore does not establish that the second stage helps.
-
-![Seven rows of paired development accuracy differences with individual seeds, means and confidence intervals](figures/paper_order.png)
-
-**Figure 2.** Dots give paired seed differences. Diamonds and lines show means and pointwise 95% bootstrap intervals resampling seeds and sentences. Wins count $D_s>0$. Holm adjustment [10] covers seven two-sided development order tests over seeds.
-
-Unadjusted $p$ values ranged from 0.031 to 0.250. Even eight unanimous nonzero differences give a minimum two-sided $p=2/2^8=0.00781$, above Holm’s first cutoff of $0.05/7=0.00714$. The design could not establish individual significance under this rule. All seven means stayed positive when any one seed was removed from each row.
-
-**Exploratory average.** We weighted the seven means equally and gave contributions sharing a seed ID one common sign. Under independent, jointly sign-symmetric seed blocks, all 11 blocks favored editing first on both splits ($p=0.00098$ each). For intervals we resampled IDs within groups with the same coverage and shared each sentence draw across all rows. The mean was +1.63 pp on development [0.46, 2.86] and +1.26 pp on Test† [0.37, 2.20].
-
-Holm adjustment gave $p=0.026$ across 27 retrospective aggregate tests (three panels, four contrasts per split plus early accuracy on development). Including 63 corresponding individual tests gave $p=0.088$. The panels use all rows, exclude the pilot, or restrict to matched R3/R4 runs. This sensitivity and the post hoc grouping limit the claim to evidence of a common tendency.
-
-<!-- page -->
-
-## 6 What does training add to an edited classifier?
-
-### 6.1 Early accuracy and subsequent adaptation
-
-In the frozen study, edited weights led by 13.07 pp before AdamW, 12.22 pp at step 100 and 0.87 pp at step 1,000. The change in the gap through step 100 was −0.85 pp ($p=1.00$). Trapezoidal integration over recorded checkpoints, divided by 1,000 steps, gave a mean advantage of 3.59 pp ($p=0.0625$). H1 describes a favorable starting point. The first 100 steps provide little evidence of faster learning.
-
-![Individual Gemini and Astra development trajectories on the deep MLP and attention classifier](figures/paper_continuation.png)
-
-**Figure 3.** Development accuracy after two edits and at 100 and 1,000 AdamW steps. Thin paths show individual seeds and thick paths show means. Horizontal spacing is categorical. The dashed line shows the final random-start baseline for each classifier.
-
-At two rounds, the seven development gains over random starts ranged from 5.99 to 20.15 pp at step 100 and from 0.92 to 3.27 pp at step 1,000. On R3, Astra began 0.82 pp ahead of Gemini and finished 1.02 pp behind. On R4, a 1.92 pp initial lead became a 0.39 pp deficit. The paired difference in training gains (Astra minus Gemini) was −1.83 pp on R3 (crossed 95% interval [−4.76, 1.02]) and −2.31 pp on R4 [−4.20, −0.29]. No comparison survived Holm correction across 22 paired editor tests (minimum adjusted $p=0.172$).
-
-On Test†, training after Astra reduced R3 accuracy by 1.04 pp and changed R4 by +0.10 pp. After Gemini it added 1.48 and 2.24 pp, respectively. These findings are conditional on the chosen schedule.
-
-### 6.2 Learning rate and editing budget
-
-**Retention (H3).** Among test sentences Claude classified correctly after editing, 85.4%, 94.6% and 98.0% remained correct after training with learning-rate multipliers 1, 0.1 and 0.01, respectively. Test accuracy fell from 66.24% to 64.15% and 62.92%. The smallest rate retained 12.67 pp more correct predictions than the full rate but lost 3.32 pp overall (each two-sided $p=0.0625$).
-
-**A third edit.** For R4, allowing one additional initial proposal raised LLM → Num development / Test† accuracy to 71.89 / 70.11 for Gemini and 71.72 / 71.28 for Astra. On R3 both editors lost 0.16 pp on development. With only two post-training rounds available, these measurements cannot establish a three-round ordering effect.
-
-**Fewer training examples.** Limiting AdamW to the 128 feedback sentences while retaining the original vocabulary enlarged the two-round Gemini advantage over Num to 9.22 pp on R1, 7.76 on R2, 6.54 on R3 and 7.57 on R4 (development). With 1,000 steps fixed, the smaller sample receives many more passes. The experiment confounds the amount of labeled data with repeated exposure to each example.
-
-<!-- page -->
-
-## 7 What changes when the editor intervenes?
-
-### 7.1 Feature identity and the initial decision rule
-
-For each of the 45 two-round initial checkpoints we drew 50 permutations of feature identities. We jointly permuted input columns in R1–R3 or word-embedding rows in R4, keeping the unknown token fixed. This preserves the weights and their norms while breaking their correspondence to words. We scored the resulting classifiers on development data without further training, averaging permutations within each seed first.
-
-**Table 4.** Two-round diagnostics on development data. Intact and shuffled give standalone accuracy (%). Drop gives intact minus shuffled accuracy (pp, mean ± seed SD) before training and after 1,000 steps. The last two columns compare late editing against Num in pp and nats.
-
-| Rung | Editor | Intact | Shuffled | Drop, step 0 | Drop, step 1,000 | $\Delta$Acc | $\Delta$CE |
-|---|---|---:|---:|---:|---:|---:|---:|
-| R1 | Gemini | 67.94 | 50.49 | 17.44 ± 0.40 | 10.33 ± 1.51 | −0.25 | −0.0332 |
-| R2 | Claude | 60.96 | 49.54 | 11.42 ± 6.58 | 2.03 ± 1.47 | −0.34 | +0.0006 |
-| R2 | Gemini | 66.97 | 50.12 | 16.86 ± 1.34 | 13.56 ± 4.15 | +0.04 | −0.0080 |
-| R3 | Gemini | 66.50 | 49.91 | 16.59 ± 0.79 | 9.53 ± 3.18 | +0.14 | −0.0098 |
-| R3 | Astra | 67.32 | 50.44 | 16.88 ± 0.88 | 0.87 ± 0.54 | +0.11 | −0.0160 |
-| R4 | Gemini | 68.99 | 50.76 | 18.23 ± 0.80 | 10.33 ± 5.48 | +1.19 | −0.0272 |
-| R4 | Astra | 70.91 | 50.64 | 20.27 ± 0.75 | 17.32 ± 1.73 | +1.69 | −0.0240 |
-
-In 44 of 45 cases the original checkpoint beat all 50 permutations. The exception, Claude R2 seed 3, retained its random initialization after an invalid proposal and a rejection. The intervention establishes dependence on feature assignment. By itself it cannot distinguish prior knowledge from feedback.
-
-**Can training recover?** We trained the first five permutations per checkpoint with the same minibatches as their intact counterparts (225 continuations). Astra on R3 recovered to 67.08%, close to the 67.03% random-start baseline. On R4, shuffled Astra weights reached only 53.58% versus 68.02% from random initialization. For R4, a large gap between intact and shuffled models therefore reflects both the benefit of alignment and the difficulty of unlearning a bad assignment.
-
-**Words absent from feedback.** For R1, 101 of 256 features were absent from all 128 feedback sentences. On the other 1,920 training sentences, we estimated each feature’s polarity as the log ratio of its document frequencies conditional on positive versus negative labels, using $(c+1)/(n+2)$ for $c$ occurrences in $n$ class documents. Across the 101 features, Spearman’s correlation with the logit coefficient averaged $-0.046$ at initialization and $0.655$ after two Gemini edits (seed SDs 0.098 and 0.012). The editor could see the feature names. These associations are consistent with lexical knowledge extending beyond the visible errors.
-
-### 7.2 Corrections and collateral errors
-
-**Late editing (H2).** In the frozen study, Claude corrected 44 feedback predictions and broke six (+5.94 pp). On test, it corrected 227 and broke 229 (−0.02 pp, crossed 95% interval [−0.99, 0.92], $p=1.00$). Each sentence contributes once per seed. Ten Gaussian proposals on 1% of parameters under the same acceptance rule ($\sigma=1$ selected in the pilot) yielded 65.06% test accuracy after Num, close to Claude’s 65.21%.
-
-Late edits reduced development CE in six of seven classifier–editor pairs at two rounds. Across R1–R3, accuracy moved by at most 0.34 pp. A change in predicted probability can lower CE without changing the predicted class. R4 behaved differently. Astra increased development accuracy on all eight seeds, correcting 421 predictions while breaking 303. Its Test† gain over Num was 1.98 pp, compared with 0.68 pp for Gemini. Thus repair depends on the setting even though the feedback rule is identical.
-
-<!-- page -->
-
-### 7.3 Does the attention classifier use contextual weighting?
-
-We replaced learned attention probabilities at inference with uniform weights over nonpadding tokens, preserving the value projection, residual and classifier. For R4 after two initial edits and AdamW, we measured accuracy with learned attention minus accuracy with uniform attention. We also examined sentences containing one of 12 negation cues such as *not*, *never* or *without*. This lexical filter includes cases where negation does not reverse sentiment.
-
-**Table 5.** R4 sensitivity to uniform attention, in pp (mean ± SD over eight paired seeds). Positive entries favor learned attention. Parentheses give sentence counts.
-
-| Start | Dev (872) | With cue (200) | Test† (1,821) | With cue (371) |
-|---|---:|---:|---:|---:|
-| Random | +0.43 ± 0.50 | +0.56 ± 0.50 | +0.23 ± 0.22 | −0.13 ± 0.78 |
-| Gemini | +1.18 ± 1.50 | +3.06 ± 2.53 | +0.47 ± 1.30 | +0.77 ± 3.74 |
-| Astra | +0.01 ± 0.51 | −0.06 ± 1.08 | −0.43 ± 0.47 | −1.28 ± 0.92 |
-
-Gemini’s apparent dependence on attention in the development subset weakened on Test†. Astra’s accuracy hardly changed on development, and uniform weighting improved its Test† mean. During late editing, neither editor changed the trained query, key or value matrices by more than $10^{-6}$ per entry. Both changed embeddings and output weights on every seed. Changing embeddings can itself alter attention. These observations do not identify a mechanism for reasoning about negation scope.
 
 ## 8 Discussion and limitations
 
-**Budget and failures.** Of 90 initial proposals at $K=2$, 74 were accepted, two rejected and 14 invalid. Of 90 late proposals, 86 were accepted, three rejected and one invalid. Seven of eight Astra R4 seeds had one invalid initial proposal. Each referenced a nonexistent vocabulary entry, such as *superb*. Excluding affected runs would leave just one seed. Constraining the editor to valid indices would test whether indexing errors limit its gains. Estimated editor charges for the first two rounds in Table 3, including the Gemini pilot, totaled USD 27.42 for initial edits and USD 28.08 for late edits. An early advantage measured in gradient steps thus comes with inference costs and repeated label access.
+### 8.1 Does the ordering effect differ between editors?
 
-**Scope.** All runs share one training pool, one feedback sample and one domain. Seeds vary initialization and minibatch order, with a single stochastic editing trajectory per starting state. We cannot separate editor variability from training variability or rule out prior exposure to SST. Repeated development comparisons and exploratory test reuse further limit generalization.
+On R4, switching from Edit last to Edit first helped Gemini more than Astra. Yet Astra reached 70.06% with Edit first, slightly above Gemini’s 69.77%. Gemini’s larger gain reflects its lower Edit last accuracy (68.31% versus 69.62%).
 
-**Implementation.** We implemented the editing loop and interventions, using PyTorch and scikit-learn for modeling and features [11], scientific Python libraries for analysis and figures [12], and the vendors’ command-line and API clients for inference [13].
+For each seed we subtracted Astra’s ordering effect from Gemini’s. This paired interaction tests whether the editors differ in sensitivity to order. We applied Holm correction across two classifiers and two splits.
+
+**Table 5.** **The largest estimated gap occurs on R3 test sentences.** Editor columns give Edit first minus Edit last in pp. The gap is Gemini minus Astra, computed before rounding. Intervals and adjusted $p$ values refer to the gap.
+
+| Classifier | Split | Gemini | Astra | Gap | 95% interval | Adjusted $p$ |
+|---|---|---:|---:|---:|---:|---:|
+| R3 deep MLP | Dev | +1.79 | +0.80 | +0.99 | [−1.29, 3.24] | 0.258 |
+| R3 deep MLP | Test† | +2.09 | +0.36 | **+1.74** | [0.14, 3.28] | 0.031 |
+| R4 attention | Dev | +2.08 | +1.19 | +0.89 | [−1.58, 3.37] | 0.672 |
+| R4 attention | Test† | +1.46 | +0.44 | +1.02 | [−1.17, 3.30] | 0.672 |
+
+Only the R3 test interaction survived the four-test adjustment. A broader correction over 22 editor comparisons, including single-stage accuracy and training gains, gave $p=0.172$. Neither development comparison established a difference. These results offer limited support for a general editor ranking.
+
+### 8.2 What the experiment can identify
+
+We used one SST training pool, one feedback subset and one editing trajectory per starting state. Seeds vary initialization and minibatch order. Editor variability and training variability remain confounded. The Gemini R3 and R4 samples grew from five to eight seeds. Fixed-sample tests omit the effect of repeated looks, and reusing test sentences limits independent validation.
+
+On seven of eight R4 seeds, an invalid vocabulary entry cost Astra one initial proposal. We count all attempts to avoid selecting unusually successful runs. We used PyTorch and scikit-learn [11], scientific Python libraries [12] and the vendors’ clients [13].
 
 ## 9 Conclusion and future work
 
-Editing first improved early accuracy across the observed settings. Evidence for a persistent advantage is sensitive to the unit of inference and multiplicity correction. Late editing helped most on R4. A follow-up should fix a balanced panel of editors and classifiers before testing, use independent training samples, repeat calls at fixed initializations and compare against a sentiment lexicon.
+For the deep MLP, initializing with Gemini before the same 1,000 AdamW updates improved on training from scratch by 2.29 pp. For the attention classifier, Astra editing alone gained 2.33 pp over that classifier’s baseline. It avoided gradient updates but required a pretrained editor. Establishing a practical cost advantage would require matching total compute or wall time, including editor inference.
+
+A replication should fix the sample size and stopping rule in advance, repeat editor calls at identical weights and evaluate class recall on an independent corpus. Fitting only the output bias would test how much of the recall shift is recoverable at a fixed ranking of sentences.
 
 ## Contributions
 
@@ -251,3 +239,32 @@ Editing first improved early accuracy across the observed settings. Evidence for
 [12] Analysis software. [NumPy](https://numpy.org/) for arrays and randomization, [pandas](https://pandas.pydata.org/) for aggregation, [SciPy](https://scipy.org/) for statistical calculations and [Matplotlib](https://matplotlib.org/) for plots.
 
 [13] Editor software. [Anthropic Claude Code](https://code.claude.com/) (claude-opus-5-5), [Google Gemini API](https://ai.google.dev/) (gemini-4-neon) and [OpenAI Responses API](https://platform.openai.com/docs/api-reference/responses) (gpt-6.2-astra).
+
+<!-- page -->
+
+## Appendix A. Original Claude experiment on R2
+
+After the pilot, we fixed the architecture, ten editing rounds, five seeds (0–4) and test accuracy as the primary endpoint before examining the test split. Claude Opus 5.5 ran at high effort. We expected an advantage at step 100 (H1), more repairs than new errors after late editing (H2) and better retention at smaller learning rates at the expense of adaptation (H3).
+
+**Table A1.** **Editing first had the highest mean test accuracy on R2.** Entries show means ± one standard deviation over five seeds. Lower cross-entropy (CE) is better.
+
+| Procedure | Accuracy (%) | Macro-F1 (%) | CE (nats) |
+|---|---:|---:|---:|
+| Edit first | **66.24 ± 0.32** | **66.12 ± 0.33** | **0.5929 ± 0.0035** |
+| Train only | 65.23 ± 0.19 | 65.10 ± 0.19 | 0.6056 ± 0.0011 |
+| Edit last | 65.21 ± 0.46 | 65.01 ± 0.48 | 0.6075 ± 0.0060 |
+| Edit only | 62.61 ± 1.37 | 62.14 ± 1.31 | 0.6265 ± 0.0115 |
+
+Editing first beat editing last on all five seeds by a mean of 1.03 pp. The smallest possible two-sided exact $p$ with five nonzero differences is $2/2^5=0.0625$. The order comparison attained that limit. Resampling seeds alone gave a 95% interval of [0.82, 1.24] pp. Resampling both seeds and sentences widened it to [−0.08, 2.13] pp. The 1.01 pp gain over training alone had a similar joint interval [−0.08, 2.10].
+
+![The development lead of an edited start falls from 13.07 points before AdamW to 0.87 after 1,000 updates.](figures/paper_frozen.png)
+
+**Figure A1.** **Claude’s early advantage was already present before training.** Points show the mean development accuracy of Edit first minus Train only after equal numbers of AdamW updates. Shading spans one standard deviation across five seeds.
+
+**Early accuracy (H1).** At update 100, the edited classifier reached 65.00% development accuracy versus 52.78% from a random start. The lead had been 13.07 pp at step zero. This supports a better initialization, with little evidence of faster learning.
+
+**Late repair (H2).** Claude corrected 44 feedback errors and introduced six across five seeds. On test it corrected 227 and introduced 229. The improvement on feedback examples failed to generalize.
+
+**Learning rate (H3).** Reducing the learning rate to 1% of baseline increased retention of initially correct test predictions from 85.4% to 98.0%, while accuracy fell to 62.92%. Preserving decisions can also preserve errors.
+
+**Optimizer sensitivity.** On every seed Claude edited the two first-layer rows with the largest post-edit norms. After 1,000 updates their mean cosine similarity to the edited rows was 0.996 for AdamW and 0.554 for stochastic gradient descent (SGD) with momentum 0.9. For the other 14 rows, mean cosine similarity was 0.449 and 0.547, respectively. The edited rows’ final-to-initial norm ratios averaged 1.005 and 0.210. Relative to a random start with the same optimizer, editing gained 1.01 pp with AdamW and 0.05 pp with SGD on Test† ($p=0.0625$ for the difference). Learning rates (0.0003 versus 0.03) and decay rules (decoupled versus coupled) differed, preventing attribution to adaptive preconditioning alone.

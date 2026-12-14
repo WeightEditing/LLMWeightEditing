@@ -366,3 +366,66 @@ The [significance supplement](SIGNIFICANCE.md) distinguishes the original five-s
 - Of 500 correct-count checks for the new inference subset, 499 matched. One correct prediction differed in Gemini R3 Test† at two rounds, as in the earlier audit. No archived measurements were overwritten.
 - The seven-row mean was +1.63 pp on development and +1.26 pp on Test†. The paired block sign test gave an adjusted p-value of 0.0264 within 27 exploratory aggregate tests and 0.0879 when including 63 individual tests. No single development order test survived Holm correction across seven settings.
 - The seed-level primary analysis is unchanged. With eight or fewer nonzero pairs the smallest attainable two-sided p-value cannot clear the first Holm threshold of 0.05/7. We did not change the direction or threshold after seeing the outcomes.
+
+## 2026-12-14 — Low-data and optimizer comparisons in the conference paper
+
+The [revised paper](REPORT.md) retains the original order tests. Both added comparisons are exploratory and use archived runs. No new editor requests were made.
+
+- **Training labels (Table 4).** Recomputed paired differences from [per-seed learning curves](results/ext_low_data/summary.json). For each seed and method we chose minimum development CE among steps 0, 50, 100, 200, 400, 600 and 1,000, breaking ties by higher development accuracy then earlier step. On R1–R4 the 128-label Gemini hybrid minus 2,048-label Num had mean Test† differences of +0.82, +0.60, +0.85 and +0.03 pp. With 1,000 steps fixed the same differences were −2.21, −1.06, −1.65 and −3.16 pp. Step zero won selection for two R1 hybrids and one R4 hybrid. On R4 the selected hybrid won three of eight pairs, with an unadjusted paired 95% $t$ interval of [−0.91, 0.98] pp conditional on the sentences. The 128 examples are the feedback subset and share the full pool’s vocabulary. The same checkpoint selection left Claude R2 at −3.55 pp. Astra was absent from this control.
+- **Optimizer (Section 5.1).** Compared the same five ten-round Claude R2 checkpoints with [row measurements](results/final_micro_checks.json) and [optimizer baselines](results/ext_optimizers/summary.json). Mean cosine similarity to the two edited first-layer rows was 0.996 for AdamW and 0.554 for momentum SGD after 1,000 steps. The differences between the two gains over their respective random starts were 21, 28, 9, 10 and 19 correct predictions out of 1,821, averaging +0.96 pp in favor of AdamW (unadjusted two-sided sign-flip $p=0.0625$). Learning rates and decay rules varied together with optimizer choice.
+- **Reproduction.** The two report test commands and the build command above check the curves, row summaries, gains, revised table numbering and page budget. All nine tests passed. A clean two-pass build of the standalone LaTeX archive matched the PDF text on eight main pages and one references page.
+
+## 2026-12-14 — Separate ordering analyses by editor
+
+Following the request to keep the editors separate, the [paper](REPORT.md) and [supplement](SIGNIFICANCE.md) now report Claude, Gemini and Astra independently. The earlier pooled outputs under `results/report_inference/` are historical. They do not supply the revised editor averages. This offline run used existing trajectories, archived accuracy and replayed correctness matrices. No editor calls were made.
+
+- [Rung results](results/report_by_editor/rungs.csv) include exact two-sided paired tests, wins, ties, unrounded-count rankings and Holm adjustment within editor, budget and split. At two rounds no individual development rung passed. Gemini R3 on reused test passed within the four Gemini test rungs ($p=0.03125$), with $p=0.09375$ under the wider sensitivity check.
+- [Within-editor averages](results/report_by_editor/panels.csv) give equal weight to each included rung and one shared sign per seed ID. The broader check includes both splits and all individual and average two-round order tests, separately for each editor. Development gains were +1.92 pp across Gemini R1–R4 (14 tests, adjusted $p=0.01367$), +1.00 pp across Astra R3–R4 (six tests, $p=0.1875$) and +1.74 pp on Claude R2 alone (two tests, $p=0.125$). These selections are retrospective. The original Claude ten-round inference remains separate.
+- [Matched editor interactions](results/report_by_editor/interactions.csv) use Gemini minus Astra on R3 and R4, verified against identical starting weights, AdamW baselines and first prompts. R3 Test† gave $p=0.03125$ over the four interactions and $p=0.171875$ over the broader 22 comparisons. No development interaction cleared 0.05. The two-round R2 pilot and Claude main seeds differ.
+- Ten tests passed. The submission archive compiled independently to eight main pages plus references, with identical page text and no LaTeX warnings or overflows.
+
+Reproduce from the saved per-seed and crossed results in the repository root.
+
+```sh
+.venv/bin/python scripts/report_by_editor.py
+.venv/bin/python -c 'from scripts.plot_report import order; order()'
+.venv/bin/python tests/test_report.py
+.venv/bin/python tests/test_report_inference.py
+.venv/bin/python scripts/build_report.py --zip ../outputs/weight_editing_report_latex.zip
+```
+
+## 2026-12-14 — Standalone methods, decision changes and presentation
+
+Revised the [paper](REPORT.md) around comparisons with each standalone classifier. The [statistical supplement](SIGNIFICANCE.md) records all 24 two-round test comparisons, the earlier separate ordering analyses and the new diagnostics. All analyses used existing checkpoints or predictions. No new model calls were made.
+
+- [Six pairs per setting](results/report_pairs/test.csv). Exact two-sided seed sign flips, 50,000 crossed bootstrap draws, leave-one-seed-out ranges and Holm corrections within each editor and rung. On Gemini R3, editing first beat all alternatives on all eight seeds. On Astra R4, each edited method beat Train only on all eight seeds. Astra R3 editing alone beat Train only on all eight seeds, though its crossed interval includes zero. The seven within-setting rejections at 0.046875 each had adjusted probabilities of 0.09375 when grouping all 12 tests per editor.
+- [Shared starting decisions](results/report_decisions/shared.csv). We fixed the seed and sentence and selected cases where both editors agreed against the trained baseline. We resampled seeds and sentences jointly across editors and recomputed conditional rates. On R3 Test† the Gemini start preserved 76.4% of shared correct predictions versus 26.3% for Astra. The Astra start repaired 79.6% of shared mistakes versus 31.2% for Gemini. These conditional analyses describe the fitted models.
+- [Astra R4 threshold control](results/report_decisions/threshold.csv). With eight paired seeds and the same 1,821 test sentences, 2,068 decisions changed during training. A threshold chosen on development predictions reproduced 1,361 changes and introduced 788 others. The trained model improved ROC AUC on every seed. Correct counts for both underlying models were checked against the saved prediction matrices.
+- [Development selection](results/report_stopping/summary.csv). One shared step per training procedure left the Gemini R4 128-label arm 0.65 pp below full-data Train only. Separate per-seed selection left it 0.03 pp ahead. The full-label edited arm beat the small-label arm by 2.34 pp under per-seed selection.
+- Redesigned the figures and tables to separate these questions. We verified all 22 report tests, the rendered pages and the standalone LaTeX archive. Eight main pages include contributions. References occupy page nine.
+
+Run from the repository root with the saved analysis inputs.
+
+```sh
+.venv/bin/python scripts/report_pairs.py
+.venv/bin/python scripts/report_decisions.py
+.venv/bin/python scripts/report_threshold.py
+.venv/bin/python scripts/report_stopping.py
+.venv/bin/python scripts/plot_report.py
+.venv/bin/python -m unittest discover -s tests -p 'test_report*.py'
+.venv/bin/python scripts/build_report.py --zip ../outputs/weight_editing_report_latex.zip
+```
+
+## 2026-12-14 — Conference report layout and Claude appendix
+
+The [report](REPORT.md) now leads with the two-round, eight-seed comparisons on R3 and R4. Section 5 separates the effect of changing order from the effect of adding training. Sections 6 and 7 examine individual predictions, label counts and optimizers. Section 8 reports the matched interactions from [the ordering analysis](results/report_by_editor/interactions.csv) and gives the broader 22-comparison sensitivity check. The original Claude R2 protocol, hypotheses, accuracy table and learning curve are in Appendix A. No model calls or new training runs were made.
+
+- Matplotlib now uses the PGF backend with pdfLaTeX. Ghostscript renders the Markdown previews from the same vector figures. A new diagram shows the four paths, and the recall plot shows all eight paired seeds with common axes. The supplied example paper was used only as a visual reference.
+- Ran `.venv/bin/python scripts/plot_report.py`, `.venv/bin/python scripts/build_report.py --zip ../outputs/weight_editing_report_latex.zip` and `.venv/bin/python -m unittest discover -s tests -p 'test_report*.py'`. All 23 tests passed. Inspected all nine rendered pages. A separate two-pass pdfLaTeX build from the archive reproduced the text of every page with no overflowing boxes or missing characters.
+- Seven main pages include contributions. References occupy page eight, followed by the single-page appendix. The earlier manuscript and figures are saved locally in `../outputs/before_layout_revision.zip`.
+
+## 2026-12-14 — Conventional training baseline and template check
+
+- Verified the NLP project brief's NeurIPS 2024 template link and matched the repository style byte for byte to the original proposal archive. Removed the heading font overrides from the build script. The report and proposal use the same Times-family bold section headings.
+- The paper now compares each edited method with Train only before interpreting order. Figure 2 shows all twelve paired gains and crossed intervals. Table 2 highlights the five gains that passed Holm correction within the six pairs per editor and architecture. All five won on eight seeds, with adjusted p of 0.046875 within six pairs and 0.09375 within twelve. The original order and continuation plot remains in the statistical supplement.
+- No new API calls or training. Used the saved scores in `results/report_pairs/test.csv`. Generated the figure using `.venv/bin/python -c 'from scripts.plot_report import train_only; train_only()'`, built the standalone archive with `.venv/bin/python scripts/build_report.py --zip ../outputs/weight_editing_report_latex.zip` and ran `.venv/bin/python -m unittest discover -s tests -p 'test_report*.py'`. All 24 tests passed. Reviewed all nine rendered pages and verified a fresh two-pass pdfLaTeX build against the saved PDF. Prior version saved in `../outputs/before_train_only_revision.zip`.

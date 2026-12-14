@@ -131,14 +131,15 @@ def crossed(contributions, groups, seed):
     return 100 * np.quantile(samples, [.025, .975], axis=0)
 
 
-def pooled(df, mat):
+def panel_statistics(df, mat, panels, contrasts):
+    """Equal-weight means for explicit sets of cohorts, before multiplicity correction."""
     rows, blocks, omissions = [], [], []
-    for pn, (panel, cells) in enumerate(PANELS.items()):
+    for pn, (panel, cells) in enumerate(panels.items()):
         for sn, split in enumerate(N_EXAMPLES):
             g = df[(df.k == 2) & (df.split == split) & df.cohort.isin(cells)]
             n = N_EXAMPLES[split]
             ids = np.sort(g.seed.unique())
-            labels = [k for k in DIFFS if not g[k].isna().any()]
+            labels = [k for k in contrasts if not g[k].isna().any()]
             m = np.zeros((len(labels), len(ids), n))
             # All members of a seed block receive a common sign. Weight each
             # cohort equally, independent of its number of seeds.
@@ -182,10 +183,15 @@ def pooled(df, mat):
                                  effect_pp=point, replay_pp=100*m[j].sum(axis=0).mean(),
                                  low_pp=lo[j], high_pp=hi[j], seed_flip_p=sign_flip(weighted),
                                  replay_seed_flip_p=sign_flip(replay), draws=DRAWS, rng=RNG+pn*10+sn))
-    agg = pd.DataFrame(rows)
+    return pd.DataFrame(rows), pd.DataFrame(blocks), pd.DataFrame(omissions)
+
+
+def pooled(df, mat):
+    """Reproduce the historical pooled analysis. The revised paper uses report_by_editor.py."""
+    agg, blocks, omissions = panel_statistics(df, mat, PANELS, DIFFS)
     assert len(agg) == 27
     agg["holm27"] = holm(agg.seed_flip_p)
-    return agg, pd.DataFrame(blocks), pd.DataFrame(omissions)
+    return agg, blocks, omissions
 
 
 def main():

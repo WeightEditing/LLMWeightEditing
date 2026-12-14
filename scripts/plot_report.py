@@ -1,137 +1,237 @@
-"""Reproduce the paper figures from archived measurements (offline)."""
+"""Build vector figures from saved results with pdfLaTeX and Ghostscript.
+
+The figures use Helvetica labels at the NeurIPS column width of 5.5 inches.
+The manuscript relies on the template's default text and heading fonts.
+"""
 import json
 from pathlib import Path
+import subprocess
 
 import matplotlib as mpl
-mpl.use("Agg")
+mpl.use("pgf")
 import matplotlib.pyplot as plt
+from matplotlib.patches import Rectangle
+from matplotlib.ticker import StrMethodFormatter
 import numpy as np
 import pandas as pd
-from matplotlib.lines import Line2D
-from matplotlib.ticker import MultipleLocator
 
 ROOT = Path(__file__).resolve().parents[1]
-RESULTS = ROOT / "results"
-OUT = ROOT / "figures"
-DATA = RESULTS / "report_analysis"
-TEAL, RED, BLUE, INK = "#006E68", "#AD4622", "#245898", "#17293C"
+RESULTS, OUT = ROOT / "results", ROOT / "figures"
+INK, GRAY, RULE = "#17171B", "#565860", "#C7CAD0"
+BLUE, ROSE = "#526BA6", "#B55270"
+EDITORS = {"Gemini": (BLUE, "D"), "Astra": (ROSE, "o"), "Claude": (GRAY, "s")}
 mpl.rcParams.update({
-    "font.size": 8.2, "axes.titlesize": 9, "axes.titleweight": "bold",
-    "axes.spines.top": False, "axes.spines.right": False, "axes.linewidth": .55,
-    "axes.edgecolor": "#7E8C96", "axes.labelcolor": INK, "text.color": INK,
-    "xtick.color": INK, "ytick.color": INK, "xtick.major.width": .5,
-    "ytick.major.width": .5, "xtick.major.size": 2.6, "ytick.major.size": 2.6,
-    "legend.frameon": False, "font.family": "DejaVu Sans", "pdf.fonttype": 42,
-    "axes.axisbelow": True, "grid.color": "#D9E1E7", "grid.linewidth": .5,
+    "pgf.texsystem": "pdflatex", "pgf.rcfonts": False,
+    "pgf.preamble": r"\usepackage[T1]{fontenc}\usepackage{helvet}",
+    "font.family": "sans-serif", "font.size": 8, "axes.labelsize": 8.5,
+    "text.color": INK, "axes.labelcolor": INK, "axes.edgecolor": INK,
+    "axes.spines.right": False, "axes.spines.top": False, "axes.linewidth": .55,
+    "axes.axisbelow": True, "xtick.color": INK, "ytick.color": INK,
+    "xtick.major.width": .55, "ytick.major.width": .55,
+    "xtick.major.size": 2.7, "ytick.major.size": 2.7,
+    "xtick.major.pad": 3, "ytick.major.pad": 3,
 })
 
 
 def save(fig, name):
-    for ext in ["png", "pdf"]:
-        fig.savefig(OUT / f"paper_{name}.{ext}", dpi=330, bbox_inches="tight", pad_inches=.025)
+    """Render Markdown previews from the actual vector figures."""
+    OUT.mkdir(exist_ok=True)
+    path = OUT / f"paper_{name}.pdf"
+    fig.savefig(path, facecolor="white", metadata={"CreationDate": None})
     plt.close(fig)
+    subprocess.run(["gs", "-q", "-dSAFER", "-dBATCH", "-dNOPAUSE", "-sDEVICE=png16m",
+                    "-r360", "-dTextAlphaBits=4", "-dGraphicsAlphaBits=4",
+                    f"-sOutputFile={path.with_suffix('.png')}", str(path)], check=True)
+
+
+def header(fig, x, y, letter, label):
+    baseline = y - 7 / (72 * fig.get_figheight())
+    fig.text(x, baseline, letter, va="baseline", size=9.5, weight="bold")
+    fig.text(x+.036, baseline, label, va="baseline", size=8.5, weight="bold")
+
+
+def steps(ax):
+    ax.set_xlim(-10, 1010)
+    ax.set_xticks([0, 200, 400, 600, 800, 1000])
+    ax.xaxis.set_major_formatter(StrMethodFormatter("{x:,.0f}"))
+    ax.set_xlabel("AdamW updates", labelpad=4)
+
+
+def design():
+    """One fork per starting state, with the standalone checkpoints on the paths."""
+    fig = plt.figure(figsize=(5.5, 1.03))
+    ax = fig.add_axes([0, 0, 1, 1], xlim=(0, 396), ylim=(0, 74), frameon=False)
+    ax.set_axis_off()
+    ax.text(2, 37, "Initial\nweights", va="center", size=8.5, linespacing=1.22)
+    ax.plot([50, 60], [37, 37], lw=.75, color=GRAY)
+    ax.plot([60, 60], [18, 56], lw=.75, color=GRAY)
+    for y, first, second, start, end in [(56, "LLM edits", "AdamW", "Edit only", "Edit first"),
+                                         (18, "AdamW", "LLM edits", "Train only", "Edit last")]:
+        for left, right, action in [(60, 143, first), (218, 307, second)]:
+            ax.annotate("", (right, y), (left, y), arrowprops=dict(
+                arrowstyle="-|>", lw=.8, color=GRAY, shrinkA=0, shrinkB=0, mutation_scale=9))
+            ax.text((left+right)/2, y+4, action, va="bottom", ha="center", size=8)
+        for left, label, fill in [(145, start, "white"), (309, end, "#F0F1F4")]:
+            ax.add_patch(Rectangle((left, y-11), 71, 22, facecolor=fill, edgecolor=GRAY, lw=.65))
+            ax.text(left+35.5, y, label, ha="center", va="center", weight="bold", size=8.5)
+    save(fig, "design")
+
+
+def interval(ax, y, editor, mean, low, high):
+    color, marker = EDITORS[editor]
+    ax.plot([low, high], [y, y], lw=1.2, color=color, solid_capstyle="butt")
+    ax.plot(mean, y, marker=marker, ms=5.2, mec="white", mew=.65, color=color)
+    ax.text(1.038, y, f"{mean:+.2f}".replace("-", "−"), transform=ax.get_yaxis_transform(),
+            ha="left", va="center", size=8)
+
+
+def horizontal(ax, names, xlim, xticks):
+    ax.set_ylim(-.55, len(names)-.45)
+    ax.set_xlim(*xlim)
+    ax.set_xticks(xticks)
+    ax.set_yticks(range(len(names)), names[::-1])
+    ax.tick_params(axis="y", length=0, pad=6)
+    ax.spines["left"].set_visible(False)
+    ax.axvline(0, lw=.8, color="#A6A8AE", zorder=0)
+
+
+def train_only():
+    """Compare each alternative with the identical unedited AdamW baseline."""
+    pairs = pd.read_csv(RESULTS/"report_pairs/test.csv")
+    pairs = pairs[pairs.second == "Num only"].set_index(["rung", "editor", "first"])
+    if not pairs.index.is_unique:
+        raise ValueError("Expected one Train only comparison per classifier, editor and procedure")
+    keys = [(r, e) for r in ("R3", "R4") for e in ("Gemini", "Astra")]
+    methods = [("LLM only", "Edit only"), ("LLM → Num", "Edit first"), ("Num → LLM", "Edit last")]
+    fig = plt.figure(figsize=(5.5, 1.93))
+    for i, (method, title) in enumerate(methods):
+        x = .155 + .281*i
+        header(fig, x, .97, "abc"[i], title)
+        ax = fig.add_axes([x, .26, .199, .56])
+        horizontal(ax, [f"{editor}  {rung}" for rung, editor in keys], (-2.8, 4.9), [-2, 0, 2, 4])
+        if i:
+            ax.tick_params(labelleft=False)
+        for y, (rung, editor) in enumerate(reversed(keys)):
+            d = pairs.loc[rung, editor, method]
+            interval(ax, y, editor, d.first_minus_second_pp, d.ci_low_pp, d.ci_high_pp)
+    fig.text(.53, .025, "Test accuracy relative to Train only (percentage points)",
+             ha="center", va="bottom", size=8.5)
+    save(fig, "train_only")
+
+
+def continuation():
+    df = pd.read_csv(RESULTS/"report_pairs/test.csv")
+    df = df[df["first"] == "LLM → Num"].set_index(["rung", "editor", "second"])
+    keys = [(r, e) for r in ("R3", "R4") for e in ("Gemini", "Astra")]
+    fig = plt.figure(figsize=(5.5, 1.85))
+    for i, (other, label) in enumerate([("Num → LLM", "Edit first vs. Edit last"),
+                                         ("LLM only", "Edit first vs. Edit only")]):
+        header(fig, [.005, .553][i], .968, "ab"[i], label)
+        ax = fig.add_axes([[.163, .591][i], .267, .326, .55])
+        horizontal(ax, [f"{editor}  {rung}" for rung, editor in keys], (-3.4, 4.55), [-3, -2, -1, 0, 1, 2, 3, 4])
+        if i:
+            ax.tick_params(labelleft=False)
+        for y, (rung, editor) in enumerate(reversed(keys)):
+            d = df.loc[rung, editor, other]
+            interval(ax, y, editor, d.first_minus_second_pp, d.ci_low_pp, d.ci_high_pp)
+    fig.text(.535, .026, "Difference in test accuracy (percentage points)", ha="center", va="bottom", size=8.5)
+    save(fig, "continuation")
+
+
+def class_recall():
+    data = pd.read_csv(RESULTS/"report_decisions/changes.csv").query(
+        "editor=='Astra' and rung=='R4' and split=='test'")
+    fig = plt.figure(figsize=(5.5, 1.93))
+    for i, (subset, title) in enumerate([("positive", "Positive recall"), ("negative", "Negative recall"),
+                                          ("all", "Overall accuracy")]):
+        header(fig, [.006, .365, .684][i], .967, "abc"[i], title)
+        ax = fig.add_axes([.091 + i*.319, .18, .256, .63])
+        vals = data[data.subset == subset][["before_pct", "after_pct"]].to_numpy()
+        means = vals.mean(axis=0)
+        ax.set_xlim(-.42, 1.42)
+        ax.set_ylim(48, 87)
+        ax.set_xticks([0, 1], ["Edit only", "Edit first"])
+        ax.set_yticks([50, 60, 70, 80])
+        ax.tick_params(axis="x", length=0, pad=6)
+        if i:
+            ax.tick_params(axis="y", left=False, labelleft=False)
+            ax.spines["left"].set_visible(False)
+        else:
+            ax.set_ylabel("Test score (%)", labelpad=3)
+        for y in (60, 70, 80):
+            ax.axhline(y, color="#EBEBEF", lw=.5, zorder=0)
+        ax.plot([0, 1], vals.T, color="#DFB8C3", lw=.7, marker="o", ms=2.4, mew=0)
+        ax.plot([0, 1], means, color=ROSE, lw=1.7, marker="o", ms=5.3, mec="white", mew=.6, zorder=5)
+        for j, value in enumerate(means):
+            upper = value >= 69 or i == 2
+            offset = vals[:, j].max() if upper else vals[:, j].min()
+            ax.annotate(f"{value:.1f}", (j, offset), xytext=(0, 4 if upper else -4), textcoords="offset points",
+                        ha="center", va="bottom" if upper else "top", size=8, weight="bold")
+    save(fig, "recall")
+
+
+def labels():
+    trials = json.loads((RESULTS/"ext_low_data/summary.json").read_text())["configs"]["attn640_neon_k2"]["per_N"]
+    baseline = pd.read_csv(RESULTS/"report_stopping/summary.csv").query(
+        "rung=='R4' and rule=='fixed_1000'").iloc[0].num2048_pct
+    fig = plt.figure(figsize=(5.5, 1.99))
+    ax = fig.add_axes([.092, .25, .659, .693])
+    steps(ax)
+    ax.set_ylim(63.6, 70.6)
+    ax.set_yticks([64, 66, 68, 70])
+    ax.set_ylabel("Test accuracy (%)", labelpad=3)
+    ax.axhline(baseline, lw=.9, color=GRAY, ls=(0, (2, 2)))
+    ax.text(1.036, baseline, f"Train only\n{baseline:.2f}%", ha="left", va="center",
+            transform=ax.get_yaxis_transform(), color=GRAY, size=8, linespacing=1.2)
+    for n, marker, ls in [(2048, "D", "-"), (128, "o", "--")]:
+        data = pd.DataFrame([{j["step"]: 100*j["test"]["acc"] for j in s["llm_then_num"]["curve"]}
+                             for s in trials[str(n)]["per_seed"].values()])
+        mean = data.mean().sort_index()
+        ax.plot(mean.index, mean, ls=ls, lw=1.45, marker=marker, ms=4.4,
+                mec="white" if n == 2048 else BLUE, mfc=BLUE if n == 2048 else "white",
+                mew=.6 if n == 2048 else 1.15, color=BLUE, clip_on=False)
+        ax.text(1.036, mean.iloc[-1], f"{n:,} labels\n{mean.iloc[-1]:.2f}%", ha="left", va="center",
+                transform=ax.get_yaxis_transform(), size=8, linespacing=1.2)
+    ax.plot(0, mean.iloc[0], "o", color=INK, ms=4.2, zorder=5, clip_on=False)
+    save(fig, "labels")
 
 
 def frozen():
-    runs = list(json.loads((RESULTS / "main/summary_with_test.json").read_text())["per_seed"].values())
-    fig, axes = plt.subplots(1, 2, figsize=(5.38, 1.66))
-    fig.subplots_adjust(wspace=.35, left=.084, right=.985, top=.8, bottom=.22)
-    for ax, labels in zip(axes, [("Edited start", "Random start"), ("Feedback", "Test")]):
-        ax.set_ylim(47.8, 80)
-        ax.set_yticks([50, 60, 70, 80])
-        ax.grid(axis="y")
-        for k, (label, color, marker) in enumerate(zip(labels, [TEAL, RED], ["o", "s"])):
-            if ax is axes[0]:
-                curves = [r["curves"][("llm_then_num", "num_only")[k]] for r in runs]
-                x = [t for t, _ in curves[0]]
-                y = [[a["acc"] for _, a in c] for c in curves]
-            else:
-                x = np.arange(11)
-                y = [[s["acc"] for s in r["rounds"][label.lower()]["llm_after_num"]] for r in runs]
-            y = 100 * np.asarray(y)
-            mu, sd = y.mean(axis=0), y.std(axis=0, ddof=1)
-            ax.fill_between(x, mu-sd, mu+sd, color=color, alpha=.13, linewidth=0)
-            ax.plot(x, mu, color=color, lw=1.4, marker=marker, ms=2.5, label=label)
-        ax.legend(ncol=2, bbox_to_anchor=(.5, 1.08), loc="lower center", borderaxespad=0,
-                  fontsize=7.7, handlelength=1.3, columnspacing=1, handletextpad=.4)
-    axes[0].set_xticks([0, 250, 500, 750, 1000])
-    axes[0].set_ylabel("Dev accuracy (%)")
-    axes[0].set_xlabel("(a)  AdamW steps")
-    axes[1].set_xticks(range(0, 11, 2))
-    axes[1].set_ylabel("Accuracy (%)")
-    axes[1].set_xlabel("(b)  Edits after training")
+    group = pd.read_csv(RESULTS/"report_inference/hypotheses_curves.csv").groupby("step").advantage_pp
+    x, y, sd = group.mean().index.to_numpy(), group.mean().to_numpy(), group.std().to_numpy()
+    fig = plt.figure(figsize=(5.5, 1.97))
+    ax = fig.add_axes([.1, .251, .856, .69])
+    steps(ax)
+    ax.set_ylim(-2.6, 19)
+    ax.set_yticks([0, 5, 10, 15])
+    ax.set_ylabel("Accuracy gain (pp)", labelpad=5)
+    ax.axhline(0, lw=.7, color=RULE)
+    ax.fill_between(x, y-sd, y+sd, color="#DFE1E6", lw=0)
+    ax.plot(x, y, marker="s", ms=4, mec="white", mew=.55, lw=1.4, color=GRAY)
+    for step, xy, align in [(100, (275, 15.8), "left"), (1000, (965, 6.0), "right")]:
+        value = group.mean().loc[step]
+        ax.annotate(f"Step {step:,}   +{value:.2f} pp", (step, value), xytext=xy, ha=align, va="center",
+                    arrowprops=dict(arrowstyle="-", color=GRAY, lw=.6, shrinkA=3, shrinkB=4))
     save(fig, "frozen")
 
 
 def order():
-    seeds = pd.read_csv(DATA / "per_seed.csv").query("k==2 and split=='dev'")
-    stats = pd.read_csv(DATA / "contrasts.csv").query(
-        "k==2 and split=='dev' and contrast=='init_minus_post'").set_index("cohort")
-    ci = pd.read_csv(RESULTS / "report_inference/crossed.csv").query(
-        "k==2 and split=='dev' and contrast=='init_minus_post' and resample=='seeds_and_sentences'"
-    ).set_index("cohort").loc[stats.index]
-    np.testing.assert_allclose(stats["mean"], ci["mean"], atol=1e-12)
-    fig, ax = plt.subplots(figsize=(5.38, 2.84))
-    fig.subplots_adjust(left=.155, right=.78, top=.86, bottom=.17)
-    ax.set_xlim(-1.7, 5.55)
-    ax.set_ylim(-.48, 6.55)
-    ax.xaxis.set_major_locator(MultipleLocator(1))
-    ax.grid(axis="x")
-    ax.axvline(0, lw=.85, color=INK)
-    rows = list(seeds.cohort.unique())
-    labels = [" ".join([w[:2].upper(), w[3:].title()]) for w in rows]
-    for i, name in enumerate(rows):
-        y = 6-i
-        if not i % 2:
-            ax.axhspan(y-.48, y+.48, color="#F3F6F8", zorder=-1)
-        s = stats.loc[name]
-        v = 100 * seeds.loc[seeds.cohort == name, "init_minus_post"].to_numpy()
-        ax.scatter(v, y+np.linspace(.04, .32, len(v)), c=BLUE, alpha=.82, s=17,
-                   edgecolor="white", linewidth=.25, zorder=4)
-        ax.plot(100*ci.loc[name, ["ci_low","ci_high"]].to_numpy(dtype=float), [y-.18]*2,
-                c=TEAL, lw=1.4, solid_capstyle="round")
-        ax.plot(100*s["mean"], y-.18, "D", color=TEAL, ms=4.6, markeredgecolor="white", mew=.35)
-        for x, val in zip((1.105, 1.275), (f'{int(s.wins)}/{int(s.n)}', f'{s.p_holm:.3f}')):
-            ax.text(x, y, val, ha="center", va="center", transform=ax.get_yaxis_transform(), fontsize=8)
-    for x, val in zip((1.105, 1.275), ("Wins", "Adj. p")):
-        ax.text(x, 6.93, val, ha="center", va="center", transform=ax.get_yaxis_transform(),
-                fontsize=8, weight="bold")
-    ax.spines["left"].set_visible(False)
-    ax.tick_params(axis="y", length=0, pad=6)
-    ax.set_yticks(np.arange(6, -1, -1), labels)
-    ax.legend(handles=[Line2D([], [], lw=0, marker="o", color=BLUE, ms=3.5, label="One seed"),
-                       Line2D([], [], marker="D", color=TEAL, ms=4, label="Mean and 95% bootstrap CI")],
-              ncol=2, bbox_to_anchor=(.5, 1), loc="lower center",
-              borderaxespad=0, columnspacing=1, handletextpad=.45, fontsize=7.9)
-    ax.set_xlabel("Dev accuracy difference (pp), editing first minus last")
+    df = pd.read_csv(RESULTS/"report_by_editor/rungs.csv").query("k==2 and split=='dev'")
+    df = df.set_index("cohort").loc[["r2_claude"]+[f"r{i}_gemini" for i in range(1,5)]+["r3_astra","r4_astra"]]
+    fig = plt.figure(figsize=(5.5, 2.55))
+    ax = fig.add_axes([.18, .211, .711, .737])
+    horizontal(ax, [f"{v.editor}  {k[:2].upper()}" for k,v in df.iterrows()], (-1.3, 4.7), range(-1,5))
+    for y, row in enumerate(df.iloc[::-1].itertuples()):
+        interval(ax, y, row.editor, row.effect_pp, row.low_pp, row.high_pp)
+    ax.set_xlabel("Edit first minus Edit last, development accuracy (percentage points)")
     save(fig, "order")
 
 
-def continuation():
-    data = pd.read_csv(DATA / "per_seed.csv").query("k==2 and split=='dev'")
-    fig, axes = plt.subplots(1, 2, figsize=(5.35, 1.99), sharey=True)
-    fig.subplots_adjust(left=.09, right=.99, bottom=.2, top=.78, wspace=.16)
-    for ax, rung, title in zip(axes, ["r3", "r4"], ["(a)  R3 · Two hidden layers", "(b)  R4 · Self-attention"]):
-        for editor, color, marker in zip(("Gemini","Astra"), (TEAL, RED), ("o", "s")):
-            sel = data[data.cohort == f"{rung}_{editor.lower()}"]
-            vals = sel[["llm_only", "init_step100", "llm_then_num"]].to_numpy()*100
-            ax.plot(vals.T, color=color, lw=.45, alpha=.28)
-            ax.plot(vals.mean(axis=0), color=color, lw=1.65, ms=4, marker=marker, label=editor)
-        ref = 100*sel["num_only"].mean()
-        ax.axhline(ref, ls=(0, (3, 3)), color=INK, lw=.9, label="AdamW only, step 1,000")
-        ax.set_xticks([0, 1, 2], ["After edits", "100", "1,000"])
-        ax.set_xlim(-.15, 2.15)
-        ax.set_yticks(range(64, 75, 2))
-        ax.grid(axis="y")
-        ax.set_title(title, pad=5, fontsize=8.35)
-    axes[0].set_ylabel("Dev accuracy (%)")
-    fig.legend(*axes[0].get_legend_handles_labels(), ncol=3, bbox_to_anchor=(.54, 1.105),
-               loc="upper center", columnspacing=1.4, handletextpad=.55, fontsize=8)
-    save(fig, "continuation")
-
-
 if __name__ == "__main__":
-    OUT.mkdir(exist_ok=True)
+    design()
+    train_only()
+    continuation()
+    class_recall()
+    labels()
     frozen()
     order()
-    continuation()
