@@ -274,6 +274,8 @@ protocol was frozen in `protocol.json` before any test-set access. Main study: s
   - **8-seed `ext_final_micro_checks` (`attn640`):** `L2-SP` (`λ = 5`) trims `|z_unneg|` (`3.982 → 3.341`), raises minimal-pair `DirFlip` (`0.052 → 0.078` at `K=2`, `0.081 → 0.112` at `K=3`), holds `K = 2` dev at `0.7132 ± 0.0122`, and lifts `test*_neg` from `0.6813` to `0.6867`.
   - Regenerated all 300-DPI extension figures and diagrams (`scripts/plot_extensions.py`, `scripts/plot_diagrams.py`), consolidated Rungs 3–4 at `n = 8` throughout `REPORT.md` and `README.md`, and re-exported `pdf/REPORT.pdf`.
 
-
-
+## 2026-12-13: Final Cleanup Pass for REPORT_POLISHED.md, Figures 8/13, and PDF Export ($0)
+- **8-seed `attn640` L2 vs. L2-SP control (`scripts/ext_attn_l2_control.py`):** Saved full `s0–7` metrics (`K = 2` and `K = 3`, `wd = 0`, zero-centered L2 `λ ∈ {0.1, 1.0, 5.0}`, full `L2-SP`, and circuit-only `L2-SP`) to `results/ext_optimizers/attn640_l2_vs_l2sp.{json,md}`.
+- **Polished report & minor figure fixes:** Merged and finalized `REPORT_POLISHED.md` (clean Unicode math, valid split JSON patch snippets, 10-column Table 4a, `Zero-L2` / `Num -> LLM` reconciliations, and Goldfish style enforcement) and regenerated `figures/ext_optimizers.png` and `figures/ext_attn_tensor_asymmetry.png` via `scripts/plot_extensions.py --only optimizers asymmetry`.
+- **PDF export & verification:** Exported `pdf/REPORT_POLISHED.pdf` (23 pages, `7,076,744` bytes via `scripts/export_report_pdf.py`) with passing Goldfish regex and JSON validation checks.
 

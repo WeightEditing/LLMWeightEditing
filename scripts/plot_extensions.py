@@ -385,7 +385,7 @@ def plot_random_baselines(rb: dict) -> Path:
         # Annotations placed cleanly without collision
         # Permuted text
         if perm1 < 0.636:
-            if perm1 > 0.610:
+            if perm1 > 0.608:
                 ax_l.text(perm1 - 0.003, ylim_top * 0.68, f"Perm-$T_K$\n{perm1:.3f}",
                           color=RED, fontsize=7.8, fontweight="bold", ha="right", va="center")
             else:
@@ -603,7 +603,7 @@ def plot_attn_circuit_probe(probe: dict, micro: dict) -> Path:
                   ha="center", va="bottom", fontsize=7.5, fontweight="bold", color=INK)
     ax_a.set_xticks(xa)
     ax_a.set_xticklabels(ckpt_labels, fontsize=7.8)
-    ax_a.set_ylim(0, 0.47)
+    ax_a.set_ylim(0, 0.56)
     ax_a.set_ylabel("Mean Attention Mass (neg $\\rightarrow$ sent)")
     ax_a.set_title("(a) Negation-to-Sentiment Attention Mass\n(dev_neg, n = 200)", loc="left")
     ax_a.legend(frameon=True, facecolor="white", edgecolor=GRID, fontsize=7.8, loc="upper right")
@@ -823,31 +823,278 @@ def plot_optimizers(opt: dict, traj: dict) -> Path:
 
     fig.suptitle(
         "Optimizer Geometry on main mlp (K = 10, Incl. Backprop-Free MeZO) & logreg L2-SP Overfitting Control",
-        fontsize=11.8, fontweight="bold", y=1.02, color=INK,
+        fontsize=11.8, fontweight="bold", y=0.975, color=INK,
     )
+    fig.subplots_adjust(top=0.84)
     out = FIGDIR / "ext_optimizers.png"
+    fig.savefig(out, bbox_inches="tight", pad_inches=0.18)
+    plt.close(fig)
+    return out
+
+
+# ---------------------------------------------------------------------------
+# Figure 6: attn640 Per-Tensor Write-vs-Read Parameter Modification Asymmetry
+# ---------------------------------------------------------------------------
+def plot_attn_tensor_asymmetry(forensics: dict) -> Path:
+    tensors = ["E", "pos_emb", "W_Q", "W_K", "W_V", "b1", "W2", "b2"]
+    sizes = {"E": 5128, "pos_emb": 192, "W_Q": 64, "W_K": 64, "W_V": 64, "b1": 8, "W2": 16, "b2": 2}
+    td = forensics["aggregate"]["tensor_deltas"]
+
+    transitions = [
+        ("init_cum_k3", "LLM init ($T_3(\\theta_0) - \\theta_0$)", BLUE),
+        ("l2n_k2_adamw_delta", "AdamW after LLM ($N_G(T_2) - T_2$)", SLATE),
+        ("post_cum_k2", "Num $\\rightarrow$ LLM ($T_2(N_G) - N_G$)", ORANGE),
+    ]
+
+    x = np.arange(len(tensors))
+    w = 0.24
+    offsets = np.array([-1.12, 0.0, 1.12]) * w
+
+    fig, ax = plt.subplots(figsize=(12.2, 5.4))
+    for i, (key, label, color) in enumerate(transitions):
+        pcts = [100.0 * td[key][t]["n_changed"]["mean"] / sizes[t] for t in tensors]
+        sds = [100.0 * td[key][t]["n_changed"]["sd"] / sizes[t] for t in tensors]
+        bars = ax.bar(
+            x + offsets[i], pcts, width=w, yerr=sds, color=color, alpha=0.90,
+            capsize=2.5, error_kw={"lw": 0.9, "ecolor": INK2}, label=label, zorder=3,
+        )
+        for t_name, b, m, sd in zip(tensors, bars, pcts, sds):
+            stagger = 8.2 if (t_name == "b2" and i == 1) else 1.8
+            y_txt = (m + sd + stagger) if m > 0 else 1.8
+            lbl = "100%" if m >= 99.95 else f"{m:.1f}%"
+            ax.text(
+                b.get_x() + b.get_width() / 2, y_txt, lbl,
+                ha="center", va="bottom", fontsize=6.5, fontweight="bold",
+                color=color if color != SLATE else INK2,
+            )
+
+    # Highlight zero internal edits in Num -> LLM across W_Q, W_K, W_V, b1
+    ax.axvspan(1.55, 5.45, color="#fff5ee", alpha=0.65, zorder=0)
+    ax.text(
+        3.5, 136.0,
+        "0.0% edited in Num $\\rightarrow$ LLM across all 16 rounds (8/8 seeds) on $W_Q, W_K, W_V, b_1$\n"
+        "(pos_emb touched in 2/8 seeds = 25.0%)",
+        ha="center", va="top", fontsize=8.1, fontweight="bold", color="#b84a10",
+        bbox=dict(boxstyle="round,pad=0.30", fc="white", ec=ORANGE, lw=0.9, alpha=0.95),
+        zorder=5,
+    )
+
+    ax.set_xticks(x)
+    ax.set_xticklabels([f"{t}\n({sizes[t]:,})" for t in tensors], fontsize=8.8)
+    ax.set_ylim(0, 142)
+    ax.set_yticks([0, 25, 50, 75, 100])
+    ax.set_yticklabels(["0%", "25%", "50%", "75%", "100%"])
+    ax.set_ylabel(r"Mean Parameters Modified ($|\Delta| > 10^{-6}$, %)")
+    ax.set_title(
+        "attn640 Write-vs-Read Asymmetry Across All 8 Tensors (5,538 Params, Seeds 0–7)",
+        loc="left", fontsize=11.4, pad=28,
+    )
+    ax.legend(
+        frameon=True, facecolor="white", edgecolor=GRID, fontsize=8.4,
+        loc="upper left", bbox_to_anchor=(0.0, 1.09), ncol=3,
+    )
+    out = FIGDIR / "ext_attn_tensor_asymmetry.png"
+    fig.savefig(out)
+    plt.close(fig)
+    return out
+
+
+# ---------------------------------------------------------------------------
+# Figure 7: Trajectory Alignment, Optimizer Survival & H2 Net Repair
+# ---------------------------------------------------------------------------
+def _compute_h2_net_per_seed() -> list[dict]:
+    """Compute H2 (Num -> LLM minus Num only) net errors fixed per seed across rungs."""
+    sys.path.insert(0, str(ROOT))
+    import pandas as pd
+    from src import attn_model, data
+    from src.model import evaluate
+
+    d = data.load(include_test=True)
+    test_texts = pd.read_csv(ROOT / "data" / "processed" / "test_HIDDEN.csv").text.tolist()
+    vocab = attn_model.build_vocab(d["features"], d["pool_text"], n_words=640)
+    Xt_att, Mt_att = attn_model.encode(test_texts, vocab)
+
+    specs = [
+        ("ext_scale_logreg_gemini-4-neon", "logreg", [0, 1, 2, 3, 4], 2, "logreg\n(K=2, n=5)"),
+        ("main", "mlp", [0, 1, 2, 3, 4], 10, "mlp Claude\n(K=10, n=5)"),
+        ("pilot_gemini-4-neon", "mlp", [100, 101, 102], 2, "mlp Neon\n(K=2, n=3)"),
+        ("ext_scale_deepmlp_gemini-4-neon", "deepmlp", list(range(8)), 2, "deepmlp\n(K=2, n=8)"),
+        ("ext_scale_attn640_gemini-4-neon", "attn640", list(range(8)), 2, "attn640\n(K=2, n=8)"),
+    ]
+    rows = []
+    for folder, arch, seeds, k, label in specs:
+        fn_sum = RESULTS / folder / ("summary_with_test.json" if folder == "main" else "summary_dev.json")
+        sjson = load_json(str(fn_sum.relative_to(RESULTS)))
+        fb_nets, dv_nets, ts_nets = [], [], []
+        for s in seeds:
+            fl = sjson["per_seed"][str(s)]["flips"]
+            fb_nets.append(fl["feedback"]["num_only->num_then_llm"]["net"])
+            dv_nets.append(fl["dev"]["num_only->num_then_llm"]["net"])
+            ng = dict(np.load(RESULTS / folder / f"seed{s}" / "num_only.npz"))
+            tng = dict(np.load(RESULTS / folder / f"seed{s}" / "llm_after_num" / f"round{k:02d}_params.npz"))
+            if arch == "attn640":
+                p1 = evaluate(ng, Xt_att, d["y_test"], M=Mt_att, arch=arch)["pred"]
+                p2 = evaluate(tng, Xt_att, d["y_test"], M=Mt_att, arch=arch)["pred"]
+            else:
+                p1 = evaluate(ng, d["X_test"], d["y_test"], arch=arch)["pred"]
+                p2 = evaluate(tng, d["X_test"], d["y_test"], arch=arch)["pred"]
+            c1 = (p1 == d["y_test"])
+            c2 = (p2 == d["y_test"])
+            ts_nets.append(int((~c1 & c2).sum()) - int((c1 & ~c2).sum()))
+        rows.append({
+            "label": label,
+            "fb": mean_sd(fb_nets),
+            "dev": mean_sd(dv_nets),
+            "test": mean_sd(ts_nets),
+        })
+    return rows
+
+
+def plot_trajectory_and_survival(traj: dict, micro: dict) -> Path:
+    main_run = next(r for r in traj["runs"] if r["name"] == "main")
+    by_rd = main_run["aggregate"]["rounds_init"]["by_round"]
+    rounds = [r["round"] for r in by_rd]
+
+    fig = plt.figure(figsize=(15.0, 5.2))
+    gs = GridSpec(1, 3, figure=fig, width_ratios=[1.05, 1.15, 1.15], wspace=0.28)
+
+    # (a) Per-round cosine alignment on main (K=10)
+    ax_a = fig.add_subplot(gs[0, 0])
+    align_specs = [
+        ("cos_feedback_full", "vs. $-\\nabla L_{\\mathrm{fb}}$ (n=128)", BLUE, "-o"),
+        ("cos_pool_full", "vs. $-\\nabla L_{\\mathrm{pool}}$ (n=2,048)", SLATE, "--s"),
+        ("cos_dev_full", "vs. $-\\nabla L_{\\mathrm{dev}}$ (n=872)", ORANGE, "-.^"),
+    ]
+    for key, lbl, col, fmt_str in align_specs:
+        ms = [r[key]["mean"] for r in by_rd]
+        sds = [r[key]["sd"] for r in by_rd]
+        ax_a.errorbar(rounds, ms, yerr=sds, fmt=fmt_str, color=col, ms=4.5, lw=1.7,
+                      capsize=2.2, label=lbl, zorder=3)
+    ax_a.axhline(0.0, color=INK2, lw=1.0, ls=":", zorder=2)
+    ax_a.set_xticks(rounds)
+    ax_a.set_ylim(-0.08, 0.24)
+    ax_a.set_xlabel("Editing Round k (Claude main, K = 10)")
+    ax_a.set_ylabel("Cosine Alignment $\\cos(\\Delta\\theta_k, -\\nabla L)$")
+    ax_a.set_title("(a) Per-Round Gradient Alignment\n(Accepted Patches, LLM only)", loc="left")
+    ax_a.legend(frameon=True, facecolor="white", edgecolor=GRID, fontsize=7.6, loc="upper right")
+
+    # (b) Post-training W1 unit survival (AdamW vs SGD+Momentum, main K=10)
+    ax_b = fig.add_subplot(gs[0, 1])
+    b3_k10 = micro["block3_sgd_vs_adamw"]["results"]["K=10"]["aggregate_all5"]
+    groups = [
+        ("adamw", "w1_top2", "AdamW\nTop-2", BLUE),
+        ("adamw", "w1_rest14", "AdamW\nOther-14", AQUA),
+        ("sgd_mom", "w1_top2", "SGD+Mom\nTop-2", RED),
+        ("sgd_mom", "w1_rest14", "SGD+Mom\nOther-14", ORANGE),
+    ]
+    xb = np.arange(len(groups))
+    wb = 0.36
+    cos_m = [b3_k10[opt]["survival"][f"{grp}_cos_mean"]["mean"] for opt, grp, _, _ in groups]
+    cos_s = [b3_k10[opt]["survival"][f"{grp}_cos_mean"]["sd"] for opt, grp, _, _ in groups]
+    nrm_m = [b3_k10[opt]["survival"][f"{grp}_norm_ratio_mean"]["mean"] for opt, grp, _, _ in groups]
+    nrm_s = [b3_k10[opt]["survival"][f"{grp}_norm_ratio_mean"]["sd"] for opt, grp, _, _ in groups]
+
+    b_cos = ax_b.bar(xb - wb / 2, cos_m, width=wb, yerr=cos_s, color=BLUE, alpha=0.88,
+                     capsize=2.4, error_kw={"lw": 0.9, "ecolor": INK2}, label="$W_1$ Cosine Similarity", zorder=3)
+    b_nrm = ax_b.bar(xb + wb / 2, nrm_m, width=wb, yerr=nrm_s, color=AQUA, alpha=0.88,
+                     capsize=2.4, error_kw={"lw": 0.9, "ecolor": INK2}, label="Post / Pre $W_1$ Norm Ratio", zorder=3)
+    ax_b.axhline(1.0, color=INK2, ls="--", lw=1.1, zorder=2, label="1.0x preserved reference")
+    for b, m, sd in zip(b_cos, cos_m, cos_s):
+        ax_b.text(b.get_x() + b.get_width() / 2, m + sd + 0.04, f"{m:.2f}",
+                  ha="center", va="bottom", fontsize=7.0, fontweight="bold", color=BLUE)
+    for b, m, sd in zip(b_nrm, nrm_m, nrm_s):
+        ax_b.text(b.get_x() + b.get_width() / 2, m + sd + 0.04, f"{m:.2f}x",
+                  ha="center", va="bottom", fontsize=7.0, fontweight="bold", color="#007f66")
+    ax_b.set_xticks(xb)
+    ax_b.set_xticklabels([lbl for _, _, lbl, _ in groups], fontsize=8.0)
+    ax_b.set_ylim(0, 2.75)
+    ax_b.set_ylabel("Cosine Similarity / Norm Ratio")
+    ax_b.set_title("(b) Unit Survival Under AdamW vs. SGD+Mom\n(main mlp, K = 10, n = 5)", loc="left")
+    ax_b.legend(frameon=True, facecolor="white", edgecolor=GRID, fontsize=7.5, loc="upper right")
+
+    # (c) H2 post-training net errors fixed per seed across rungs
+    ax_c = fig.add_subplot(gs[0, 2])
+    h2_rows = _compute_h2_net_per_seed()
+    xc = np.arange(len(h2_rows))
+    wc = 0.25
+    split_specs = [
+        ("fb", "Feedback (n=128)", ORANGE),
+        ("dev", "Dev (n=872)", BLUE),
+        ("test", "Test / Test* (n=1,821)", SLATE),
+    ]
+    for j, (sp, lbl, col) in enumerate(split_specs):
+        ms = [r[sp][0] for r in h2_rows]
+        sds = [r[sp][1] for r in h2_rows]
+        bars = ax_c.bar(xc + (j - 1) * wc, ms, width=wc, yerr=sds, color=col, alpha=0.88,
+                        capsize=2.0, error_kw={"lw": 0.8, "ecolor": INK2}, label=lbl, zorder=3)
+        for b, m, sd in zip(bars, ms, sds):
+            y_txt = m + sd + 0.7 if m >= 0 else m - sd - 0.7
+            va = "bottom" if m >= 0 else "top"
+            dx_txt = -0.04 if j == 1 and abs(m) < 2.0 else (0.04 if j == 2 and abs(m) < 4.0 else 0.0)
+            ax_c.text(b.get_x() + b.get_width() / 2 + dx_txt, y_txt, f"{m:+.1f}",
+                      ha="center", va=va, fontsize=6.2, fontweight="bold", color=col if col != SLATE else INK2)
+    ax_c.axhline(0.0, color=INK2, lw=1.0, zorder=2)
+    ax_c.set_xticks(xc)
+    ax_c.set_xticklabels([r["label"] for r in h2_rows], fontsize=7.5)
+    ax_c.set_ylim(-11.0, 34.0)
+    ax_c.set_ylabel("Net Errors Fixed / Seed (corr $-$ intr)")
+    ax_c.set_title("(c) H2 Post-Training Net Repair per Seed\n(Feedback Repair vs. Held-Out Churn)", loc="left")
+    ax_c.legend(frameon=True, facecolor="white", edgecolor=GRID, fontsize=7.3, loc="upper left")
+
+    fig.suptitle(
+        "LLM Edits Are Orthogonal to Gradients, Require Adaptive Preconditioning to Survive, and Overfit Post-Training",
+        fontsize=11.6, fontweight="bold", y=1.02, color=INK,
+    )
+    out = FIGDIR / "ext_trajectory_and_survival.png"
     fig.savefig(out)
     plt.close(fig)
     return out
 
 
 def main() -> None:
-    FIGDIR.mkdir(parents=True, exist_ok=True)
-    traj = load_json("ext_trajectories/summary.json")
-    rb = load_json("ext_random_baselines/summary.json")
-    low_data = load_json("ext_low_data/summary.json")
-    probe = load_json("ext_scale_attn640_gemini-4-neon/circuit_probe.json")
-    opt = load_json("ext_optimizers/summary.json")
-    micro = load_json("final_micro_checks.json")
+    import argparse
+    p = argparse.ArgumentParser(description="Generate extension plots in figures/.")
+    p.add_argument(
+        "--only",
+        nargs="+",
+        choices=["scaling", "random", "low_data", "circuit", "optimizers", "asymmetry", "trajectory", "diagrams"],
+        help="Optional subset of figure builders to run.",
+    )
+    args = p.parse_args()
+    only = set(args.only) if args.only else None
 
-    outputs = [
-        plot_scaling_ladder(traj, low_data),
-        plot_random_baselines(rb),
-        plot_low_data_curve(low_data),
-        plot_attn_circuit_probe(probe, micro),
-        plot_optimizers(opt, traj),
-        *generate_all_diagrams(),
-    ]
+    FIGDIR.mkdir(parents=True, exist_ok=True)
+    outputs: list[Path] = []
+
+    if only is None or (only & {"scaling", "trajectory"}):
+        traj = load_json("ext_trajectories/summary.json")
+    if only is None or (only & {"scaling", "low_data"}):
+        low_data = load_json("ext_low_data/summary.json")
+    if only is None or "scaling" in only:
+        outputs.append(plot_scaling_ladder(traj, low_data))
+    if only is None or "random" in only:
+        rb = load_json("ext_random_baselines/summary.json")
+        outputs.append(plot_random_baselines(rb))
+    if only is None or "low_data" in only:
+        outputs.append(plot_low_data_curve(low_data))
+    if only is None or "circuit" in only:
+        probe = load_json("ext_scale_attn640_gemini-4-neon/circuit_probe.json")
+        micro = load_json("final_micro_checks.json")
+        outputs.append(plot_attn_circuit_probe(probe, micro))
+    if only is None or "optimizers" in only:
+        opt = load_json("ext_optimizers/summary.json")
+        if "traj" not in locals():
+            traj = load_json("ext_trajectories/summary.json")
+        outputs.append(plot_optimizers(opt, traj))
+    if only is None or "asymmetry" in only:
+        forensics = load_json("ext_scale_attn640_gemini-4-neon/forensics.json")
+        outputs.append(plot_attn_tensor_asymmetry(forensics))
+    if only is None or "trajectory" in only:
+        if "micro" not in locals():
+            micro = load_json("final_micro_checks.json")
+        outputs.append(plot_trajectory_and_survival(traj, micro))
+    if only is None or "diagrams" in only:
+        outputs.extend(generate_all_diagrams())
 
     from PIL import Image
     for p in outputs:

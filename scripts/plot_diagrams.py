@@ -360,7 +360,7 @@ def plot_pipeline_orders() -> Path:
 
 
 def plot_scaling_and_probes() -> Path:
-    fig = plt.figure(figsize=(14.0, 8.6))
+    fig = plt.figure(figsize=(14.4, 9.2))
     ax = fig.add_axes([0.01, 0.01, 0.98, 0.92])
     ax.set_xlim(0.0, 1.0)
     ax.set_ylim(0.0, 1.0)
@@ -368,7 +368,7 @@ def plot_scaling_and_probes() -> Path:
 
     fig.suptitle(
         "Extension Architecture: Scaling Ladder (Rungs 1-4), attn640 Circuit Probes & Zero-Dollar Mechanism Suites",
-        fontsize=12.4,
+        fontsize=13.0,
         fontweight="bold",
         y=0.975,
         color=INK,
@@ -379,12 +379,12 @@ def plot_scaling_and_probes() -> Path:
     # ------------------------------------------------------------------
     p1 = FancyBboxPatch(
         (0.015, 0.34), 0.475, 0.62,
-        boxstyle="round,pad=0.008,rounding_size=0.018",
+        boxstyle="round,pad=0.010,rounding_size=0.018",
         facecolor="#fbfcfd", edgecolor="#d0d7de", linewidth=1.2, zorder=1,
     )
     ax.add_patch(p1)
-    ax.text(0.03, 0.94, "(a) Complexity Scaling Ladder (514 to 5,538 Parameters)",
-            fontsize=10.2, fontweight="bold", color=INK, va="top")
+    ax.text(0.03, 0.942, "(a) Complexity Scaling Ladder (514 to 5,538 Parameters)",
+            fontsize=10.8, fontweight="bold", color=INK, va="top")
 
     rungs = [
         (
@@ -394,7 +394,7 @@ def plot_scaling_and_probes() -> Path:
         ),
         (
             "Rung 2a/2b: mlp (4,146 params) | Claude high & Neon med",
-            "256 TF-IDF -> 16 (ReLU) -> 2 | lr=3e-4, wd=0.01\nMain s0-4 (K=10 + K=2,3 slices); Neon pilot s100-102 (no-tools vs numpy cap 8)",
+            "256 TF-IDF -> 16 (ReLU) -> 2 | lr=3e-4, wd=0.01\nMain s0-4 (K=10 + K=2,3); Neon pilot s100-102 (no-tools vs numpy)",
             "#f3efff", PURPLE,
         ),
         (
@@ -404,17 +404,17 @@ def plot_scaling_and_probes() -> Path:
         ),
         (
             "Rung 4: attn640 (5,538 params) | Neon med, s0-7",
-            "640-word tokens (L<=24) -> E+pos_emb (D=8) -> 1-Head Attn (W_Q,W_K,W_V)\n+ Residual -> Mean Pool -> ReLU(+b1) -> W2+b2 | lr=3e-4, wd=0 (batch tokens ops)",
+            "640-word seq (L<=24) -> E+pos_emb (D=8) -> 1-Head Attn\n+ Residual -> Mean Pool -> ReLU(+b1) -> W2+b2 | lr=3e-4, wd=0",
             "#eefaf6", AQUA,
         ),
     ]
     ry = 0.785
     for idx, (ttl, bdy, fc, ec) in enumerate(rungs):
-        _box(ax, 0.032, ry - idx * 0.138, 0.440, 0.105, ttl, bdy,
-             fc=fc, ec=ec, lw=1.3, title_fs=8.3, body_fs=7.0)
+        _box(ax, 0.032, ry - idx * 0.140, 0.440, 0.110, ttl, bdy,
+             fc=fc, ec=ec, lw=1.3, title_fs=8.8, body_fs=7.6, pad=0.010)
         if idx < len(rungs) - 1:
-            _arrow(ax, 0.252, ry - idx * 0.138 - 0.003,
-                   0.252, ry - (idx + 1) * 0.138 + 0.108,
+            _arrow(ax, 0.252, ry - idx * 0.140 - 0.004,
+                   0.252, ry - (idx + 1) * 0.140 + 0.114,
                    color=SLATE, lw=1.2)
 
     # ------------------------------------------------------------------
@@ -422,73 +422,73 @@ def plot_scaling_and_probes() -> Path:
     # ------------------------------------------------------------------
     p2 = FancyBboxPatch(
         (0.510, 0.34), 0.475, 0.62,
-        boxstyle="round,pad=0.008,rounding_size=0.018",
+        boxstyle="round,pad=0.010,rounding_size=0.018",
         facecolor="#fbfcfd", edgecolor="#d0d7de", linewidth=1.2, zorder=1,
     )
     ax.add_patch(p2)
-    ax.text(0.525, 0.94, "(b) Surgical attn640 Negation-Circuit Probes ($0 CPU)",
-            fontsize=10.2, fontweight="bold", color=INK, va="top")
+    ax.text(0.525, 0.942, "(b) Surgical attn640 Negation-Circuit Probes ($0 CPU)",
+            fontsize=10.8, fontweight="bold", color=INK, va="top")
 
     _box(
-        ax, 0.530, 0.785, 0.435, 0.105,
+        ax, 0.528, 0.788, 0.439, 0.105,
         "Checkpoints & Evaluation Slices",
-        "Compared: N_G(theta0), T_2/T_3(theta0), N_G(T_2/T_3), T_2(N_G)\nSlices: dev_neg (n=200), test*_neg (n=371), + 48 Minimal Pairs (0 [UNK])",
-        fc="#ffffff", ec=SLATE, lw=1.2, title_fs=8.3, body_fs=7.0,
+        "Checkpoints: N_G(theta0), T_2/T_3(theta0), N_G(T_2/T_3), T_2(N_G)\nSlices: dev_neg (n=200), test*_neg (n=371), + 48 Minimal Pairs (0 [UNK])",
+        fc="#ffffff", ec=SLATE, lw=1.2, title_fs=8.8, body_fs=7.5, pad=0.010,
     )
 
     _box(
-        ax, 0.530, 0.625, 0.208, 0.115,
+        ax, 0.528, 0.628, 0.209, 0.116,
         "Uniform 1/L Ablation",
         "Sets A_ij = 1/L (confound-free)\nKeeps W_V magnitude & residual;\nisolates selective token routing",
-        fc="#eefaf6", ec=AQUA, lw=1.3, title_fs=8.1, body_fs=6.9,
+        fc="#eefaf6", ec=AQUA, lw=1.3, title_fs=8.5, body_fs=7.4, pad=0.010,
     )
     _box(
-        ax, 0.757, 0.625, 0.208, 0.115,
+        ax, 0.758, 0.628, 0.209, 0.116,
         "pos_emb=0 & no_attn",
         "pos_emb=0 tests distance gating;\nuse_attn=False drops W_V branch\n(reduces to bag-of-words mean)",
-        fc="#fff8eb", ec=YELLOW, lw=1.3, title_fs=8.1, body_fs=6.9,
+        fc="#fff8eb", ec=YELLOW, lw=1.3, title_fs=8.5, body_fs=7.4, pad=0.010,
     )
 
     _box(
-        ax, 0.530, 0.480, 0.208, 0.105,
+        ax, 0.528, 0.478, 0.209, 0.108,
         "Attention-Mass Forensics",
         "Measures neg->sent vs sent->neg\nmass on dev_neg & minimal pairs\n(adj. vs 5+ token distance)",
-        fc="#eef4fc", ec=BLUE, lw=1.2, title_fs=8.1, body_fs=6.9,
+        fc="#eef4fc", ec=BLUE, lw=1.2, title_fs=8.5, body_fs=7.4, pad=0.010,
     )
     _box(
-        ax, 0.757, 0.480, 0.208, 0.105,
-        "Margin & L2-SP Diagnostics",
-        "Tracks AlignedDelta vs DirFlip,\nbase margin |z_unneg|, non-tie H3,\nand L2-SP (lam in {0.1, 1, 5})",
-        fc="#f3efff", ec=PURPLE, lw=1.2, title_fs=8.1, body_fs=6.9,
+        ax, 0.758, 0.478, 0.209, 0.108,
+        "L2 vs. L2-SP Controls",
+        "Tracks AlignedDelta vs DirFlip,\n|z_unneg|, Zero-L2 (lam 0.1..5),\n& Circuit-Only L2-SP",
+        fc="#f3efff", ec=PURPLE, lw=1.2, title_fs=8.5, body_fs=7.4, pad=0.010,
     )
 
     _box(
-        ax, 0.530, 0.358, 0.435, 0.082,
+        ax, 0.528, 0.356, 0.439, 0.086,
         "Key Confound Controlled Explicitly",
-        "attn640 changes BOTH architecture and vocab (256 TF-IDF -> 640 tokens).\nNormal minus Uniform 1/L isolates attention routing within the fixed 640-vocab model.",
-        fc="#fff3ed", ec=ORANGE, lw=1.2, title_fs=8.1, body_fs=6.9,
+        "attn640 changes BOTH architecture and vocab (256 TF-IDF -> 640 tokens).\nNormal minus Uniform 1/L isolates attention routing within 640-vocab.",
+        fc="#fff3ed", ec=ORANGE, lw=1.2, title_fs=8.5, body_fs=7.4, pad=0.010,
     )
 
-    _arrow(ax, 0.634, 0.780, 0.634, 0.745, color=AQUA, lw=1.3)
-    _arrow(ax, 0.861, 0.780, 0.861, 0.745, color=YELLOW, lw=1.3)
-    _arrow(ax, 0.634, 0.620, 0.634, 0.590, color=BLUE, lw=1.3)
-    _arrow(ax, 0.861, 0.620, 0.861, 0.590, color=PURPLE, lw=1.3)
+    _arrow(ax, 0.632, 0.782, 0.632, 0.750, color=AQUA, lw=1.3)
+    _arrow(ax, 0.862, 0.782, 0.862, 0.750, color=YELLOW, lw=1.3)
+    _arrow(ax, 0.632, 0.622, 0.632, 0.592, color=BLUE, lw=1.3)
+    _arrow(ax, 0.862, 0.622, 0.862, 0.592, color=PURPLE, lw=1.3)
 
     # ------------------------------------------------------------------
     # Bottom container: Three Zero-Dollar CPU Suites
     # ------------------------------------------------------------------
     p3 = FancyBboxPatch(
-        (0.015, 0.025), 0.970, 0.275,
-        boxstyle="round,pad=0.008,rounding_size=0.018",
+        (0.015, 0.025), 0.970, 0.278,
+        boxstyle="round,pad=0.010,rounding_size=0.018",
         facecolor="#fbfcfd", edgecolor="#d0d7de", linewidth=1.2, zorder=1,
     )
     ax.add_patch(p3)
-    ax.text(0.03, 0.285, "(c) Zero-Dollar CPU Verification & Mechanism Suites (Saved Checkpoints Only)",
-            fontsize=10.2, fontweight="bold", color=INK, va="top")
+    ax.text(0.03, 0.288, "(c) Zero-Dollar CPU Verification & Mechanism Suites (Saved Checkpoints Only)",
+            fontsize=10.8, fontweight="bold", color=INK, va="top")
 
     bw = 0.298
-    by = 0.045
-    bh = 0.205
+    by = 0.044
+    bh = 0.208
     _box(
         ax, 0.030, by, bw, bh,
         "1. Statistical & Permutation Controls",
@@ -497,7 +497,7 @@ def plot_scaling_and_probes() -> Path:
         "Perm -> Num: 5 random feature permutations\n"
         "of T_K(theta0) (all norms & [UNK] kept fixed)\n"
         "-> Separates init luck & norm scale vs semantics",
-        fc="#ffffff", ec=RED, lw=1.3, title_fs=8.4, body_fs=7.1,
+        fc="#ffffff", ec=RED, lw=1.3, title_fs=8.8, body_fs=7.6, pad=0.010,
     )
     _box(
         ax, 0.351, by, bw, bh,
@@ -507,7 +507,7 @@ def plot_scaling_and_probes() -> Path:
         "Evaluates Num only vs LLM -> Num across\n"
         "fixed G=1,000 and early-stop dev CE step g*\n"
         "-> Tests label efficiency across all 4 rungs",
-        fc="#ffffff", ec=BLUE, lw=1.3, title_fs=8.4, body_fs=7.1,
+        fc="#ffffff", ec=BLUE, lw=1.3, title_fs=8.8, body_fs=7.6, pad=0.010,
     )
     _box(
         ax, 0.672, by, bw, bh,
@@ -516,8 +516,8 @@ def plot_scaling_and_probes() -> Path:
         "AdamW vs SGD+Mom(0.9), Muon (W1 vs W1+W2),\n"
         "MeZO (0-backprop SPSA, G_fwd=1k/5k), L2-SP\n"
         "(Plain & Split, anchored to T_K) on main mlp,\n"
-        "low-data pools, and logreg G=4,000",
-        fc="#ffffff", ec=AQUA, lw=1.3, title_fs=8.4, body_fs=7.1,
+        "low-data pools, logreg G=4k, & attn640 L2",
+        fc="#ffffff", ec=AQUA, lw=1.3, title_fs=8.8, body_fs=7.6, pad=0.010,
     )
 
     out = FIGDIR / "fig_scaling_and_probes.png"

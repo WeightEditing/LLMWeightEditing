@@ -1,6 +1,7 @@
-"""Convert REPORT.md into a styled, print-ready PDF at pdf/REPORT.pdf using Headless Chrome."""
+"""Convert a markdown report (default: REPORT.md) into a styled print-ready PDF using Headless Chrome."""
 from __future__ import annotations
 
+import argparse
 import html
 from pathlib import Path
 import re
@@ -15,9 +16,8 @@ CHROME = Path("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
 
 
 def format_inline(text: str) -> str:
-    """Convert inline markdown (**bold**, *italic*, `code`, [text](url), escaped $) to HTML."""
-    # Unescape markdown \$ -> $
-    text = text.replace("\\$", "$")
+    """Convert inline markdown (**bold**, *italic*, `code`, links, autolinks, escaped $/\\*/\\|) to HTML."""
+    text = text.replace("\\$", "$").replace("\\|", "|")
 
     # Protect inline code spans first
     code_tokens: list[str] = []
@@ -29,7 +29,7 @@ def format_inline(text: str) -> str:
 
     text = re.sub(r"`([^`]+)`", _stash_code, text)
 
-    # Protect links [label](href)
+    # Protect explicit links [label](href) and autolinks <https://...>
     link_tokens: list[str] = []
 
     def _stash_link(m: re.Match[str]) -> str:
@@ -42,7 +42,15 @@ def format_inline(text: str) -> str:
         link_tokens.append(f'<a href="{href}">{label}</a>')
         return f"\x00LINK{idx}\x00"
 
+    def _stash_autolink(m: re.Match[str]) -> str:
+        idx = len(link_tokens)
+        url = m.group(1)
+        href = html.escape(url, quote=True)
+        link_tokens.append(f'<a href="{href}">{html.escape(url)}</a>')
+        return f"\x00LINK{idx}\x00"
+
     text = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", _stash_link, text)
+    text = re.sub(r"<(https?://[^>]+)>", _stash_autolink, text)
 
     text = format_inline_no_code(text)
 
@@ -54,10 +62,11 @@ def format_inline(text: str) -> str:
 
 
 def format_inline_no_code(text: str) -> str:
+    text = text.replace("\\*", "\x00AST\x00")
     text = html.escape(text)
     text = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", text)
     text = re.sub(r"\*([^*]+)\*", r"<em>\1</em>", text)
-    return text
+    return text.replace("\x00AST\x00", "*")
 
 
 def is_table_sep(line: str) -> bool:
@@ -69,7 +78,7 @@ def is_table_sep(line: str) -> bool:
 
 
 def split_table_row(line: str) -> list[str]:
-    return [c.strip() for c in line.strip().strip("|").split("|")]
+    return [c.strip() for c in re.split(r"(?<!\\)\|", line.strip().strip("|"))]
 
 
 def md_to_html(md_text: str) -> str:
@@ -91,6 +100,18 @@ def md_to_html(md_text: str) -> str:
             i += 1
             continue
 
+        # Fenced code block
+        if stripped.startswith("```"):
+            i += 1
+            code_lines: list[str] = []
+            while i < n and not lines[i].strip().startswith("```"):
+                code_lines.append(lines[i])
+                i += 1
+            if i < n and lines[i].strip().startswith("```"):
+                i += 1
+            out.append(f"<pre><code>{html.escape(chr(10).join(code_lines))}</code></pre>")
+            continue
+
         # Headings
         hm = re.match(r"^(#{1,6})\s+(.*)$", stripped)
         if hm:
@@ -99,7 +120,7 @@ def md_to_html(md_text: str) -> str:
             i += 1
             continue
 
-        # Consecutive image lines -> figure(s)
+        # Consecutive image lines -> figure(s), merging trailing *Figure N: ...* caption if present
         if re.match(r"^!\[[^\]]*\]\([^)]+\)$", stripped):
             imgs: list[tuple[str, str]] = []
             while i < n and re.match(r"^!\[([^\]]*)\]\(([^)]+)\)$", lines[i].strip()):
@@ -109,10 +130,22 @@ def md_to_html(md_text: str) -> str:
                 abs_src = (ROOT / rel).resolve().as_uri()
                 imgs.append((alt, abs_src))
                 i += 1
-            for alt, src in imgs:
+            explicit_cap: str | None = None
+            j = i
+            while j < n and not lines[j].strip():
+                j += 1
+            if j < n and lines[j].strip().startswith("*Figure ") and lines[j].strip().endswith("*"):
+                explicit_cap = format_inline(lines[j].strip()[1:-1])
+                i = j + 1
+            for k_img, (alt, src) in enumerate(imgs):
+                cap_html = (
+                    explicit_cap
+                    if (explicit_cap is not None and k_img == len(imgs) - 1)
+                    else html.escape(alt)
+                )
                 out.append(
                     f'<figure><img src="{src}" alt="{html.escape(alt)}">'
-                    f"<figcaption>{html.escape(alt)}</figcaption></figure>"
+                    f"<figcaption>{cap_html}</figcaption></figure>"
                 )
             continue
 
@@ -124,7 +157,8 @@ def md_to_html(md_text: str) -> str:
             while i < n and lines[i].strip().startswith("|"):
                 rows.append(split_table_row(lines[i]))
                 i += 1
-            tbl = ['<div class="table-wrap"><table><thead><tr>']
+            wide_cls = ' class="wide-table"' if len(headers) >= 8 else ""
+            tbl = [f'<div class="table-wrap"><table{wide_cls}><thead><tr>']
             for h in headers:
                 tbl.append(f"<th>{format_inline(h)}</th>")
             tbl.append("</tr></thead><tbody>")
@@ -137,14 +171,23 @@ def md_to_html(md_text: str) -> str:
             out.append("".join(tbl))
             continue
 
-        # Unordered list
+        # Unordered list (supporting indented ordered sub-items)
         if re.match(r"^-\s+", stripped):
             items: list[str] = []
-            while i < n and re.match(r"^-\s+(.*)$", lines[i].strip()):
-                m = re.match(r"^-\s+(.*)$", lines[i].strip())
+            while i < n and re.match(r"^-\s+(.*)$", lines[i]):
+                m = re.match(r"^-\s+(.*)$", lines[i])
                 assert m is not None
-                items.append(f"<li>{format_inline(m.group(1))}</li>")
+                li_body = format_inline(m.group(1))
                 i += 1
+                sub_items: list[str] = []
+                while i < n and re.match(r"^\s{2,}\d+\.\s+(.*)$", lines[i]):
+                    sm = re.match(r"^\s{2,}\d+\.\s+(.*)$", lines[i])
+                    assert sm is not None
+                    sub_items.append(f"<li>{format_inline(sm.group(1))}</li>")
+                    i += 1
+                if sub_items:
+                    li_body += "<ol>" + "".join(sub_items) + "</ol>"
+                items.append(f"<li>{li_body}</li>")
             out.append("<ul>" + "".join(items) + "</ul>")
             continue
 
@@ -171,7 +214,7 @@ def md_to_html(md_text: str) -> str:
         while (
             i < n
             and lines[i].strip()
-            and not lines[i].strip().startswith(("#", "---", "|", "- ", "!["))
+            and not lines[i].strip().startswith(("#", "---", "|", "- ", "![", "```"))
             and not re.match(r"^\d+\.\s+", lines[i].strip())
         ):
             para_lines.append(lines[i].strip())
@@ -181,7 +224,7 @@ def md_to_html(md_text: str) -> str:
     return "\n".join(out)
 
 
-def build_html_doc(body_html: str) -> str:
+def build_html_doc(body_html: str, src_label: str = "REPORT.md") -> str:
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -190,15 +233,15 @@ def build_html_doc(body_html: str) -> str:
 <style>
   @page {{
     size: letter;
-    margin: 0.55in 0.58in 0.60in 0.58in;
+    margin: 0.52in 0.55in 0.55in 0.55in;
   }}
   * {{
     box-sizing: border-box;
   }}
   body {{
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
-    font-size: 9.4pt;
-    line-height: 1.44;
+    font-size: 9.2pt;
+    line-height: 1.42;
     color: #1a1a1a;
     margin: 0;
     padding: 0;
@@ -254,6 +297,23 @@ def build_html_doc(body_html: str) -> str:
     border-radius: 2.5pt;
     color: #1f2937;
   }}
+  pre {{
+    margin: 6pt 0 8pt 0;
+    padding: 7pt 9pt;
+    background: #f8fafc;
+    border: 0.6pt solid #d0d7de;
+    border-radius: 4pt;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 7.8pt;
+    line-height: 1.35;
+    white-space: pre-wrap;
+    break-inside: avoid;
+  }}
+  pre code {{
+    background: none;
+    padding: 0;
+    font-size: inherit;
+  }}
   a {{
     color: #1d4ed8;
     text-decoration: none;
@@ -270,7 +330,7 @@ def build_html_doc(body_html: str) -> str:
   figure img {{
     display: block;
     max-width: 100%;
-    max-height: 3.45in;
+    max-height: 3.30in;
     width: auto;
     height: auto;
     margin: 0 auto;
@@ -287,8 +347,19 @@ def build_html_doc(body_html: str) -> str:
   table {{
     width: 100%;
     border-collapse: collapse;
-    font-size: 7.6pt;
-    line-height: 1.28;
+    font-size: 7.4pt;
+    line-height: 1.26;
+  }}
+  table.wide-table {{
+    font-size: 6.45pt;
+    line-height: 1.22;
+  }}
+  table.wide-table th, table.wide-table td {{
+    padding: 2.4pt 2.8pt;
+  }}
+  table code {{
+    font-size: inherit;
+    padding: 0.4pt 1.8pt;
   }}
   th, td {{
     border: 0.5pt solid #d0d7de;
@@ -312,19 +383,23 @@ def build_html_doc(body_html: str) -> str:
 </style>
 </head>
 <body>
-<div class="top-meta">Source: REPORT.md · Repo: WeightEditing/LLMWeightEditing</div>
+<div class="top-meta">Source: {html.escape(src_label)} · Repo: WeightEditing/LLMWeightEditing</div>
 {body_html}
 </body>
 </html>
 """
 
 
-def main() -> None:
+def export_pdf(src_md: Path, out_pdf: Path) -> None:
     assert CHROME.exists(), f"Chrome binary not found at {CHROME}"
-    OUT_PDF.parent.mkdir(parents=True, exist_ok=True)
-    md_text = SRC_MD.read_text(encoding="utf-8")
+    out_pdf.parent.mkdir(parents=True, exist_ok=True)
+    md_text = src_md.read_text(encoding="utf-8")
     body = md_to_html(md_text)
-    full_html = build_html_doc(body)
+    try:
+        src_label = str(src_md.relative_to(ROOT))
+    except ValueError:
+        src_label = src_md.name
+    full_html = build_html_doc(body, src_label=src_label)
 
     with tempfile.NamedTemporaryFile("w", suffix=".html", delete=False, encoding="utf-8") as tmp:
         tmp.write(full_html)
@@ -336,15 +411,23 @@ def main() -> None:
             "--headless=new",
             "--disable-gpu",
             "--no-pdf-header-footer",
-            f"--print-to-pdf={OUT_PDF}",
+            f"--print-to-pdf={out_pdf}",
             tmp_path.as_uri(),
         ]
         subprocess.run(cmd, check=True)
     finally:
         tmp_path.unlink(missing_ok=True)
 
-    assert OUT_PDF.exists() and OUT_PDF.stat().st_size > 0
-    print(f"Wrote {OUT_PDF.relative_to(ROOT)} ({OUT_PDF.stat().st_size:,} bytes)")
+    assert out_pdf.exists() and out_pdf.stat().st_size > 0
+    print(f"Wrote {out_pdf.relative_to(ROOT)} ({out_pdf.stat().st_size:,} bytes)")
+
+
+def main() -> None:
+    p = argparse.ArgumentParser(description="Export markdown report to print-ready PDF.")
+    p.add_argument("--src", type=Path, default=SRC_MD, help="Input markdown path")
+    p.add_argument("--out", type=Path, default=OUT_PDF, help="Output PDF path")
+    args = p.parse_args()
+    export_pdf(args.src.resolve(), args.out.resolve())
 
 
 if __name__ == "__main__":
