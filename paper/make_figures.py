@@ -480,7 +480,7 @@ def make_random_baselines() -> Path:
     return out
 
 
-# 6. Low-Data Sample Efficiency (Test / Test*: compact 1x4 main strip + full 2x3 appendix)
+# 6. Low-Data Sample Efficiency (Test / Test*, fixed G=1,000 protocol)
 def make_low_data_figures() -> list[Path]:
     low_data = load_json("ext_low_data/summary.json")
     ns = [128, 256, 512, 1024, 2048]
@@ -505,26 +505,19 @@ def make_low_data_figures() -> list[Path]:
         num_fix_s = [per_n[str(n)]["aggregate"]["fixed_1000"]["test"]["num_only_acc"]["sd"] for n in ns]
         l2n_fix_m = [per_n[str(n)]["aggregate"]["fixed_1000"]["test"]["llm_then_num_acc"]["mean"] for n in ns]
         l2n_fix_s = [per_n[str(n)]["aggregate"]["fixed_1000"]["test"]["llm_then_num_acc"]["sd"] for n in ns]
-        num_bce_m = [per_n[str(n)]["aggregate"]["best_dev_ce"]["test"]["num_only_acc"]["mean"] for n in ns]
-        l2n_bce_m = [per_n[str(n)]["aggregate"]["best_dev_ce"]["test"]["llm_then_num_acc"]["mean"] for n in ns]
-        l2n_bce_s = [per_n[str(n)]["aggregate"]["best_dev_ce"]["test"]["llm_then_num_acc"]["sd"] for n in ns]
 
         ref = num_fix_m[-1]
         ax.axhline(ref, color=GRAY, ls="--", lw=1.3, alpha=0.85, zorder=1)
         ax.text(0.97, 0.05, f"N=2,048 Train: {ref:.3f}", transform=ax.transAxes,
                 fontsize=7.2, color=GRAY, fontweight="bold", va="bottom", ha="right",
                 bbox=dict(boxstyle="round,pad=0.18", fc="#f7f7f7", ec=GRID, lw=0.7, alpha=0.95))
-        ax.errorbar(xpos, num_fix_m, yerr=num_fix_s, color=GRAY, marker="o", ms=4.5, lw=1.7,
-                    capsize=2.2, label="Train only (G=1,000)", zorder=3)
-        ax.plot(xpos, num_bce_m, color=GRAY, marker="^", ms=4.0, lw=1.2, ls=":",
-                label="Train only (best dev CE)", zorder=3)
-        ax.errorbar(xpos, l2n_fix_m, yerr=l2n_fix_s, color=ORANGE, marker="s", ms=4.5, lw=1.8,
-                    capsize=2.2, label="Edit first (G=1,000)", zorder=4)
-        ax.errorbar(xpos, l2n_bce_m, yerr=l2n_bce_s, color=BLUE, marker="D", ms=4.8, lw=2.0,
-                    capsize=2.2, label="Edit first (best dev CE)", zorder=5)
+        ax.errorbar(xpos, num_fix_m, yerr=num_fix_s, color=GRAY, marker="o", ms=4.8, lw=1.9,
+                    capsize=2.4, label="Train only (G=1,000)", zorder=3)
+        ax.errorbar(xpos, l2n_fix_m, yerr=l2n_fix_s, color=BLUE, marker="s", ms=4.8, lw=2.0,
+                    capsize=2.4, label="Edit first (G=1,000)", zorder=4)
         ax.set_xticks(xpos)
         ax.set_xticklabels([str(n) for n in ns], fontsize=8.0)
-        ax.set_ylim(0.515, 0.722)
+        ax.set_ylim(0.535, 0.722)
         ax.set_title(title, loc="left", fontsize=9.3)
         if show_y:
             ax.set_ylabel("Test / Test* Accuracy (n = 1,821)")
@@ -540,11 +533,11 @@ def make_low_data_figures() -> list[Path]:
     h, l = axes[0].get_legend_handles_labels()
     h.append(Line2D([0], [0], color=GRAY, ls="--", lw=1.3))
     l.append("N=2,048 Train only (G=1,000)")
-    fig.legend(h, l, loc="upper center", bbox_to_anchor=(0.5, 0.93), ncol=5,
-               frameon=True, facecolor="white", edgecolor=GRID, fontsize=8.0)
+    fig.legend(h, l, loc="upper center", bbox_to_anchor=(0.5, 0.93), ncol=3,
+               frameon=True, facecolor="white", edgecolor=GRID, fontsize=8.3)
     fig.suptitle(
-        "Low-Data Sample Efficiency Across Rungs 1 to 4 (Test / Test* Accuracy vs. Pool Size N)",
-        fontsize=11.4, fontweight="bold", y=1.00, color=INK,
+        "Low-Data Sample Efficiency Across Rungs 1 to 4 (Test / Test* Accuracy vs. Pool Size N, G = 1,000)",
+        fontsize=11.2, fontweight="bold", y=1.00, color=INK,
     )
     p1 = OUT / "ext_low_data_strip.png"
     fig.savefig(p1, pad_inches=0.12)
@@ -563,23 +556,23 @@ def make_low_data_figures() -> list[Path]:
     h.append(Line2D([0], [0], color=GRAY, ls="--", lw=1.3))
     l.append("Reference: N=2,048 Train only (G=1,000)")
     ax_leg.legend(h, l, loc="upper left", frameon=True, facecolor="#fafafa", edgecolor=AXIS,
-                  fontsize=8.5, title="Conditions (Mean ± SD across seeds)", title_fontsize=8.8,
+                  fontsize=8.6, title="Conditions (Mean ± SD across seeds)", title_fontsize=8.8,
                   bbox_to_anchor=(0.02, 0.98))
     summary_txt = (
-        "Balanced Efficiency Summary (Test / Test*):\n"
-        "• Matched-N gain at N=128–256 (Dev-CE stop):\n"
-        "  +5.8 to +14.0 pp (N=128), +4.2 to +10.2 pp (N=256).\n"
-        "• N=256 (8× fewer labels): early-stopped Gemini beats\n"
-        "  N=2,048 Train only on all 4 rungs (66.2%–68.1%).\n"
-        "• N=128 caveat: fixed G=1k overfits on Test*\n"
-        "  (63.3%–64.5%); early stopping beats R1–R3 and ties R4."
+        "Summary (Test / Test*, Fixed G = 1,000):\n"
+        "• Matched-N gain at N=128–256:\n"
+        "  +3.0 to +8.7 pp over Train only across all 5 cohorts.\n"
+        "• Parity with N=2,048 Train only:\n"
+        "  reached at N=256 on R2b/R3 and N=1,024 on R1/R2a/R4.\n"
+        "• N=128 overfitting caveat: 500 epochs on 128 labels\n"
+        "  drops G=1,000 Edit first to 60.5%–64.5% Test/Test*."
     )
-    ax_leg.text(0.02, 0.44, summary_txt, transform=ax_leg.transAxes, fontsize=7.9, va="top", ha="left",
-                color=INK, linespacing=1.38,
+    ax_leg.text(0.02, 0.48, summary_txt, transform=ax_leg.transAxes, fontsize=8.0, va="top", ha="left",
+                color=INK, linespacing=1.40,
                 bbox=dict(boxstyle="round,pad=0.40", fc="#f3f8fe", ec=BLUE, lw=0.9))
     fig2.suptitle(
-        "Full Low-Data Sample Efficiency Curves Across Rungs 1 to 4 (Test / Test* vs. Pool Size N)",
-        fontsize=11.8, fontweight="bold", y=0.97, color=INK,
+        "Full Low-Data Sample Efficiency Curves Across Rungs 1 to 4 (Test / Test*, G = 1,000)",
+        fontsize=11.6, fontweight="bold", y=0.97, color=INK,
     )
     p2 = OUT / "ext_low_data_curve.png"
     fig2.savefig(p2, pad_inches=0.14)
