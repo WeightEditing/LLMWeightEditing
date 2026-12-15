@@ -57,9 +57,9 @@ R4 preserves the order of up to 24 filtered tokens. Its vocabulary expands the 2
 
 **Editing.** The frozen LLM receives named inputs, weights rounded to three decimals, feedback accuracy and CE, past round summaries and up to 16 high-loss errors. It proposes patches that set, add to or scale weights. We apply them at full precision and keep a patch only if feedback CE falls. Invalid indices, nonfinite values or magnitudes above 100 invalidate a proposal. Every attempt counts. Editors lack tools and access to development or test data.
 
-![Shared initial weights lead to Edit only or Train only. Applying the second stage gives Edit first or Edit last.](figures/paper_design.png)
+![Shared initial weights lead to Edit only or Train only. Applying the second stage gives Edit first or Edit last. Teal arrows mark LLM edits and gray arrows AdamW updates.](figures/paper_design.png)
 
-**Figure 1.** **Both orders reuse the same starting weights.** The upper path edits first (LLM → Num). The lower path trains first (Num → LLM). Each box marks a classifier we evaluate.
+**Figure 1.** **Both orders reuse the same starting weights.** The upper path edits first (LLM → Num). The lower path trains first (Num → LLM). Teal arrows are LLM editing rounds $T_K$ and gray arrows are AdamW updates $N$. Each box marks a classifier we evaluate, labeled with the composition used in the text.
 
 **Train only** is the conventional baseline, $N(\theta_s)$, where $N$ denotes AdamW. With $K$ rounds of editing $T_K$, we compare Edit only, $T_K(\theta_s)$, Edit first, $N(T_K(\theta_s))$, and Edit last, $T_K(N(\theta_s))$. Both hybrids use the baseline’s 2,048 labels and 1,000 updates plus the LLM calls. Edit only skips gradient updates but uses 128 feedback labels and features built from all 2,048 training texts. These comparisons hold the starting weights fixed. Total computation differs.
 
@@ -92,9 +92,9 @@ On the deep MLP (R3), Gemini beat Train only on every seed **only when it edited
 | R4 attention | Gemini | 67.63 | 67.52 | 69.77 | 68.31 |
 | R4 attention | Astra | 67.63 | **69.96** | **70.06** | **69.62** |
 
-![Accuracy gains over Train only for all three editing methods. Gemini R3 gains most from editing first. All three Astra R4 gains are near two points.](figures/paper_train_only.png)
+![Accuracy gains over Train only for all three editing methods. Gemini R3 gains most from editing first. All three Astra R4 gains are near two points. Filled markers won on all eight seeds.](figures/paper_train_only.png)
 
-**Figure 2.** **Astra R4 gains about two points over training from scratch in all three procedures.** Zero marks Train only. Blue diamonds show Gemini and rose circles show Astra. Lines give pointwise 95% intervals resampling seeds and sentences. Differences use unrounded scores.
+**Figure 2.** **Astra R4 gains about two points over training from scratch in all three procedures.** Zero marks Train only. Blue diamonds show Gemini and rose circles show Astra. Filled markers correspond to bold entries in Table 2. Lines give pointwise 95% intervals resampling seeds and sentences. Differences use unrounded scores.
 
 ### 5.1 Can editing replace gradient updates?
 
@@ -118,14 +118,14 @@ After Astra edits, training corrected more R3 errors than after Gemini edits (1,
 
 For each seed we selected sentences where the edited classifiers agreed with each other and disagreed with Train only. An accurate prediction after training represents retention if both were initially right and repair if both were initially wrong (Table 3).
 
-**Table 3.** **On R3, Gemini retains more correct predictions and Astra repairs more errors.** Mean Test† accuracy after training across eight seeds, conditional on the shared initial decision. Cases count sentence–seed pairs.
+**Table 3.** **On R3, Gemini retains more correct predictions and Astra repairs more errors.** Mean Test† accuracy after training across eight seeds, conditional on the shared initial decision. Cases count sentence–seed pairs. The gap is Gemini minus Astra in pp, with a 95% interval resampling seeds and sentences.
 
-| Classifier | Before training | Cases | Gemini (%) | Astra (%) |
-|---|---|---:|---:|---:|
-| R3 deep MLP | Both correct | 1,387 | **76.4** | 26.3 |
-| R3 deep MLP | Both wrong | 1,082 | 31.2 | **79.6** |
-| R4 attention | Both correct | 2,060 | 67.7 | 70.5 |
-| R4 attention | Both wrong | 1,738 | 49.7 | 44.7 |
+| Classifier | Before training | Cases | Gemini (%) | Astra (%) | Gap | 95% interval |
+|---|---|---:|---:|---:|---:|---:|
+| R3 deep MLP | Both correct | 1,387 | **76.4** | 26.3 | +50.1 | [37.8, 61.9] |
+| R3 deep MLP | Both wrong | 1,082 | 31.2 | **79.6** | −48.3 | [−61.1, −34.9] |
+| R4 attention | Both correct | 2,060 | 67.7 | 70.5 | −2.7 | [−13.6, 6.8] |
+| R4 attention | Both wrong | 1,738 | 49.7 | 44.7 | +5.0 | [−3.8, 15.0] |
 
 On R3, Gemini retained 50.1 pp more shared correct predictions [37.8, 61.9]. Astra repaired 48.3 pp more shared errors [34.9, 61.1]. Both differences held on every seed on both splits. We recomputed conditional rates in each bootstrap draw. These differences were much smaller on R4.
 
@@ -133,9 +133,9 @@ On R3, Gemini retained 50.1 pp more shared correct predictions [37.8, 61.9]. Ast
 
 On R4, AdamW changed 2,068 of 14,568 Astra decisions (14.2%). It fixed 1,041 errors and introduced 1,027. The net gain was just 14 correct predictions.
 
-![Every Astra R4 seed gains positive recall and loses negative recall after training. Overall accuracy changes little.](figures/paper_recall.png)
+![Every Astra R4 seed gains positive recall and loses negative recall after training. Overall accuracy changes little, while mean ROC AUC rises from 0.776 to 0.785.](figures/paper_recall.png)
 
-**Figure 3.** **Training after Astra edits shifts recall in opposite directions on R4.** Thin lines pair each seed’s Test† scores. Thick lines show means. Positive recall rose by 12.86 pp (**a**), negative recall fell by 12.62 pp (**b**) and accuracy rose by 0.10 pp (**c**).
+**Figure 3.** **Training after Astra edits shifts recall in opposite directions on R4.** Thin lines pair each seed’s Test† scores. Thick lines show means. Positive recall rose by 12.86 pp (**a**), negative recall fell by 12.62 pp (**b**) and accuracy rose by 0.10 pp (**c**). $\Delta$ gives the change in means. The note in **c** gives mean ROC AUC, which rose on every seed.
 
 Each class showed the same shift on every seed on both splits. Test† cross-entropy fell from 0.5663 to 0.5557 nats.
 

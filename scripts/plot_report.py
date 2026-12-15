@@ -19,6 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 RESULTS, OUT = ROOT / "results", ROOT / "figures"
 INK, GRAY, RULE = "#17171B", "#565860", "#C7CAD0"
 BLUE, ROSE = "#526BA6", "#B55270"
+TEAL, SOFT = "#2B7A6F", "#E6E7EB"  # LLM editing rounds (Figure 1); R3/R4 separator
 EDITORS = {"Gemini": (BLUE, "D"), "Astra": (ROSE, "o"), "Claude": (GRAY, "s")}
 mpl.rcParams.update({
     "pgf.texsystem": "pdflatex", "pgf.rcfonts": False,
@@ -48,6 +49,7 @@ def header(fig, x, y, letter, label):
     baseline = y - 7 / (72 * fig.get_figheight())
     fig.text(x, baseline, letter, va="baseline", size=9.5, weight="bold")
     fig.text(x+.036, baseline, label, va="baseline", size=8.5, weight="bold")
+    return baseline
 
 
 def steps(ax):
@@ -58,31 +60,42 @@ def steps(ax):
 
 
 def design():
-    """One fork per starting state, with the standalone checkpoints on the paths."""
-    fig = plt.figure(figsize=(5.5, 1.03))
-    ax = fig.add_axes([0, 0, 1, 1], xlim=(0, 396), ylim=(0, 74), frameon=False)
+    """One fork per starting state; teal arrows are LLM edits and gray arrows AdamW updates."""
+    fig = plt.figure(figsize=(5.5, 88/72))
+    ax = fig.add_axes([0, 0, 1, 1], xlim=(0, 396), ylim=(0, 88), frameon=False)
     ax.set_axis_off()
-    ax.text(2, 37, "Initial\nweights", va="center", size=8.5, linespacing=1.22)
-    ax.plot([50, 60], [37, 37], lw=.75, color=GRAY)
-    ax.plot([60, 60], [18, 56], lw=.75, color=GRAY)
-    for y, first, second, start, end in [(56, "LLM edits", "AdamW", "Edit only", "Edit first"),
-                                         (18, "AdamW", "LLM edits", "Train only", "Edit last")]:
-        for left, right, action in [(60, 143, first), (218, 307, second)]:
+    top, bot = 66, 26
+    ax.text(2, (top+bot)/2, "Initial\nweights $\\theta_s$", va="center", size=8.5, linespacing=1.3)
+    ax.plot([52, 62], [(top+bot)/2]*2, lw=.8, color=GRAY, solid_capstyle="butt")
+    ax.plot([62, 62], [bot, top], lw=.8, color=GRAY, solid_capstyle="butt")
+    ops = {"edit": ("LLM edits", "$K$ rounds", TEAL, "bold"), "train": ("AdamW", "1,000 updates", GRAY, "normal")}
+    rows = [(top, "edit", "train", "Edit only", "Edit first", r"$T_K(\theta_s)$", r"$N(T_K(\theta_s))$"),
+            (bot, "train", "edit", "Train only", "Edit last", r"$N(\theta_s)$", r"$T_K(N(\theta_s))$")]
+    for y, first, second, start, end, f_start, f_end in rows:
+        for left, right, op in [(62, 143, first), (218, 307, second)]:
+            name, budget, color, weight = ops[op]
             ax.annotate("", (right, y), (left, y), arrowprops=dict(
-                arrowstyle="-|>", lw=.8, color=GRAY, shrinkA=0, shrinkB=0, mutation_scale=9))
-            ax.text((left+right)/2, y+4, action, va="bottom", ha="center", size=8)
-        for left, label, fill in [(145, start, "white"), (309, end, "#F0F1F4")]:
-            ax.add_patch(Rectangle((left, y-11), 71, 22, facecolor=fill, edgecolor=GRAY, lw=.65))
+                arrowstyle="-|>", lw=1.0, color=color, shrinkA=0, shrinkB=0, mutation_scale=9))
+            centre = (left+right)/2 + (4 if left == 62 else 0)
+            ax.text(centre, y+3.4, name, va="bottom", ha="center", size=8, color=color, weight=weight)
+            ax.text(centre, y-3.4, budget, va="top", ha="center", size=6.8, color=GRAY)
+        for left, label, formula, fill in [(145, start, f_start, "white"), (309, end, f_end, "#F0F1F4")]:
+            ax.add_patch(Rectangle((left, y-10), 71, 20, facecolor=fill, edgecolor=GRAY, lw=.65))
             ax.text(left+35.5, y, label, ha="center", va="center", weight="bold", size=8.5)
+            ax.text(left+35.5, y-12.5, formula, ha="center", va="top", size=7.5, color=GRAY)
     save(fig, "design")
 
 
-def interval(ax, y, editor, mean, low, high):
+def interval(ax, y, editor, mean, low, high, filled=True, bold=False):
+    """Open markers flag estimates that did not win on every seed (Figure 2)."""
     color, marker = EDITORS[editor]
-    ax.plot([low, high], [y, y], lw=1.2, color=color, solid_capstyle="butt")
-    ax.plot(mean, y, marker=marker, ms=5.2, mec="white", mew=.65, color=color)
+    ax.plot([low, high], [y, y], lw=1.2, color=color, solid_capstyle="butt", zorder=2)
+    if filled:
+        ax.plot(mean, y, marker=marker, ms=5.2, mec="white", mew=.65, color=color, zorder=3)
+    else:
+        ax.plot(mean, y, marker=marker, ms=4.37, mec=color, mew=1.04, mfc="white", zorder=3)
     ax.text(1.038, y, f"{mean:+.2f}".replace("-", "−"), transform=ax.get_yaxis_transform(),
-            ha="left", va="center", size=8)
+            ha="left", va="center", size=8, weight="bold" if bold else "normal")
 
 
 def horizontal(ax, names, xlim, xticks):
@@ -96,7 +109,9 @@ def horizontal(ax, names, xlim, xticks):
 
 
 def train_only():
-    """Compare each alternative with the identical unedited AdamW baseline."""
+    """Compare each alternative with the identical unedited AdamW baseline.
+
+    Filled markers and bold values won on all eight seeds (the bold entries in Table 2)."""
     pairs = pd.read_csv(RESULTS/"report_pairs/test.csv")
     pairs = pairs[pairs.second == "Num only"].set_index(["rung", "editor", "first"])
     if not pairs.index.is_unique:
@@ -109,11 +124,13 @@ def train_only():
         header(fig, x, .97, "abc"[i], title)
         ax = fig.add_axes([x, .26, .199, .56])
         horizontal(ax, [f"{editor}  {rung}" for rung, editor in keys], (-2.8, 4.9), [-2, 0, 2, 4])
+        ax.axhline(1.5, color=SOFT, lw=.6, zorder=0)
         if i:
             ax.tick_params(labelleft=False)
         for y, (rung, editor) in enumerate(reversed(keys)):
             d = pairs.loc[rung, editor, method]
-            interval(ax, y, editor, d.first_minus_second_pp, d.ci_low_pp, d.ci_high_pp)
+            won = bool(d.wins == 8 and d.holm_6 < .05)
+            interval(ax, y, editor, d.first_minus_second_pp, d.ci_low_pp, d.ci_high_pp, filled=won, bold=won)
     fig.text(.53, .025, "Test accuracy relative to Train only (percentage points)",
              ha="center", va="bottom", size=8.5)
     save(fig, "train_only")
@@ -139,15 +156,22 @@ def continuation():
 
 
 def class_recall():
+    """Per-class recall before and after AdamW, with the change in means and ROC AUC."""
     data = pd.read_csv(RESULTS/"report_decisions/changes.csv").query(
         "editor=='Astra' and rung=='R4' and split=='test'")
-    fig = plt.figure(figsize=(5.5, 1.93))
+    auc = pd.read_csv(RESULTS/"report_decisions/threshold.csv").query("split=='test'")
+    auc = auc.pivot(index="seed", columns="method", values="auc")
+    if len(auc) != 8 or set(data.seed) != set(auc.index):
+        raise ValueError("Expected the same eight Astra R4 seeds in changes.csv and threshold.csv")
+    fig = plt.figure(figsize=(5.5, 2.12))
     for i, (subset, title) in enumerate([("positive", "Positive recall"), ("negative", "Negative recall"),
                                           ("all", "Overall accuracy")]):
-        header(fig, [.006, .365, .684][i], .967, "abc"[i], title)
-        ax = fig.add_axes([.091 + i*.319, .18, .256, .63])
+        baseline = header(fig, [.006, .365, .684][i], .972, "abc"[i], title)
+        ax = fig.add_axes([.091 + i*.319, .165, .256, .6])
         vals = data[data.subset == subset][["before_pct", "after_pct"]].to_numpy()
         means = vals.mean(axis=0)
+        fig.text([.006, .365, .684][i] + .036, baseline - .095,
+                 f"$\\Delta$ {means[1] - means[0]:+.2f} pp".replace("-", "−"), va="baseline", size=7.6, color=GRAY)
         ax.set_xlim(-.42, 1.42)
         ax.set_ylim(48, 87)
         ax.set_xticks([0, 1], ["Edit only", "Edit first"])
@@ -167,6 +191,11 @@ def class_recall():
             offset = vals[:, j].max() if upper else vals[:, j].min()
             ax.annotate(f"{value:.1f}", (j, offset), xytext=(0, 4 if upper else -4), textcoords="offset points",
                         ha="center", va="bottom" if upper else "top", size=8, weight="bold")
+        if subset == "all":
+            ups = int((auc.edit_first > auc.edit_only).sum())
+            ax.text(.5, 57.5, f"ROC AUC {auc.edit_only.mean():.3f} $\\rightarrow$ {auc.edit_first.mean():.3f}\n"
+                              f"higher on {ups} of {len(auc)} seeds",
+                    ha="center", va="center", size=7.4, color=GRAY, linespacing=1.35)
     save(fig, "recall")
 
 
@@ -202,16 +231,18 @@ def frozen():
     fig = plt.figure(figsize=(5.5, 1.97))
     ax = fig.add_axes([.1, .251, .856, .69])
     steps(ax)
-    ax.set_ylim(-2.6, 19)
+    ax.set_ylim(-2.6, 20.5)
     ax.set_yticks([0, 5, 10, 15])
     ax.set_ylabel("Accuracy gain (pp)", labelpad=5)
     ax.axhline(0, lw=.7, color=RULE)
     ax.fill_between(x, y-sd, y+sd, color="#DFE1E6", lw=0)
     ax.plot(x, y, marker="s", ms=4, mec="white", mew=.55, lw=1.4, color=GRAY)
-    for step, xy, align in [(100, (275, 15.8), "left"), (1000, (965, 6.0), "right")]:
+    for step, xy, align, rel in [(0, (14, 19.4), "left", (0, .5)), (100, (275, 15.8), "left", (.5, .5)),
+                                 (1000, (965, 6.0), "right", (.5, .5))]:
         value = group.mean().loc[step]
-        ax.annotate(f"Step {step:,}   +{value:.2f} pp", (step, value), xytext=xy, ha=align, va="center",
-                    arrowprops=dict(arrowstyle="-", color=GRAY, lw=.6, shrinkA=3, shrinkB=4))
+        label = "Before training" if step == 0 else f"Step {step:,}"
+        ax.annotate(f"{label}   +{value:.2f} pp", (step, value), xytext=xy, ha=align, va="center",
+                    arrowprops=dict(arrowstyle="-", color=GRAY, lw=.6, shrinkA=3, shrinkB=4, relpos=rel))
     save(fig, "frozen")
 
 

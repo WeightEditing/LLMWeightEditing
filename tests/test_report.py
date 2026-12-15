@@ -104,7 +104,8 @@ class TestManuscript(unittest.TestCase):
         for v in values.itertuples():
             expected.append(["R3 deep MLP" if v.rung=="R3" else "R4 attention",
                              "Both correct" if v.subset=="both_right" else "Both wrong",
-                             f"{v.n_total:,}", f"{v.gemini_mean:.1f}", f"{v.astra_mean:.1f}"])
+                             f"{v.n_total:,}", f"{v.gemini_mean:.1f}", f"{v.astra_mean:.1f}",
+                             f"{v.difference_mean:+.1f}", f"[{v.difference_low:.1f}, {v.difference_high:.1f}]"])
         self.assertEqual(table(3), expected)
 
     def test_order(self):
