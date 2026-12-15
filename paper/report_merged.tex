@@ -80,8 +80,8 @@ R4 & 1-head attn, $D=8$ (\texttt{attn640}) & 640-word seq & 5,538 & 0.0003 & 0 &
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.78\linewidth]{figures/protocol_design.png}
-\caption{\textbf{Four paired procedures share initial weights $\theta_0$ per seed.} Teal/blue arrows mark $K$ stateless LLM editing rounds ($T_K$) and gray arrows mark $G=1{,}000$ AdamW updates ($N_G$). Primary R3/R4 cross-editor comparisons match $K=2$ rounds.}
+\includegraphics[width=\linewidth]{figures/protocol_design.pdf}
+\caption{\textbf{Four paths from a shared initialization $\theta_0$.} For matched R3 and R4 runs, $N_G$ denotes $G=1{,}000$ AdamW updates and $T_K$ denotes $K=2$ LLM editing rounds.}
 \label{fig:design}
 \end{figure}
 
@@ -157,7 +157,7 @@ Per-tensor measurements on R4 (\texttt{attn640}) across all 8 seeds for both Gem
 \label{fig:asymmetry}
 \end{figure}
 
-In stark contrast, during \textit{Edit last} ($T_2(N_G) - N_G$), across all 16 rounds in all 8 seeds for both Gemini and Astra, neither editor changed a single entry (0.0\%) of $W_Q$, $W_K$, $W_V$, or $b_1$. Editors touched \texttt{pos\_emb} in only 2 of 8 Gemini seeds (25.0\%) and 4 of 8 Astra seeds (29.7%), confining virtually every post-training edit to rescaling readout $W_2$ and $b_2$ (100\% Gemini, 100\%/93.8\% Astra) and nudging embeddings $E$ (14.0\% Gemini, 19.8\% Astra) along the learned readout axis. Editors succeed from $\theta_0$ because they define an interpretable coordinate basis from scratch, whereas reading gradient-trained weights fails because AdamW distributes features across entangled subspaces.
+In stark contrast, during \textit{Edit last} ($T_2(N_G) - N_G$), across all 16 rounds in all 8 seeds for both Gemini and Astra, neither editor changed a single entry (0.0\%) of $W_Q$, $W_K$, $W_V$, or $b_1$. Editors changed \texttt{pos\_emb} in 2 of 8 Gemini seeds and 4 of 8 Astra seeds (mean shares of entries changed across seeds, 25.0\% and 29.7\%, respectively), confining virtually every post-training edit to rescaling readout $W_2$ and $b_2$ (100\% Gemini, 100\%/93.8\% Astra) and nudging embeddings $E$ (14.0\% Gemini, 19.8\% Astra) along the learned readout axis. Editors succeed from $\theta_0$ because they define an interpretable coordinate basis from scratch, whereas reading gradient-trained weights fails because AdamW distributes features across entangled subspaces.
 
 \subsection{Random-Initialization Baselines and Feature-Permutation Controls}
 

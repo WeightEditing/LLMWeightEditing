@@ -3,14 +3,16 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+import subprocess
 import sys
+import tempfile
 
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.gridspec import GridSpec, GridSpecFromSubplotSpec
 from matplotlib.lines import Line2D
-from matplotlib.patches import Patch, Rectangle
+from matplotlib.patches import Patch
 from matplotlib.ticker import StrMethodFormatter
 import numpy as np
 import pandas as pd
@@ -66,40 +68,21 @@ def mean_sd(vals) -> tuple[float, float]:
     return float(np.mean(arr)), (float(np.std(arr, ddof=1)) if len(arr) > 1 else 0.0)
 
 
-# 1. Compact Protocol Diagram (adapted from scripts/plot_report.py)
+# 1. Render the same LaTeX artwork for the paper and the PNG preview.
 def make_protocol_diagram() -> Path:
-    fig = plt.figure(figsize=(6.8, 1.48))
-    ax = fig.add_axes([0.0, 0.0, 1.0, 1.0], xlim=(0, 410), ylim=(0, 92), frameon=False)
-    ax.set_axis_off()
-    ax.grid(False)
-    top, bot = 67, 27
-    ax.text(4, (top + bot) / 2, "Initial\nweights $\\theta_0$", va="center", size=8.5, linespacing=1.3, color=INK)
-    ax.plot([56, 66], [(top + bot) / 2] * 2, lw=1.0, color=SLATE, solid_capstyle="butt")
-    ax.plot([66, 66], [bot, top], lw=1.0, color=SLATE, solid_capstyle="butt")
-    ops = {
-        "edit": ("LLM edits", "$K$ rounds ($T_K$)", BLUE, "bold"),
-        "train": ("AdamW", "1,000 updates ($N_G$)", SLATE, "normal"),
-    }
-    rows = [
-        (top, "edit", "train", "Edit only", "Edit first", r"$T_K(\theta_0)$", r"$N_G(T_K(\theta_0))$"),
-        (bot, "train", "edit", "Train only", "Edit last", r"$N_G(\theta_0)$", r"$T_K(N_G(\theta_0))$"),
-    ]
-    for y, first, second, start, end, f_start, f_end in rows:
-        for left, right, op in [(66, 150, first), (226, 318, second)]:
-            name, budget, color, weight = ops[op]
-            ax.annotate("", (right, y), (left, y), arrowprops=dict(
-                arrowstyle="-|>", lw=1.1, color=color, shrinkA=0, shrinkB=0, mutation_scale=10))
-            centre = (left + right) / 2 + (3 if left == 66 else 0)
-            ax.text(centre, y + 3.6, name, va="bottom", ha="center", size=8.2, color=color, weight=weight)
-            ax.text(centre, y - 3.6, budget, va="top", ha="center", size=7.0, color=INK2)
-        for left, label, formula, fill in [(152, start, f_start, "white"), (320, end, f_end, "#f2f5fa")]:
-            ax.add_patch(Rectangle((left, y - 10), 74, 20, facecolor=fill, edgecolor=SLATE, lw=0.8))
-            ax.text(left + 37, y, label, ha="center", va="center", weight="bold", size=8.3, color=INK)
-            ax.text(left + 37, y - 12.5, formula, ha="center", va="top", size=7.4, color=INK2)
-    out = OUT / "protocol_design.png"
-    fig.savefig(out, pad_inches=0.04)
-    plt.close(fig)
-    return out
+    """Rebuild Figure 1 using pdfLaTeX (TikZ, standalone) and Ghostscript."""
+    tex = OUT / "protocol_design.tex"
+    pdf, png = tex.with_suffix(".pdf"), tex.with_suffix(".png")
+    with tempfile.TemporaryDirectory() as work:
+        subprocess.run(["pdflatex", "-no-shell-escape", "-halt-on-error",
+                        "-interaction=nonstopmode", "-output-directory", work, tex.name],
+                       cwd=OUT, check=True, stdout=subprocess.DEVNULL)
+        rendered = Path(work) / pdf.name
+        subprocess.run(["gs", "-q", "-dSAFER", "-dBATCH", "-dNOPAUSE",
+                        "-sDEVICE=png16m", "-dTextAlphaBits=4", "-dGraphicsAlphaBits=4",
+                        "-r300", f"-sOutputFile={png}", str(rendered)], check=True)
+        pdf.write_bytes(rendered.read_bytes())
+    return png
 
 
 # 2. Unified Scaling Ladder (including Astra R3 & R4)

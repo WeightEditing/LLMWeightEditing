@@ -1,0 +1,48 @@
+% Figure 1. Run make_protocol_diagram() in make_figures.py to rebuild the PDF and PNG.
+\documentclass[tikz,border=0pt]{standalone}
+\usepackage[T1]{fontenc}
+\renewcommand{\rmdefault}{ptm}
+\renewcommand{\sfdefault}{phv}
+\usetikzlibrary{arrows.meta}
+\definecolor{ink}{HTML}{202C39}
+\definecolor{flow}{HTML}{738495}
+\definecolor{edit}{HTML}{085D56}
+\definecolor{editbg}{HTML}{D8F0EB}
+\definecolor{train}{HTML}{29435F}
+\definecolor{trainbg}{HTML}{E1EAF4}
+\begin{document}
+\begin{tikzpicture}[
+    x=1bp,y=1bp,inner sep=0pt,outer sep=0pt,
+    every node/.style={text=ink,align=center,font=\sffamily\small},
+    link/.style={draw=flow,line width=.8pt},
+    arrow/.style={link,-{Stealth[length=4.5bp,width=4bp]}},
+    stage/.style={minimum height=23bp,minimum width=88bp,rounded corners=3bp},
+    editing/.style={stage,fill=editbg,text=edit},
+    training/.style={stage,fill=trainbg,text=train},
+    result/.style={font=\rmfamily\normalsize}
+]
+\path[use as bounding box] (0,0) rectangle (396,130);
+% The same initial weights feed all four conditions within a seed.
+\node at (19,65) {Shared\\[1pt]start\\[4pt]$\theta_0$};
+\draw[link] (39,65) -- (48,65);
+\draw[link,rounded corners=3bp] (54,113) -- (48,113) -- (48,17) -- (54,17);
+\foreach \y in {81,49} \draw[link] (48,\y) -- (54,\y);
+\foreach \y/\method in {113/Train only,81/Edit only,49/Edit first,17/Edit last}{
+    \draw[arrow] (54,\y) -- (62,\y);
+    \node[anchor=west,font=\sffamily\small\bfseries] at (67,\y) {\strut\method};
+}
+% Operations are applied from left to right.
+\node[training,minimum width=194bp] at (216,113) {\strut AdamW training};
+\node[editing,minimum width=194bp] at (216,81) {\strut LLM editing};
+\node[editing] at (163,49) {\strut LLM editing};
+\node[training] at (269,49) {\strut AdamW training};
+\node[training] at (163,17) {\strut AdamW training};
+\node[editing] at (269,17) {\strut LLM editing};
+\foreach \y in {49,17} \draw[arrow] (210,\y) -- (222,\y);
+% Final weights, in the notation used in the paper.
+\node[result] at (356,113) {$N_G(\theta_0)$};
+\node[result] at (356,81) {$T_K(\theta_0)$};
+\node[result] at (356,49) {$N_G(T_K(\theta_0))$};
+\node[result] at (356,17) {$T_K(N_G(\theta_0))$};
+\end{tikzpicture}
+\end{document}
