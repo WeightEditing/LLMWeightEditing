@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.12.14)  14 DEC 2026 20:42
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.12.14)  14 DEC 2026 21:12
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -453,9 +453,6 @@ Package microtype Info: Loading generic protrusion settings for font family
 (microtype)             `cmtt' (encoding: T1).
 (microtype)             For optimal results, create family-specific settings.
 (microtype)             See the microtype manual for details.
-
-Underfull \vbox (badness 1275) has occurred while \output is active []
-
  [2{/Users/mishazher/Library/TinyTeX/texmf-dist/fonts/enc/dvips/cm-super/cm-super-t1.enc}]
 <figures/protocol_design.png, id=141, 497.2176pt x 112.7412pt>
 File: figures/protocol_design.png Graphic file (type png)
@@ -490,13 +487,13 @@ LaTeX Font Info:    Font shape `T1/cmtt/bx/n' in size <10> not available
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
  [5 <./figures/astra_r4_recall.png>]
-<figures/ext_random_baselines.png, id=179, 754.2579pt x 253.6677pt>
+<figures/ext_random_baselines.png, id=179, 762.4485pt x 278.9622pt>
 File: figures/ext_random_baselines.png Graphic file (type png)
 <use figures/ext_random_baselines.png>
 Package pdftex.def Info: figures/ext_random_baselines.png  used on input line 168.
-(pdftex.def)             Requested size: 337.86465pt x 113.62686pt.
+(pdftex.def)             Requested size: 341.83733pt x 125.06786pt.
 
-Underfull \vbox (badness 3635) has occurred while \output is active []
+Underfull \vbox (badness 10000) has occurred while \output is active []
 
  [6 <./figures/ext_attn_tensor_asymmetry.png> <./figures/ext_random_baselines.png>]
 <figures/ext_low_data_strip.png, id=189, 821.469pt x 257.763pt>
@@ -504,11 +501,11 @@ File: figures/ext_low_data_strip.png Graphic file (type png)
 <use figures/ext_low_data_strip.png>
 Package pdftex.def Info: figures/ext_low_data_strip.png  used on input line 181.
 (pdftex.def)             Requested size: 337.86465pt x 106.01782pt.
-<figures/ext_optimizers.png, id=191, 670.1838pt x 289.08pt>
+<figures/ext_optimizers.png, id=191, 773.0481pt x 304.2567pt>
 File: figures/ext_optimizers.png Graphic file (type png)
 <use figures/ext_optimizers.png>
 Package pdftex.def Info: figures/ext_optimizers.png  used on input line 194.
-(pdftex.def)             Requested size: 317.9892pt x 137.16444pt.
+(pdftex.def)             Requested size: 302.0864pt x 118.8964pt.
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
@@ -528,39 +525,39 @@ Package pdftex.def Info: figures/paper_frozen.png  used on input line 243.
  [11
 
  <./figures/paper_frozen.png>]
-<figures/ext_low_data_curve.png, id=267, 827.9733pt x 533.1117pt>
+<figures/ext_low_data_curve.png, id=268, 827.9733pt x 533.1117pt>
 File: figures/ext_low_data_curve.png Graphic file (type png)
 <use figures/ext_low_data_curve.png>
-Package pdftex.def Info: figures/ext_low_data_curve.png  used on input line 278.
+Package pdftex.def Info: figures/ext_low_data_curve.png  used on input line 315.
 (pdftex.def)             Requested size: 381.58824pt x 245.68988pt.
-<figures/ext_trajectory_and_survival.png, id=268, 907.4703pt x 389.2944pt>
+<figures/ext_trajectory_and_survival.png, id=269, 907.4703pt x 389.2944pt>
 File: figures/ext_trajectory_and_survival.png Graphic file (type png)
 <use figures/ext_trajectory_and_survival.png>
-Package pdftex.def Info: figures/ext_trajectory_and_survival.png  used on input line 285.
+Package pdftex.def Info: figures/ext_trajectory_and_survival.png  used on input line 322.
 (pdftex.def)             Requested size: 389.53358pt x 167.1082pt.
  [12
 
- <./figures/ext_low_data_curve.png>] [13 <./figures/ext_trajectory_and_survival.png>] (./report_merged.aux)
+] [13 <./figures/ext_low_data_curve.png> <./figures/ext_trajectory_and_survival.png>] (./report_merged.aux)
  ***********
 LaTeX2e <2026-11-01>
 L3 programming layer <2026-12-02>
  ***********
 Package rerunfilecheck Info: File `report_merged.out' has not changed.
-(rerunfilecheck)             Checksum: 2FA5FF67088CEC82AEB9AD7462E676D1;4658.
+(rerunfilecheck)             Checksum: B7D8770C8C22D3BBDB238910BDAE19BF;4711.
  ) 
 Here is how much of TeX's memory you used:
- 13436 strings out of 468869
- 211662 string characters out of 5451323
- 671301 words of memory out of 5000000
- 42157 multiletter control sequences out of 15000+600000
- 684641 words of font info for 289 fonts, out of 8000000 for 9000
+ 13459 strings out of 468869
+ 211875 string characters out of 5451323
+ 683606 words of memory out of 5000000
+ 42158 multiletter control sequences out of 15000+600000
+ 685729 words of font info for 303 fonts, out of 8000000 for 9000
  14 hyphenation exceptions out of 8191
- 74i,10n,79p,2064b,604s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 74i,10n,79p,2233b,604s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </Users/mishazher/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb></Users/mishazher/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi6.pfb></Users/mishazher/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi7.pfb></Users/mishazher/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi9.pfb></Users/mishazher/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb></Users/mishazher/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmr5.pfb></Users/mishazher/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmr6.pfb></Users/mishazher/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmr7.pfb></Users/mishazher/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmr9.pfb></Users/mishazher/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></Users/mishazher/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy5.pfb></Users/mishazher/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy6.pfb></Users/mishazher/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy7.pfb></Users/mishazher/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy9.pfb></Users/mishazher/Library/TinyTeX/texmf-dist/fonts/type1/public/cm-super/sftt0800.pfb></Users/mishazher/Library/TinyTeX/texmf-dist/fonts/type1/public/cm-super/sftt0900.pfb></Users/mishazher/Library/TinyTeX/texmf-dist/fonts/type1/public/cm-super/sftt1000.pfb></Users/mishazher/Library/TinyTeX/texmf-dist/fonts/type1/urw/times/utmb8a.pfb></Users/mishazher/Library/TinyTeX/texmf-dist/fonts/type1/urw/times/utmr8a.pfb></Users/mishazher/Library/TinyTeX/texmf-dist/fonts/type1/urw/times/utmri8a.pfb>
-Output written on report_merged.pdf (13 pages, 2838737 bytes).
+Output written on report_merged.pdf (13 pages, 2876003 bytes).
 PDF statistics:
- 391 PDF objects out of 1000 (max. 8388607)
- 312 compressed objects within 4 object streams
- 73 named destinations out of 1000 (max. 500000)
+ 393 PDF objects out of 1000 (max. 8388607)
+ 314 compressed objects within 4 object streams
+ 74 named destinations out of 1000 (max. 500000)
  53419 words of extra memory for PDF output out of 61914 (max. 10000000)
 

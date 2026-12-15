@@ -33,7 +33,7 @@
 \maketitle
 
 \begin{abstract}
-Can a large language model (LLM) improve on a neural classifier trained from scratch by editing its numerical weights directly? We evaluate stateless LLM weight editing against AdamW training alone (\textit{Train only}), \textit{Edit only}, \textit{Edit first} (\textit{LLM $\rightarrow$ Num}), and \textit{Edit last} (\textit{Num $\rightarrow$ LLM}) across four sentiment classifiers on the Stanford Sentiment Treebank (514 to 5,538 parameters). Across matched eight-seed runs on a deep multilayer perceptron (R3) and a single-head sequence attention model (R4), Gemini 4 Neon benefits most from \textit{Edit first}, gaining +2.29 percentage points (pp) over \textit{Train only} on R3 Test$^\dagger$ (8/8 seeds, 95\% CI [0.73, 3.88]) and +3.27 pp on R4 Dev (7/8 seeds, [0.92, 5.65]). GPT-6.2 Astra instead shines in \textit{Edit only}, beating \textit{Train only} by +2.33 pp on R4 Test$^\dagger$ (8/8 seeds, [0.11, 4.54]) using 128 feedback labels and zero gradient updates, while subsequent training shifts positive recall by +12.86 pp and negative recall by -12.62 pp for a +0.10 pp net accuracy change. Three mechanisms explain these patterns. First, per-tensor forensics on R4 reveal a sharp write-versus-read asymmetry: both Gemini and Astra rewrite 100\% of embeddings and attention projections from random weights during \textit{Edit first}, yet leave $W_Q$, $W_K$, $W_V$, and $b_1$ at 0.0\% changed across all 16 \textit{Edit last} rounds (8/8 seeds). Second, \textit{Edit first} delivers +6.0 to +20.2 pp step-100 acceleration, sits at the 98th to 100th percentile against 50 random-init starts, and cuts label needs by 8$\times$ at $N=256$ labels while overfitting at $N=128$ under fixed 1,000-step schedules. Third, survival of edited priors requires per-coordinate adaptive preconditioning (AdamW or Muon on $W_1$) or L2-SP anchoring, whereas SGD with momentum erases them and zero-shot MeZO gains +14.1 pp Dev from an edited start.
+Can a large language model (LLM) improve on a neural classifier trained from scratch by editing its numerical weights directly? We evaluate stateless LLM weight editing against AdamW training alone (\textit{Train only}), \textit{Edit only}, \textit{Edit first} (\textit{LLM $\rightarrow$ Num}), and \textit{Edit last} (\textit{Num $\rightarrow$ LLM}) across four sentiment classifiers on the Stanford Sentiment Treebank (514 to 5,538 parameters). Across matched eight-seed runs on a deep multilayer perceptron (R3) and a single-head sequence attention model (R4), Gemini 4 Neon benefits most from \textit{Edit first}, gaining +2.29 percentage points (pp) over \textit{Train only} on R3 Test$^\dagger$ (8/8 seeds, 95\% CI [0.73, 3.88]) and +3.27 pp on R4 Dev (7/8 seeds, [0.92, 5.65]). GPT-6.2 Astra instead shines in \textit{Edit only}, beating \textit{Train only} by +2.33 pp on R4 Test$^\dagger$ (8/8 seeds, [0.11, 4.54]) using 128 feedback labels and zero gradient updates, while subsequent training shifts positive recall by +12.86 pp and negative recall by -12.62 pp for a +0.10 pp net accuracy change. Three mechanisms explain these patterns. First, per-tensor forensics on R4 reveal a sharp write-versus-read asymmetry: both Gemini and Astra rewrite 100\% of embeddings and attention projections from random weights during \textit{Edit first}, yet leave $W_Q$, $W_K$, $W_V$, and $b_1$ at 0.0\% changed across all 16 \textit{Edit last} rounds (8/8 seeds). Second, \textit{Edit first} delivers +6.0 to +20.2 pp step-100 acceleration, reaches the 100th Dev percentile against 50 random starts (88th on sparse Astra R3), and cuts label needs by 8$\times$ at $N=256$ labels while overfitting at $N=128$ under fixed 1,000-step schedules. Third, survival of edited priors requires per-coordinate adaptive preconditioning (AdamW) or orthogonalized matrix updates (Muon): SGD with momentum shrinks edited R2/R3 weights to 0.15$\times$--0.21$\times$ norms, zero-shot MeZO gains +14.1 to +19.0 pp over random starts, and Muon unlocks +1.19 pp above Astra R4 \textit{Edit only} across 8/8 seeds (71.16\% Test$^\dagger$).
 \end{abstract}
 
 \section{Introduction}
@@ -161,16 +161,16 @@ In stark contrast, during \textit{Edit last} ($T_2(N_G) - N_G$), across all 16 r
 
 \subsection{Random-Initialization Baselines and Feature-Permutation Controls}
 
-Fifty-seed random baselines and feature-permutation controls rule out lucky initializations and raw parameter-norm scaling as causes of \textit{Edit first} gains (Figure~\ref{fig:random}). Across 50 independent random starts (seeds 1000--1049) per architecture, \textit{Edit first} sits at the 100th percentile on Dev (+1.68 to +4.76 SD) across every rung and budget, and at the 98th to 100th percentile on Test/Test$^\dagger$ (+2.09 to +4.31 SD). Every rung also beats \textit{Best-of-50} random restarts selected by feedback CE (66.86\% to 67.78\% Dev across rungs) or oracle Dev CE (66.97\% to 67.66\% Dev).
+Fifty-seed random baselines and feature-permutation controls rule out lucky initializations and raw norm scaling (Figure~\ref{fig:random}). Across 50 independent random starts (seeds 1000--1049), Claude and Gemini \textit{Edit first} sit at the 100th percentile on Dev (+1.68 to +4.76 SD) and 98th--100th percentile on Test/Test$^\dagger$ (+2.09 to +4.31 SD), beating \textit{Best-of-50} random restarts selected by feedback CE (66.86\%--67.78\% Dev) or oracle Dev CE. Astra R4 \textit{Edit first} (and \textit{Edit only}) likewise reach the 100th percentile on Dev (+3.25 SD) and Test$^\dagger$ (+2.34 SD), whereas sparse Astra R3 reaches the 88th Dev (+1.20 SD) and 92nd Test$^\dagger$ (+1.47 SD) percentiles.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.85\linewidth]{figures/ext_random_baselines.png}
-\caption{\textbf{Comparison against 50 random starts, Best-of-50 restarts, and feature-permuted controls on Dev ($n=872$).} (a) \textit{Edit first} sits at the 100th Dev percentile across R1--R4 (+1.24 to +3.76 pp over the 50-seed mean, +2.7 to +4.8 SD) and beats Best-of-50. (b) Permuting feature columns (\textit{Perm $\rightarrow$ Num}, 5 permutations per seed) collapses accuracy by 2.0 to 13.6 pp.}
+\includegraphics[width=0.86\linewidth]{figures/ext_random_baselines.png}
+\caption{\textbf{Comparison against 50 random starts, Best-of-50 restarts, and feature-permuted controls on Dev ($n=872$).} (a) \textit{Edit first} sits at the 100th Dev percentile across Gemini, Claude, and Astra R4 (+1.24 to +3.76 pp over the 50-seed mean) and 88th on Astra R3, beating Best-of-50 on all cohorts. (b) Permuting feature columns (\textit{Perm $\rightarrow$ Num}, 5 permutations per seed) drops Dev accuracy by 0.9 to 17.3 pp.}
 \label{fig:random}
 \end{figure}
 
-A feature-column permutation in $T_K(\theta_0)$ that preserves all weight magnitudes, biases, and R4 \texttt{[UNK]} rows (\textit{Perm $\rightarrow$ Num}, 5 permutations per seed) isolates semantic feature-weight alignment. On Claude R2 (\texttt{mlp}), where edits touch 10.2\%--12.7\% of weights, \textit{Perm $\rightarrow$ Num} stays near \textit{Train only} (66.16\% at $K=2$, 65.81\% at $K=10$ vs.\ 66.79\% Dev), isolating a +2.03 pp ($K=2$) and +1.85 pp ($K=10$) semantic Dev gain (+2.72 and +2.55 pp on Test, 5/5 seeds). On Gemini, where round 1 zeroes and rewrites 99.9\%--100\% of weights at large norms ($||\Delta\theta||_2 = 18.4$ to $48.2$), permuting feature names creates an opposing anti-prior that drops \textit{Perm $\rightarrow$ Num} 6.2 to 11.8 pp below \textit{Train only} (58.91\% R1, 55.41\% R2b, 59.45\% R3, 60.96\% R4 Dev). On R1 (\texttt{logreg}), 101 features never appeared in the 128 feedback sentences. Across the remaining 1,920 pool sentences, the Spearman correlation between smoothed log class document-frequency ratios and Gemini's positive log-odds weights $W_{1,j} - W_{0,j}$ rose from -0.046 at $\theta_0$ to 0.655 after two rounds, confirming lexical transfer.
+Permuting input feature columns in $T_K(\theta_0)$ while preserving all weight norms, biases, and R4 \texttt{[UNK]} rows (\textit{Perm $\rightarrow$ Num}, 5 permutations per seed) isolates semantic alignment. Like sparse Claude R2 (66.16\% at $K=2$, 65.81\% at $K=10$, -2.03/-1.85 pp Dev), sparse Astra R3 stays near \textit{Train only} (67.08\% vs.\ 67.11\%, -0.87 pp Dev, -0.52 pp Test$^\dagger$). Full-rewrite Gemini R1--R4 (-9.5 to -13.6 pp) and Astra R4 (-17.32 pp Dev, -17.07 pp Test$^\dagger$) collapse sharply. On R1 (\texttt{logreg}), across 101 features absent from feedback, Spearman correlation with empirical pool polarity rose from -0.046 at $\theta_0$ to 0.655 after two rounds.
 
 \subsection{Low-Data Sample Efficiency (\texorpdfstring{$N = 128$ to $2{,}048$}{N = 128 to 2,048})}
 
@@ -191,22 +191,22 @@ Trajectory geometry on R2 Claude (\texttt{mlp}, $K=10$) explains why LLM-edited 
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.80\linewidth]{figures/ext_optimizers.png}
-\caption{\textbf{Optimizer geometry on R2 Claude (\texttt{mlp}, $K=10$, $n=5$).} (a) SGD+Mom erases \textit{Edit first} while MeZO gains +14.1 pp Dev from $T_{10}(\theta_0)$. (b) Frozen Test vs.\ H3 Dev retention frontier for AdamW, Muon ($W_1$), L2-SP, and MeZO.}
+\includegraphics[width=0.76\linewidth]{figures/ext_optimizers.png}
+\caption{\textbf{Cross-editor optimizer reactions across R2 (Claude), R3 (Gemini and Astra), and R4 (Gemini and Astra).} (a) Test/Test$^\dagger$ accuracy vs.\ \textit{Edit only} (dashed) and AdamW \textit{Train only} (dotted). (b) R3/R4 H3 retention vs.\ gain over \textit{Edit only}.}
 \label{fig:optimizers}
 \end{figure}
 
-Three additional optimizers (tuned on pilot Dev seeds 100--102) clarify how priors survive. First, backprop-free MeZO ($G_{\mathrm{fwd}}=1{,}000$ forward passes, $\epsilon=10^{-3}$) stalls at chance from $\theta_0$ (50.94\% Dev, 49.91\% Test), yet from $T_{10}(\theta_0)$ reaches 65.07\% Dev (+14.13 pp, 5/5 seeds) and 63.61\% Test at 90.7\% Dev retention. Second, orthogonalizing $W_1$ with Muon ($\eta=0.003$, $\lambda_{\mathrm{wd}}=0.01$, AdamW on $W_2/b$) matches or edges AdamW (68.21\% Dev, 66.64\% Test, 5/5 wins at 83.0\% Dev retention), whereas orthogonalizing $W_2$ degrades accuracy (67.25\% Dev). Third, L2-SP anchoring toward $T_K(\theta_0)$ ($\lambda=1.0$) lifts R2 Test retention from 85.4\% to 86.3\% (66.52\% Test plain) and eliminates $G=4{,}000$ overfitting on convex R1 \texttt{logreg} (69.01\% vs.\ 68.56\% Dev, 66.84\% vs.\ 65.89\% Test$^\dagger$ for AdamW \textit{Edit first}, +2.94 pp Dev over $G=4{,}000$ \textit{Train only}).
+Extended across all 8 matched seeds of R3 and R4 (Appendix~B), three optimizer families clarify how edited weights react to training. First, SGD with momentum ($\lambda_{\mathrm{wd}}=0.01$) shrinks active $W_1$ rows identically on R3 Gemini (0.17$\times$, 0.694 cosine) and Astra (0.15$\times$, 0.603), dropping Test$^\dagger$ to 64.31\% and 64.39\%. On R4 ($\lambda_{\mathrm{wd}}=0$), SGD keeps $E$, $W_Q$, and $W_K$ norms at 1.00$\times$--1.04$\times$, lifting Astra (71.92\% Dev, 70.17\% Test$^\dagger$) while inflating Gemini $W_V$ 1.98$\times$ (67.97\% Test$^\dagger$). Second, Muon ($\eta=0.003$) on hidden 2D matrices matches AdamW on R2 Claude (66.64\% Test on $W_1$) and R4 Gemini (69.81\% Test$^\dagger$), reverses Astra R3's loss (67.44\% Test$^\dagger$, +0.75 pp above \textit{Edit only}, 86.4\% vs.\ 81.8\% retention), and lifts Astra R4 to 71.16\% Test$^\dagger$ (+1.19 pp above \textit{Edit only} on 8/8 seeds, 92.4\% retention). Third, backprop-free MeZO ($\epsilon=10^{-3}$) stalls at chance from $\theta_0$ (49.9\%--50.0\%) yet reaches 65.07\% Dev (+14.13 pp) on R2 Claude, 66.52\%--66.56\% Test$^\dagger$ on R3, and 68.95\% Test$^\dagger$ (+18.95 pp) on R4 Astra ($G_{\mathrm{fwd}}=1{,}000$), while high-norm Gemini R4 Seed 3 diverges under MeZO 1k. L2-SP ($\lambda=1.0$) stops R1 \texttt{logreg} $G=4{,}000$ overfitting (69.01\% vs.\ 68.56\% Dev).
 
 \section{Discussion, Limitations, Conclusion, and Contributions}
 
-\textbf{Cross-editor synthesis and when weight editing pays off.} Across 514 to 5,538 parameters, LLM editing and gradient training act as complementary priors when ordered properly and paired with scale-preserving optimizers. Gemini acts as a coarse structural initializer calibrated by AdamW (winning on R3 and R4 \textit{Edit first}), whereas Astra writes stronger standalone classifiers (\textit{Edit only} 66.69\% R3, 69.96\% R4 Test$^\dagger$) whose sparse R3 edits are overwritten by AdamW and whose R4 predictions shift toward positive recall. On abundant tabular data ($N=2{,}048$), CPU AdamW takes 0.073\,s at \$0. Direct editing earns its \$0.37--\$0.83 cost under label scarcity ($N=256$ beating $N=2{,}048$ \textit{Train only}), backprop-free optimization (MeZO +14.1 pp), and sequence models where small-sample AdamW misses routing.
+\textbf{Cross-editor synthesis and when weight editing pays off.} Across 514 to 5,538 parameters, LLM editing and gradient training act as complementary priors when ordered properly and paired with scale-preserving optimizers. Gemini acts as a coarse structural initializer calibrated by AdamW (winning on R3 and R4 \textit{Edit first}), whereas Astra writes stronger standalone classifiers (\textit{Edit only} 66.69\% R3, 69.96\% R4 Test$^\dagger$) whose sparse R3 edits drift under AdamW and whose R4 predictions shift toward positive recall. On $N=2{,}048$ tabular data, CPU AdamW takes 0.073\,s at \$0. Direct editing earns its \$0.37--\$0.83 cost under label scarcity ($N=256$ beating $N=2{,}048$ \textit{Train only}), backprop-free MeZO (+14.1 to +19.0 pp), and sequence models where AdamW misses routing.
 
-\textbf{Limitations.} Six boundaries apply. First, R1, R3, and R4 comparisons are exploratory and unadjusted for multiple testing. Second, each condition ran one trajectory per seed on one SST pool and 128-example feedback set, confounding editor variance \cite{hu2026variance} with initialization and batch order. Third, R4 changes both architecture and vocabulary (640 words vs.\ 256 TF-IDF), so cross-rung totals reflect both. Fourth, three-decimal tensor prompts top out at 5,000--10,000 weights (40,950 input tokens per round on R4). Fifth, Astra lost one proposal on 7 of 8 R4 seeds to out-of-vocabulary names, and our SGD check varied learning rate and decay alongside preconditioning. Sixth, we did not test an iso-dollar (\$0.37--\$0.83) pseudo-labeling or distillation control \cite{ding2023annotator,hsieh2023distilling}.
+\textbf{Limitations.} Six boundaries apply. First, R1, R3, and R4 comparisons are exploratory and unadjusted for multiple testing. Second, each condition ran one trajectory per seed on one SST pool and 128-example feedback set, confounding editor variance \cite{hu2026variance} with initialization and batch order. Third, R4 changes both architecture and vocabulary (640 words vs.\ 256 TF-IDF), so cross-rung totals reflect both. Fourth, three-decimal tensor prompts top out at 5,000--10,000 weights (40,950 input tokens per round on R4). Fifth, Astra lost one proposal on 7 of 8 R4 seeds to out-of-vocabulary names, and our SGD check varied learning rate and decay alongside preconditioning. Sixth, we did not test an iso-dollar (\$0.37--\$0.83) pseudo-labeling control \cite{ding2023annotator,hsieh2023distilling}.
 
-\textbf{Conclusion.} Language models edit sentiment classifiers best before gradient training (\textit{Edit first}) or standalone (\textit{Edit only}) rather than after training (\textit{Edit last}). Editors build interpretable embeddings and attention projections from $\theta_0$, yet leave trained routing weights untouched during post-training repair and overfit the 128 feedback sentences. Paired with per-coordinate adaptive preconditioning (AdamW or Muon on $W_1$) or L2-SP anchoring, edited priors speed early learning by up to 20.2 pp, cut label needs 8$\times$, and generalize across linear, deep, and attention models.
+\textbf{Conclusion.} Language models edit sentiment classifiers best before training (\textit{Edit first}) or standalone (\textit{Edit only}) rather than after training (\textit{Edit last}). Editors build interpretable embeddings and attention projections from $\theta_0$, yet leave trained routing weights untouched during post-training repair and overfit the 128 feedback sentences. Paired with scale-preserving AdamW or Muon updates, edited priors speed early learning by up to 20.2 pp, cut label needs 8$\times$, and reach 71.16\% Test$^\dagger$ on R4 Astra.
 
-\textbf{Contributions.} \textbf{Angelina Li} directed the eight-seed GPT-6.2 Astra replication, cross-editor retention and recall-shift analyses, crossed bootstrap inference, and conference manuscript framing. \textbf{Misha Zhernevskii} contributed the training and editing codebase, frozen Claude R2 main study, Gemini 4 Neon scaling ladder (R1--R4), tool-use benchmarks, 50-seed/permutation controls, low-data sweeps, optimizer geometry suite, and joint synthesis.
+\textbf{Contributions.} \textbf{Angelina Li} directed the eight-seed GPT-6.2 Astra replication, cross-editor retention and recall-shift analyses, crossed bootstrap inference, and conference manuscript framing. \textbf{Misha Zhernevskii} contributed the codebase, frozen Claude R2 study, Gemini scaling ladder (R1--R4), tool benchmarks, 50-seed/permutation controls, low-data sweeps, cross-editor optimizer suite, and joint synthesis.
 
 \clearpage
 \bibliographystyle{plainnat}
@@ -246,10 +246,47 @@ Procedure & Test Accuracy (\%) & Macro-F1 (\%) & Test CE (nats) \\
 \end{figure}
 
 \clearpage
-\section{Additional Controls, Retention Breakdown, and Trajectory Survival}
+\section{Additional Controls, Retention Breakdown, and Cross-Editor Optimizer Tables}
 \label{app:extra}
 
-Table~\ref{tab:retention} reports the full shared-decision conditional breakdown on R3 and R4 across both Dev and Test$^\dagger$, complementing Section~4.3. Figure~\ref{fig:lowdata_full} provides the full five-panel low-data curves across all R1--R4 configurations ($N \in \{128, 256, 512, 1{,}024, 2{,}048\}$). Figure~\ref{fig:traj} shows per-round gradient alignment of accepted Claude R2 patches (mean +0.08 against $-\nabla L_{\mathrm{fb}}$ and near zero or negative against $-\nabla L_{\mathrm{pool}}$ and $-\nabla L_{\mathrm{dev}}$), post-training $W_1$ cosine and norm survival under AdamW versus SGD with momentum, and $H_2$ post-training feedback repair versus held-out churn across R1--R4.
+Table~\ref{tab:retention} reports the full shared-decision conditional breakdown on R3 and R4 across both Dev and Test$^\dagger$, complementing Section~4.3. Table~\ref{tab:opt34} compiles the complete eight-seed cross-editor optimizer and weight-reaction metrics on R3 and R4, complementing Section~5.4. Figure~\ref{fig:lowdata_full} provides the full five-panel low-data curves across all R1--R4 configurations ($N \in \{128, 256, 512, 1{,}024, 2{,}048\}$). Figure~\ref{fig:traj} shows per-round gradient alignment of accepted Claude R2 patches (mean +0.08 against $-\nabla L_{\mathrm{fb}}$ and near zero or negative against $-\nabla L_{\mathrm{pool}}$ and $-\nabla L_{\mathrm{dev}}$), post-training $W_1$ cosine and norm survival under AdamW versus SGD with momentum, and $H_2$ post-training feedback repair versus held-out churn across R1--R4.
+
+\begin{table}[ht]
+\centering
+\caption{\textbf{Cross-editor R3 and R4 optimizer reactions ($K=2$, seeds 0--7).} Mean Dev and Test$^\dagger$ accuracy (\%), H3 Test$^\dagger$ retention, full-network cosine similarity $\cos(Opt(T_2), T_2)$, and L2 parameter shift $||Opt(T_2)-T_2||_2$.}
+\label{tab:opt34}
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrrr@{}}
+\toprule
+Cohort & Optimizer & \textit{Train} Dev & \textit{First} Dev & \textit{Train} Test$^\dagger$ & \textit{First} Test$^\dagger$ & H3 Ret Test$^\dagger$ & Full Cos & $\Delta$ L2 \\
+\midrule
+R3 Gemini & AdamW & 67.03 & 68.97 & 64.98 & 67.28 & 87.6\% & 0.993 & 1.89 \\
+R3 Gemini & SGD+Mom & 50.46 & 66.81 & 49.96 & 64.31 & 75.0\% & 0.504 & 22.11 \\
+R3 Gemini & L2-SP ($\lambda=1$) & 66.61 & 68.61 & 64.81 & 67.22 & 88.4\% & 0.995 & 1.65 \\
+R3 Gemini & Muon (2D) & 67.22 & 68.97 & 64.89 & 67.02 & 83.5\% & 0.955 & 4.66 \\
+R3 Gemini & MeZO (5k) & 50.92 & 67.63 & 49.92 & 66.52 & 89.7\% & 0.977 & 3.03 \\
+\addlinespace[2pt]
+R3 Astra & AdamW & 67.03 & 67.95 & 64.98 & 65.66 & 81.8\% & 0.966 & 5.89 \\
+R3 Astra & SGD+Mom & 50.46 & 66.77 & 49.96 & 64.39 & 75.5\% & 0.490 & 20.42 \\
+R3 Astra & L2-SP ($\lambda=1$) & 66.61 & 67.82 & 64.81 & 66.11 & 80.9\% & 0.972 & 5.33 \\
+R3 Astra & Muon (2D) & 67.22 & 68.97 & 64.89 & \textbf{67.44} & 86.4\% & 0.940 & 7.84 \\
+R3 Astra & MeZO (5k) & 50.92 & 67.24 & 49.92 & 66.56 & 89.0\% & 0.996 & 2.02 \\
+\addlinespace[2pt]
+R4 Gemini & AdamW & 68.02 & 71.29 & 67.63 & 69.77 & 87.6\% & 0.986 & 4.32 \\
+R4 Gemini & SGD+Mom & 65.55 & 69.12 & 63.80 & 67.97 & 83.4\% & 0.968 & 7.55 \\
+R4 Gemini & L2-SP ($\lambda=1$) & 67.16 & 71.36 & 66.56 & 69.79 & 88.4\% & 0.989 & 3.78 \\
+R4 Gemini & Muon (2D) & 68.71 & 71.00 & 68.49 & 69.81 & 86.3\% & 0.983 & 5.06 \\
+R4 Gemini & MeZO (5k) & 51.08 & 66.40 & 50.01 & 64.20 & 84.3\% & 0.980 & 8.30 \\
+\addlinespace[2pt]
+R4 Astra & AdamW & 68.02 & 70.90 & 67.63 & 70.06 & 89.9\% & 0.989 & 2.81 \\
+R4 Astra & SGD+Mom & 65.55 & 71.92 & 63.80 & 70.17 & 87.9\% & 0.947 & 5.90 \\
+R4 Astra & L2-SP ($\lambda=1$) & 67.16 & 70.87 & 66.56 & 70.02 & 90.1\% & 0.992 & 2.44 \\
+R4 Astra & Muon (2D) & 68.71 & \textbf{71.98} & 68.49 & \textbf{71.16} & \textbf{92.4\%} & 0.981 & 3.61 \\
+R4 Astra & MeZO (5k) & 51.08 & 70.89 & 50.01 & 68.84 & 87.5\% & 0.982 & 3.54 \\
+\bottomrule
+\end{tabular*}
+\end{table}
 
 \begin{table}[ht]
 \centering

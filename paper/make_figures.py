@@ -389,25 +389,28 @@ def make_r4_tensor_asymmetry() -> Path:
     return out
 
 
-# 5. 50-Seed Random Baselines & Feature Permutation Control (2 compact panels)
+# 5. 50-Seed Random Baselines & Feature Permutation Control (2 compact panels, incl. Astra R3/R4)
 def make_random_baselines() -> Path:
     rb = load_json("ext_random_baselines/summary.json")
+    rb_astra = load_json("ext_random_baselines/astra_r3_r4.json")
     specs = [
-        ("logreg_neon_k2", "R1 logreg (Neon K=2)"),
-        ("mlp_claude_k2", "R2a mlp (Claude K=2)"),
-        ("mlp_neon_k2", "R2b mlp (Neon K=2)"),
-        ("deepmlp_neon_k2", "R3 deepmlp (Neon K=2)"),
-        ("attn640_neon_k2", "R4 attn640 (Neon K=2)"),
+        ("logreg_neon_k2", rb, "R1 logreg (Neon K=2)"),
+        ("mlp_claude_k2", rb, "R2a mlp (Claude K=2)"),
+        ("mlp_neon_k2", rb, "R2b mlp (Neon K=2)"),
+        ("deepmlp_neon_k2", rb, "R3 deepmlp (Neon K=2)"),
+        ("deepmlp_astra_k2", rb_astra, "R3 deepmlp (Astra K=2)"),
+        ("attn640_neon_k2", rb, "R4 attn640 (Neon K=2)"),
+        ("attn640_astra_k2", rb_astra, "R4 attn640 (Astra K=2)"),
     ]
 
-    fig, (ax_a, ax_b) = plt.subplots(1, 2, figsize=(11.2, 3.3), sharey=True,
-                                     gridspec_kw={"width_ratios": [1.32, 1.0], "wspace": 0.14})
-    fig.subplots_adjust(top=0.78)
+    fig, (ax_a, ax_b) = plt.subplots(1, 2, figsize=(11.4, 3.7), sharey=True,
+                                     gridspec_kw={"width_ratios": [1.34, 1.0], "wspace": 0.14})
+    fig.subplots_adjust(top=0.79)
     y = np.arange(len(specs))[::-1]
 
-    for idx, (rk, label) in enumerate(specs):
+    for idx, (rk, src, label) in enumerate(specs):
         yi = y[idx]
-        r = rb["rungs"][rk]
+        r = src["rungs"][rk]
         arch = rk.split("_")[0]
         vals = np.array([v["dev_acc"] for v in rb["random_50_seeds"][arch]["per_seed"].values()]) * 100.0
         d_mean = rb["random_50_seeds"][arch]["summary"]["dev_acc"]["mean"] * 100.0
@@ -420,44 +423,46 @@ def make_random_baselines() -> Path:
         perm_drop = -r["aggregate"]["gap_llm_minus_perm"]["dev_acc"]["mean"] * 100.0
         perm_sd = r["aggregate"]["gap_llm_minus_perm"]["dev_acc"]["sd"] * 100.0
 
-        # Panel (a): relative to 50-seed mean
+        is_astra = "Astra" in label
+        dot_col = ROSE if is_astra else BLUE
+
         vmin, vmax = vals.min() - d_mean, vals.max() - d_mean
         ax_a.plot([vmin, vmax], [yi, yi], color="#c9cdd4", lw=2.2, solid_capstyle="round", zorder=2,
                   label="50-seed Train only [min, max]" if idx == 0 else None)
-        ax_a.plot([-d_sd, d_sd], [yi, yi], color=SLATE, lw=5.5, solid_capstyle="butt", zorder=3,
+        ax_a.plot([-d_sd, d_sd], [yi, yi], color=SLATE, lw=5.2, solid_capstyle="butt", zorder=3,
                   label="50-seed mean $\\pm$ 1 SD" if idx == 0 else None)
-        ax_a.plot(b50 - d_mean, yi, marker="s", ms=5.5, ls="None", color=YELLOW, mec=INK, mew=0.5, zorder=4,
+        ax_a.plot(b50 - d_mean, yi, marker="s", ms=5.2, ls="None", color=YELLOW, mec=INK, mew=0.5, zorder=4,
                   label="Best-of-50 (fb CE)" if idx == 0 else None)
-        ax_a.plot(l2n - d_mean, yi, marker="D", ms=6.5, ls="None", color=BLUE, mec="white", mew=0.7, zorder=5,
-                  label="Edit first" if idx == 0 else None)
-        ax_a.text(l2n - d_mean + 0.28, yi, f"{l2n - d_mean:+.2f} pp ({pct:.0f}th, {z:+.1f} SD)",
-                  va="center", ha="left", fontsize=7.6, fontweight="bold", color=BLUE)
+        ax_a.plot(l2n - d_mean, yi, marker="D", ms=6.2, ls="None", color=dot_col, mec="white", mew=0.7, zorder=5,
+                  label="Edit first (Claude/Neon)" if idx == 0 else ("Edit first (Astra)" if idx == 4 else None))
+        txt_x = max(l2n - d_mean, vmax) + 0.26 if idx == 4 else l2n - d_mean + 0.28
+        ax_a.text(txt_x, yi, f"{l2n - d_mean:+.2f} pp ({pct:.0f}th, {z:+.1f} SD)",
+                  va="center", ha="left", fontsize=7.2, fontweight="bold", color=dot_col)
 
-        # Panel (b): Perm -> Num minus Edit first
-        ax_b.barh(yi, perm_drop, height=0.48, xerr=perm_sd, color=ROSE, alpha=0.88,
-                  capsize=2.5, error_kw={"lw": 0.9, "ecolor": INK2}, zorder=3)
+        ax_b.barh(yi, perm_drop, height=0.52, xerr=perm_sd, color=dot_col, alpha=0.82,
+                  capsize=2.3, error_kw={"lw": 0.85, "ecolor": INK2}, zorder=3)
         ax_b.text(perm_drop - perm_sd - 0.35, yi, f"{perm_drop:.1f} pp",
-                  va="center", ha="right", fontsize=7.8, fontweight="bold", color=ROSE)
+                  va="center", ha="right", fontsize=7.4, fontweight="bold", color=dot_col)
 
     ax_a.axvline(0.0, color=INK2, ls=":", lw=1.1, zorder=1)
     ax_a.set_xlim(-4.0, 8.6)
     ax_a.set_yticks(y)
-    ax_a.set_yticklabels([lbl for _, lbl in specs], fontsize=8.6)
+    ax_a.set_yticklabels([lbl for _, _, lbl in specs], fontsize=8.3)
     ax_a.set_xlabel("Dev Accuracy Relative to 50-Seed Mean (pp)")
     ax_a.set_title("(a) Edit First vs. 50 Random Starts & Best-of-50", loc="left", fontsize=9.8)
 
     ax_b.axvline(0.0, color=INK2, ls="-", lw=1.0, zorder=2)
-    ax_b.set_xlim(-21.5, 1.5)
+    ax_b.set_xlim(-22.5, 1.5)
     ax_b.set_xlabel("Perm $\\rightarrow$ Num minus Edit First (pp)")
     ax_b.set_title("(b) Collapse Under Feature Permutation", loc="left", fontsize=9.8)
     ax_b.tick_params(axis="y", length=0)
 
     h, l = ax_a.get_legend_handles_labels()
-    fig.legend(h, l, loc="upper center", bbox_to_anchor=(0.5, 0.92), ncol=4,
-               frameon=True, facecolor="white", edgecolor=GRID, fontsize=8.0)
+    fig.legend(h, l, loc="upper center", bbox_to_anchor=(0.5, 0.92), ncol=5,
+               frameon=True, facecolor="white", edgecolor=GRID, fontsize=7.5)
     fig.suptitle(
-        "Edit First Beats 50 Random Starts, Best-of-50, and Permuted-Feature Controls (Dev, n = 872)",
-        fontsize=11.0, fontweight="bold", y=0.99, color=INK,
+        "Edit First vs. 50 Random Starts, Best-of-50, and Feature-Permutation Controls (Dev, n = 872)",
+        fontsize=10.8, fontweight="bold", y=0.99, color=INK,
     )
     out = OUT / "ext_random_baselines.png"
     fig.savefig(out, pad_inches=0.10)
@@ -574,91 +579,130 @@ def make_low_data_figures() -> list[Path]:
     return outs
 
 
-# 7. Optimizer Geometry (2 clean panels: Dev Acc + Frozen Test vs H3 Retention)
+# 7. Optimizer Geometry (2 clean panels: Cross-Editor Accuracy + Weight-Reaction Cosine/Norm)
 def make_optimizers_figure() -> Path:
-    opt = load_json("ext_optimizers/summary.json")
+    opt2 = load_json("ext_optimizers/summary.json")
+    opt34 = load_json("ext_optimizers_r3_r4/summary.json")
     traj = load_json("ext_trajectories/summary.json")
-    mlp_k10 = opt["main_mlp"]["K=10"]
-    runs_by_name = {r["name"]: r for r in traj["runs"]}
-    t10_dev = runs_by_name["main"]["aggregate"]["iso_rounds"]["10"]["llm_only"]["dev_acc"]["mean"]
-    t10_test = runs_by_name["main"]["aggregate"]["iso_rounds"]["10"]["llm_only"]["test_acc"]["mean"]
+    mlp_k10 = opt2["main_mlp"]["K=10"]
+    r2_edit_test = next(r for r in traj["runs"] if r["name"] == "main")["aggregate"]["iso_rounds"]["10"]["llm_only"]["test_acc"]["mean"] * 100.0
+    r2_num_test = mlp_k10["adamw"]["aggregate"]["test"]["num_only_acc"]["mean"] * 100.0
 
-    opt_specs = [
-        ("adamw", "AdamW"),
-        ("sgd_mom", "SGD+Mom"),
-        ("l2sp_plain", "L2-SP\n(plain)"),
-        ("muon_w1", "Muon\n(W1)"),
-        ("mezo_G1000", "MeZO\n(G=1k)"),
-        ("mezo_G5000_tklr", "MeZO\n(G=5k)"),
+    # Collect (cohort_label, edit_only, train_only, {opt: (mean, sd)})
+    cohorts = []
+    cohorts.append((
+        "R2 mlp\nClaude (K=10)", r2_edit_test, r2_num_test,
+        {
+            "sgd_mom": (mlp_k10["sgd_mom"]["aggregate"]["test"]["llm_then_num_acc"]["mean"] * 100, mlp_k10["sgd_mom"]["aggregate"]["test"]["llm_then_num_acc"]["sd"] * 100),
+            "adamw": (mlp_k10["adamw"]["aggregate"]["test"]["llm_then_num_acc"]["mean"] * 100, mlp_k10["adamw"]["aggregate"]["test"]["llm_then_num_acc"]["sd"] * 100),
+            "l2sp": (mlp_k10["l2sp_plain"]["aggregate"]["test"]["llm_then_num_acc"]["mean"] * 100, mlp_k10["l2sp_plain"]["aggregate"]["test"]["llm_then_num_acc"]["sd"] * 100),
+            "muon": (mlp_k10["muon_w1"]["aggregate"]["test"]["llm_then_num_acc"]["mean"] * 100, mlp_k10["muon_w1"]["aggregate"]["test"]["llm_then_num_acc"]["sd"] * 100),
+            "mezo_5k": (mlp_k10["mezo_G5000_tklr"]["aggregate"]["test"]["llm_then_num_acc"]["mean"] * 100, mlp_k10["mezo_G5000_tklr"]["aggregate"]["test"]["llm_then_num_acc"]["sd"] * 100),
+        },
+    ))
+    for key, lbl in [
+        ("r3_gemini", "R3 deepmlp\nGemini (K=2)"),
+        ("r3_astra", "R3 deepmlp\nAstra (K=2)"),
+        ("r4_gemini", "R4 attn640\nGemini (K=2)"),
+        ("r4_astra", "R4 attn640\nAstra (K=2)"),
+    ]:
+        c = opt34["cohorts"][key]["opts"]
+        ed = c["adamw"]["edit_only_test"]["mean"] * 100
+        nm = c["adamw"]["num_only_test"]["mean"] * 100
+        cohorts.append((
+            lbl, ed, nm,
+            {
+                "sgd_mom": (c["sgd_mom"]["l2n_test"]["mean"] * 100, c["sgd_mom"]["l2n_test"]["sd"] * 100),
+                "adamw": (c["adamw"]["l2n_test"]["mean"] * 100, c["adamw"]["l2n_test"]["sd"] * 100),
+                "l2sp": (c["l2sp"]["l2n_test"]["mean"] * 100, c["l2sp"]["l2n_test"]["sd"] * 100),
+                "muon": (c["muon_all2d"]["l2n_test"]["mean"] * 100, c["muon_all2d"]["l2n_test"]["sd"] * 100),
+                "mezo_5k": (c["mezo_5k"]["l2n_test"]["mean"] * 100, c["mezo_5k"]["l2n_test"]["sd"] * 100),
+            },
+        ))
+
+    fig, (ax_a, ax_b) = plt.subplots(1, 2, figsize=(12.2, 4.1), gridspec_kw={"width_ratios": [1.35, 1.0], "wspace": 0.24})
+    fig.subplots_adjust(top=0.78)
+
+    opt_order = [
+        ("sgd_mom", "SGD+Mom", RED),
+        ("adamw", "AdamW", BLUE),
+        ("l2sp", "L2-SP", AQUA),
+        ("muon", "Muon", PURPLE),
+        ("mezo_5k", "MeZO (5k)", ORANGE),
     ]
-    x = np.arange(len(opt_specs))
-    num_dev_m = [mlp_k10[k]["aggregate"]["dev"]["num_only_acc"]["mean"] for k, _ in opt_specs]
-    num_dev_s = [mlp_k10[k]["aggregate"]["dev"]["num_only_acc"]["sd"] for k, _ in opt_specs]
-    l2n_dev_m = [mlp_k10[k]["aggregate"]["dev"]["llm_then_num_acc"]["mean"] for k, _ in opt_specs]
-    l2n_dev_s = [mlp_k10[k]["aggregate"]["dev"]["llm_then_num_acc"]["sd"] for k, _ in opt_specs]
-    l2n_tst_m = [mlp_k10[k]["aggregate"]["test"]["llm_then_num_acc"]["mean"] for k, _ in opt_specs]
-    l2n_tst_s = [mlp_k10[k]["aggregate"]["test"]["llm_then_num_acc"]["sd"] for k, _ in opt_specs]
-    ret_m = [mlp_k10[k]["aggregate"]["dev"]["retention"]["retained"]["mean"] * 100 for k, _ in opt_specs]
-    ret_s = [mlp_k10[k]["aggregate"]["dev"]["retention"]["retained"]["sd"] * 100 for k, _ in opt_specs]
+    x = np.arange(len(cohorts))
+    w = 0.155
+    offsets = np.array([-2, -1, 0, 1, 2]) * w
 
-    fig = plt.figure(figsize=(10.8, 3.9))
-    gs = GridSpec(1, 2, figure=fig, width_ratios=[1.25, 1.0], wspace=0.25, top=0.80)
+    for i, (ok, oname, col) in enumerate(opt_order):
+        ms = [c[3][ok][0] for c in cohorts]
+        sds = [c[3][ok][1] for c in cohorts]
+        ax_a.bar(x + offsets[i], ms, width=w, yerr=sds, color=col, alpha=0.90,
+                 capsize=1.8, error_kw={"lw": 0.8, "ecolor": INK2}, label=oname, zorder=3)
 
-    ax_a = fig.add_subplot(gs[0, 0])
-    w = 0.36
-    b1 = ax_a.bar(x - w / 2, num_dev_m, width=w, yerr=num_dev_s, color=SLATE, alpha=0.88,
-                  capsize=2.2, error_kw={"lw": 0.9, "ecolor": INK2}, label="Train only $Opt(\\theta_0)$", zorder=3)
-    b2 = ax_a.bar(x + w / 2, l2n_dev_m, width=w, yerr=l2n_dev_s, color=BLUE, alpha=0.90,
-                  capsize=2.2, error_kw={"lw": 0.9, "ecolor": INK2}, label="Edit first $Opt(T_{10}(\\theta_0))$", zorder=3)
-    ax_a.axhline(t10_dev, color=YELLOW, ls="--", lw=1.6, zorder=4, label=f"$T_{{10}}(\\theta_0)$ Edit only ({t10_dev:.3f})")
-    for bar, m, sd in zip(b1, num_dev_m, num_dev_s):
-        ax_a.text(bar.get_x() + bar.get_width() / 2 - 0.05, m + sd + 0.005, f"{m:.3f}",
-                  ha="center", va="bottom", fontsize=6.4, color=INK2)
-    for bar, m, sd in zip(b2, l2n_dev_m, l2n_dev_s):
-        ax_a.text(bar.get_x() + bar.get_width() / 2 + 0.05, m + sd + 0.005, f"{m:.3f}",
-                  ha="center", va="bottom", fontsize=6.6, fontweight="bold", color=BLUE)
+    # Reference ticks for Edit only and Train only (AdamW) per cohort
+    for xi, (_, ed, nm, _) in enumerate(cohorts):
+        ax_a.plot([xi - 0.41, xi + 0.41], [ed, ed], color=YELLOW, ls="--", lw=1.7, zorder=4,
+                  label="Edit only" if xi == 0 else None)
+        ax_a.plot([xi - 0.41, xi + 0.41], [nm, nm], color=SLATE, ls=":", lw=1.5, zorder=4,
+                  label="Train only (AdamW)" if xi == 0 else None)
+
     ax_a.set_xticks(x)
-    ax_a.set_xticklabels([lbl for _, lbl in opt_specs], fontsize=8.2)
-    ax_a.set_ylim(0.47, 0.768)
-    ax_a.set_ylabel("Dev Accuracy (n = 872)")
-    ax_a.set_title("(a) R2 main mlp (K = 10): Dev Accuracy", loc="left")
-    ax_a.legend(frameon=True, facecolor="white", edgecolor=GRID, fontsize=7.6, loc="upper right")
+    ax_a.set_xticklabels([c[0] for c in cohorts], fontsize=7.8)
+    ax_a.set_ylim(58.0, 73.5)
+    ax_a.set_ylabel("Test / Test* Accuracy (%)")
+    ax_a.set_title("(a) Edit First Across Optimizers, Editors & Rungs", loc="left", fontsize=9.8)
 
-    ax_b = fig.add_subplot(gs[0, 1])
-    opt_colors = [BLUE, RED, AQUA, PURPLE, ORANGE, "#c0392b"]
-    for idx, (k, lbl) in enumerate(opt_specs):
-        ax_b.errorbar(ret_m[idx], l2n_tst_m[idx], xerr=ret_s[idx], yerr=l2n_tst_s[idx],
-                      fmt="o", ms=7.2, color=opt_colors[idx], ecolor=opt_colors[idx],
-                      elinewidth=1.2, capsize=2.8, zorder=4)
-    ax_b.axhline(t10_test, color=YELLOW, ls="--", lw=1.5, zorder=2,
-                 label=f"$T_{{10}}(\\theta_0)$ Edit only ({t10_test:.3f})")
-    offsets_b = {
-        "adamw": (-10, -14, "right"),
-        "sgd_mom": (-8, 14, "right"),
-        "l2sp_plain": (9, -7, "left"),
-        "muon_w1": (-8, 10, "right"),
-        "mezo_G1000": (-10, 17, "right"),
-        "mezo_G5000_tklr": (6, -17, "left"),
-    }
-    for idx, (k, lbl) in enumerate(opt_specs):
-        dx, dy, ha = offsets_b[k]
-        ax_b.annotate(f"{lbl.replace(chr(10), ' ')}\n({l2n_tst_m[idx]:.3f})",
-                      xy=(ret_m[idx], l2n_tst_m[idx]), xytext=(dx, dy), textcoords="offset points",
-                      fontsize=7.4, fontweight="bold", color=opt_colors[idx], ha=ha, va="center",
-                      bbox=dict(boxstyle="round,pad=0.14", fc="white", ec="none", alpha=0.85))
-    ax_b.set_xlim(74, 100.8)
-    ax_b.set_ylim(0.616, 0.682)
-    ax_b.set_xlabel("H3 Dev Retention (%)")
-    ax_b.set_ylabel("Frozen Test Accuracy (n = 1,821)")
-    ax_b.set_title("(b) Frozen Test vs. H3 Retention", loc="left")
-    ax_b.legend(frameon=True, facecolor="white", edgecolor=GRID, fontsize=7.6, loc="lower left")
+    # Panel (b): H3 Test* Retention vs. Gain over Edit only across R3 & R4 (Gemini & Astra)
+    cohort_markers = [
+        ("r3_gemini", "o", "R3 Gemini"),
+        ("r3_astra", "s", "R3 Astra"),
+        ("r4_gemini", "^", "R4 Gemini"),
+        ("r4_astra", "D", "R4 Astra"),
+    ]
+    for ckey, mk, clbl in cohort_markers:
+        c = opt34["cohorts"][ckey]["opts"]
+        for ok, _, col in opt_order:
+            omap = "muon_all2d" if ok == "muon" else ok
+            ret_v = c[omap]["h3_ret_test"]["mean"] * 100.0
+            gain_v = c[omap]["gap_l2n_edit_test"]["mean"] * 100.0
+            ax_b.scatter(ret_v, gain_v, marker=mk, s=56, color=col, edgecolors="white", linewidths=0.7, zorder=4)
 
+    ax_b.axhline(0.0, color=YELLOW, ls="--", lw=1.4, zorder=2)
+    ax_b.annotate("R3 SGD+Mom\n(0.13–0.19x W1)", xy=(75.2, -1.90), xytext=(77.5, -2.95),
+                  fontsize=7.2, fontweight="bold", color=RED,
+                  arrowprops=dict(arrowstyle="->", color=RED, lw=0.8))
+    ax_b.annotate("R3 Astra AdamW\n(W2 cos=0.684)", xy=(81.6, -1.04), xytext=(74.2, -0.78),
+                  fontsize=7.1, fontweight="bold", color=BLUE,
+                  arrowprops=dict(arrowstyle="->", color=BLUE, lw=0.8))
+    ax_b.annotate("R3 Astra Muon\n(+0.75 pp)", xy=(86.4, 0.75), xytext=(77.2, 1.40),
+                  fontsize=7.1, fontweight="bold", color=PURPLE,
+                  arrowprops=dict(arrowstyle="->", color=PURPLE, lw=0.8))
+    ax_b.annotate("R4 Astra Muon\n(92.4% ret, +1.19 pp)", xy=(92.4, 1.19), xytext=(89.0, 2.55),
+                  fontsize=7.2, fontweight="bold", color=PURPLE,
+                  arrowprops=dict(arrowstyle="->", color=PURPLE, lw=0.8))
+    ax_b.annotate("R4 Gemini MeZO", xy=(84.1, -3.33), xytext=(77.2, -3.55),
+                  fontsize=7.0, color=ORANGE,
+                  arrowprops=dict(arrowstyle="->", color=ORANGE, lw=0.8))
+
+    m_handles = [Line2D([0], [0], marker=mk, color="none", markerfacecolor=INK2, markeredgecolor="white",
+                        ms=7.0, label=clbl) for _, mk, clbl in cohort_markers]
+    ax_b.legend(handles=m_handles, frameon=True, facecolor="white", edgecolor=GRID, fontsize=7.5, loc="lower right")
+    ax_b.set_xlim(73.5, 96.8)
+    ax_b.set_ylim(-3.95, 3.25)
+    ax_b.set_xlabel("H3 Test* Retention (%)")
+    ax_b.set_ylabel("Training Gain Over Edit Only (pp)")
+    ax_b.set_title("(b) Retention vs. Training Gain Over Edit Only (R3/R4)", loc="left", fontsize=9.8)
+
+    h, l = ax_a.get_legend_handles_labels()
+    fig.legend(h, l, loc="upper center", bbox_to_anchor=(0.5, 0.92), ncol=7,
+               frameon=True, facecolor="white", edgecolor=GRID, fontsize=7.6)
     fig.suptitle(
-        "Optimizer Geometry on R2 main mlp (K = 10, n = 5, Including Backprop-Free MeZO)",
-        fontsize=11.2, fontweight="bold", y=0.96, color=INK,
+        "Cross-Editor Optimizer Reactions Across R2 (Claude), R3 (Gemini & Astra), and R4 (Gemini & Astra)",
+        fontsize=11.0, fontweight="bold", y=0.98, color=INK,
     )
     out = OUT / "ext_optimizers.png"
-    fig.savefig(out, pad_inches=0.14)
+    fig.savefig(out, pad_inches=0.12)
     plt.close(fig)
     return out
 
