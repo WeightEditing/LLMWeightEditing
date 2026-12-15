@@ -208,7 +208,9 @@ A replication should fix the sample size and stopping rule in advance, repeat ed
 
 ## Contributions
 
-**Angelina Li** directed the eight-seed Astra replication and cross-editor analysis. **Misha Zhernevskii** contributed the training and editing code, Claude and Gemini experiments, controls and initial report. OpenAI Codex assisted with implementation, analysis, verification and drafting.
+Both authors conceived the project and jointly designed the experiments, including the full pipeline from data preparation through evaluation. They also analyzed the results and wrote the report together. **Misha Zhernevskii** implemented the experimental pipeline and ran the Claude and Gemini experiments. **Angelina Li** ran the Astra experiments and designed and created the project poster.
+
+We used OpenAI Codex, Claude, and Gemini to assist with implementation, analysis, verification, and drafting.
 
 <!-- page -->
 
