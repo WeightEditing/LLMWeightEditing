@@ -1,0 +1,175 @@
+\begin{thebibliography}{29}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Ahmed(2026)]{ahmed2026reasoning}
+M.~Ahmed.
+\newblock Can an {LLM} actually reason and program about neural network weights?
+\newblock \emph{arXiv preprint arXiv:2611.08070}, 2026.
+\newblock URL \url{https://arxiv.org/abs/2611.08070}.
+
+\bibitem[Alvi and Arr{\'o}yave(2026)]{alvi2026materials}
+S.~Alvi and R.~Arr{\'o}yave.
+\newblock Weight-space programming for materials science.
+\newblock \emph{arXiv preprint arXiv:2611.22013}, 2026.
+\newblock URL \url{https://arxiv.org/abs/2611.22013}.
+
+\bibitem[Cao et~al.(2021)Cao, Aziz, and Titov]{decao2021knowledge}
+Nicola~De Cao, Wilker Aziz, and Ivan Titov.
+\newblock Editing factual knowledge in language models.
+\newblock In \emph{Proceedings of EMNLP}, pages 6491--6506, 2021.
+\newblock URL \url{https://aclanthology.org/2021.emnlp-main.522/}.
+
+\bibitem[Cho et~al.(2026)]{cho2026robot}
+H.~Cho et~al.
+\newblock Large language models can edit robot policies in weight space.
+\newblock \emph{arXiv preprint arXiv:2612.14417}, 2026.
+\newblock URL \url{https://arxiv.org/abs/2612.14417}.
+
+\bibitem[Ding et~al.(2023)Ding, Qin, Liu, Chia, Li, Joty, and Bing]{ding2023annotator}
+Bosheng Ding, Chengwei Qin, Linlin Liu, Yew~Ken Chia, Boyan Li, Shafiq Joty, and Lidong Bing.
+\newblock Is {GPT-3} a good data annotator?
+\newblock In \emph{Proceedings of ACL}, pages 11173--11185, 2023.
+\newblock URL \url{https://aclanthology.org/2023.acl-long.626/}.
+
+\bibitem[Dror et~al.(2018)Dror, Baumer, Shlomov, and Reichart]{dror2018hitchhiker}
+Rotem Dror, Gili Baumer, Segev Shlomov, and Roi Reichart.
+\newblock The hitchhiker's guide to testing statistical significance in natural language processing.
+\newblock In \emph{Proceedings of ACL}, pages 1383--1392, 2018.
+\newblock URL \url{https://aclanthology.org/P18-1128/}.
+
+\bibitem[Gupta et~al.(2024)Gupta, Rao, and Anumanchipalli]{gupta2024forgetting}
+Akshat Gupta, Anurag Rao, and Gopala Anumanchipalli.
+\newblock Model editing at scale leads to gradual and catastrophic forgetting.
+\newblock \emph{arXiv preprint arXiv:2401.07453}, 2024.
+
+\bibitem[Hase et~al.(2023)Hase, Bansal, Kim, and Ghandeharioun]{hase2023localization}
+Peter Hase, Mohit Bansal, Been Kim, and Asma Ghandeharioun.
+\newblock Does localization inform editing? surprising differences in causality-based localization vs. knowledge editing in language models.
+\newblock In \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 2023.
+
+\bibitem[Hsieh et~al.(2023)Hsieh, Li, Yeh, Nakhost, Fujii, Ratner, Krishna, Lee, and Pfister]{hsieh2023distilling}
+Cheng-Yu Hsieh, Chun-Liang Li, Chih-Kuan Yeh, Hootan Nakhost, Yasuhisa Fujii, Alexander Ratner, Ranjay Krishna, Chen-Yu Lee, and Tomas Pfister.
+\newblock Distilling step-by-step! outperforming larger language models with less training data and smaller model sizes.
+\newblock In \emph{Findings of ACL}, pages 8003--8017, 2023.
+\newblock URL \url{https://aclanthology.org/2023.findings-acl.507.pdf}.
+
+\bibitem[Hu et~al.(2026)]{hu2026variance}
+Z.~Hu et~al.
+\newblock Exploring weight-space programming: Capabilities and variance.
+\newblock \emph{arXiv preprint arXiv:2611.09382}, 2026.
+\newblock URL \url{https://huggingface.co/papers/2611.09382}.
+
+\bibitem[Jordan et~al.(2024)Jordan, Jin, Boza, You, Cesista, Newhouse, and Bernstein]{jordan2024muon}
+Keller Jordan, Yuchen Jin, Vlado Boza, Jiacheng You, Franz Cesista, Laker Newhouse, and Jeremy Bernstein.
+\newblock Muon: An optimizer for hidden layers in neural networks, 2024.
+\newblock URL \url{https://github.com/KellerJordan/muon}.
+
+\bibitem[Lehmann(2026)]{lehmann2026compiling}
+Jens Lehmann.
+\newblock Compiling known rules into compact neural agents: Weight-space programming on unseen games.
+\newblock \emph{arXiv preprint arXiv:2611.16981}, 2026.
+\newblock URL \url{https://arxiv.org/abs/2611.16981}.
+
+\bibitem[Li et~al.(2018)Li, Grandvalet, and Davoine]{li2018l2sp}
+Xuhong Li, Yves Grandvalet, and Franck Davoine.
+\newblock Explicit inductive bias for transfer learning with convolutional networks.
+\newblock In \emph{Proceedings of ICML}, pages 2825--2834, 2018.
+\newblock URL \url{http://proceedings.mlr.press/v80/li18a/li18a.pdf}.
+
+\bibitem[Lindner et~al.(2023)Lindner, Kram{\'a}r, Farquhar, Rahtz, McGrath, and Mikulik]{lindner2023tracr}
+David Lindner, J{\'a}nos Kram{\'a}r, Sebastian Farquhar, Matthew Rahtz, Thomas McGrath, and Vladimir Mikulik.
+\newblock Tracr: Compiled transformers as a laboratory for interpretability.
+\newblock In \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 2023.
+
+\bibitem[Loshchilov and Hutter(2019)]{loshchilov2019adamw}
+Ilya Loshchilov and Frank Hutter.
+\newblock Decoupled weight decay regularization.
+\newblock In \emph{International Conference on Learning Representations (ICLR)}, 2019.
+\newblock URL \url{https://arxiv.org/abs/1711.05101}.
+
+\bibitem[Malladi et~al.(2023)Malladi, Gao, Nichani, Damian, Lee, Chen, and Arora]{malladi2023mezo}
+Sadhika Malladi, Tianyu Gao, Eshaan Nichani, Alex Damian, Jason~D. Lee, Danqi Chen, and Sanjeev Arora.
+\newblock Fine-tuning language models with just forward passes.
+\newblock In \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 2023.
+
+\bibitem[Marasini et~al.(2026)]{marasini2026weightbench}
+S.~Marasini et~al.
+\newblock {WeightBench}: Evaluating language models as weight-space programmers.
+\newblock \emph{arXiv preprint arXiv:2611.18553}, 2026.
+\newblock URL \url{https://arxiv.org/abs/2611.18553}.
+
+\bibitem[Meng et~al.(2022)Meng, Bau, Andonian, and Belinkov]{meng2022rome}
+Kevin Meng, David Bau, Alex Andonian, and Yonatan Belinkov.
+\newblock Locating and editing factual associations in {GPT}.
+\newblock In \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 2022.
+
+\bibitem[Meng et~al.(2023)Meng, Sharma, Andonian, Belinkov, and Bau]{meng2023memit}
+Kevin Meng, Arnab~Sen Sharma, Alex Andonian, Yonatan Belinkov, and David Bau.
+\newblock Mass-editing memory in a transformer.
+\newblock In \emph{International Conference on Learning Representations (ICLR)}, 2023.
+
+\bibitem[Mitchell et~al.(2022{\natexlab{a}})Mitchell, Lin, Bosselut, Finn, and Manning]{mitchell2022mend}
+Eric Mitchell, Charles Lin, Antoine Bosselut, Chelsea Finn, and Christopher~D. Manning.
+\newblock Fast model editing at scale.
+\newblock In \emph{International Conference on Learning Representations (ICLR)}, 2022{\natexlab{a}}.
+\newblock URL \url{https://arxiv.org/abs/2110.11309}.
+
+\bibitem[Mitchell et~al.(2022{\natexlab{b}})Mitchell, Lin, Bosselut, Manning, and Finn]{mitchell2022serac}
+Eric Mitchell, Charles Lin, Antoine Bosselut, Christopher~D. Manning, and Chelsea Finn.
+\newblock Memory-based model editing at scale.
+\newblock In \emph{Proceedings of ICML}, pages 15817--15831, 2022{\natexlab{b}}.
+\newblock URL \url{https://proceedings.mlr.press/v162/mitchell22a.html}.
+
+\bibitem[Owen(2007)]{owen2007pigeonhole}
+Art~B. Owen.
+\newblock The pigeonhole bootstrap.
+\newblock \emph{The Annals of Applied Statistics}, 1\penalty0 (2):\penalty0 386--411, 2007.
+\newblock URL \url{https://doi.org/10.1214/07-AOAS122}.
+
+\bibitem[Skianis and Likas(2026)]{skianis2026task}
+K.~Skianis and A.~Likas.
+\newblock Weight-space programming writes in-context learning task vectors.
+\newblock \emph{arXiv preprint arXiv:2611.26841}, 2026.
+\newblock URL \url{https://arxiv.org/abs/2611.26841}.
+
+\bibitem[Socher et~al.(2013)Socher, Perelygin, Wu, Chuang, Manning, Ng, and Potts]{socher2013sst}
+Richard Socher, Alex Perelygin, Jean Wu, Jason Chuang, Christopher~D. Manning, Andrew Ng, and Christopher Potts.
+\newblock Recursive deep models for semantic compositionality over a sentiment treebank.
+\newblock In \emph{Proceedings of EMNLP}, pages 1631--1642, 2013.
+\newblock URL \url{https://aclanthology.org/D13-1170/}.
+
+\bibitem[Takehi et~al.(2026)Takehi, Teoh, Zhang, and Khattab]{takehi2026wsp}
+Rikiya Takehi, Jayden Teoh, Alex Zhang, and Omar Khattab.
+\newblock Sparks of weight-space programming: {LLMs} can natively read and write neural network weights.
+\newblock MIT CSAIL Research Blog, November 2, 2026.
+\newblock URL \url{https://rikiyat.github.io/blog/weight-space-programming/}.
+
+\bibitem[Wang and Manning(2012)]{wang2012baselines}
+Sida Wang and Christopher Manning.
+\newblock Baselines and bigrams: Simple, good sentiment and topic classification.
+\newblock In \emph{Proceedings of ACL}, pages 90--94, 2012.
+\newblock URL \url{https://aclanthology.org/P12-2018/}.
+
+\bibitem[Yang et~al.(2024)Yang, Wang, Lu, Liu, Le, Zhou, and Chen]{yang2024opro}
+Chengrun Yang, Xuezhi Wang, Yifeng Lu, Hanxiao Liu, Quoc~V. Le, Denny Zhou, and Xinyun Chen.
+\newblock Large language models as optimizers.
+\newblock In \emph{International Conference on Learning Representations (ICLR)}, 2024.
+\newblock URL \url{https://arxiv.org/abs/2309.03409}.
+
+\bibitem[Yao(2026)]{yao2026analytic}
+Z.~Yao.
+\newblock Do we really need an {LLM} for weight-space programming? forward-only analytic compilation.
+\newblock \emph{arXiv preprint arXiv:2611.34612}, 2026.
+\newblock URL \url{https://arxiv.org/abs/2611.34612}.
+
+\bibitem[Zhang et~al.(2026)]{zhang2026paw}
+Y.~Zhang et~al.
+\newblock Program-as-weights: A programming paradigm for fuzzy functions.
+\newblock In \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 2026.
+\newblock URL \url{https://arxiv.org/abs/2607.02512}.
+
+\end{thebibliography}

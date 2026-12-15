@@ -1,0 +1,113 @@
+\relax 
+\providecommand\hyper@newdestlabel[2]{}
+\providecommand\HyField@AuxAddToFields[1]{}
+\providecommand\HyField@AuxAddToCoFields[2]{}
+\@writefile{toc}{\contentsline {section}{\numberline {1}Introduction}{1}{section.1}\protected@file@percent }
+\citation{takehi2026wsp,lehmann2026compiling}
+\citation{takehi2026wsp}
+\citation{lehmann2026compiling}
+\citation{ahmed2026reasoning}
+\citation{marasini2026weightbench}
+\citation{alvi2026materials}
+\citation{hu2026variance}
+\citation{skianis2026task}
+\citation{cho2026robot}
+\citation{yao2026analytic}
+\citation{decao2021knowledge}
+\citation{mitchell2022mend}
+\citation{mitchell2022serac}
+\citation{meng2022rome}
+\citation{meng2023memit}
+\citation{hase2023localization}
+\citation{gupta2024forgetting}
+\citation{lindner2023tracr}
+\citation{zhang2026paw}
+\citation{yang2024opro}
+\citation{socher2013sst}
+\citation{wang2012baselines}
+\citation{loshchilov2019adamw}
+\citation{li2018l2sp}
+\citation{malladi2023mezo}
+\citation{jordan2024muon}
+\citation{ding2023annotator,hsieh2023distilling}
+\citation{socher2013sst}
+\@writefile{toc}{\contentsline {section}{\numberline {2}Related Work}{2}{section.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {3}Task, Architectures, and Experimental Protocol}{2}{section.3}\protected@file@percent }
+\citation{dror2018hitchhiker}
+\citation{owen2007pigeonhole}
+\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces \textbf  {Four classifier rungs span linear, multilayer, and attention models.} Counts include biases. AdamW hyperparameters ($\eta $, $\lambda _{\mathrm  {wd}}$) were selected on pilot Dev (seeds 100--102). Init USD gives mean $K=2$ initialization spend per seed.}}{3}{table.1}\protected@file@percent }
+\newlabel{tab:rungs}{{1}{3}{\textbf {Four classifier rungs span linear, multilayer, and attention models.} Counts include biases. AdamW hyperparameters ($\eta $, $\lambda _{\mathrm {wd}}$) were selected on pilot Dev (seeds 100--102). Init USD gives mean $K=2$ initialization spend per seed}{table.1}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces \textbf  {Four paired procedures share initial weights $\theta _0$ per seed.} Teal/blue arrows mark $K$ stateless LLM editing rounds ($T_K$) and gray arrows mark $G=1{,}000$ AdamW updates ($N_G$). Primary R3/R4 cross-editor comparisons match $K=2$ rounds.}}{3}{figure.1}\protected@file@percent }
+\newlabel{fig:design}{{1}{3}{\textbf {Four paired procedures share initial weights $\theta _0$ per seed.} Teal/blue arrows mark $K$ stateless LLM editing rounds ($T_K$) and gray arrows mark $G=1{,}000$ AdamW updates ($N_G$). Primary R3/R4 cross-editor comparisons match $K=2$ rounds}{figure.1}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {4}Main Results: Scaling Ladder, Cross-Editor Comparison, and Recall Shift}{3}{section.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.1}Four-Rung Scaling Ladder and Early-Learning Acceleration}{3}{subsection.4.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces \textbf  {Complexity scaling ladder across Rungs 1 to 4 at matched $K=2$.} Error bars show cross-seed SD ($n=5$ on R1/R2a, $n=3$ on R2b, $n=8$ on R3/R4). Panels (a--b) compare all four conditions on Dev and Test/Test$^\dagger $, (c) shows step-100 Dev acceleration (+6.0 to +20.2 pp), and (d) shows $K=2$ initialization API spend (\$0.37 to \$0.83).}}{4}{figure.2}\protected@file@percent }
+\newlabel{fig:scaling}{{2}{4}{\textbf {Complexity scaling ladder across Rungs 1 to 4 at matched $K=2$.} Error bars show cross-seed SD ($n=5$ on R1/R2a, $n=3$ on R2b, $n=8$ on R3/R4). Panels (a--b) compare all four conditions on Dev and Test/Test$^\dagger $, (c) shows step-100 Dev acceleration (+6.0 to +20.2 pp), and (d) shows $K=2$ initialization API spend (\$0.37 to \$0.83)}{figure.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.2}Matched Eight-Seed Comparison on R3 and R4 (Gemini vs.\ Astra)}{4}{subsection.4.2}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces \textbf  {Matched eight-seed R3 and R4 accuracy (\%) across Dev ($n=872$) and Test$^\dagger $ ($n=1{,}821$) at $K=2$.} Entries show mean $\pm $ SD across seeds 0--7. Brackets give 95\% paired crossed bootstrap CIs (method minus \textit  {Train only}, in pp) followed by per-seed win counts over \textit  {Train only}. Bold marks gains winning on 8/8 seeds.}}{4}{table.2}\protected@file@percent }
+\newlabel{tab:r3r4}{{2}{4}{\textbf {Matched eight-seed R3 and R4 accuracy (\%) across Dev ($n=872$) and Test$^\dagger $ ($n=1{,}821$) at $K=2$.} Entries show mean $\pm $ SD across seeds 0--7. Brackets give 95\% paired crossed bootstrap CIs (method minus \textit {Train only}, in pp) followed by per-seed win counts over \textit {Train only}. Bold marks gains winning on 8/8 seeds}{table.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.3}Decision Retention vs.\ Error Repair (R3) and Class-Recall Shift (R4)}{5}{subsection.4.3}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces \textbf  {Training after Astra R4 edits flips class recall in opposite directions.} Thin lines show paired seeds 0--7 on Test$^\dagger $ and thick lines show means. Positive recall rises by +12.86 pp (a), negative recall falls by -12.62 pp (b), and overall accuracy changes by +0.10 pp while ROC AUC rises on 8/8 seeds (c).}}{5}{figure.3}\protected@file@percent }
+\newlabel{fig:recall}{{3}{5}{\textbf {Training after Astra R4 edits flips class recall in opposite directions.} Thin lines show paired seeds 0--7 on Test$^\dagger $ and thick lines show means. Positive recall rises by +12.86 pp (a), negative recall falls by -12.62 pp (b), and overall accuracy changes by +0.10 pp while ROC AUC rises on 8/8 seeds (c)}{figure.3}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {5}Mechanisms: Tensor Asymmetry, Controls, Low Data, and Optimizers}{5}{section.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.1}R4 Per-Tensor Write-vs-Read Asymmetry}{5}{subsection.5.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces \textbf  {Write-versus-read parameter modification asymmetry across all 8 tensors of R4 (\texttt  {attn640}, 5,538 parameters, seeds 0--7).} Both Gemini (a) and Astra (b) rewrite 100\% of $E$, \texttt  {pos\_emb}, $W_Q$, $W_K$, $W_V$, $W_2$, and $b_2$ from $\theta _0$, yet make strictly 0.0\% edits to $W_Q$, $W_K$, $W_V$, and $b_1$ across all 16 \textit  {Edit last} rounds.}}{6}{figure.4}\protected@file@percent }
+\newlabel{fig:asymmetry}{{4}{6}{\textbf {Write-versus-read parameter modification asymmetry across all 8 tensors of R4 (\texttt {attn640}, 5,538 parameters, seeds 0--7).} Both Gemini (a) and Astra (b) rewrite 100\% of $E$, \texttt {pos\_emb}, $W_Q$, $W_K$, $W_V$, $W_2$, and $b_2$ from $\theta _0$, yet make strictly 0.0\% edits to $W_Q$, $W_K$, $W_V$, and $b_1$ across all 16 \textit {Edit last} rounds}{figure.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.2}Random-Initialization Baselines and Feature-Permutation Controls}{6}{subsection.5.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces \textbf  {Comparison against 50 random starts, Best-of-50 restarts, and feature-permuted controls on Dev ($n=872$).} (a) \textit  {Edit first} sits at the 100th Dev percentile across R1--R4 (+1.24 to +3.76 pp over the 50-seed mean, +2.7 to +4.8 SD) and beats Best-of-50. (b) Permuting feature columns (\textit  {Perm $\rightarrow $ Num}, 5 permutations per seed) collapses accuracy by 2.0 to 13.6 pp.}}{6}{figure.5}\protected@file@percent }
+\newlabel{fig:random}{{5}{6}{\textbf {Comparison against 50 random starts, Best-of-50 restarts, and feature-permuted controls on Dev ($n=872$).} (a) \textit {Edit first} sits at the 100th Dev percentile across R1--R4 (+1.24 to +3.76 pp over the 50-seed mean, +2.7 to +4.8 SD) and beats Best-of-50. (b) Permuting feature columns (\textit {Perm $\rightarrow $ Num}, 5 permutations per seed) collapses accuracy by 2.0 to 13.6 pp}{figure.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.3}Low-Data Sample Efficiency ($N = 128$ to $2{,}048$)}{7}{subsection.5.3}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces \textbf  {Low-data sample efficiency across Rungs 1 to 4 on Dev ($n=872$).} At $N=128$--$256$, \textit  {Edit first} beats matched-$N$ \textit  {Train only} by +5 to +11 pp even at fixed $G=1{,}000$. At $N=256$ (8$\times $ fewer labels), Gemini \textit  {Edit first} beats $N=2{,}048$ \textit  {Train only} (dashed line).}}{7}{figure.6}\protected@file@percent }
+\newlabel{fig:lowdata}{{6}{7}{\textbf {Low-data sample efficiency across Rungs 1 to 4 on Dev ($n=872$).} At $N=128$--$256$, \textit {Edit first} beats matched-$N$ \textit {Train only} by +5 to +11 pp even at fixed $G=1{,}000$. At $N=256$ (8$\times $ fewer labels), Gemini \textit {Edit first} beats $N=2{,}048$ \textit {Train only} (dashed line)}{figure.6}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.4}Optimizer Geometry and Prior Survival}{7}{subsection.5.4}\protected@file@percent }
+\citation{hu2026variance}
+\citation{ding2023annotator,hsieh2023distilling}
+\@writefile{lof}{\contentsline {figure}{\numberline {7}{\ignorespaces \textbf  {Optimizer geometry on R2 Claude (\texttt  {mlp}, $K=10$, $n=5$).} (a) SGD+Mom erases \textit  {Edit first} while MeZO gains +14.1 pp Dev from $T_{10}(\theta _0)$. (b) Frozen Test vs.\ H3 Dev retention frontier for AdamW, Muon ($W_1$), L2-SP, and MeZO.}}{8}{figure.7}\protected@file@percent }
+\newlabel{fig:optimizers}{{7}{8}{\textbf {Optimizer geometry on R2 Claude (\texttt {mlp}, $K=10$, $n=5$).} (a) SGD+Mom erases \textit {Edit first} while MeZO gains +14.1 pp Dev from $T_{10}(\theta _0)$. (b) Frozen Test vs.\ H3 Dev retention frontier for AdamW, Muon ($W_1$), L2-SP, and MeZO}{figure.7}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {6}Discussion, Limitations, Conclusion, and Contributions}{8}{section.6}\protected@file@percent }
+\bibstyle{plainnat}
+\bibdata{references}
+\bibcite{ahmed2026reasoning}{{1}{2026}{{Ahmed}}{{}}}
+\bibcite{alvi2026materials}{{2}{2026}{{Alvi and Arr{\'o}yave}}{{}}}
+\bibcite{decao2021knowledge}{{3}{2021}{{Cao et~al.}}{{Cao, Aziz, and Titov}}}
+\bibcite{cho2026robot}{{4}{2026}{{Cho et~al.}}{{}}}
+\bibcite{ding2023annotator}{{5}{2023}{{Ding et~al.}}{{Ding, Qin, Liu, Chia, Li, Joty, and Bing}}}
+\bibcite{dror2018hitchhiker}{{6}{2018}{{Dror et~al.}}{{Dror, Baumer, Shlomov, and Reichart}}}
+\bibcite{gupta2024forgetting}{{7}{2024}{{Gupta et~al.}}{{Gupta, Rao, and Anumanchipalli}}}
+\bibcite{hase2023localization}{{8}{2023}{{Hase et~al.}}{{Hase, Bansal, Kim, and Ghandeharioun}}}
+\bibcite{hsieh2023distilling}{{9}{2023}{{Hsieh et~al.}}{{Hsieh, Li, Yeh, Nakhost, Fujii, Ratner, Krishna, Lee, and Pfister}}}
+\bibcite{hu2026variance}{{10}{2026}{{Hu et~al.}}{{}}}
+\bibcite{jordan2024muon}{{11}{2024}{{Jordan et~al.}}{{Jordan, Jin, Boza, You, Cesista, Newhouse, and Bernstein}}}
+\bibcite{lehmann2026compiling}{{12}{2026}{{Lehmann}}{{}}}
+\bibcite{li2018l2sp}{{13}{2018}{{Li et~al.}}{{Li, Grandvalet, and Davoine}}}
+\bibcite{lindner2023tracr}{{14}{2023}{{Lindner et~al.}}{{Lindner, Kram{\'a}r, Farquhar, Rahtz, McGrath, and Mikulik}}}
+\bibcite{loshchilov2019adamw}{{15}{2019}{{Loshchilov and Hutter}}{{}}}
+\bibcite{malladi2023mezo}{{16}{2023}{{Malladi et~al.}}{{Malladi, Gao, Nichani, Damian, Lee, Chen, and Arora}}}
+\bibcite{marasini2026weightbench}{{17}{2026}{{Marasini et~al.}}{{}}}
+\bibcite{meng2022rome}{{18}{2022}{{Meng et~al.}}{{Meng, Bau, Andonian, and Belinkov}}}
+\bibcite{meng2023memit}{{19}{2023}{{Meng et~al.}}{{Meng, Sharma, Andonian, Belinkov, and Bau}}}
+\bibcite{mitchell2022mend}{{20}{2022{}}{{Mitchell et~al.}}{{Mitchell, Lin, Bosselut, Finn, and Manning}}}
+\bibcite{mitchell2022serac}{{21}{2022{}}{{Mitchell et~al.}}{{Mitchell, Lin, Bosselut, Manning, and Finn}}}
+\bibcite{owen2007pigeonhole}{{22}{2007}{{Owen}}{{}}}
+\bibcite{skianis2026task}{{23}{2026}{{Skianis and Likas}}{{}}}
+\bibcite{socher2013sst}{{24}{2013}{{Socher et~al.}}{{Socher, Perelygin, Wu, Chuang, Manning, Ng, and Potts}}}
+\bibcite{takehi2026wsp}{{25}{2026}{{Takehi et~al.}}{{Takehi, Teoh, Zhang, and Khattab}}}
+\bibcite{wang2012baselines}{{26}{2012}{{Wang and Manning}}{{}}}
+\bibcite{yang2024opro}{{27}{2024}{{Yang et~al.}}{{Yang, Wang, Lu, Liu, Le, Zhou, and Chen}}}
+\bibcite{yao2026analytic}{{28}{2026}{{Yao}}{{}}}
+\bibcite{zhang2026paw}{{29}{2026}{{Zhang et~al.}}{{}}}
+\@writefile{toc}{\contentsline {section}{\numberline {A}Original Frozen Claude Experiment on R2}{11}{appendix.A}\protected@file@percent }
+\newlabel{app:claude}{{A}{11}{Original Frozen Claude Experiment on R2}{appendix.A}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces \textbf  {Frozen Claude main study on R2 (\texttt  {mlp}, seeds 0--4, $K=10$).} Mean $\pm $ SD on frozen \textit  {Test} ($n=1{,}821$). Lower CE is better.}}{11}{table.3}\protected@file@percent }
+\newlabel{tab:claude_r2}{{3}{11}{\textbf {Frozen Claude main study on R2 (\texttt {mlp}, seeds 0--4, $K=10$).} Mean $\pm $ SD on frozen \textit {Test} ($n=1{,}821$). Lower CE is better}{table.3}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {8}{\ignorespaces \textbf  {Claude R2 early-learning advantage on Dev ($n=872$).} Curve plots \textit  {Edit first} minus \textit  {Train only} across AdamW steps, and shading spans $\pm 1$ SD over five seeds.}}{11}{figure.8}\protected@file@percent }
+\newlabel{fig:frozen}{{8}{11}{\textbf {Claude R2 early-learning advantage on Dev ($n=872$).} Curve plots \textit {Edit first} minus \textit {Train only} across AdamW steps, and shading spans $\pm 1$ SD over five seeds}{figure.8}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {B}Additional Controls, Retention Breakdown, and Trajectory Survival}{12}{appendix.B}\protected@file@percent }
+\newlabel{app:extra}{{B}{12}{Additional Controls, Retention Breakdown, and Trajectory Survival}{appendix.B}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces \textbf  {Conditional retention and repair rates (\%) on R3 and R4 ($K=2$, seeds 0--7).} Cases count sentence-seed pairs where Gemini and Astra \textit  {Edit only} agreed with each other and disagreed with \textit  {Train only}. Gap is Gemini minus Astra in pp with 95\% crossed bootstrap CIs.}}{12}{table.4}\protected@file@percent }
+\newlabel{tab:retention}{{4}{12}{\textbf {Conditional retention and repair rates (\%) on R3 and R4 ($K=2$, seeds 0--7).} Cases count sentence-seed pairs where Gemini and Astra \textit {Edit only} agreed with each other and disagreed with \textit {Train only}. Gap is Gemini minus Astra in pp with 95\% crossed bootstrap CIs}{table.4}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {9}{\ignorespaces \textbf  {Full five-panel low-data sample efficiency curves across Rungs 1 to 4 (Dev, $n=872$).} Includes both Claude ($K=10$) and Gemini ($K=2$) on R2 alongside R1, R3, and R4.}}{12}{figure.9}\protected@file@percent }
+\newlabel{fig:lowdata_full}{{9}{12}{\textbf {Full five-panel low-data sample efficiency curves across Rungs 1 to 4 (Dev, $n=872$).} Includes both Claude ($K=10$) and Gemini ($K=2$) on R2 alongside R1, R3, and R4}{figure.9}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {10}{\ignorespaces \textbf  {Gradient alignment, optimizer survival, and H2 post-training repair.} (a) Accepted Claude patches ($K=10$) align weakly with $-\nabla L_{\mathrm  {fb}}$ and near zero or negative with $-\nabla L_{\mathrm  {pool}}$ and $-\nabla L_{\mathrm  {dev}}$. (b) AdamW preserves Top-2 lexicon units (0.996 cosine, 1.005$\times $ norm ratio) while SGD+Mom shrinks them (0.554 cosine, 0.210$\times $). (c) H2 repair holds on feedback ($n=128$) while churning out of sample.}}{13}{figure.10}\protected@file@percent }
+\newlabel{fig:traj}{{10}{13}{\textbf {Gradient alignment, optimizer survival, and H2 post-training repair.} (a) Accepted Claude patches ($K=10$) align weakly with $-\nabla L_{\mathrm {fb}}$ and near zero or negative with $-\nabla L_{\mathrm {pool}}$ and $-\nabla L_{\mathrm {dev}}$. (b) AdamW preserves Top-2 lexicon units (0.996 cosine, 1.005$\times $ norm ratio) while SGD+Mom shrinks them (0.554 cosine, 0.210$\times $). (c) H2 repair holds on feedback ($n=128$) while churning out of sample}{figure.10}{}}
+\gdef \@abspage@last{13}
