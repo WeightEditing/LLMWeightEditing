@@ -1,5 +1,19 @@
 \relax 
 \providecommand\hyper@newdestlabel[2]{}
+\providecommand\HyperFirstAtBeginDocument{\AtBeginDocument}
+\HyperFirstAtBeginDocument{\ifx\hyper@anchor\@undefined
+\global\let\oldcontentsline\contentsline
+\gdef\contentsline#1#2#3#4{\oldcontentsline{#1}{#2}{#3}}
+\global\let\oldnewlabel\newlabel
+\gdef\newlabel#1#2{\newlabelxx{#1}#2}
+\gdef\newlabelxx#1#2#3#4#5#6{\oldnewlabel{#1}{{#2}{#3}}}
+\AtEndDocument{\ifx\hyper@anchor\@undefined
+\let\contentsline\oldcontentsline
+\let\newlabel\oldnewlabel
+\fi}
+\fi}
+\global\let\hyper@last\relax 
+\gdef\HyperFirstAtBeginDocument#1{#1}
 \providecommand\HyField@AuxAddToFields[1]{}
 \providecommand\HyField@AuxAddToCoFields[2]{}
 \@writefile{toc}{\contentsline {section}{\numberline {1}Introduction}{1}{section.1}\protected@file@percent }
@@ -47,8 +61,8 @@
 \@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces \textbf  {Matched eight-seed R3 and R4 accuracy (\%) across Dev ($n=872$) and Test$^\dagger $ ($n=1{,}821$) at $K=2$.} Entries show mean $\pm $ SD across seeds 0--7. Brackets give 95\% paired crossed bootstrap CIs (method minus \textit  {Train only}, in pp) followed by per-seed win counts over \textit  {Train only}. Bold marks gains winning on 8/8 seeds.}}{4}{table.2}\protected@file@percent }
 \newlabel{tab:r3r4}{{2}{4}{\textbf {Matched eight-seed R3 and R4 accuracy (\%) across Dev ($n=872$) and Test$^\dagger $ ($n=1{,}821$) at $K=2$.} Entries show mean $\pm $ SD across seeds 0--7. Brackets give 95\% paired crossed bootstrap CIs (method minus \textit {Train only}, in pp) followed by per-seed win counts over \textit {Train only}. Bold marks gains winning on 8/8 seeds}{table.2}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {4.3}Decision Retention vs.\ Error Repair (R3) and Class-Recall Shift (R4)}{5}{subsection.4.3}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces \textbf  {Training after Astra R4 edits flips class recall in opposite directions.} Thin lines show paired seeds 0--7 on Test$^\dagger $ and thick lines show means. Positive recall rises by +12.86 pp (a), negative recall falls by -12.62 pp (b), and overall accuracy changes by +0.10 pp while ROC AUC rises on 8/8 seeds (c).}}{5}{figure.3}\protected@file@percent }
-\newlabel{fig:recall}{{3}{5}{\textbf {Training after Astra R4 edits flips class recall in opposite directions.} Thin lines show paired seeds 0--7 on Test$^\dagger $ and thick lines show means. Positive recall rises by +12.86 pp (a), negative recall falls by -12.62 pp (b), and overall accuracy changes by +0.10 pp while ROC AUC rises on 8/8 seeds (c)}{figure.3}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces \textbf  {Training after Astra R4 edits flips class recall in opposite directions.} Thin lines show paired seeds 0--7 on Test$^\dagger $ and thick lines show mean recall (accuracy in c); dashed lines show mean F1 for each class (macro-F1 in c). Positive recall rises by +12.86 pp and positive F1 by +4.34 pp (a), negative recall falls by -12.62 pp and negative F1 by -3.45 pp (b), and overall accuracy changes by +0.10 pp and macro-F1 by +0.45 pp while ROC AUC rises on 8/8 seeds (c).}}{5}{figure.3}\protected@file@percent }
+\newlabel{fig:recall}{{3}{5}{\textbf {Training after Astra R4 edits flips class recall in opposite directions.} Thin lines show paired seeds 0--7 on Test$^\dagger $ and thick lines show mean recall (accuracy in c); dashed lines show mean F1 for each class (macro-F1 in c). Positive recall rises by +12.86 pp and positive F1 by +4.34 pp (a), negative recall falls by -12.62 pp and negative F1 by -3.45 pp (b), and overall accuracy changes by +0.10 pp and macro-F1 by +0.45 pp while ROC AUC rises on 8/8 seeds (c)}{figure.3}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {5}Mechanisms: Tensor Asymmetry, Controls, Low Data, and Optimizers}{5}{section.5}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {5.1}R4 Per-Tensor Write-vs-Read Asymmetry}{5}{subsection.5.1}\protected@file@percent }
 \@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces \textbf  {Write-versus-read parameter modification asymmetry across all 8 tensors of R4 (\texttt  {attn640}, 5,538 parameters, seeds 0--7).} Both Gemini (a) and Astra (b) rewrite 100\% of $E$, \texttt  {pos\_emb}, $W_Q$, $W_K$, $W_V$, $W_2$, and $b_2$ from $\theta _0$, yet make strictly 0.0\% edits to $W_Q$, $W_K$, $W_V$, and $b_1$ across all 16 \textit  {Edit last} rounds.}}{6}{figure.4}\protected@file@percent }
@@ -104,7 +118,7 @@
 \newlabel{fig:frozen}{{8}{11}{\textbf {Claude R2 early-learning advantage on Dev ($n=872$).} Curve plots \textit {Edit first} minus \textit {Train only} across AdamW steps, and shading spans $\pm 1$ SD over five seeds}{figure.8}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {B}Additional Controls, Retention Breakdown, and Cross-Editor Optimizer Tables}{12}{appendix.B}\protected@file@percent }
 \newlabel{app:extra}{{B}{12}{Additional Controls, Retention Breakdown, and Cross-Editor Optimizer Tables}{appendix.B}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces \textbf  {Cross-editor R3 and R4 optimizer reactions ($K=2$, seeds 0--7).} Mean Dev and Test$^\dagger $ accuracy (\%), H3 Test$^\dagger $ retention, full-network cosine similarity $\cos (Opt(T_2), T_2)$, and L2 parameter shift $||Opt(T_2)-T_2||_2$.}}{12}{table.4}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces \textbf  {Cross-editor R3 and R4 optimizer reactions ($K=2$, seeds 0--7).} Mean Dev and Test$^\dagger $ accuracy (\%), H3 Test$^\dagger $ retention, full-network cosine similarity $\qopname  \relax o{cos}(Opt(T_2), T_2)$, and L2 parameter shift $||Opt(T_2)-T_2||_2$.}}{12}{table.4}\protected@file@percent }
 \newlabel{tab:opt34}{{4}{12}{\textbf {Cross-editor R3 and R4 optimizer reactions ($K=2$, seeds 0--7).} Mean Dev and Test$^\dagger $ accuracy (\%), H3 Test$^\dagger $ retention, full-network cosine similarity $\cos (Opt(T_2), T_2)$, and L2 parameter shift $||Opt(T_2)-T_2||_2$}{table.4}{}}
 \@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces \textbf  {Conditional retention and repair rates (\%) on R3 and R4 ($K=2$, seeds 0--7).} Cases count sentence-seed pairs where Gemini and Astra \textit  {Edit only} agreed with each other and disagreed with \textit  {Train only}. Gap is Gemini minus Astra in pp with 95\% crossed bootstrap CIs.}}{12}{table.5}\protected@file@percent }
 \newlabel{tab:retention}{{5}{12}{\textbf {Conditional retention and repair rates (\%) on R3 and R4 ($K=2$, seeds 0--7).} Cases count sentence-seed pairs where Gemini and Astra \textit {Edit only} agreed with each other and disagreed with \textit {Train only}. Gap is Gemini minus Astra in pp with 95\% crossed bootstrap CIs}{table.5}{}}

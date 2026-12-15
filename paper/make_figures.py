@@ -261,34 +261,62 @@ def make_astra_r4_recall() -> Path:
     auc = pd.read_csv(RESULTS / "report_decisions/threshold.csv").query("split=='test'")
     auc = auc.pivot(index="seed", columns="method", values="auc")
 
-    fig, axes = plt.subplots(1, 3, figsize=(9.6, 3.0), sharey=True)
+    # Per-class F1, rebuilt from the per-class recall counts (they fix TP, FN, TN and FP on each seed).
+    f1 = {"positive": [], "negative": [], "all": []}
+    for _, g in data.groupby("seed"):
+        g = g.set_index("subset")
+        n_pos, n_neg = int(g.loc["positive", "n"]), int(g.loc["negative", "n"])
+        per_stage = []
+        for col in ("before_pct", "after_pct"):
+            tp = round(g.loc["positive", col] * n_pos / 100)
+            tn = round(g.loc["negative", col] * n_neg / 100)
+            fn, fp = n_pos - tp, n_neg - tn
+            assert abs(100 * (tp + tn) / (n_pos + n_neg) - g.loc["all", col]) < 1e-6
+            per_stage.append((200 * tp / (2 * tp + fp + fn), 200 * tn / (2 * tn + fn + fp)))
+        f1["positive"].append([per_stage[0][0], per_stage[1][0]])
+        f1["negative"].append([per_stage[0][1], per_stage[1][1]])
+        f1["all"].append([sum(per_stage[0]) / 2, sum(per_stage[1]) / 2])
+    f1 = {k: np.array(v) for k, v in f1.items()}
+
+    fig, axes = plt.subplots(1, 3, figsize=(9.6, 3.2), sharey=True)
     fig.subplots_adjust(wspace=0.14)
     titles = [
-        ("positive", "(a) Positive recall"),
-        ("negative", "(b) Negative recall"),
-        ("all", "(c) Overall accuracy"),
+        ("positive", "(a) Positive class", "recall", "F1"),
+        ("negative", "(b) Negative class", "recall", "F1"),
+        ("all", "(c) Overall", "accuracy", "macro-F1"),
     ]
-    for i, (subset, title) in enumerate(titles):
+    for i, (subset, title, metric, f1_name) in enumerate(titles):
         ax = axes[i]
         vals = data[data.subset == subset][["before_pct", "after_pct"]].to_numpy()
         means = vals.mean(axis=0)
+        f1_means = f1[subset].mean(axis=0)
         ax.plot([0, 1], vals.T, color=RED_LIGHT, lw=0.9, marker="o", ms=3.0, mew=0, zorder=2)
         ax.plot([0, 1], means, color=RED, lw=2.2, marker="o", ms=6.2, mec="white", mew=0.8, zorder=4)
+        ax.plot([0, 1], f1_means, color=GRAY_DARK, lw=1.6, ls=(0, (4, 2.2)), marker="s", ms=4.6,
+                mec="white", mew=0.6, zorder=5)
         for j, val in enumerate(means):
             upper = val >= 69 or i == 2
             anchor = vals[:, j].max() if upper else vals[:, j].min()
             ax.annotate(f"{val:.1f}%", (j, anchor), xytext=(0, 5 if upper else -6),
                         textcoords="offset points", ha="center",
                         va="bottom" if upper else "top", fontsize=8.5, fontweight="bold", color=INK)
-        ax.set_xlim(-0.38, 1.38)
+        for j, val in enumerate(f1_means):
+            ax.annotate(f"{val:.1f}", (j, val), xytext=(-7 if j == 0 else 7, 0), textcoords="offset points",
+                        ha="right" if j == 0 else "left", va="center", fontsize=8.0, color=GRAY_DARK)
+        ax.set_xlim(-0.42, 1.42)
         ax.set_ylim(47, 89)
         ax.set_xticks([0, 1])
         ax.set_xticklabels(["Edit only", "Edit first"], fontsize=8.8)
         ax.set_yticks([50, 60, 70, 80])
-        delta_pp = means[1] - means[0]
-        ax.set_title(f"{title}\n($\\Delta = {delta_pp:+.2f}$ pp)", loc="left", fontsize=9.5)
+        ax.set_title(title, loc="left", fontsize=9.5, pad=17)
+        ax.text(0, 1.035, f"{metric} $\\Delta = {means[1] - means[0]:+.2f}$ pp,  {f1_name} $\\Delta = {f1_means[1] - f1_means[0]:+.2f}$ pp",
+                transform=ax.transAxes, ha="left", va="bottom", fontsize=8.1, color=INK2)
         if i == 0:
             ax.set_ylabel("Test* score (%)", fontsize=9.0)
+            ax.legend([Line2D([], [], color=RED, lw=2.2, marker="o", ms=5, mec="white"),
+                       Line2D([], [], color=GRAY_DARK, lw=1.6, ls=(0, (4, 2.2)), marker="s", ms=4.2, mec="white")],
+                      ["Recall (accuracy in c)", "F1 (macro-F1 in c)"], loc="upper left", fontsize=7.4,
+                      frameon=True, facecolor="white", edgecolor=GRID, handlelength=2.4, borderpad=0.4)
         if subset == "all":
             ups = int((auc.edit_first > auc.edit_only).sum())
             ax.text(0.5, 55.5,
@@ -634,21 +662,21 @@ def make_optimizers_figure() -> Path:
     fig.subplots_adjust(top=0.79)
 
     opt_specs = [
-        ("muon", "Muon", BLUE_DARK, "D", +0.21),
-        ("adamw", "AdamW", BLUE, "o", +0.07),
-        ("mezo_5k", "MeZO (5k, vs. ~50% random)", ORANGE, "^", -0.07),
-        ("sgd_mom", "SGD + Mom", RED, "s", -0.21),
+        ("muon", "Muon", BLUE_DARK, "D", +0.33),
+        ("adamw", "AdamW", BLUE, "o", +0.11),
+        ("mezo_5k", "MeZO (5k, vs. ~50% random)", ORANGE, "^", -0.11),
+        ("sgd_mom", "SGD + Mom", RED, "s", -0.33),
     ]
 
     yc = np.arange(len(cohorts))[::-1]
     for idx, (lbl, ed, nm, od) in enumerate(cohorts):
         yi = yc[idx]
         if idx % 2 == 1:
-            ax_a.axhspan(yi - 0.44, yi + 0.44, color="#f5f6f8", zorder=0)
+            ax_a.axhspan(yi - 0.46, yi + 0.46, color="#f5f6f8", zorder=0)
         # Reference verticals inside cohort band
-        ax_a.plot([nm, nm], [yi - 0.34, yi + 0.34], color=GRAY, ls=":", lw=1.7, zorder=2,
+        ax_a.plot([nm, nm], [yi - 0.40, yi + 0.40], color=GRAY, ls=":", lw=1.7, zorder=2,
                   label="Train only (AdamW)" if idx == 0 else None)
-        ax_a.plot([ed, ed], [yi - 0.34, yi + 0.34], color=GRAY_DARK, ls="--", lw=1.9, zorder=2,
+        ax_a.plot([ed, ed], [yi - 0.40, yi + 0.40], color=GRAY_DARK, ls="--", lw=1.9, zorder=2,
                   label="Edit only" if idx == 0 else None)
 
         for ok, oname, col, mk, dy in opt_specs:
@@ -659,27 +687,22 @@ def make_optimizers_figure() -> Path:
                 elinewidth=1.1, capsize=2.0, ecolor=col, alpha=0.95, zorder=4,
                 label=oname if idx == 0 else None,
             )
-            # Place direct value labels away from vertical dashed/dotted baselines and giant whiskers
-            if idx == 3 and ok == "mezo_5k":  # R4 Gemini MeZO has +-5.5% SD (Seed 3)
-                x_txt, y_txt, ha = m + 0.25, yp + 0.045, "left"
-            elif m < min(ed, nm) and not (idx == 0 and ok == "mezo_5k"):
-                x_txt, y_txt, ha = m - sd - 0.16, yp, "right"
-            elif idx == 2 and ok == "adamw":  # R3 Astra AdamW sits right between 65.0 and 66.7 lines
-                x_txt, y_txt, ha = 66.84, yp, "left"
-            elif idx == 0 and ok == "mezo_5k":
-                x_txt, y_txt, ha = m - sd - 0.16, yp, "right"
-            else:
-                x_txt = max(m + sd + 0.16, (ed + 0.16 if abs((m + sd + 0.16) - ed) < 0.7 else 0.0))
-                y_txt, ha = yp, "left"
-            ax_a.text(x_txt, y_txt, f"{m:.1f}%", va="center", ha=ha, fontsize=6.7, fontweight="bold",
-                      color=ORANGE_DARK if ok == "mezo_5k" else col,
-                      bbox=dict(boxstyle="square,pad=0.04", fc="white" if idx % 2 == 0 else "#f5f6f8", ec="none", alpha=0.82),
-                      zorder=5)
+            # Place percentages beyond both the error bars and the baselines.
+            left_edge = min(m - sd, ed, nm)
+            right_edge = max(m + sd, ed, nm)
+            # Switch sides if a left label would clip or sit over 1 pp from its bar.
+            right = ok in {"muon", "adamw"} or left_edge < 60 or m - sd - left_edge > 1
+            ax_a.annotate(
+                f"{m:.1f}%", (right_edge if right else left_edge, yp),
+                xytext=(3.5 if right else -3.5, 0), textcoords="offset points",
+                ha="left" if right else "right", va="center", fontsize=8.1, fontweight="bold",
+                color=ORANGE_DARK if ok == "mezo_5k" else col, zorder=5,
+            )
 
     ax_a.set_yticks(yc)
     ax_a.set_yticklabels([c[0] for c in cohorts], fontsize=8.3, fontweight="bold")
     ax_a.set_xlim(57.8, 74.2)
-    ax_a.set_ylim(-0.55, len(cohorts) - 0.45)
+    ax_a.set_ylim(-0.50, len(cohorts) - 0.50)
     ax_a.set_xlabel("Test / Test* Accuracy (%)")
     ax_a.set_title("(a) Edit First Accuracy Across Optimizers & Cohorts (±1 SD)", loc="left", fontsize=9.8)
     ax_a.grid(axis="y", visible=False)
