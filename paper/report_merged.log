@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.12.14)  14 DEC 2026 21:36
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.12.14)  14 DEC 2026 21:57
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -495,11 +495,11 @@ File: figures/ext_low_data_strip.png Graphic file (type png)
 <use figures/ext_low_data_strip.png>
 Package pdftex.def Info: figures/ext_low_data_strip.png  used on input line 181.
 (pdftex.def)             Requested size: 337.86465pt x 106.01782pt.
-<figures/ext_optimizers.png, id=239, 773.0481pt x 304.2567pt>
+<figures/ext_optimizers.png, id=239, 798.3426pt x 305.943pt>
 File: figures/ext_optimizers.png Graphic file (type png)
 <use figures/ext_optimizers.png>
 Package pdftex.def Info: figures/ext_optimizers.png  used on input line 194.
-(pdftex.def)             Requested size: 302.0864pt x 118.8964pt.
+(pdftex.def)             Requested size: 325.9406pt x 124.90991pt.
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
@@ -511,7 +511,7 @@ Underfull \hbox (badness 1571) in paragraph at lines 146--150
  []
 
 ) [10]
-<figures/paper_frozen.png, id=300, 408.3255pt x 160.4394pt>
+<figures/paper_frozen.png, id=301, 408.3255pt x 160.4394pt>
 File: figures/paper_frozen.png Graphic file (type png)
 <use figures/paper_frozen.png>
 Package pdftex.def Info: figures/paper_frozen.png  used on input line 243.
@@ -519,12 +519,12 @@ Package pdftex.def Info: figures/paper_frozen.png  used on input line 243.
  [11
 
  <./figures/paper_frozen.png>]
-<figures/ext_low_data_curve.png, id=317, 827.9733pt x 533.1117pt>
+<figures/ext_low_data_curve.png, id=318, 827.9733pt x 533.1117pt>
 File: figures/ext_low_data_curve.png Graphic file (type png)
 <use figures/ext_low_data_curve.png>
 Package pdftex.def Info: figures/ext_low_data_curve.png  used on input line 315.
 (pdftex.def)             Requested size: 381.58824pt x 245.68988pt.
-<figures/ext_trajectory_and_survival.png, id=318, 910.3611pt x 392.1852pt>
+<figures/ext_trajectory_and_survival.png, id=319, 910.3611pt x 392.1852pt>
 File: figures/ext_trajectory_and_survival.png Graphic file (type png)
 <use figures/ext_trajectory_and_survival.png>
 Package pdftex.def Info: figures/ext_trajectory_and_survival.png  used on input line 322.
@@ -540,18 +540,18 @@ Package rerunfilecheck Info: File `report_merged.out' has not changed.
 (rerunfilecheck)             Checksum: B7D8770C8C22D3BBDB238910BDAE19BF;4711.
  ) 
 Here is how much of TeX's memory you used:
- 13459 strings out of 468869
- 211899 string characters out of 5451323
- 683526 words of memory out of 5000000
+ 13456 strings out of 468869
+ 211875 string characters out of 5451323
+ 683529 words of memory out of 5000000
  42158 multiletter control sequences out of 15000+600000
- 685729 words of font info for 303 fonts, out of 8000000 for 9000
+ 685700 words of font info for 301 fonts, out of 8000000 for 9000
  14 hyphenation exceptions out of 8191
  74i,10n,79p,2233b,604s stack positions out of 10000i,1000n,20000p,200000b,200000s
-</Users/mishazher/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb></Users/mishazher/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi6.pfb></Users/mishazher/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi7.pfb></Users/mishazher/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi9.pfb></Users/mishazher/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb></Users/mishazher/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmr5.pfb></Users/mishazher/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmr6.pfb></Users/mishazher/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmr7.pfb></Users/mishazher/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmr9.pfb></Users/mishazher/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></Users/mishazher/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy5.pfb></Users/mishazher/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy6.pfb></Users/mishazher/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy7.pfb></Users/mishazher/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy9.pfb></Users/mishazher/Library/TinyTeX/texmf-dist/fonts/type1/public/cm-super/sftt0800.pfb></Users/mishazher/Library/TinyTeX/texmf-dist/fonts/type1/public/cm-super/sftt0900.pfb></Users/mishazher/Library/TinyTeX/texmf-dist/fonts/type1/public/cm-super/sftt1000.pfb></Users/mishazher/Library/TinyTeX/texmf-dist/fonts/type1/urw/helvetic/uhvb8a.pfb></Users/mishazher/Library/TinyTeX/texmf-dist/fonts/type1/urw/helvetic/uhvr8a.pfb></Users/mishazher/Library/TinyTeX/texmf-dist/fonts/type1/urw/times/utmb8a.pfb></Users/mishazher/Library/TinyTeX/texmf-dist/fonts/type1/urw/times/utmr8a.pfb></Users/mishazher/Library/TinyTeX/texmf-dist/fonts/type1/urw/times/utmri8a.pfb>
-Output written on report_merged.pdf (13 pages, 2845215 bytes).
+</Users/mishazher/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb></Users/mishazher/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi6.pfb></Users/mishazher/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi7.pfb></Users/mishazher/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi9.pfb></Users/mishazher/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb></Users/mishazher/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmr5.pfb></Users/mishazher/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmr6.pfb></Users/mishazher/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmr7.pfb></Users/mishazher/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmr9.pfb></Users/mishazher/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></Users/mishazher/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy5.pfb></Users/mishazher/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy6.pfb></Users/mishazher/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy7.pfb></Users/mishazher/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy9.pfb></Users/mishazher/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/symbols/msam10.pfb></Users/mishazher/Library/TinyTeX/texmf-dist/fonts/type1/public/cm-super/sftt0800.pfb></Users/mishazher/Library/TinyTeX/texmf-dist/fonts/type1/public/cm-super/sftt0900.pfb></Users/mishazher/Library/TinyTeX/texmf-dist/fonts/type1/public/cm-super/sftt1000.pfb></Users/mishazher/Library/TinyTeX/texmf-dist/fonts/type1/urw/helvetic/uhvb8a.pfb></Users/mishazher/Library/TinyTeX/texmf-dist/fonts/type1/urw/helvetic/uhvr8a.pfb></Users/mishazher/Library/TinyTeX/texmf-dist/fonts/type1/urw/times/utmb8a.pfb></Users/mishazher/Library/TinyTeX/texmf-dist/fonts/type1/urw/times/utmr8a.pfb></Users/mishazher/Library/TinyTeX/texmf-dist/fonts/type1/urw/times/utmri8a.pfb>
+Output written on report_merged.pdf (13 pages, 2900449 bytes).
 PDF statistics:
- 437 PDF objects out of 1000 (max. 8388607)
- 349 compressed objects within 4 object streams
+ 442 PDF objects out of 1000 (max. 8388607)
+ 352 compressed objects within 4 object streams
  74 named destinations out of 1000 (max. 500000)
  53419 words of extra memory for PDF output out of 61914 (max. 10000000)
 

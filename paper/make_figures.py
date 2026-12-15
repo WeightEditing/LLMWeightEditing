@@ -589,7 +589,7 @@ def make_low_data_figures() -> list[Path]:
     return outs
 
 
-# 7. Optimizer Geometry (2 clean panels: Cross-Editor Accuracy + Weight-Reaction Cosine/Norm)
+# 7. Optimizer Geometry (2 clean, scannable panels: Horizontal Dot Plot + Retention Paths)
 def make_optimizers_figure() -> Path:
     opt2 = load_json("ext_optimizers/summary.json")
     opt34 = load_json("ext_optimizers_r3_r4/summary.json")
@@ -598,16 +598,15 @@ def make_optimizers_figure() -> Path:
     r2_edit_test = next(r for r in traj["runs"] if r["name"] == "main")["aggregate"]["iso_rounds"]["10"]["llm_only"]["test_acc"]["mean"] * 100.0
     r2_num_test = mlp_k10["adamw"]["aggregate"]["test"]["num_only_acc"]["mean"] * 100.0
 
-    # Collect (cohort_label, edit_only, train_only, {opt: (mean, sd)})
+    # Collect (cohort_label, edit_only, train_only, {opt: (mean, sd)}) top-to-bottom
     cohorts = []
     cohorts.append((
         "R2 mlp\nClaude (K=10)", r2_edit_test, r2_num_test,
         {
-            "sgd_mom": (mlp_k10["sgd_mom"]["aggregate"]["test"]["llm_then_num_acc"]["mean"] * 100, mlp_k10["sgd_mom"]["aggregate"]["test"]["llm_then_num_acc"]["sd"] * 100),
-            "adamw": (mlp_k10["adamw"]["aggregate"]["test"]["llm_then_num_acc"]["mean"] * 100, mlp_k10["adamw"]["aggregate"]["test"]["llm_then_num_acc"]["sd"] * 100),
-            "l2sp": (mlp_k10["l2sp_plain"]["aggregate"]["test"]["llm_then_num_acc"]["mean"] * 100, mlp_k10["l2sp_plain"]["aggregate"]["test"]["llm_then_num_acc"]["sd"] * 100),
             "muon": (mlp_k10["muon_w1"]["aggregate"]["test"]["llm_then_num_acc"]["mean"] * 100, mlp_k10["muon_w1"]["aggregate"]["test"]["llm_then_num_acc"]["sd"] * 100),
+            "adamw": (mlp_k10["adamw"]["aggregate"]["test"]["llm_then_num_acc"]["mean"] * 100, mlp_k10["adamw"]["aggregate"]["test"]["llm_then_num_acc"]["sd"] * 100),
             "mezo_5k": (mlp_k10["mezo_G5000_tklr"]["aggregate"]["test"]["llm_then_num_acc"]["mean"] * 100, mlp_k10["mezo_G5000_tklr"]["aggregate"]["test"]["llm_then_num_acc"]["sd"] * 100),
+            "sgd_mom": (mlp_k10["sgd_mom"]["aggregate"]["test"]["llm_then_num_acc"]["mean"] * 100, mlp_k10["sgd_mom"]["aggregate"]["test"]["llm_then_num_acc"]["sd"] * 100),
         },
     ))
     for key, lbl in [
@@ -622,96 +621,127 @@ def make_optimizers_figure() -> Path:
         cohorts.append((
             lbl, ed, nm,
             {
-                "sgd_mom": (c["sgd_mom"]["l2n_test"]["mean"] * 100, c["sgd_mom"]["l2n_test"]["sd"] * 100),
-                "adamw": (c["adamw"]["l2n_test"]["mean"] * 100, c["adamw"]["l2n_test"]["sd"] * 100),
-                "l2sp": (c["l2sp"]["l2n_test"]["mean"] * 100, c["l2sp"]["l2n_test"]["sd"] * 100),
                 "muon": (c["muon_all2d"]["l2n_test"]["mean"] * 100, c["muon_all2d"]["l2n_test"]["sd"] * 100),
+                "adamw": (c["adamw"]["l2n_test"]["mean"] * 100, c["adamw"]["l2n_test"]["sd"] * 100),
                 "mezo_5k": (c["mezo_5k"]["l2n_test"]["mean"] * 100, c["mezo_5k"]["l2n_test"]["sd"] * 100),
+                "sgd_mom": (c["sgd_mom"]["l2n_test"]["mean"] * 100, c["sgd_mom"]["l2n_test"]["sd"] * 100),
             },
         ))
 
-    fig, (ax_a, ax_b) = plt.subplots(1, 2, figsize=(12.2, 4.1), gridspec_kw={"width_ratios": [1.35, 1.0], "wspace": 0.24})
-    fig.subplots_adjust(top=0.78)
+    fig, (ax_a, ax_b) = plt.subplots(
+        1, 2, figsize=(12.6, 4.10),
+        gridspec_kw={"width_ratios": [1.30, 1.0], "wspace": 0.22},
+    )
+    fig.subplots_adjust(top=0.79)
 
-    opt_order = [
-        ("sgd_mom", "SGD+Mom", RED),
-        ("adamw", "AdamW", BLUE),
-        ("l2sp", "L2-SP", BLUE_LIGHT),
-        ("muon", "Muon", BLUE_DARK),
-        ("mezo_5k", "MeZO (5k)", ORANGE),
+    opt_specs = [
+        ("muon", "Muon", BLUE_DARK, "D", +0.21),
+        ("adamw", "AdamW", BLUE, "o", +0.07),
+        ("mezo_5k", "MeZO (5k, vs. ~50% random)", ORANGE, "^", -0.07),
+        ("sgd_mom", "SGD + Mom", RED, "s", -0.21),
     ]
-    x = np.arange(len(cohorts))
-    w = 0.155
-    offsets = np.array([-2, -1, 0, 1, 2]) * w
 
-    for i, (ok, oname, col) in enumerate(opt_order):
-        ms = [c[3][ok][0] for c in cohorts]
-        sds = [c[3][ok][1] for c in cohorts]
-        edge = BLUE if ok == "l2sp" else "none"
-        ax_a.bar(x + offsets[i], ms, width=w, yerr=sds, color=col, edgecolor=edge, linewidth=0.6, alpha=0.92,
-                 capsize=1.8, error_kw={"lw": 0.8, "ecolor": INK2}, label=oname, zorder=3)
+    yc = np.arange(len(cohorts))[::-1]
+    for idx, (lbl, ed, nm, od) in enumerate(cohorts):
+        yi = yc[idx]
+        if idx % 2 == 1:
+            ax_a.axhspan(yi - 0.44, yi + 0.44, color="#f5f6f8", zorder=0)
+        # Reference verticals inside cohort band
+        ax_a.plot([nm, nm], [yi - 0.34, yi + 0.34], color=GRAY, ls=":", lw=1.7, zorder=2,
+                  label="Train only (AdamW)" if idx == 0 else None)
+        ax_a.plot([ed, ed], [yi - 0.34, yi + 0.34], color=GRAY_DARK, ls="--", lw=1.9, zorder=2,
+                  label="Edit only" if idx == 0 else None)
 
-    # Reference ticks for Edit only and Train only (AdamW) per cohort
-    for xi, (_, ed, nm, _) in enumerate(cohorts):
-        ax_a.plot([xi - 0.41, xi + 0.41], [ed, ed], color=GRAY_DARK, ls="--", lw=1.7, zorder=4,
-                  label="Edit only" if xi == 0 else None)
-        ax_a.plot([xi - 0.41, xi + 0.41], [nm, nm], color=GRAY, ls=":", lw=1.5, zorder=4,
-                  label="Train only (AdamW)" if xi == 0 else None)
+        for ok, oname, col, mk, dy in opt_specs:
+            m, sd = od[ok]
+            yp = yi + dy
+            ax_a.errorbar(
+                m, yp, xerr=sd, fmt=mk, color=col, ms=6.0, mec="white", mew=0.6,
+                elinewidth=1.1, capsize=2.0, ecolor=col, alpha=0.95, zorder=4,
+                label=oname if idx == 0 else None,
+            )
+            # Place direct value labels away from vertical dashed/dotted baselines and giant whiskers
+            if idx == 3 and ok == "mezo_5k":  # R4 Gemini MeZO has +-5.5% SD (Seed 3)
+                x_txt, y_txt, ha = m + 0.25, yp + 0.045, "left"
+            elif m < min(ed, nm) and not (idx == 0 and ok == "mezo_5k"):
+                x_txt, y_txt, ha = m - sd - 0.16, yp, "right"
+            elif idx == 2 and ok == "adamw":  # R3 Astra AdamW sits right between 65.0 and 66.7 lines
+                x_txt, y_txt, ha = 66.84, yp, "left"
+            elif idx == 0 and ok == "mezo_5k":
+                x_txt, y_txt, ha = m - sd - 0.16, yp, "right"
+            else:
+                x_txt = max(m + sd + 0.16, (ed + 0.16 if abs((m + sd + 0.16) - ed) < 0.7 else 0.0))
+                y_txt, ha = yp, "left"
+            ax_a.text(x_txt, y_txt, f"{m:.1f}%", va="center", ha=ha, fontsize=6.7, fontweight="bold",
+                      color=ORANGE_DARK if ok == "mezo_5k" else col,
+                      bbox=dict(boxstyle="square,pad=0.04", fc="white" if idx % 2 == 0 else "#f5f6f8", ec="none", alpha=0.82),
+                      zorder=5)
 
-    ax_a.set_xticks(x)
-    ax_a.set_xticklabels([c[0] for c in cohorts], fontsize=7.8)
-    ax_a.set_ylim(58.0, 73.5)
-    ax_a.set_ylabel("Test / Test* Accuracy (%)")
-    ax_a.set_title("(a) Edit First Across Optimizers, Editors & Rungs", loc="left", fontsize=9.8)
+    ax_a.set_yticks(yc)
+    ax_a.set_yticklabels([c[0] for c in cohorts], fontsize=8.3, fontweight="bold")
+    ax_a.set_xlim(57.8, 74.2)
+    ax_a.set_ylim(-0.55, len(cohorts) - 0.45)
+    ax_a.set_xlabel("Test / Test* Accuracy (%)")
+    ax_a.set_title("(a) Edit First Accuracy Across Optimizers & Cohorts (±1 SD)", loc="left", fontsize=9.8)
+    ax_a.grid(axis="y", visible=False)
 
-    # Panel (b): H3 Test* Retention vs. Gain over Edit only across R3 & R4 (Gemini & Astra)
-    cohort_markers = [
-        ("r3_gemini", "o", "R3 Gemini", BLUE),
-        ("r3_astra", "s", "R3 Astra", RED),
-        ("r4_gemini", "^", "R4 Gemini", BLUE),
-        ("r4_astra", "D", "R4 Astra", RED),
+    # Panel (b): Retention -> Gain Trajectories (SGD+Mom -> AdamW -> Muon) for Gemini vs Astra
+    ax_b.axhspan(0.0, 3.1, color="#f4f8fd", alpha=0.55, zorder=0)
+    ax_b.axhline(0.0, color=GRAY_DARK, ls="--", lw=1.4, zorder=2)
+    ax_b.text(73.85, 0.15, "↑ Beats Edit only", fontsize=7.2, color=GRAY_DARK, fontweight="bold", va="bottom")
+    ax_b.text(73.85, -0.17, "↓ Hurts Edit only", fontsize=7.2, color=GRAY, va="top")
+
+    path_specs = [
+        ("r3_gemini", BLUE, "--", 1.8, "R3 Gemini", (82.9, 1.15), "right"),
+        ("r4_gemini", BLUE, "-", 2.3, "R4 Gemini", (85.7, 2.42), "right"),
+        ("r3_astra", RED, "--", 1.8, "R3 Astra", (87.2, 0.56), "left"),
+        ("r4_astra", RED, "-", 2.3, "R4 Astra", (92.7, 1.38), "left"),
     ]
-    for ckey, mk, clbl, _ in cohort_markers:
+    node_opts = [
+        ("sgd_mom", RED, "s", 6.5),
+        ("adamw", BLUE, "o", 6.8),
+        ("muon_all2d", BLUE_DARK, "D", 6.8),
+    ]
+
+    for ckey, line_col, ls, lw, clbl, lbl_xy, lbl_ha in path_specs:
         c = opt34["cohorts"][ckey]["opts"]
-        for ok, _, col in opt_order:
-            omap = "muon_all2d" if ok == "muon" else ok
-            ret_v = c[omap]["h3_ret_test"]["mean"] * 100.0
-            gain_v = c[omap]["gap_l2n_edit_test"]["mean"] * 100.0
-            ec = BLUE if ok == "l2sp" else "white"
-            ax_b.scatter(ret_v, gain_v, marker=mk, s=56, color=col, edgecolors=ec, linewidths=0.8, zorder=4)
+        xs = [c[ok]["h3_ret_test"]["mean"] * 100.0 for ok, _, _, _ in node_opts]
+        ys = [c[ok]["gap_l2n_edit_test"]["mean"] * 100.0 for ok, _, _, _ in node_opts]
+        ax_b.plot(xs, ys, color=line_col, ls=ls, lw=lw, alpha=0.85, zorder=3, label=clbl)
+        # Subtle directional arrow on each leg
+        for i in range(2):
+            ax_b.annotate(
+                "", xy=(xs[i + 1], ys[i + 1]), xytext=(xs[i], ys[i]),
+                arrowprops=dict(arrowstyle="-|>,head_width=0.22,head_length=0.35",
+                                color=line_col, lw=0.0, shrinkA=6, shrinkB=6, alpha=0.85),
+                zorder=3,
+            )
+        for (ok, ncol, mk, ms), xv, yv in zip(node_opts, xs, ys):
+            ax_b.plot(xv, yv, marker=mk, ms=ms, ls="None", color=ncol, mec="white", mew=0.9, zorder=5)
+        ax_b.text(lbl_xy[0], lbl_xy[1], clbl, fontsize=7.6, fontweight="bold",
+                  color=line_col, ha=lbl_ha, va="center", zorder=6)
 
-    ax_b.axhline(0.0, color=GRAY_DARK, ls="--", lw=1.3, zorder=2)
-    ax_b.annotate("R3 SGD+Mom\n(0.13–0.19x W1)", xy=(75.2, -1.90), xytext=(77.5, -2.95),
-                  fontsize=7.2, fontweight="bold", color=RED,
-                  arrowprops=dict(arrowstyle="->", color=RED, lw=0.8))
-    ax_b.annotate("R3 Astra AdamW\n(W2 cos=0.684)", xy=(81.6, -1.04), xytext=(74.2, -0.78),
-                  fontsize=7.1, fontweight="bold", color=BLUE,
-                  arrowprops=dict(arrowstyle="->", color=BLUE, lw=0.8))
-    ax_b.annotate("R3 Astra Muon\n(+0.75 pp)", xy=(86.4, 0.75), xytext=(77.2, 1.40),
-                  fontsize=7.1, fontweight="bold", color=BLUE_DARK,
-                  arrowprops=dict(arrowstyle="->", color=BLUE_DARK, lw=0.8))
-    ax_b.annotate("R4 Astra Muon\n(92.4% ret, +1.19 pp)", xy=(92.4, 1.19), xytext=(89.0, 2.55),
-                  fontsize=7.2, fontweight="bold", color=BLUE_DARK,
-                  arrowprops=dict(arrowstyle="->", color=BLUE_DARK, lw=0.8))
-    ax_b.annotate("R4 Gemini MeZO", xy=(84.1, -3.33), xytext=(77.2, -3.55),
-                  fontsize=7.0, fontweight="bold", color=ORANGE_DARK,
-                  arrowprops=dict(arrowstyle="->", color=ORANGE_DARK, lw=0.8))
-
-    m_handles = [Line2D([0], [0], marker=mk, color="none", markerfacecolor=GRAY_DARK, markeredgecolor="white",
-                        ms=7.0, label=clbl) for _, mk, clbl, _ in cohort_markers]
-    ax_b.legend(handles=m_handles, frameon=True, facecolor="white", edgecolor=GRID, fontsize=7.5, loc="lower right")
-    ax_b.set_xlim(73.5, 96.8)
-    ax_b.set_ylim(-3.95, 3.25)
+    c_handles = [
+        Line2D([0], [0], color=BLUE, ls="--", lw=1.8, label="R3 Gemini"),
+        Line2D([0], [0], color=BLUE, ls="-", lw=2.3, label="R4 Gemini"),
+        Line2D([0], [0], color=RED, ls="--", lw=1.8, label="R3 Astra"),
+        Line2D([0], [0], color=RED, ls="-", lw=2.3, label="R4 Astra"),
+    ]
+    ax_b.legend(handles=c_handles, frameon=True, facecolor="white", edgecolor=GRID, fontsize=7.4,
+                loc="lower right", title="■ SGD → ● AdamW → ◆ Muon", title_fontsize=7.3)
+    ax_b.set_xlim(73.4, 96.5)
+    ax_b.set_ylim(-2.9, 3.0)
     ax_b.set_xlabel("H3 Test* Retention (%)")
     ax_b.set_ylabel("Training Gain Over Edit Only (pp)")
-    ax_b.set_title("(b) Retention vs. Training Gain Over Edit Only (R3/R4)", loc="left", fontsize=9.8)
+    ax_b.set_title("(b) Gradient Optimizer Paths on R3 & R4", loc="left", fontsize=9.8)
 
     h, l = ax_a.get_legend_handles_labels()
-    fig.legend(h, l, loc="upper center", bbox_to_anchor=(0.5, 0.92), ncol=7,
+    # Clean order: Edit only, Train only, Muon, AdamW, MeZO, SGD+Mom
+    fig.legend(h, l, loc="upper center", bbox_to_anchor=(0.5, 0.92), ncol=6,
                frameon=True, facecolor="white", edgecolor=GRID, fontsize=7.6)
     fig.suptitle(
-        "Cross-Editor Optimizer Reactions Across R2 (Claude), R3 (Gemini & Astra), and R4 (Gemini & Astra)",
-        fontsize=11.0, fontweight="bold", y=0.98, color=INK,
+        "How Optimizers Preserve or Overwrite Edited Priors (R2 Claude, R3 & R4 Gemini vs. Astra)",
+        fontsize=11.0, fontweight="bold", y=0.985, color=INK,
     )
     out = OUT / "ext_optimizers.png"
     fig.savefig(out, pad_inches=0.12)
