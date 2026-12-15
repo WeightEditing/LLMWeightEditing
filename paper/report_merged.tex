@@ -22,10 +22,10 @@
 \title{Custom project: When Should a Language Model Edit a Sentiment Classifier's Weights?}
 
 \author{
-  Angelina Li \\
+  Angelina Li\thanks{Equal contribution. Authors are listed alphabetically.} \\
   Johns Hopkins University
   \And
-  Misha Zhernevskii \\
+  Misha Zhernevskii\footnotemark[1] \\
   Johns Hopkins University
 }
 
@@ -42,9 +42,9 @@ The word \textit{compelling} never appears in our 128 feedback sentences. Yet in
 
 What should happen next? Gradient training might extend that lexical prior to examples the editor mishandles, or it might overwrite correct decisions. Reversing the order gives the editor a trained network to repair, yet accepting a patch from a small feedback set risks harming predictions on unseen data.
 
-\textbf{Research questions and upfront notation.} We compare every LLM-assisted procedure against conventional training from identical random initial weights $\theta_0$ per seed. Let $T_K$ denote $K$ stateless LLM editing rounds gated by strict decrease in feedback cross-entropy (CE), and let $N_G$ denote $G=1{,}000$ steps of deterministic AdamW. Four paired conditions follow: \textit{Train only} ($N_G(\theta_0)$), \textit{Edit only} ($T_K(\theta_0)$), \textit{Edit first} (\textit{LLM $\rightarrow$ Num}, $N_G(T_K(\theta_0))$), and \textit{Edit last} (\textit{Num $\rightarrow$ LLM}, $T_K(N_G(\theta_0))$). We denote the paired ordering difference by $\Delta_s = A(T_K(N_G(\theta_0))) - A(N_G(T_K(\theta_0)))$, where negative values favor \textit{Edit first}. We reserve \textit{Test} for the single pre-registered five-seed Claude evaluation on R2, and mark all post-freeze exploratory evaluations on the 1,821-sentence test split as \textit{Test$^\dagger$}.
+\textbf{Research questions and upfront notation.} We compare every LLM-assisted procedure against conventional training from identical random initial weights $\theta_0$ per seed. Let $T_K$ denote $K$ stateless LLM editing rounds gated by strict decrease in feedback cross-entropy (CE), and let $N_G$ denote $G=1{,}000$ steps of deterministic AdamW. Four paired conditions follow: \textit{Train only} ($N_G(\theta_0)$), \textit{Edit only} ($T_K(\theta_0)$), \textit{Edit first} (\textit{LLM $\rightarrow$ Num}, $N_G(T_K(\theta_0))$), and \textit{Edit last} (\textit{Num $\rightarrow$ LLM}, $T_K(N_G(\theta_0))$). We denote the paired ordering difference by $\Delta_s = A(T_K(N_G(\theta_0))) - A(N_G(T_K(\theta_0)))$, where negative values favor \textit{Edit first}. We reserve \textit{Test} for the single pre-registered five-seed Claude evaluation on R2, and mark all post-freeze exploratory evaluations on the 1,821-sentence test split as \textit{Test$^\dagger$} (shown as \textit{Test*} in figures). We test three pre-registered hypotheses (Appendix~A): whether \textit{Edit first} improves early and final accuracy over \textit{Train only} (H1), whether \textit{Edit last} performs targeted post-training repair (H2), and whether training retains edited decisions (H3).
 
-Our study integrates a frozen five-seed Claude study on a shallow multilayer perceptron (R2, Appendix A) with a four-rung architectural scaling ladder edited by Gemini 4 Neon (R1 through R4), a matched eight-seed GPT-6.2 Astra replication on R3 and R4, and four zero-dollar CPU control suites. Our main findings center on four results: (1) on R3 and R4, Gemini needs \textit{Edit first} while Astra achieves strong \textit{Edit only} accuracy via distinct retention-repair and recall-shift dynamics, (2) a universal write-versus-read interpretability asymmetry explains why \textit{Edit last} leaves internal attention routing weights untouched, (3) \textit{Edit first} surpasses 50 random starts, collapses under feature permutation, and gains +3.0 to +8.7 pp in low-data regimes ($N=128$--$256$), and (4) optimizer geometry determines whether written priors survive subsequent training.
+We integrate a frozen five-seed Claude study on a shallow MLP (R2, Appendix~A) with a four-rung Gemini 4 Neon scaling ladder (R1--R4), a matched eight-seed GPT-6.2 Astra replication on R3--R4, and four zero-dollar CPU control suites. Four findings emerge: (1) on R3--R4, Gemini requires \textit{Edit first} while Astra excels at \textit{Edit only} via distinct retention-repair and recall-shift dynamics, (2) a write-versus-read asymmetry leaves attention routing weights untouched in \textit{Edit last}, (3) \textit{Edit first} beats 50 random starts, collapses under permutation, and gains +3.0 to +8.7 pp at low $N$ ($128$--$256$), and (4) optimizer geometry governs prior survival.
 
 \section{Related Work}
 
@@ -137,8 +137,8 @@ Why did AdamW help Gemini on R3 (+1.48 pp over \textit{Edit only}) while hurting
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.76\linewidth]{figures/astra_r4_recall.png}
-\caption{\textbf{Training after Astra R4 edits flips class recall in opposite directions.} Thin lines show paired seeds 0--7 on Test$^\dagger$ and thick lines show mean recall (accuracy in c); dashed lines show mean F1 for each class (macro-F1 in c). Positive recall rises by +12.86 pp and positive F1 by +4.34 pp (a), negative recall falls by -12.62 pp and negative F1 by -3.45 pp (b), and overall accuracy changes by +0.10 pp and macro-F1 by +0.45 pp while ROC AUC rises on 8/8 seeds (c).}
+\includegraphics[width=0.76\linewidth]{figures/paper_recall.pdf}
+\caption{\textbf{Training after Astra R4 edits flips class recall in opposite directions.} Thin lines show paired seeds 0--7 on Test$^\dagger$ and thick lines show means. Positive recall rises by +12.86 pp (a), negative recall falls by -12.62 pp (b), and overall accuracy changes by +0.10 pp while ROC AUC rises on 8/8 seeds (c).}
 \label{fig:recall}
 \end{figure}
 
@@ -148,11 +148,11 @@ On R4, the +0.10 pp net change after Astra edits hides large prediction turnover
 
 \subsection{R4 Per-Tensor Write-vs-Read Asymmetry}
 
-Per-tensor measurements on R4 (\texttt{attn640}) across all 8 seeds for both Gemini and Astra reveal why editing before training outperforms editing after training as architectures gain internal routing layers (Figure~\ref{fig:asymmetry}). During \textit{Edit first} initialization ($T_3 - \theta_0$), both Gemini and Astra rewrite 100.0\% of embedding matrix $E$, positional embeddings \texttt{pos\_emb}, attention projections $W_Q, W_K, W_V$, and readout $W_2, b_2$, placing sparse thresholds in $b_1$ (7.8\% Gemini, 3.1\% Astra). Subsequent AdamW ($N_G(T_2) - T_2$) leaves Gemini's query and key projections largely intact (only 18.4\% of $W_Q$ and $W_K$ modified, L2 shift 0.23 and 0.36), while adapting 84.4\% of $E$ and 75.8\% of $W_V$. In Astra, unused embedding dimensions leave $W_Q$ and $W_K$ at just 4.9\% modified during AdamW.
+Per-tensor measurements on R4 (\texttt{attn640}) across all 8 seeds for both Gemini and Astra reveal why editing before training outperforms editing after training as architectures gain internal routing layers (Figure~\ref{fig:asymmetry}). During \textit{Edit first} initialization ($T_3 - \theta_0$), both Gemini and Astra rewrite 100.0\% of embedding matrix $E$, positional embeddings \texttt{pos\_emb}, attention projections $W_Q, W_K, W_V$, and readout $W_2, b_2$, placing sparse thresholds in $b_1$ (7.8\% Gemini, 3.1\% Astra). Subsequent AdamW ($N_G(T_2) - T_2$) leaves Gemini's query and key projections largely intact (only 18.4\% of $W_Q$ and $W_K$ modified, L2 shift 0.23 and 0.36), while adapting 84.4\% of $E$ and 75.8\% of $W_V$. In Astra, unused embedding dimensions leave $W_Q$ and $W_K$ at just 4.9\% modified during AdamW. In a 4,000-step training-only pilot, 1-head attention matched a no-attention residual baseline (69.4\% vs.\ 69.5\% Dev), whereas eight-seed Gemini \textit{Edit first} retains 0.359 to 0.379 negation-to-sentiment attention mass after AdamW (vs.\ 0.124 for \textit{Train only}) and loses 3.06 to 3.81 pp on negation Dev sentences under confound-free uniform $1/L$ attention replacement (vs.\ 0.56 pp for \textit{Train only}).
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.82\linewidth]{figures/ext_attn_tensor_asymmetry.png}
+\includegraphics[width=0.74\linewidth]{figures/ext_attn_tensor_asymmetry.png}
 \caption{\textbf{Write-versus-read parameter modification asymmetry across all 8 tensors of R4 (\texttt{attn640}, 5,538 parameters, seeds 0--7).} Both Gemini (a) and Astra (b) rewrite 100\% of $E$, \texttt{pos\_emb}, $W_Q$, $W_K$, $W_V$, $W_2$, and $b_2$ from $\theta_0$, yet make strictly 0.0\% edits to $W_Q$, $W_K$, $W_V$, and $b_1$ across all 16 \textit{Edit last} rounds.}
 \label{fig:asymmetry}
 \end{figure}
@@ -165,7 +165,7 @@ Fifty-seed random baselines and feature-permutation controls rule out lucky init
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.86\linewidth]{figures/ext_random_baselines.png}
+\includegraphics[width=0.76\linewidth]{figures/ext_random_baselines.png}
 \caption{\textbf{Comparison against 50 random starts, Best-of-50 restarts, and feature-permuted controls on Dev ($n=872$).} (a) \textit{Edit first} sits at the 100th Dev percentile across Gemini, Claude, and Astra R4 (+1.24 to +3.76 pp over the 50-seed mean) and 88th on Astra R3, beating Best-of-50 on all cohorts. (b) Permuting feature columns (\textit{Perm $\rightarrow$ Num}, 5 permutations per seed) drops Dev accuracy by 0.9 to 17.3 pp.}
 \label{fig:random}
 \end{figure}
@@ -187,11 +187,11 @@ At $N=128$ (1,000 steps equal 500 epochs on 128 sentences), fixed $G=1{,}000$ \t
 
 \subsection{Optimizer Geometry and Prior Survival}
 
-LLM-edited weights react differently to each optimizer because they combine extreme scale heterogeneity with directions nearly orthogonal to gradient descent (cosine similarity $0.080 \pm 0.079$ between the edit step $T_K(\theta_0) - \theta_0$ and the gradient step $N_G(\theta_0) - \theta_0$ on R2 Claude \texttt{mlp} after $K = 10$ editing rounds from random initialization $\theta_0$, Figure~\ref{fig:optimizers}). Claude writes two high-norm lexicon rows in the first-layer weight matrix $W_1$ (Euclidean norm $9.97 \pm 2.04$) while leaving the other 14 rows small ($0.58$). AdamW preserves this split because it divides each coordinate's update by $\sqrt{v_t}$, where $v_t$ is the running exponential moving average of squared gradients at step $t$. Over $G = 1{,}000$ gradient steps at learning rate $\eta = 3 \times 10^{-4}$, this per-coordinate normalization caps total drift near $G\eta = 0.300$ with only $0.30\%$ decoupled weight decay, leaving the norm-$10$ edited rows intact ($0.996$ cosine similarity, $1.005\times$ norm) while letting the small $0.58$ random rows grow ($0.449$ cosine, $2.201\times$ norm) to fit remaining errors. Unpreconditioned SGD with momentum $0.9$ (learning rate $\eta = 0.03$, coupled weight-decay coefficient $\lambda_{\mathrm{wd}} = 0.01$) lacks per-coordinate scaling, so its larger isotropic steps and coupled decay shrink the top-2 rows to $0.210\times$ norm ($0.554$ cosine) and erase the \textit{Edit first} gain (-0.23 pp Dev, 64.33\% vs.\ 64.27\% Test), though learning rates and decay rules also differed.
+LLM-edited weights react differently to each optimizer because they combine extreme scale heterogeneity with directions nearly orthogonal to gradient descent (cosine similarity $0.080 \pm 0.079$ between the edit step $T_K(\theta_0) - \theta_0$ and the gradient step $N_G(\theta_0) - \theta_0$ on R2 Claude \texttt{mlp} after $K = 10$ editing rounds from random initialization $\theta_0$, Figure~\ref{fig:optimizers}). Claude writes two high-norm lexicon rows in the first-layer weight matrix $W_1$ (Euclidean norm $9.97 \pm 2.04$) while leaving the other 14 rows small ($0.58$). AdamW preserves this split because it divides each coordinate's update by $\sqrt{v_t}$, where $v_t$ is the running exponential moving average of squared gradients at step $t$. Over $G = 1{,}000$ gradient steps at learning rate $\eta = 3 \times 10^{-4}$, this per-coordinate normalization caps total drift near $G\eta = 0.300$ with only $0.30\%$ decoupled weight decay, leaving the norm-$10$ edited rows intact ($0.996$ cosine similarity, $1.005\times$ norm) while letting the small $0.58$ random rows grow ($0.449$ cosine, $2.201\times$ norm) to fit remaining errors and preserve post-training retention of initially correct decisions (H3). Unpreconditioned SGD with momentum $0.9$ (learning rate $\eta = 0.03$, coupled weight-decay coefficient $\lambda_{\mathrm{wd}} = 0.01$) lacks per-coordinate scaling, so its larger isotropic steps and coupled decay shrink the top-2 rows to $0.210\times$ norm ($0.554$ cosine) and erase the \textit{Edit first} gain (-0.23 pp Dev, 64.33\% vs.\ 64.27\% Test), though learning rates and decay rules also differed.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.72\linewidth]{figures/ext_optimizers.png}
+\includegraphics[width=0.69\linewidth]{figures/ext_optimizers.png}
 \caption{\textbf{Cross-editor optimizer reactions across R2--R4.} (a) Test/Test$^\dagger$ vs.\ \textit{Edit only} and AdamW \textit{Train only}. (b) R3/R4 paths ($\blacksquare$ SGD $\rightarrow \bullet$ AdamW $\rightarrow \blacklozenge$ Muon) showing H3 retention vs.\ gain.}
 \label{fig:optimizers}
 \end{figure}
@@ -206,13 +206,13 @@ Extending to all 8 matched seeds of R3 and R4 (Appendix~B) confirms how optimize
 \vspace{-5pt}
 
 {\linespread{0.96}\selectfont\setlength{\parskip}{3.2pt}
-\textbf{Cross-editor synthesis and when weight editing pays off.} Across 514 to 5,538 parameters, LLM editing and gradient training act as complementary priors when ordered properly and paired with scale-preserving optimizers. Gemini acts as a coarse structural initializer calibrated by AdamW (winning on R3 and R4 \textit{Edit first}), whereas Astra writes stronger standalone classifiers (\textit{Edit only} 66.69\% R3, 69.96\% R4 Test$^\dagger$) whose sparse R3 edits drift under AdamW and whose R4 predictions shift toward positive recall. On $N=2{,}048$ tabular data, CPU AdamW takes 0.073\,s at \$0. Direct editing earns its \$0.37--\$0.83 cost at low label counts ($N=128$--$256$), backprop-free MeZO (+14.1 to +19.0 pp), and sequence models where AdamW misses routing.
+\textbf{Cross-editor synthesis.} Across 514 to 5,538 parameters, editing and training act as complementary priors under scale-preserving optimizers. Gemini initializes structure for AdamW (R3--R4 \textit{Edit first}), whereas Astra writes stronger standalone models (\textit{Edit only} 66.69\% R3, 69.96\% R4 Test$^\dagger$) whose sparse R3 edits drift and whose R4 recall shifts positive. Against 0.073\,s (\$0) CPU AdamW at $N=2{,}048$, editing pays off at low $N$ ($128$--$256$, \$0.37--\$0.83), under MeZO (+14.1 to +19.0 pp), and where AdamW misses routing.
 
 \textbf{Limitations.} Six boundaries apply. First, R1, R3, and R4 comparisons are exploratory and unadjusted for multiple testing. Second, each condition ran one trajectory per seed on one SST pool and 128-example feedback set, confounding editor variance \cite{hu2026variance} with initialization and batch order. Third, R4 changes both architecture and vocabulary (640 words vs.\ 256 TF-IDF), so cross-rung totals reflect both. Fourth, three-decimal tensor prompts top out at 5,000--10,000 weights (40,950 input tokens per round on R4). Fifth, Astra lost one proposal on 7 of 8 R4 seeds to out-of-vocabulary names, and our SGD check varied learning rate and decay alongside preconditioning. Sixth, we did not test an iso-dollar (\$0.37--\$0.83) pseudo-labeling control \cite{ding2023annotator,hsieh2023distilling}.
 
-{\looseness=-1\tolerance=800 \textbf{Conclusion.} Language models edit sentiment classifiers best before training (\textit{Edit first}) or standalone (\textit{Edit only}) rather than after training (\textit{Edit last}). Editors build interpretable embeddings and attention projections from $\theta_0$, yet leave trained routing weights untouched during post-training repair and overfit the 128 feedback sentences. Paired with scale-preserving AdamW or Muon updates, edited priors speed early learning by up to 20.2 pp, gain +3.0 to +8.7 pp at low $N$, and reach 71.16\% Test$^\dagger$ on R4 Astra.\par}
+{\looseness=-1\tolerance=800 \textbf{Conclusion and future work.} Across four architectures and two editors, our results confirm H1 (\textit{Edit first} beats \textit{Train only} by +6.0 to +20.2 pp early and up to +3.27 pp Dev / +2.29 pp Test$^\dagger$) and H3 (81.8\%--92.4\% retention under AdamW and Muon), showing that editing helps before training (\textit{Edit first}) or standalone (\textit{Edit only}) rather than after training (\textit{Edit last}). Post-training edits leave internal attention routing unchanged (0.0\% across both editors), echoing Takehi et al.'s \cite{takehi2026wsp} difficulty reading raw trained weights, while prior survival under AdamW and Muon explains why unpreconditioned updates erase LLM-written policies \cite{lehmann2026compiling}. Future work should compare direct weight editing against iso-dollar pseudo-labeling and distillation \cite{ding2023annotator,hsieh2023distilling} and replace raw float serialization with structured patch interfaces.\par}
 
-\textbf{Contributions.} \textbf{Angelina Li} directed the eight-seed GPT-6.2 Astra replication, cross-editor retention and recall-shift analyses, crossed bootstrap inference, and conference manuscript framing. \textbf{Misha Zhernevskii} contributed the codebase, frozen Claude R2 study, Gemini scaling ladder (R1--R4), tool benchmarks, 50-seed/permutation controls, low-data sweeps, cross-editor optimizer suite, and joint synthesis.\par}
+\textbf{Contributions.} Both authors contributed equally to this work and are listed alphabetically. \textbf{Angelina Li} directed the eight-seed GPT-6.2 Astra replication, cross-editor retention and recall-shift analyses, crossed bootstrap inference, and conference manuscript framing. \textbf{Misha Zhernevskii} contributed the experiment design, codebase, frozen Claude R2 study, Gemini scaling ladder (R1--R4), tool benchmarks, 50-seed/permutation controls, low-data sweeps, cross-editor optimizer suite, and joint synthesis.\par}
 
 \clearpage
 \bibliographystyle{plainnat}
@@ -223,7 +223,7 @@ Extending to all 8 matched seeds of R3 and R4 (Appendix~B) confirms how optimize
 \section{Original Frozen Claude Experiment on R2}
 \label{app:claude}
 
-Prior to all scaling extensions, we pre-registered the R2 architecture (\texttt{mlp}, 4,146 parameters), $K=10$ editing rounds, five seeds (0--4), and frozen \textit{Test} accuracy ($n=1{,}821$) as the primary endpoint in \texttt{protocol.json}. Claude Opus 5.5 ran at \texttt{high} effort with all tools disabled. We tested three pre-registered hypotheses: early-learning acceleration at step 100 (H1), targeted post-training repair (H2), and preservation of edited decisions at reduced learning rates (H3).
+Prior to all scaling extensions, we pre-registered the R2 architecture (\texttt{mlp}, 4,146 parameters), $K=10$ editing rounds, five seeds (0--4), and frozen \textit{Test} accuracy ($n=1{,}821$) as the primary endpoint in \texttt{protocol.json}. Claude Opus 5.5 ran at \texttt{high} effort with all tools disabled. We tested three pre-registered hypotheses: \textit{Edit first} (\textit{LLM $\rightarrow$ Num}) beating \textit{Train only} in early learning and final accuracy (H1), targeted post-training repair under \textit{Edit last} (H2), and preservation of edited decisions at reduced learning rates (H3).
 
 \begin{table}[ht]
 \centering
@@ -255,7 +255,7 @@ Procedure & Test Accuracy (\%) & Macro-F1 (\%) & Test CE (nats) \\
 \section{Additional Controls, Retention Breakdown, and Cross-Editor Optimizer Tables}
 \label{app:extra}
 
-Table~\ref{tab:retention} reports the full shared-decision conditional breakdown on R3 and R4 across both Dev and Test$^\dagger$, complementing Section~4.3. Table~\ref{tab:opt34} compiles the complete eight-seed cross-editor optimizer and weight-reaction metrics on R3 and R4, complementing Section~5.4. Figure~\ref{fig:lowdata_full} provides the full five-panel low-data curves across all R1--R4 configurations ($N \in \{128, 256, 512, 1{,}024, 2{,}048\}$). Figure~\ref{fig:traj} shows per-round gradient alignment of accepted Claude R2 patches (mean +0.08 against $-\nabla L_{\mathrm{fb}}$ and near zero or negative against $-\nabla L_{\mathrm{pool}}$ and $-\nabla L_{\mathrm{dev}}$), post-training $W_1$ cosine and norm survival under AdamW versus SGD with momentum, and $H_2$ post-training feedback repair versus held-out churn across R1--R4.
+Table~\ref{tab:opt34} compiles the complete eight-seed cross-editor optimizer and weight-reaction metrics on R3 and R4, complementing Section~5.4. Table~\ref{tab:retention} reports the full shared-decision conditional breakdown on R3 and R4 across both Dev and Test$^\dagger$, complementing Section~4.3. Figure~\ref{fig:lowdata_full} provides the full five-panel low-data curves across all R1--R4 configurations ($N \in \{128, 256, 512, 1{,}024, 2{,}048\}$). Figure~\ref{fig:traj} shows per-round gradient alignment of accepted Claude R2 patches (mean +0.08 against $-\nabla L_{\mathrm{fb}}$ and near zero or negative against $-\nabla L_{\mathrm{pool}}$ and $-\nabla L_{\mathrm{dev}}$), post-training $W_1$ cosine and norm survival under AdamW versus SGD with momentum, and $H_2$ post-training feedback repair versus held-out churn across R1--R4.
 
 \begin{table}[ht]
 \centering
