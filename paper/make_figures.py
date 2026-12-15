@@ -21,14 +21,18 @@ ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "results"
 OUT = ROOT / "paper" / "figures"
 
+# Unified 4-family palette: Gray, Blue (usually Gemini), Red (usually Astra), Orange
 BLUE = "#257de0"
+BLUE_DARK = "#12427a"
+BLUE_LIGHT = "#89bff7"
 ORANGE = "#f47230"
-AQUA = "#00b894"
-YELLOW = "#f2a600"
-PURPLE = "#7c5cbf"
+ORANGE_LIGHT = "#f7a859"
+ORANGE_DARK = "#c44d12"
 RED = "#d63031"
-ROSE = "#b55270"
-SLATE = "#636e72"
+RED_LIGHT = "#eab5b5"
+GRAY = "#636e72"
+GRAY_LIGHT = "#c9cdd4"
+GRAY_DARK = "#2d3436"
 INK = "#191919"
 INK2 = "#555555"
 GRID = "#e7e7e7"
@@ -70,7 +74,7 @@ def mean_sd(vals) -> tuple[float, float]:
 
 # 1. Render the same LaTeX artwork for the paper and the PNG preview.
 def make_protocol_diagram() -> Path:
-    """Rebuild Figure 1 using pdfLaTeX (TikZ, standalone) and Ghostscript."""
+    """Rebuild Figure 1 using pdfLaTeX (TikZ, standalone) and macOS PDFKit at 300 DPI."""
     tex = OUT / "protocol_design.tex"
     pdf, png = tex.with_suffix(".pdf"), tex.with_suffix(".png")
     with tempfile.TemporaryDirectory() as work:
@@ -78,10 +82,29 @@ def make_protocol_diagram() -> Path:
                         "-interaction=nonstopmode", "-output-directory", work, tex.name],
                        cwd=OUT, check=True, stdout=subprocess.DEVNULL)
         rendered = Path(work) / pdf.name
-        subprocess.run(["gs", "-q", "-dSAFER", "-dBATCH", "-dNOPAUSE",
-                        "-sDEVICE=png16m", "-dTextAlphaBits=4", "-dGraphicsAlphaBits=4",
-                        "-r300", f"-sOutputFile={png}", str(rendered)], check=True)
         pdf.write_bytes(rendered.read_bytes())
+        swift_code = f'''
+import Foundation
+import PDFKit
+import AppKit
+let doc = PDFDocument(url: URL(fileURLWithPath: "{pdf}"))!
+let page = doc.page(at: 0)!
+let rect = page.bounds(for: .mediaBox)
+let scale: CGFloat = 300.0 / 72.0
+let size = NSSize(width: rect.width * scale, height: rect.height * scale)
+let img = NSImage(size: size)
+img.lockFocus()
+NSColor.white.set()
+NSRect(origin: .zero, size: size).fill()
+let ctx = NSGraphicsContext.current!.cgContext
+ctx.scaleBy(x: scale, y: scale)
+page.draw(with: .mediaBox, to: ctx)
+img.unlockFocus()
+let rep = NSBitmapImageRep(data: img.tiffRepresentation!)!
+let pngData = rep.representation(using: .png, properties: [:])!
+try! pngData.write(to: URL(fileURLWithPath: "{png}"))
+'''
+        subprocess.run(["swift", "-"], input=swift_code, text=True, check=True)
     return png
 
 
@@ -110,10 +133,10 @@ def make_scaling_ladder() -> Path:
         "num_then_llm": "Edit last $T_2(N_G(\\theta_0))$",
     }
     cond_colors = {
-        "num_only": SLATE,
-        "llm_only": YELLOW,
+        "num_only": GRAY,
+        "llm_only": ORANGE_LIGHT,
         "llm_then_num": BLUE,
-        "num_then_llm": ORANGE,
+        "num_then_llm": ORANGE_DARK,
     }
 
     dev_m, dev_s = {c: [] for c in conds}, {c: [] for c in conds}
@@ -171,7 +194,7 @@ def make_scaling_ladder() -> Path:
                 bump = 0.011 if idx_b == 4 else 0.005
                 ax.text(b.get_x() + b.get_width() / 2, m + sd + bump, f"{m:.3f}",
                         ha="center", va="bottom", fontsize=7.0, fontweight="bold", color=BLUE)
-    ax.axvspan(0.5, 1.5, color="#f4f8fd", zorder=0)
+    ax.axvspan(0.5, 1.5, color="#f4f5f7", zorder=0)
     ax.text(1.0, 0.768, "frozen", ha="center", va="top", fontsize=7.3, color=INK2, style="italic")
     ax.set_xticks(x)
     ax.set_xticklabels(labels_test, fontsize=7.3)
@@ -182,14 +205,14 @@ def make_scaling_ladder() -> Path:
     # (c) Step-100 acceleration
     ax = axes[1, 0]
     w2 = 0.34
-    ax.bar(x - w2 / 2, s100_num_m, width=w2, yerr=s100_num_s, color=SLATE, alpha=0.88,
+    ax.bar(x - w2 / 2, s100_num_m, width=w2, yerr=s100_num_s, color=GRAY, alpha=0.88,
            capsize=2.5, error_kw={"lw": 0.9, "ecolor": INK2}, label="Train only @ step 100", zorder=3)
-    bars_l2n = ax.bar(x + w2 / 2, s100_l2n_m, width=w2, yerr=s100_l2n_s, color=AQUA, alpha=0.90,
+    bars_l2n = ax.bar(x + w2 / 2, s100_l2n_m, width=w2, yerr=s100_l2n_s, color=BLUE, alpha=0.90,
                       capsize=2.5, error_kw={"lw": 0.9, "ecolor": INK2}, label="Edit first @ step 100 (K=2)", zorder=3)
     for b, mn, ml, sl in zip(bars_l2n, s100_num_m, s100_l2n_m, s100_l2n_s):
         gp = (ml - mn) * 100
         ax.text(b.get_x() + b.get_width() / 2, ml + sl + 0.005, f"{ml:.3f}\n(+{gp:.1f} pp)",
-                ha="center", va="bottom", fontsize=6.9, fontweight="bold", color="#007f66")
+                ha="center", va="bottom", fontsize=6.9, fontweight="bold", color=BLUE_DARK)
     ax.axhline(0.50, color=AXIS, ls=":", lw=1.0, zorder=1)
     ax.set_xticks(x)
     ax.set_xticklabels(labels_dev, fontsize=7.6)
@@ -201,7 +224,7 @@ def make_scaling_ladder() -> Path:
     # (d) K=2 Init USD cost
     ax = axes[1, 1]
     c_cols = [
-        BLUE if "Neon" in lbl else (PURPLE if "Claude" in lbl else ROSE)
+        BLUE if "Neon" in lbl else (ORANGE if "Claude" in lbl else RED)
         for lbl in labels_dev
     ]
     bars_c = ax.bar(x, cost_tot_m, width=0.52, yerr=cost_tot_s, color=c_cols, alpha=0.88,
@@ -216,8 +239,8 @@ def make_scaling_ladder() -> Path:
     ax.set_title("(d) Editor Initialization Spend (K = 2 Rounds, Mean $\\pm$ SD)", loc="left")
     handles_d = [
         Patch(facecolor=BLUE, alpha=0.88, label="Gemini 4 Neon"),
-        Patch(facecolor=PURPLE, alpha=0.88, label="Claude Opus 5.5"),
-        Patch(facecolor=ROSE, alpha=0.88, label="GPT-6.2 Astra"),
+        Patch(facecolor=ORANGE, alpha=0.88, label="Claude Opus 5.5"),
+        Patch(facecolor=RED, alpha=0.88, label="GPT-6.2 Astra"),
     ]
     ax.legend(handles=handles_d, frameon=True, facecolor="white", edgecolor=GRID, fontsize=7.6, loc="upper left")
 
@@ -249,8 +272,8 @@ def make_astra_r4_recall() -> Path:
         ax = axes[i]
         vals = data[data.subset == subset][["before_pct", "after_pct"]].to_numpy()
         means = vals.mean(axis=0)
-        ax.plot([0, 1], vals.T, color="#dfb8c3", lw=0.9, marker="o", ms=3.0, mew=0, zorder=2)
-        ax.plot([0, 1], means, color=ROSE, lw=2.2, marker="o", ms=6.2, mec="white", mew=0.8, zorder=4)
+        ax.plot([0, 1], vals.T, color=RED_LIGHT, lw=0.9, marker="o", ms=3.0, mew=0, zorder=2)
+        ax.plot([0, 1], means, color=RED, lw=2.2, marker="o", ms=6.2, mec="white", mew=0.8, zorder=4)
         for j, val in enumerate(means):
             upper = val >= 69 or i == 2
             anchor = vals[:, j].max() if upper else vals[:, j].min()
@@ -321,7 +344,7 @@ def make_r4_tensor_asymmetry() -> Path:
     offsets = np.array([-1.10, 0.0, 1.10]) * w
     transitions = [
         ("init_k3", "Edit init ($T_3(\\theta_0) - \\theta_0$)", BLUE),
-        ("l2n_k2", "AdamW after Edit ($N_G(T_2) - T_2$)", SLATE),
+        ("l2n_k2", "AdamW after Edit ($N_G(T_2) - T_2$)", GRAY),
         ("post_k2", "Edit last ($T_2(N_G) - N_G$)", ORANGE),
     ]
 
@@ -345,11 +368,11 @@ def make_r4_tensor_asymmetry() -> Path:
                 lbl = "100%" if m >= 99.95 else f"{m:.0f}%" if m >= 10 else f"{m:.1f}%"
                 ax.text(b.get_x() + b.get_width() / 2, y_txt, lbl,
                         ha="center", va="bottom", fontsize=6.4, fontweight="bold",
-                        color=color if color != SLATE else INK2)
+                        color=color if color != GRAY else INK2)
         ax.axvspan(1.55, 5.45, color="#fff5ee", alpha=0.65, zorder=0)
         ax.text(3.5, 134.0,
                 f"0.0% edited in Edit last across all 16 rounds (8/8 seeds)\non $W_Q, W_K, W_V, b_1$ ({pos_note})",
-                ha="center", va="top", fontsize=7.6, fontweight="bold", color="#b84a10",
+                ha="center", va="top", fontsize=7.6, fontweight="bold", color=ORANGE_DARK,
                 bbox=dict(boxstyle="round,pad=0.25", fc="white", ec=ORANGE, lw=0.85, alpha=0.95), zorder=5)
         ax.set_xticks(x)
         ax.set_xticklabels([f"{t}\n({sizes[t]:,})" for t in tensors], fontsize=8.0)
@@ -407,25 +430,29 @@ def make_random_baselines() -> Path:
         perm_sd = r["aggregate"]["gap_llm_minus_perm"]["dev_acc"]["sd"] * 100.0
 
         is_astra = "Astra" in label
-        dot_col = ROSE if is_astra else BLUE
+        is_claude = "Claude" in label
+        dot_col = RED if is_astra else (ORANGE if is_claude else BLUE)
+        ed_lbl = "Edit first (Astra)" if is_astra else ("Edit first (Claude)" if is_claude else "Edit first (Gemini)")
 
         vmin, vmax = vals.min() - d_mean, vals.max() - d_mean
-        ax_a.plot([vmin, vmax], [yi, yi], color="#c9cdd4", lw=2.2, solid_capstyle="round", zorder=2,
+        ax_a.plot([vmin, vmax], [yi, yi], color=GRAY_LIGHT, lw=2.2, solid_capstyle="round", zorder=2,
                   label="50-seed Train only [min, max]" if idx == 0 else None)
-        ax_a.plot([-d_sd, d_sd], [yi, yi], color=SLATE, lw=5.2, solid_capstyle="butt", zorder=3,
+        ax_a.plot([-d_sd, d_sd], [yi, yi], color=GRAY, lw=5.2, solid_capstyle="butt", zorder=3,
                   label="50-seed mean $\\pm$ 1 SD" if idx == 0 else None)
-        ax_a.plot(b50 - d_mean, yi, marker="s", ms=5.2, ls="None", color=YELLOW, mec=INK, mew=0.5, zorder=4,
+        ax_a.plot(b50 - d_mean, yi, marker="s", ms=5.3, ls="None", color="white", mec=GRAY_DARK, mew=1.4, zorder=4,
                   label="Best-of-50 (fb CE)" if idx == 0 else None)
         ax_a.plot(l2n - d_mean, yi, marker="D", ms=6.2, ls="None", color=dot_col, mec="white", mew=0.7, zorder=5,
-                  label="Edit first (Claude/Neon)" if idx == 0 else ("Edit first (Astra)" if idx == 4 else None))
+                  label=ed_lbl if idx in (0, 1, 4) else None)
         txt_x = max(l2n - d_mean, vmax) + 0.26 if idx == 4 else l2n - d_mean + 0.28
         ax_a.text(txt_x, yi, f"{l2n - d_mean:+.2f} pp ({pct:.0f}th, {z:+.1f} SD)",
-                  va="center", ha="left", fontsize=7.2, fontweight="bold", color=dot_col)
+                  va="center", ha="left", fontsize=7.2, fontweight="bold",
+                  color=ORANGE_DARK if is_claude else dot_col)
 
-        ax_b.barh(yi, perm_drop, height=0.52, xerr=perm_sd, color=dot_col, alpha=0.82,
+        ax_b.barh(yi, perm_drop, height=0.52, xerr=perm_sd, color=dot_col, alpha=0.84,
                   capsize=2.3, error_kw={"lw": 0.85, "ecolor": INK2}, zorder=3)
         ax_b.text(perm_drop - perm_sd - 0.35, yi, f"{perm_drop:.1f} pp",
-                  va="center", ha="right", fontsize=7.4, fontweight="bold", color=dot_col)
+                  va="center", ha="right", fontsize=7.4, fontweight="bold",
+                  color=ORANGE_DARK if is_claude else dot_col)
 
     ax_a.axvline(0.0, color=INK2, ls=":", lw=1.1, zorder=1)
     ax_a.set_xlim(-4.0, 8.6)
@@ -441,8 +468,8 @@ def make_random_baselines() -> Path:
     ax_b.tick_params(axis="y", length=0)
 
     h, l = ax_a.get_legend_handles_labels()
-    fig.legend(h, l, loc="upper center", bbox_to_anchor=(0.5, 0.92), ncol=5,
-               frameon=True, facecolor="white", edgecolor=GRID, fontsize=7.5)
+    fig.legend(h, l, loc="upper center", bbox_to_anchor=(0.5, 0.92), ncol=6,
+               frameon=True, facecolor="white", edgecolor=GRID, fontsize=7.2)
     fig.suptitle(
         "Edit First vs. 50 Random Starts, Best-of-50, and Feature-Permutation Controls (Dev, n = 872)",
         fontsize=10.8, fontweight="bold", y=0.99, color=INK,
@@ -483,13 +510,13 @@ def make_low_data_figures() -> list[Path]:
         l2n_bce_s = [per_n[str(n)]["aggregate"]["best_dev_ce"]["dev"]["llm_then_num_acc"]["sd"] for n in ns]
 
         ref = num_fix_m[-1]
-        ax.axhline(ref, color=SLATE, ls="--", lw=1.3, alpha=0.85, zorder=1)
+        ax.axhline(ref, color=GRAY, ls="--", lw=1.3, alpha=0.85, zorder=1)
         ax.text(0.97, 0.05, f"N=2,048 Train: {ref:.3f}", transform=ax.transAxes,
-                fontsize=7.2, color=SLATE, fontweight="bold", va="bottom", ha="right",
+                fontsize=7.2, color=GRAY, fontweight="bold", va="bottom", ha="right",
                 bbox=dict(boxstyle="round,pad=0.18", fc="#f7f7f7", ec=GRID, lw=0.7, alpha=0.95))
-        ax.errorbar(xpos, num_fix_m, yerr=num_fix_s, color=SLATE, marker="o", ms=4.5, lw=1.7,
+        ax.errorbar(xpos, num_fix_m, yerr=num_fix_s, color=GRAY, marker="o", ms=4.5, lw=1.7,
                     capsize=2.2, label="Train only (G=1,000)", zorder=3)
-        ax.plot(xpos, num_bce_m, color=SLATE, marker="^", ms=4.0, lw=1.2, ls=":",
+        ax.plot(xpos, num_bce_m, color=GRAY, marker="^", ms=4.0, lw=1.2, ls=":",
                 label="Train only (best dev CE)", zorder=3)
         ax.errorbar(xpos, l2n_fix_m, yerr=l2n_fix_s, color=ORANGE, marker="s", ms=4.5, lw=1.8,
                     capsize=2.2, label="Edit first (G=1,000)", zorder=4)
@@ -511,7 +538,7 @@ def make_low_data_figures() -> list[Path]:
     for idx, (cfg_key, title) in enumerate(configs_4):
         draw_panel(axes[idx], cfg_key, title, show_y=(idx == 0), show_x=True)
     h, l = axes[0].get_legend_handles_labels()
-    h.append(Line2D([0], [0], color=SLATE, ls="--", lw=1.3))
+    h.append(Line2D([0], [0], color=GRAY, ls="--", lw=1.3))
     l.append("N=2,048 Train only (G=1,000)")
     fig.legend(h, l, loc="upper center", bbox_to_anchor=(0.5, 0.93), ncol=5,
                frameon=True, facecolor="white", edgecolor=GRID, fontsize=8.0)
@@ -533,7 +560,7 @@ def make_low_data_figures() -> list[Path]:
     ax_leg = af[5]
     ax_leg.axis("off")
     h, l = af[0].get_legend_handles_labels()
-    h.append(Line2D([0], [0], color=SLATE, ls="--", lw=1.3))
+    h.append(Line2D([0], [0], color=GRAY, ls="--", lw=1.3))
     l.append("Reference: N=2,048 Train only (G=1,000)")
     ax_leg.legend(h, l, loc="upper left", frameon=True, facecolor="#fafafa", edgecolor=AXIS,
                   fontsize=8.5, title="Conditions (Mean ± SD across seeds)", title_fontsize=8.8,
@@ -609,8 +636,8 @@ def make_optimizers_figure() -> Path:
     opt_order = [
         ("sgd_mom", "SGD+Mom", RED),
         ("adamw", "AdamW", BLUE),
-        ("l2sp", "L2-SP", AQUA),
-        ("muon", "Muon", PURPLE),
+        ("l2sp", "L2-SP", BLUE_LIGHT),
+        ("muon", "Muon", BLUE_DARK),
         ("mezo_5k", "MeZO (5k)", ORANGE),
     ]
     x = np.arange(len(cohorts))
@@ -620,14 +647,15 @@ def make_optimizers_figure() -> Path:
     for i, (ok, oname, col) in enumerate(opt_order):
         ms = [c[3][ok][0] for c in cohorts]
         sds = [c[3][ok][1] for c in cohorts]
-        ax_a.bar(x + offsets[i], ms, width=w, yerr=sds, color=col, alpha=0.90,
+        edge = BLUE if ok == "l2sp" else "none"
+        ax_a.bar(x + offsets[i], ms, width=w, yerr=sds, color=col, edgecolor=edge, linewidth=0.6, alpha=0.92,
                  capsize=1.8, error_kw={"lw": 0.8, "ecolor": INK2}, label=oname, zorder=3)
 
     # Reference ticks for Edit only and Train only (AdamW) per cohort
     for xi, (_, ed, nm, _) in enumerate(cohorts):
-        ax_a.plot([xi - 0.41, xi + 0.41], [ed, ed], color=YELLOW, ls="--", lw=1.7, zorder=4,
+        ax_a.plot([xi - 0.41, xi + 0.41], [ed, ed], color=GRAY_DARK, ls="--", lw=1.7, zorder=4,
                   label="Edit only" if xi == 0 else None)
-        ax_a.plot([xi - 0.41, xi + 0.41], [nm, nm], color=SLATE, ls=":", lw=1.5, zorder=4,
+        ax_a.plot([xi - 0.41, xi + 0.41], [nm, nm], color=GRAY, ls=":", lw=1.5, zorder=4,
                   label="Train only (AdamW)" if xi == 0 else None)
 
     ax_a.set_xticks(x)
@@ -638,20 +666,21 @@ def make_optimizers_figure() -> Path:
 
     # Panel (b): H3 Test* Retention vs. Gain over Edit only across R3 & R4 (Gemini & Astra)
     cohort_markers = [
-        ("r3_gemini", "o", "R3 Gemini"),
-        ("r3_astra", "s", "R3 Astra"),
-        ("r4_gemini", "^", "R4 Gemini"),
-        ("r4_astra", "D", "R4 Astra"),
+        ("r3_gemini", "o", "R3 Gemini", BLUE),
+        ("r3_astra", "s", "R3 Astra", RED),
+        ("r4_gemini", "^", "R4 Gemini", BLUE),
+        ("r4_astra", "D", "R4 Astra", RED),
     ]
-    for ckey, mk, clbl in cohort_markers:
+    for ckey, mk, clbl, _ in cohort_markers:
         c = opt34["cohorts"][ckey]["opts"]
         for ok, _, col in opt_order:
             omap = "muon_all2d" if ok == "muon" else ok
             ret_v = c[omap]["h3_ret_test"]["mean"] * 100.0
             gain_v = c[omap]["gap_l2n_edit_test"]["mean"] * 100.0
-            ax_b.scatter(ret_v, gain_v, marker=mk, s=56, color=col, edgecolors="white", linewidths=0.7, zorder=4)
+            ec = BLUE if ok == "l2sp" else "white"
+            ax_b.scatter(ret_v, gain_v, marker=mk, s=56, color=col, edgecolors=ec, linewidths=0.8, zorder=4)
 
-    ax_b.axhline(0.0, color=YELLOW, ls="--", lw=1.4, zorder=2)
+    ax_b.axhline(0.0, color=GRAY_DARK, ls="--", lw=1.3, zorder=2)
     ax_b.annotate("R3 SGD+Mom\n(0.13–0.19x W1)", xy=(75.2, -1.90), xytext=(77.5, -2.95),
                   fontsize=7.2, fontweight="bold", color=RED,
                   arrowprops=dict(arrowstyle="->", color=RED, lw=0.8))
@@ -659,17 +688,17 @@ def make_optimizers_figure() -> Path:
                   fontsize=7.1, fontweight="bold", color=BLUE,
                   arrowprops=dict(arrowstyle="->", color=BLUE, lw=0.8))
     ax_b.annotate("R3 Astra Muon\n(+0.75 pp)", xy=(86.4, 0.75), xytext=(77.2, 1.40),
-                  fontsize=7.1, fontweight="bold", color=PURPLE,
-                  arrowprops=dict(arrowstyle="->", color=PURPLE, lw=0.8))
+                  fontsize=7.1, fontweight="bold", color=BLUE_DARK,
+                  arrowprops=dict(arrowstyle="->", color=BLUE_DARK, lw=0.8))
     ax_b.annotate("R4 Astra Muon\n(92.4% ret, +1.19 pp)", xy=(92.4, 1.19), xytext=(89.0, 2.55),
-                  fontsize=7.2, fontweight="bold", color=PURPLE,
-                  arrowprops=dict(arrowstyle="->", color=PURPLE, lw=0.8))
+                  fontsize=7.2, fontweight="bold", color=BLUE_DARK,
+                  arrowprops=dict(arrowstyle="->", color=BLUE_DARK, lw=0.8))
     ax_b.annotate("R4 Gemini MeZO", xy=(84.1, -3.33), xytext=(77.2, -3.55),
-                  fontsize=7.0, color=ORANGE,
-                  arrowprops=dict(arrowstyle="->", color=ORANGE, lw=0.8))
+                  fontsize=7.0, fontweight="bold", color=ORANGE_DARK,
+                  arrowprops=dict(arrowstyle="->", color=ORANGE_DARK, lw=0.8))
 
-    m_handles = [Line2D([0], [0], marker=mk, color="none", markerfacecolor=INK2, markeredgecolor="white",
-                        ms=7.0, label=clbl) for _, mk, clbl in cohort_markers]
+    m_handles = [Line2D([0], [0], marker=mk, color="none", markerfacecolor=GRAY_DARK, markeredgecolor="white",
+                        ms=7.0, label=clbl) for _, mk, clbl, _ in cohort_markers]
     ax_b.legend(handles=m_handles, frameon=True, facecolor="white", edgecolor=GRID, fontsize=7.5, loc="lower right")
     ax_b.set_xlim(73.5, 96.8)
     ax_b.set_ylim(-3.95, 3.25)
@@ -704,14 +733,122 @@ def make_r2_frozen_curve() -> Path:
     ax.set_ylabel("Dev accuracy gain (pp)")
     ax.axhline(0, lw=0.8, color=AXIS)
     ax.fill_between(x, y - sd, y + sd, color="#dfe1e6", lw=0)
-    ax.plot(x, y, marker="s", ms=4.2, mec="white", mew=0.55, lw=1.6, color=SLATE)
+    ax.plot(x, y, marker="s", ms=4.2, mec="white", mew=0.55, lw=1.6, color=GRAY)
     for step, xy, align in [(0, (55, 18.2), "left"), (100, (250, 15.0), "left"), (1000, (940, 5.8), "right")]:
         val = group.mean().loc[step]
         lbl = "Before training" if step == 0 else f"Step {step:,}"
         ax.annotate(f"{lbl}: +{val:.2f} pp", (step, val), xytext=xy, ha=align, va="center", fontsize=8.0,
-                    arrowprops=dict(arrowstyle="-", color=SLATE, lw=0.7, shrinkA=2, shrinkB=4))
+                    arrowprops=dict(arrowstyle="-", color=GRAY, lw=0.7, shrinkA=2, shrinkB=4))
     out = OUT / "paper_frozen.png"
     fig.savefig(out, pad_inches=0.06)
+    plt.close(fig)
+    return out
+
+
+# 9. Appendix B: Gradient Alignment, Optimizer Survival & H2 Net Repair (ext_trajectory_and_survival.png)
+def make_trajectory_and_survival() -> Path:
+    sys.path.insert(0, str(ROOT))
+    from scripts.plot_extensions import _compute_h2_net_per_seed
+
+    traj = load_json("ext_trajectories/summary.json")
+    micro = load_json("final_micro_checks.json")
+    main_run = next(r for r in traj["runs"] if r["name"] == "main")
+    by_rd = main_run["aggregate"]["rounds_init"]["by_round"]
+    rounds = [r["round"] for r in by_rd]
+
+    fig = plt.figure(figsize=(15.0, 5.2))
+    gs = GridSpec(1, 3, figure=fig, width_ratios=[1.05, 1.15, 1.15], wspace=0.28)
+
+    # (a) Per-round cosine alignment on main (K=10)
+    ax_a = fig.add_subplot(gs[0, 0])
+    align_specs = [
+        ("cos_feedback_full", "vs. $-\\nabla L_{\\mathrm{fb}}$ (n=128)", BLUE, "-o"),
+        ("cos_pool_full", "vs. $-\\nabla L_{\\mathrm{pool}}$ (n=2,048)", GRAY, "--s"),
+        ("cos_dev_full", "vs. $-\\nabla L_{\\mathrm{dev}}$ (n=872)", ORANGE, "-.^"),
+    ]
+    for key, lbl, col, fmt_str in align_specs:
+        ms = [r[key]["mean"] for r in by_rd]
+        sds = [r[key]["sd"] for r in by_rd]
+        ax_a.errorbar(rounds, ms, yerr=sds, fmt=fmt_str, color=col, ms=4.5, lw=1.7,
+                      capsize=2.2, label=lbl, zorder=3)
+    ax_a.axhline(0.0, color=INK2, lw=1.0, ls=":", zorder=2)
+    ax_a.set_xticks(rounds)
+    ax_a.set_ylim(-0.08, 0.24)
+    ax_a.set_xlabel("Editing Round k (Claude main, K = 10)")
+    ax_a.set_ylabel("Cosine Alignment $\\cos(\\Delta\\theta_k, -\\nabla L)$")
+    ax_a.set_title("(a) Per-Round Gradient Alignment\n(Accepted Patches, LLM only)", loc="left")
+    ax_a.legend(frameon=True, facecolor="white", edgecolor=GRID, fontsize=7.6, loc="upper right")
+
+    # (b) Post-training W1 unit survival (AdamW vs SGD+Momentum, main K=10)
+    ax_b = fig.add_subplot(gs[0, 1])
+    b3_k10 = micro["block3_sgd_vs_adamw"]["results"]["K=10"]["aggregate_all5"]
+    groups = [
+        ("adamw", "w1_top2", "AdamW\nTop-2"),
+        ("adamw", "w1_rest14", "AdamW\nOther-14"),
+        ("sgd_mom", "w1_top2", "SGD+Mom\nTop-2"),
+        ("sgd_mom", "w1_rest14", "SGD+Mom\nOther-14"),
+    ]
+    xb = np.arange(len(groups))
+    wb = 0.36
+    cos_m = [b3_k10[opt]["survival"][f"{grp}_cos_mean"]["mean"] for opt, grp, _ in groups]
+    cos_s = [b3_k10[opt]["survival"][f"{grp}_cos_mean"]["sd"] for opt, grp, _ in groups]
+    nrm_m = [b3_k10[opt]["survival"][f"{grp}_norm_ratio_mean"]["mean"] for opt, grp, _ in groups]
+    nrm_s = [b3_k10[opt]["survival"][f"{grp}_norm_ratio_mean"]["sd"] for opt, grp, _ in groups]
+
+    b_cos = ax_b.bar(xb - wb / 2, cos_m, width=wb, yerr=cos_s, color=BLUE, alpha=0.88,
+                     capsize=2.4, error_kw={"lw": 0.9, "ecolor": INK2}, label="$W_1$ Cosine Similarity", zorder=3)
+    b_nrm = ax_b.bar(xb + wb / 2, nrm_m, width=wb, yerr=nrm_s, color=ORANGE, alpha=0.88,
+                     capsize=2.4, error_kw={"lw": 0.9, "ecolor": INK2}, label="Post / Pre $W_1$ Norm Ratio", zorder=3)
+    ax_b.axhline(1.0, color=INK2, ls="--", lw=1.1, zorder=2, label="1.0x preserved reference")
+    for b, m, sd in zip(b_cos, cos_m, cos_s):
+        ax_b.text(b.get_x() + b.get_width() / 2, m + sd + 0.04, f"{m:.2f}",
+                  ha="center", va="bottom", fontsize=7.0, fontweight="bold", color=BLUE_DARK)
+    for b, m, sd in zip(b_nrm, nrm_m, nrm_s):
+        ax_b.text(b.get_x() + b.get_width() / 2, m + sd + 0.04, f"{m:.2f}x",
+                  ha="center", va="bottom", fontsize=7.0, fontweight="bold", color=ORANGE_DARK)
+    ax_b.set_xticks(xb)
+    ax_b.set_xticklabels([lbl for _, _, lbl in groups], fontsize=8.0)
+    ax_b.set_ylim(0, 2.75)
+    ax_b.set_ylabel("Cosine Similarity / Norm Ratio")
+    ax_b.set_title("(b) Unit Survival Under AdamW vs. SGD+Mom\n(main mlp, K = 10, n = 5)", loc="left")
+    ax_b.legend(frameon=True, facecolor="white", edgecolor=GRID, fontsize=7.5, loc="upper right")
+
+    # (c) H2 post-training net errors fixed per seed across rungs
+    ax_c = fig.add_subplot(gs[0, 2])
+    h2_rows = _compute_h2_net_per_seed()
+    xc = np.arange(len(h2_rows))
+    wc = 0.25
+    split_specs = [
+        ("fb", "Feedback (n=128)", ORANGE),
+        ("dev", "Dev (n=872)", BLUE),
+        ("test", "Test / Test* (n=1,821)", GRAY),
+    ]
+    for j, (sp, lbl, col) in enumerate(split_specs):
+        ms = [r[sp][0] for r in h2_rows]
+        sds = [r[sp][1] for r in h2_rows]
+        bars = ax_c.bar(xc + (j - 1) * wc, ms, width=wc, yerr=sds, color=col, alpha=0.88,
+                        capsize=2.0, error_kw={"lw": 0.8, "ecolor": INK2}, label=lbl, zorder=3)
+        for b, m, sd in zip(bars, ms, sds):
+            y_txt = m + sd + 0.7 if m >= 0 else m - sd - 0.7
+            va = "bottom" if m >= 0 else "top"
+            dx_txt = -0.05 if j == 0 and len(h2_rows) > 0 and m < 2.5 else (-0.04 if j == 1 and abs(m) < 2.0 else (0.04 if j == 2 and abs(m) < 4.0 else 0.0))
+            ax_c.text(b.get_x() + b.get_width() / 2 + dx_txt, y_txt, f"{m:+.1f}",
+                      ha="center", va=va, fontsize=6.2, fontweight="bold",
+                      color=ORANGE_DARK if col == ORANGE else (col if col != GRAY else INK2))
+    ax_c.axhline(0.0, color=INK2, lw=1.0, zorder=2)
+    ax_c.set_xticks(xc)
+    ax_c.set_xticklabels([r["label"] for r in h2_rows], fontsize=7.5)
+    ax_c.set_ylim(-11.0, 34.0)
+    ax_c.set_ylabel("Net Errors Fixed / Seed (corr $-$ intr)")
+    ax_c.set_title("(c) H2 Post-Training Net Repair per Seed\n(Feedback Repair vs. Held-Out Churn)", loc="left")
+    ax_c.legend(frameon=True, facecolor="white", edgecolor=GRID, fontsize=7.3, loc="upper left")
+
+    fig.suptitle(
+        "LLM Edits Are Orthogonal to Gradients, Require Adaptive Preconditioning to Survive, and Overfit Post-Training",
+        fontsize=11.6, fontweight="bold", y=1.02, color=INK,
+    )
+    out = OUT / "ext_trajectory_and_survival.png"
+    fig.savefig(out, pad_inches=0.14)
     plt.close(fig)
     return out
 
@@ -727,6 +864,7 @@ def main():
         *make_low_data_figures(),
         make_optimizers_figure(),
         make_r2_frozen_curve(),
+        make_trajectory_and_survival(),
     ]
     from PIL import Image
     for p in outs:
