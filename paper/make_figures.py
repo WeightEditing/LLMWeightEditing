@@ -480,7 +480,7 @@ def make_random_baselines() -> Path:
     return out
 
 
-# 6. Low-Data Sample Efficiency (both compact 1x4 main strip and full 2x3 appendix)
+# 6. Low-Data Sample Efficiency (Test / Test*: compact 1x4 main strip + full 2x3 appendix)
 def make_low_data_figures() -> list[Path]:
     low_data = load_json("ext_low_data/summary.json")
     ns = [128, 256, 512, 1024, 2048]
@@ -501,13 +501,13 @@ def make_low_data_figures() -> list[Path]:
 
     def draw_panel(ax, cfg_key: str, title: str, show_y: bool, show_x: bool):
         per_n = low_data["configs"][cfg_key]["per_N"]
-        num_fix_m = [per_n[str(n)]["aggregate"]["fixed_1000"]["dev"]["num_only_acc"]["mean"] for n in ns]
-        num_fix_s = [per_n[str(n)]["aggregate"]["fixed_1000"]["dev"]["num_only_acc"]["sd"] for n in ns]
-        l2n_fix_m = [per_n[str(n)]["aggregate"]["fixed_1000"]["dev"]["llm_then_num_acc"]["mean"] for n in ns]
-        l2n_fix_s = [per_n[str(n)]["aggregate"]["fixed_1000"]["dev"]["llm_then_num_acc"]["sd"] for n in ns]
-        num_bce_m = [per_n[str(n)]["aggregate"]["best_dev_ce"]["dev"]["num_only_acc"]["mean"] for n in ns]
-        l2n_bce_m = [per_n[str(n)]["aggregate"]["best_dev_ce"]["dev"]["llm_then_num_acc"]["mean"] for n in ns]
-        l2n_bce_s = [per_n[str(n)]["aggregate"]["best_dev_ce"]["dev"]["llm_then_num_acc"]["sd"] for n in ns]
+        num_fix_m = [per_n[str(n)]["aggregate"]["fixed_1000"]["test"]["num_only_acc"]["mean"] for n in ns]
+        num_fix_s = [per_n[str(n)]["aggregate"]["fixed_1000"]["test"]["num_only_acc"]["sd"] for n in ns]
+        l2n_fix_m = [per_n[str(n)]["aggregate"]["fixed_1000"]["test"]["llm_then_num_acc"]["mean"] for n in ns]
+        l2n_fix_s = [per_n[str(n)]["aggregate"]["fixed_1000"]["test"]["llm_then_num_acc"]["sd"] for n in ns]
+        num_bce_m = [per_n[str(n)]["aggregate"]["best_dev_ce"]["test"]["num_only_acc"]["mean"] for n in ns]
+        l2n_bce_m = [per_n[str(n)]["aggregate"]["best_dev_ce"]["test"]["llm_then_num_acc"]["mean"] for n in ns]
+        l2n_bce_s = [per_n[str(n)]["aggregate"]["best_dev_ce"]["test"]["llm_then_num_acc"]["sd"] for n in ns]
 
         ref = num_fix_m[-1]
         ax.axhline(ref, color=GRAY, ls="--", lw=1.3, alpha=0.85, zorder=1)
@@ -524,10 +524,10 @@ def make_low_data_figures() -> list[Path]:
                     capsize=2.2, label="Edit first (best dev CE)", zorder=5)
         ax.set_xticks(xpos)
         ax.set_xticklabels([str(n) for n in ns], fontsize=8.0)
-        ax.set_ylim(0.54, 0.742)
+        ax.set_ylim(0.515, 0.722)
         ax.set_title(title, loc="left", fontsize=9.3)
         if show_y:
-            ax.set_ylabel("Dev Accuracy (n = 872)")
+            ax.set_ylabel("Test / Test* Accuracy (n = 1,821)")
         if show_x:
             ax.set_xlabel("Training Pool Size N")
 
@@ -543,7 +543,7 @@ def make_low_data_figures() -> list[Path]:
     fig.legend(h, l, loc="upper center", bbox_to_anchor=(0.5, 0.93), ncol=5,
                frameon=True, facecolor="white", edgecolor=GRID, fontsize=8.0)
     fig.suptitle(
-        "Low-Data Sample Efficiency Across Rungs 1 to 4 (Dev Accuracy vs. Pool Size N)",
+        "Low-Data Sample Efficiency Across Rungs 1 to 4 (Test / Test* Accuracy vs. Pool Size N)",
         fontsize=11.4, fontweight="bold", y=1.00, color=INK,
     )
     p1 = OUT / "ext_low_data_strip.png"
@@ -566,20 +566,19 @@ def make_low_data_figures() -> list[Path]:
                   fontsize=8.5, title="Conditions (Mean ± SD across seeds)", title_fontsize=8.8,
                   bbox_to_anchor=(0.02, 0.98))
     summary_txt = (
-        "Balanced Efficiency Summary (Gemini K=2):\n"
-        "• Matched-N gain at N=128–256: +5 to +11 pp\n"
-        "  over Train only even at fixed G=1,000.\n"
-        "• N=256 (8× fewer labels): beats N=2,048 Train\n"
-        "  on Dev (fixed G=1k) and Test* (early stop).\n"
+        "Balanced Efficiency Summary (Test / Test*):\n"
+        "• Matched-N gain at N=128–256 (Dev-CE stop):\n"
+        "  +5.8 to +14.0 pp (N=128), +4.2 to +10.2 pp (N=256).\n"
+        "• N=256 (8× fewer labels): early-stopped Gemini beats\n"
+        "  N=2,048 Train only on all 4 rungs (66.2%–68.1%).\n"
         "• N=128 caveat: fixed G=1k overfits on Test*\n"
-        "  (64.47% on R4); early stopping ties R4 Test*\n"
-        "  (67.67% vs 67.63%) while beating R1–R3 Test*."
+        "  (63.3%–64.5%); early stopping beats R1–R3 and ties R4."
     )
     ax_leg.text(0.02, 0.44, summary_txt, transform=ax_leg.transAxes, fontsize=7.9, va="top", ha="left",
                 color=INK, linespacing=1.38,
                 bbox=dict(boxstyle="round,pad=0.40", fc="#f3f8fe", ec=BLUE, lw=0.9))
     fig2.suptitle(
-        "Full Low-Data Sample Efficiency Curves Across Rungs 1 to 4 (Pool Sizes N in {128..2,048})",
+        "Full Low-Data Sample Efficiency Curves Across Rungs 1 to 4 (Test / Test* vs. Pool Size N)",
         fontsize=11.8, fontweight="bold", y=0.97, color=INK,
     )
     p2 = OUT / "ext_low_data_curve.png"

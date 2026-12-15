@@ -179,7 +179,7 @@ Nested stratified training pools $N \in \{128, 256, 512, 1{,}024, 2{,}048\}$ eva
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.85\linewidth]{figures/ext_low_data_strip.png}
-\caption{\textbf{Low-data sample efficiency across Rungs 1 to 4 on Dev ($n=872$).} At $N=128$--$256$, \textit{Edit first} beats matched-$N$ \textit{Train only} by +5 to +11 pp even at fixed $G=1{,}000$. At $N=256$ (8$\times$ fewer labels), Gemini \textit{Edit first} beats $N=2{,}048$ \textit{Train only} (dashed line).}
+\caption{\textbf{Low-data sample efficiency across Rungs 1 to 4 on Test / Test$^\dagger$ ($n=1{,}821$).} At $N=128$--$256$, \textit{Edit first} beats matched-$N$ \textit{Train only} by +4.2 to +14.0 pp under Dev-CE early stopping. At $N=256$ (8$\times$ fewer labels), early-stopped Gemini \textit{Edit first} beats $N=2{,}048$ \textit{Train only} (dashed line).}
 \label{fig:lowdata}
 \end{figure}
 
@@ -313,7 +313,7 @@ R4 \texttt{attn640} & Test$^\dagger$ & Both wrong & 1,738 & 49.7 & 44.7 & +5.0 &
 \begin{figure}[ht]
 \centering
 \includegraphics[width=0.96\linewidth]{figures/ext_low_data_curve.png}
-\caption{\textbf{Full five-panel low-data sample efficiency curves across Rungs 1 to 4 (Dev, $n=872$).} Includes both Claude ($K=10$) and Gemini ($K=2$) on R2 alongside R1, R3, and R4.}
+\caption{\textbf{Full five-panel low-data sample efficiency curves across Rungs 1 to 4 (Test / Test$^\dagger$, $n=1{,}821$).} Includes both Claude ($K=10$) and Gemini ($K=2$) on R2 alongside R1, R3, and R4.}
 \label{fig:lowdata_full}
 \end{figure}
 
