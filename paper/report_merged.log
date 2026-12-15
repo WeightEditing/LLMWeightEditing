@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.12.14)  14 DEC 2026 22:44
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.12.14)  15 DEC 2026 11:44
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -469,38 +469,38 @@ File: figures/ext_scaling_ladder.png Graphic file (type png)
 Package pdftex.def Info: figures/ext_scaling_ladder.png  used on input line 98.
 (pdftex.def)             Requested size: 317.9892pt x 203.75769pt.
  [4 <./figures/ext_scaling_ladder.png>]
-<figures/astra_r4_recall.png, id=216, 580.8099pt x 220.1826pt>
+<figures/astra_r4_recall.png, id=216, 611.4042pt x 230.0595pt>
 File: figures/astra_r4_recall.png Graphic file (type png)
 <use figures/astra_r4_recall.png>
 Package pdftex.def Info: figures/astra_r4_recall.png  used on input line 140.
-(pdftex.def)             Requested size: 302.0864pt x 114.52248pt.
-<figures/ext_attn_tensor_asymmetry.png, id=219, 829.4187pt x 341.8371pt>
+(pdftex.def)             Requested size: 302.0864pt x 113.67093pt.
+ [5 <./figures/astra_r4_recall.png>]
+<figures/ext_attn_tensor_asymmetry.png, id=226, 829.4187pt x 341.8371pt>
 File: figures/ext_attn_tensor_asymmetry.png Graphic file (type png)
 <use figures/ext_attn_tensor_asymmetry.png>
 Package pdftex.def Info: figures/ext_attn_tensor_asymmetry.png  used on input line 155.
 (pdftex.def)             Requested size: 325.9406pt x 134.33304pt.
 LaTeX Font Info:    Font shape `T1/cmtt/bx/n' in size <10> not available
 (Font)              Font shape `T1/cmtt/m/n' tried instead on input line 156.
-
-Underfull \vbox (badness 1803) has occurred while \output is active []
-
- [5 <./figures/astra_r4_recall.png>]
 <figures/ext_random_baselines.png, id=228, 762.4485pt x 278.9622pt>
 File: figures/ext_random_baselines.png Graphic file (type png)
 <use figures/ext_random_baselines.png>
 Package pdftex.def Info: figures/ext_random_baselines.png  used on input line 168.
 (pdftex.def)             Requested size: 341.83733pt x 125.06786pt.
+
+Underfull \vbox (badness 4886) has occurred while \output is active []
+
  [6 <./figures/ext_attn_tensor_asymmetry.png> <./figures/ext_random_baselines.png>]
 <figures/ext_low_data_strip.png, id=237, 827.2506pt x 257.763pt>
 File: figures/ext_low_data_strip.png Graphic file (type png)
 <use figures/ext_low_data_strip.png>
 Package pdftex.def Info: figures/ext_low_data_strip.png  used on input line 181.
 (pdftex.def)             Requested size: 333.88593pt x 104.03552pt.
-<figures/ext_optimizers.png, id=239, 798.3426pt x 305.943pt>
+<figures/ext_optimizers.png, id=239, 797.6199pt x 304.9794pt>
 File: figures/ext_optimizers.png Graphic file (type png)
 <use figures/ext_optimizers.png>
 Package pdftex.def Info: figures/ext_optimizers.png  used on input line 194.
-(pdftex.def)             Requested size: 286.18967pt x 109.67722pt.
+(pdftex.def)             Requested size: 286.18967pt x 109.42952pt.
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
@@ -543,13 +543,13 @@ Package rerunfilecheck Info: File `report_merged.out' has not changed.
 Here is how much of TeX's memory you used:
  13450 strings out of 468869
  211824 string characters out of 5451323
- 683490 words of memory out of 5000000
+ 683651 words of memory out of 5000000
  42158 multiletter control sequences out of 15000+600000
  685345 words of font info for 297 fonts, out of 8000000 for 9000
  14 hyphenation exceptions out of 8191
  74i,10n,79p,2279b,604s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </Users/mishazher/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb></Users/mishazher/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi6.pfb></Users/mishazher/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi7.pfb></Users/mishazher/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi9.pfb></Users/mishazher/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb></Users/mishazher/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmr5.pfb></Users/mishazher/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmr6.pfb></Users/mishazher/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmr7.pfb></Users/mishazher/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmr9.pfb></Users/mishazher/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></Users/mishazher/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy5.pfb></Users/mishazher/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy6.pfb></Users/mishazher/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy7.pfb></Users/mishazher/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy9.pfb></Users/mishazher/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/symbols/msam10.pfb></Users/mishazher/Library/TinyTeX/texmf-dist/fonts/type1/public/cm-super/sftt0800.pfb></Users/mishazher/Library/TinyTeX/texmf-dist/fonts/type1/public/cm-super/sftt0900.pfb></Users/mishazher/Library/TinyTeX/texmf-dist/fonts/type1/public/cm-super/sftt1000.pfb></Users/mishazher/Library/TinyTeX/texmf-dist/fonts/type1/urw/helvetic/uhvb8a.pfb></Users/mishazher/Library/TinyTeX/texmf-dist/fonts/type1/urw/helvetic/uhvr8a.pfb></Users/mishazher/Library/TinyTeX/texmf-dist/fonts/type1/urw/times/utmb8a.pfb></Users/mishazher/Library/TinyTeX/texmf-dist/fonts/type1/urw/times/utmr8a.pfb></Users/mishazher/Library/TinyTeX/texmf-dist/fonts/type1/urw/times/utmri8a.pfb>
-Output written on report_merged.pdf (13 pages, 2814261 bytes).
+Output written on report_merged.pdf (13 pages, 2841482 bytes).
 PDF statistics:
  442 PDF objects out of 1000 (max. 8388607)
  352 compressed objects within 4 object streams
